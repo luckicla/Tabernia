@@ -10,6 +10,7 @@ const CASILLA := 64
 var ancho := 24
 var alto := 16
 var fichas := {}
+var fondo: Texture2D = null
 var puede_mover: Callable = func(_id: String) -> bool: return false
 var camara := Camera2D.new()
 
@@ -116,7 +117,9 @@ func _ficha_en(p: Vector2) -> Ficha:
 func _draw() -> void:
 	var tam := Vector2(ancho, alto) * CASILLA
 	draw_rect(Rect2(Vector2.ZERO, tam), Color("3a2c1c"))
-	var linea := Color(0, 0, 0, 0.45)
+	if fondo:
+		draw_texture_rect(fondo, Rect2(Vector2.ZERO, tam), false)
+	var linea := Color(0, 0, 0, 0.28)
 	for x in range(ancho + 1):
 		draw_line(Vector2(x * CASILLA, 0), Vector2(x * CASILLA, tam.y), linea, 1.0)
 	for y in range(alto + 1):

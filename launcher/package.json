@@ -1,7 +1,7 @@
 {
   "name": "tabernia-launcher",
   "productName": "Tabernia",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Launcher de Tabernia: rol online con tus amigos.",
   "author": "FerenJoy",
   "homepage": "https://github.com/luckicla/Tabernia",
@@ -47,7 +47,8 @@
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "icon": "assets-build/icon.png"
     },
     "nsis": {
       "oneClick": true,
@@ -60,6 +61,7 @@
         "AppImage"
       ],
       "category": "Game",
+      "icon": "assets-build/icon.png",
       "artifactName": "Tabernia-Linux.${ext}"
     }
   }

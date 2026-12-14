@@ -24,6 +24,7 @@ function crearVentana() {
     minHeight: 640,
     backgroundColor: '#1a110a',
     title: 'Tabernia',
+    icon: path.join(__dirname, 'renderer', 'img', 'icono.png'),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

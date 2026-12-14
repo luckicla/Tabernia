@@ -39,9 +39,10 @@ input { height: 32px; border: 1px solid #6b4a2a; background: var(--madera-3); co
 .pergamino input { background: var(--perg-2); color: var(--tinta); border-color: #8a6a42; }
 
 /* entrar */
-#pantalla-login { height: 100%; display: flex; align-items: center; justify-content: center; position: relative; background: radial-gradient(ellipse at center, #2a1a0e 0%, var(--madera) 70%); }
+#pantalla-login { height: 100%; display: flex; align-items: center; justify-content: center; position: relative; background: linear-gradient(rgba(10,6,3,.35), rgba(10,6,3,.55)), url('img/fondo-entrada.webp') center / cover no-repeat, var(--madera); }
 .tarjeta-login { width: 460px; padding: 40px 44px; text-align: center; display: flex; flex-direction: column; gap: 14px; box-shadow: inset 0 0 0 3px var(--perg), inset 0 0 0 4px #a8875a, 0 24px 60px rgba(0,0,0,.7); }
-.tarjeta-login h1 { margin: 0; font-size: 56px; line-height: 1; }
+.logo-titulo { margin: -10px 0 0; line-height: 0; }
+.logo-titulo img { width: 100%; height: auto; }
 .cita { margin: 0; font-family: 'Alegreya', serif; font-style: italic; font-size: 18px; color: var(--tinta-2); }
 .btn-discord { height: 50px; border: 1px solid #262c66; background: #4752c4; color: #fff; font-size: 17px; font-weight: 700; border-radius: 2px; cursor: pointer; }
 .btn-discord:hover { background: #5865f2; }
@@ -51,9 +52,9 @@ input { height: 32px; border: 1px solid #6b4a2a; background: var(--madera-3); co
 .pie { position: absolute; right: 30px; bottom: 22px; font-size: 13px; color: var(--gris); }
 
 /* la taberna */
-#pantalla-inicio { height: 100%; display: flex; flex-direction: column; }
+#pantalla-inicio { height: 100%; display: flex; flex-direction: column; background: linear-gradient(rgba(16,10,5,.86), rgba(16,10,5,.92)), url('img/fondo-taberna.webp') center / cover no-repeat, var(--madera); }
 .barra { height: 62px; flex-shrink: 0; background: var(--madera-3); border-bottom: 2px solid #6b4a2a; display: flex; align-items: center; gap: 20px; padding: 0 24px; }
-.marca { font-size: 32px; color: var(--laton); }
+.marca { height: 48px; width: auto; }
 .aviso { font-size: 13px; color: var(--gris); font-style: italic; }
 .aviso button { margin-left: 8px; }
 .yo { display: flex; align-items: center; gap: 10px; text-align: right; }

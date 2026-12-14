@@ -3,6 +3,7 @@ extends Node
 
 const TiempoReal := preload("res://scripts/tiempo_real.gd")
 const Tablero := preload("res://scripts/tablero.gd")
+const FONDO_TABERNA := preload("res://arte/fondo_taberna.webp")
 
 const COLORES := [Color("9cc79a"), Color("e0a95a"), Color("8fb6e0"), Color("c06ad8"), Color("e07a6a"), Color("d8c59c"), Color("6ad8c4"), Color("e9c477")]
 const TINTA := Color("eadcbc")
@@ -29,6 +30,7 @@ func _ready() -> void:
 		_mensaje_sin_sesion()
 		return
 	tablero = Tablero.new()
+	tablero.fondo = FONDO_TABERNA
 	add_child(tablero)
 	tablero.puede_mover = func(id: String) -> bool: return Sesion.es_master() or id == str(Sesion.usuario.get("id", ""))
 	tablero.ficha_movida.connect(_al_mover)

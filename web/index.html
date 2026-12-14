@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabernia</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya:ital@0;1&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #2a1a0e 0%, #1a110a 70%); color: #eadcbc; font-family: 'Alegreya Sans', system-ui, sans-serif; padding: 24px; box-sizing: border-box; }
+  .carta { max-width: 520px; width: 100%; background: #eadcbc; color: #2b1b0e; border: 1px solid #5b3a1e; box-shadow: inset 0 0 0 4px #eadcbc, inset 0 0 0 5px #a8875a, 0 24px 60px rgba(0,0,0,.7); padding: 40px 36px; text-align: center; box-sizing: border-box; }
+  h1 { font-family: 'Grenze Gotisch', Georgia, serif; font-weight: 500; font-size: 64px; margin: 0; line-height: 1; }
+  .cita { font-family: 'Alegreya', serif; font-style: italic; font-size: 19px; color: #4a3420; margin: 10px 0 22px; }
+  a.boton { display: block; margin: 10px 0; padding: 14px; background: #7a1f22; color: #f3e6cc; border: 1px solid #3a0d0f; text-decoration: none; font-weight: 700; font-size: 18px; }
+  a.boton:hover { background: #8f262a; }
+  a.boton.sec { background: #e2d1aa; color: #2b1b0e; border-color: #5b3a1e; font-weight: 400; font-size: 16px; }
+  p { line-height: 1.5; color: #4a3420; }
+  .pie { margin-top: 18px; font-size: 13px; color: #6b4a2a; }
+</style>
+</head>
+<body>
+  <div class="carta">
+    <h1>Tabernia</h1>
+    <div class="cita">Rol online para jugar con los amigos.</div>
+    <a class="boton" id="principal" href="https://github.com/luckicla/Tabernia/releases/latest/download/Tabernia-Setup.exe">Descargar para Windows</a>
+    <a class="boton sec" id="otro" href="https://github.com/luckicla/Tabernia/releases/latest/download/Tabernia-Linux.AppImage">Descargar para Linux</a>
+    <p>Instálalo, entra con tu cuenta de Discord y pide a tu master el código de la partida o que te invite. El launcher se actualiza solo y también el juego.</p>
+    <p>Si Windows avisa de que la aplicación no es conocida: "Más información" y "Ejecutar de todas formas".</p>
+    <div class="pie">Hecho por FerenJoy</div>
+  </div>
+  <script>
+    if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+      const a = document.getElementById('principal'), b = document.getElementById('otro');
+      const h = a.href, t = a.textContent;
+      a.href = b.href; a.textContent = b.textContent; b.href = h; b.textContent = t;
+    }
+  </script>
+</body>
+</html>

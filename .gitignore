@@ -1,0 +1,7 @@
+node_modules/
+launcher/dist/
+launcher/renderer/vendor/
+build/
+juego/.godot/
+*.import
+.DS_Store

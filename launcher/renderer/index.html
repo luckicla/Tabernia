@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tabernia</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://*.supabase.co wss://*.supabase.co https://api.github.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+SC:wght@500;700&family=Alegreya:ital@0;1&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- Entrar -->
+<section id="pantalla-login" class="pantalla">
+  <div class="tarjeta-login pergamino">
+    <h1 class="gotica">Tabernia</h1>
+    <p class="cita">Pasa, siéntate, que la partida empieza.</p>
+    <hr>
+    <button id="btn-discord" class="btn-discord">Entrar con Discord</button>
+    <p class="nota">Se abrirá una ventana de Discord para que autorices la cuenta. Tu nombre y tu foto de Discord serán los de la mesa.</p>
+    <p id="login-estado" class="estado"></p>
+  </div>
+  <div class="pie">Launcher <span class="v-launcher"></span> · FerenJoy</div>
+</section>
+
+<!-- La taberna -->
+<section id="pantalla-inicio" class="pantalla oculto">
+  <header class="barra">
+    <div class="marca gotica">Tabernia</div>
+    <div class="relleno"></div>
+    <div id="aviso-act" class="aviso oculto"></div>
+    <div class="yo">
+      <div><div id="yo-nombre" class="yo-nombre"></div><div class="yo-sub">cuenta de Discord</div></div>
+      <img id="yo-avatar" class="avatar" alt="">
+      <button id="btn-salir" class="btn-osc pequeno">Salir</button>
+    </div>
+  </header>
+
+  <div class="cuerpo">
+    <main class="principal">
+      <div class="fila-titulo">
+        <h2 class="gotica">Tus campañas</h2>
+        <div class="acciones">
+          <label for="codigo">Tengo un código</label>
+          <input id="codigo" placeholder="ABC-123" maxlength="7">
+          <button id="btn-unirme" class="btn-osc">Unirme</button>
+          <button id="btn-nueva" class="btn-osc dorado">Nueva campaña</button>
+        </div>
+      </div>
+      <div id="lista-campanas" class="pergamino lista"></div>
+
+      <div id="detalle" class="pergamino detalle oculto">
+        <div class="det-cab">
+          <div>
+            <div class="etiqueta" id="det-rol"></div>
+            <h1 class="gotica" id="det-nombre"></h1>
+            <div class="det-info">Código para entrar: <b id="det-codigo"></b></div>
+          </div>
+          <div class="relleno"></div>
+          <button id="btn-jugar" class="btn-rojo grande">Entrar a la mesa</button>
+        </div>
+        <hr>
+        <div class="det-cols">
+          <div>
+            <div class="etiqueta">En la mesa</div>
+            <div id="det-miembros"></div>
+          </div>
+          <div>
+            <div class="etiqueta">Invitar a un amigo</div>
+            <div id="det-invitar"></div>
+          </div>
+        </div>
+        <div id="det-juego" class="det-juego"></div>
+      </div>
+    </main>
+
+    <aside class="lateral">
+      <div class="panel-osc">
+        <div class="fila-titulo"><h2 class="gotica">Amigos</h2></div>
+        <div class="anadir">
+          <input id="amigo-nombre" placeholder="Usuario de Discord">
+          <button id="btn-amigo" class="btn-osc pequeno">Añadir</button>
+        </div>
+        <div id="lista-amigos"></div>
+      </div>
+      <div id="invitaciones"></div>
+    </aside>
+  </div>
+</section>
+
+<div id="dialogo" class="fondo-dialogo oculto">
+  <div class="pergamino caja-dialogo">
+    <h2 class="gotica" id="dlg-titulo"></h2>
+    <input id="dlg-input" maxlength="80">
+    <div class="dlg-botones"><button id="dlg-ok" class="btn-rojo">Crear</button><button id="dlg-no" class="btn-claro">Cancelar</button></div>
+  </div>
+</div>
+<div id="toast" class="toast oculto"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[pintado]
+Estilo: ilustración pintada a mano de fantasía medieval tipo D&D, ambiente de taberna, colores cálidos y terrosos (madera, latón, pergamino, rojo vino, verde musgo), luz de vela, acabado de pintura digital con textura de pincel, contornos suaves. Nada de anime, nada de 3D brillante, nada de fotografía. Sin texto, sin letras, sin números, sin marcas de agua.
+
+[pixel]
+Estilo: pixel art de RPG clásico de 32 bits, paleta limitada y cálida, contornos oscuros de 1 píxel, píxeles nítidos sin difuminar ni antialiasing. Sin texto, sin letras, sin números, sin marcas de agua.
+
+[tinta]
+Estilo: boceto a tinta con aguadas de acuarela sobre pergamino, como el cuaderno de un cartógrafo, trazo suelto y colores suaves. Sin texto, sin letras, sin números, sin marcas de agua.
+
+[mapa]
+Estilo: iconos de mapa de fantasía dibujados a mano como en los mapas antiguos (tinta sepia y acuarela suave), vistos de frente con ligera perspectiva como en los atlas medievales. Coherentes entre sí. Sin texto, sin letras, sin números, sin marcas de agua.
+

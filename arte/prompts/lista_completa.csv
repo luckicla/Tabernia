@@ -1,0 +1,899 @@
+tipo,grupo,nombre,archivo,casilla_en_hoja,estilo
+objeto,Muebles de taberna y casa,mesa redonda de madera,obj_01_muebles_de_taberna_y_casa.png,1,pintado
+objeto,Muebles de taberna y casa,mesa larga de taberna,obj_01_muebles_de_taberna_y_casa.png,2,pintado
+objeto,Muebles de taberna y casa,mesa volcada,obj_01_muebles_de_taberna_y_casa.png,3,pintado
+objeto,Muebles de taberna y casa,silla de madera,obj_01_muebles_de_taberna_y_casa.png,4,pintado
+objeto,Muebles de taberna y casa,taburete,obj_01_muebles_de_taberna_y_casa.png,5,pintado
+objeto,Muebles de taberna y casa,banco largo,obj_01_muebles_de_taberna_y_casa.png,6,pintado
+objeto,Muebles de taberna y casa,barra de taberna (tramo recto),obj_01_muebles_de_taberna_y_casa.png,7,pintado
+objeto,Muebles de taberna y casa,barra de taberna (esquina),obj_01_muebles_de_taberna_y_casa.png,8,pintado
+objeto,Muebles de taberna y casa,barril de cerveza con grifo sobre soporte,obj_01_muebles_de_taberna_y_casa.png,9,pintado
+objeto,Muebles de taberna y casa,estante de botellas,obj_01_muebles_de_taberna_y_casa.png,10,pintado
+objeto,Muebles de taberna y casa,alfombra roja desgastada,obj_01_muebles_de_taberna_y_casa.png,11,pintado
+objeto,Muebles de taberna y casa,piel de oso en el suelo,obj_01_muebles_de_taberna_y_casa.png,12,pintado
+objeto,Muebles de taberna y casa,chimenea de piedra con fuego,obj_01_muebles_de_taberna_y_casa.png,13,pintado
+objeto,Muebles de taberna y casa,mecedora,obj_01_muebles_de_taberna_y_casa.png,14,pintado
+objeto,Muebles de taberna y casa,perchero con capas,obj_01_muebles_de_taberna_y_casa.png,15,pintado
+objeto,Muebles de taberna y casa,mesa con jarras y platos,obj_01_muebles_de_taberna_y_casa.png,16,pintado
+objeto,Dormitorio y estudio,cama sencilla,obj_02_dormitorio_y_estudio.png,1,pintado
+objeto,Dormitorio y estudio,cama doble con dosel,obj_02_dormitorio_y_estudio.png,2,pintado
+objeto,Dormitorio y estudio,litera,obj_02_dormitorio_y_estudio.png,3,pintado
+objeto,Dormitorio y estudio,cuna de madera,obj_02_dormitorio_y_estudio.png,4,pintado
+objeto,Dormitorio y estudio,armario cerrado,obj_02_dormitorio_y_estudio.png,5,pintado
+objeto,Dormitorio y estudio,cómoda con cajones,obj_02_dormitorio_y_estudio.png,6,pintado
+objeto,Dormitorio y estudio,tocador con espejo,obj_02_dormitorio_y_estudio.png,7,pintado
+objeto,Dormitorio y estudio,biombo plegable,obj_02_dormitorio_y_estudio.png,8,pintado
+objeto,Dormitorio y estudio,bañera de madera,obj_02_dormitorio_y_estudio.png,9,pintado
+objeto,Dormitorio y estudio,palangana sobre soporte,obj_02_dormitorio_y_estudio.png,10,pintado
+objeto,Dormitorio y estudio,escritorio con pergaminos,obj_02_dormitorio_y_estudio.png,11,pintado
+objeto,Dormitorio y estudio,atril con libro abierto,obj_02_dormitorio_y_estudio.png,12,pintado
+objeto,Dormitorio y estudio,caballete con lienzo,obj_02_dormitorio_y_estudio.png,13,pintado
+objeto,Dormitorio y estudio,orinal y taburete,obj_02_dormitorio_y_estudio.png,14,pintado
+objeto,Dormitorio y estudio,alfombra persa,obj_02_dormitorio_y_estudio.png,15,pintado
+objeto,Dormitorio y estudio,baúl de ropa,obj_02_dormitorio_y_estudio.png,16,pintado
+objeto,Cocina y comida,fogón con olla,obj_03_cocina_y_comida.png,1,pintado
+objeto,Cocina y comida,horno de pan de piedra,obj_03_cocina_y_comida.png,2,pintado
+objeto,Cocina y comida,mesa de cocina con verduras,obj_03_cocina_y_comida.png,3,pintado
+objeto,Cocina y comida,tabla con pescado,obj_03_cocina_y_comida.png,4,pintado
+objeto,Cocina y comida,jamones colgados,obj_03_cocina_y_comida.png,5,pintado
+objeto,Cocina y comida,ristras de ajos y cebollas,obj_03_cocina_y_comida.png,6,pintado
+objeto,Cocina y comida,saco de harina,obj_03_cocina_y_comida.png,7,pintado
+objeto,Cocina y comida,cesta de pan,obj_03_cocina_y_comida.png,8,pintado
+objeto,Cocina y comida,cesta de manzanas,obj_03_cocina_y_comida.png,9,pintado
+objeto,Cocina y comida,tabla de quesos,obj_03_cocina_y_comida.png,10,pintado
+objeto,Cocina y comida,jarra de vino y copas,obj_03_cocina_y_comida.png,11,pintado
+objeto,Cocina y comida,caldero burbujeante,obj_03_cocina_y_comida.png,12,pintado
+objeto,Cocina y comida,despensa con tarros,obj_03_cocina_y_comida.png,13,pintado
+objeto,Cocina y comida,pozo de agua,obj_03_cocina_y_comida.png,14,pintado
+objeto,Cocina y comida,fregadero de piedra,obj_03_cocina_y_comida.png,15,pintado
+objeto,Cocina y comida,asado en espetón,obj_03_cocina_y_comida.png,16,pintado
+objeto,Contenedores,cofre de madera cerrado,obj_04_contenedores.png,1,pintado
+objeto,Contenedores,cofre abierto con oro,obj_04_contenedores.png,2,pintado
+objeto,Contenedores,cofre de hierro reforzado,obj_04_contenedores.png,3,pintado
+objeto,Contenedores,barril,obj_04_contenedores.png,4,pintado
+objeto,Contenedores,barril roto,obj_04_contenedores.png,5,pintado
+objeto,Contenedores,caja de madera,obj_04_contenedores.png,6,pintado
+objeto,Contenedores,pila de cajas,obj_04_contenedores.png,7,pintado
+objeto,Contenedores,saco cerrado,obj_04_contenedores.png,8,pintado
+objeto,Contenedores,jarrón de cerámica,obj_04_contenedores.png,9,pintado
+objeto,Contenedores,ánfora,obj_04_contenedores.png,10,pintado
+objeto,Contenedores,urna funeraria,obj_04_contenedores.png,11,pintado
+objeto,Contenedores,cesta de mimbre,obj_04_contenedores.png,12,pintado
+objeto,Contenedores,arcón tallado,obj_04_contenedores.png,13,pintado
+objeto,Contenedores,caja fuerte de hierro,obj_04_contenedores.png,14,pintado
+objeto,Contenedores,tinaja grande,obj_04_contenedores.png,15,pintado
+objeto,Contenedores,barril de pólvora,obj_04_contenedores.png,16,pintado
+objeto,Luz y fuego,antorcha de pared,obj_05_luz_y_fuego.png,1,pintado
+objeto,Luz y fuego,brasero encendido,obj_05_luz_y_fuego.png,2,pintado
+objeto,Luz y fuego,candelabro de pie,obj_05_luz_y_fuego.png,3,pintado
+objeto,Luz y fuego,vela gruesa,obj_05_luz_y_fuego.png,4,pintado
+objeto,Luz y fuego,grupo de velas,obj_05_luz_y_fuego.png,5,pintado
+objeto,Luz y fuego,farol colgante,obj_05_luz_y_fuego.png,6,pintado
+objeto,Luz y fuego,lámpara de aceite,obj_05_luz_y_fuego.png,7,pintado
+objeto,Luz y fuego,hoguera de campamento,obj_05_luz_y_fuego.png,8,pintado
+objeto,Luz y fuego,hoguera apagada,obj_05_luz_y_fuego.png,9,pintado
+objeto,Luz y fuego,lámpara de araña (vista desde arriba),obj_05_luz_y_fuego.png,10,pintado
+objeto,Luz y fuego,orbe de luz mágica,obj_05_luz_y_fuego.png,11,pintado
+objeto,Luz y fuego,pebetero de templo,obj_05_luz_y_fuego.png,12,pintado
+objeto,Luz y fuego,fuego mágico azul,obj_05_luz_y_fuego.png,13,pintado
+objeto,Luz y fuego,linterna de mano,obj_05_luz_y_fuego.png,14,pintado
+objeto,Luz y fuego,brasas humeantes,obj_05_luz_y_fuego.png,15,pintado
+objeto,Luz y fuego,hoguera grande de ritual,obj_05_luz_y_fuego.png,16,pintado
+objeto,"Puertas, ventanas y escaleras",puerta de madera cerrada,obj_06_puertas_ventanas_y_escaleras.png,1,pintado
+objeto,"Puertas, ventanas y escaleras",puerta de madera abierta,obj_06_puertas_ventanas_y_escaleras.png,2,pintado
+objeto,"Puertas, ventanas y escaleras",puerta de hierro,obj_06_puertas_ventanas_y_escaleras.png,3,pintado
+objeto,"Puertas, ventanas y escaleras",puerta doble de castillo,obj_06_puertas_ventanas_y_escaleras.png,4,pintado
+objeto,"Puertas, ventanas y escaleras",puerta secreta en muro,obj_06_puertas_ventanas_y_escaleras.png,5,pintado
+objeto,"Puertas, ventanas y escaleras",rastrillo de hierro,obj_06_puertas_ventanas_y_escaleras.png,6,pintado
+objeto,"Puertas, ventanas y escaleras",trampilla cerrada,obj_06_puertas_ventanas_y_escaleras.png,7,pintado
+objeto,"Puertas, ventanas y escaleras",trampilla abierta,obj_06_puertas_ventanas_y_escaleras.png,8,pintado
+objeto,"Puertas, ventanas y escaleras",escalera de piedra que baja,obj_06_puertas_ventanas_y_escaleras.png,9,pintado
+objeto,"Puertas, ventanas y escaleras",escalera de madera que sube,obj_06_puertas_ventanas_y_escaleras.png,10,pintado
+objeto,"Puertas, ventanas y escaleras",escalera de mano,obj_06_puertas_ventanas_y_escaleras.png,11,pintado
+objeto,"Puertas, ventanas y escaleras",escalera de caracol,obj_06_puertas_ventanas_y_escaleras.png,12,pintado
+objeto,"Puertas, ventanas y escaleras",ventana con contraventanas,obj_06_puertas_ventanas_y_escaleras.png,13,pintado
+objeto,"Puertas, ventanas y escaleras",vidriera de colores,obj_06_puertas_ventanas_y_escaleras.png,14,pintado
+objeto,"Puertas, ventanas y escaleras",arco de piedra,obj_06_puertas_ventanas_y_escaleras.png,15,pintado
+objeto,"Puertas, ventanas y escaleras",puerta rota,obj_06_puertas_ventanas_y_escaleras.png,16,pintado
+objeto,Taller y herrería,yunque,obj_07_taller_y_herreria.png,1,pintado
+objeto,Taller y herrería,fragua encendida,obj_07_taller_y_herreria.png,2,pintado
+objeto,Taller y herrería,bigornia y martillo,obj_07_taller_y_herreria.png,3,pintado
+objeto,Taller y herrería,barril de agua para templar,obj_07_taller_y_herreria.png,4,pintado
+objeto,Taller y herrería,estante de armas,obj_07_taller_y_herreria.png,5,pintado
+objeto,Taller y herrería,maniquí con armadura,obj_07_taller_y_herreria.png,6,pintado
+objeto,Taller y herrería,muela de afilar,obj_07_taller_y_herreria.png,7,pintado
+objeto,Taller y herrería,banco de carpintero,obj_07_taller_y_herreria.png,8,pintado
+objeto,Taller y herrería,telar,obj_07_taller_y_herreria.png,9,pintado
+objeto,Taller y herrería,rueca,obj_07_taller_y_herreria.png,10,pintado
+objeto,Taller y herrería,torno de alfarero,obj_07_taller_y_herreria.png,11,pintado
+objeto,Taller y herrería,mesa de curtidor con pieles,obj_07_taller_y_herreria.png,12,pintado
+objeto,Taller y herrería,sierra y troncos,obj_07_taller_y_herreria.png,13,pintado
+objeto,Taller y herrería,caballo de madera con silla,obj_07_taller_y_herreria.png,14,pintado
+objeto,Taller y herrería,montón de leña,obj_07_taller_y_herreria.png,15,pintado
+objeto,Taller y herrería,carretilla,obj_07_taller_y_herreria.png,16,pintado
+objeto,Magia y alquimia,mesa de alquimia con alambiques,obj_08_magia_y_alquimia.png,1,pintado
+objeto,Magia y alquimia,estantería de pociones,obj_08_magia_y_alquimia.png,2,pintado
+objeto,Magia y alquimia,círculo mágico dibujado en el suelo,obj_08_magia_y_alquimia.png,3,pintado
+objeto,Magia y alquimia,bola de cristal en pedestal,obj_08_magia_y_alquimia.png,4,pintado
+objeto,Magia y alquimia,grimorio abierto flotando,obj_08_magia_y_alquimia.png,5,pintado
+objeto,Magia y alquimia,caldero de bruja,obj_08_magia_y_alquimia.png,6,pintado
+objeto,Magia y alquimia,estantería de libros antiguos,obj_08_magia_y_alquimia.png,7,pintado
+objeto,Magia y alquimia,esqueleto de estudio colgado,obj_08_magia_y_alquimia.png,8,pintado
+objeto,Magia y alquimia,mapa estelar sobre mesa,obj_08_magia_y_alquimia.png,9,pintado
+objeto,Magia y alquimia,telescopio de latón,obj_08_magia_y_alquimia.png,10,pintado
+objeto,Magia y alquimia,jaula con criatura extraña,obj_08_magia_y_alquimia.png,11,pintado
+objeto,Magia y alquimia,frascos con órganos,obj_08_magia_y_alquimia.png,12,pintado
+objeto,Magia y alquimia,espejo mágico,obj_08_magia_y_alquimia.png,13,pintado
+objeto,Magia y alquimia,pedestal con gema brillante,obj_08_magia_y_alquimia.png,14,pintado
+objeto,Magia y alquimia,pila de pergaminos,obj_08_magia_y_alquimia.png,15,pintado
+objeto,Magia y alquimia,cráneo con vela,obj_08_magia_y_alquimia.png,16,pintado
+objeto,Templo y altares,altar de piedra,obj_09_templo_y_altares.png,1,pintado
+objeto,Templo y altares,altar oscuro con sangre,obj_09_templo_y_altares.png,2,pintado
+objeto,Templo y altares,estatua de dios bondadoso,obj_09_templo_y_altares.png,3,pintado
+objeto,Templo y altares,estatua de demonio,obj_09_templo_y_altares.png,4,pintado
+objeto,Templo y altares,banco de iglesia,obj_09_templo_y_altares.png,5,pintado
+objeto,Templo y altares,pila de agua bendita,obj_09_templo_y_altares.png,6,pintado
+objeto,Templo y altares,incensario humeante,obj_09_templo_y_altares.png,7,pintado
+objeto,Templo y altares,sarcófago cerrado,obj_09_templo_y_altares.png,8,pintado
+objeto,Templo y altares,sarcófago abierto,obj_09_templo_y_altares.png,9,pintado
+objeto,Templo y altares,tumba en el suelo,obj_09_templo_y_altares.png,10,pintado
+objeto,Templo y altares,ofrendas con flores y monedas,obj_09_templo_y_altares.png,11,pintado
+objeto,Templo y altares,gong ceremonial,obj_09_templo_y_altares.png,12,pintado
+objeto,Templo y altares,columna de mármol,obj_09_templo_y_altares.png,13,pintado
+objeto,Templo y altares,columna rota,obj_09_templo_y_altares.png,14,pintado
+objeto,Templo y altares,tótem tribal,obj_09_templo_y_altares.png,15,pintado
+objeto,Templo y altares,pozo de los deseos,obj_09_templo_y_altares.png,16,pintado
+objeto,Mazmorra y prisión,celda con barrotes,obj_10_mazmorra_y_prision.png,1,pintado
+objeto,Mazmorra y prisión,grilletes en la pared,obj_10_mazmorra_y_prision.png,2,pintado
+objeto,Mazmorra y prisión,potro de tortura,obj_10_mazmorra_y_prision.png,3,pintado
+objeto,Mazmorra y prisión,doncella de hierro,obj_10_mazmorra_y_prision.png,4,pintado
+objeto,Mazmorra y prisión,jaula colgante,obj_10_mazmorra_y_prision.png,5,pintado
+objeto,Mazmorra y prisión,cepo,obj_10_mazmorra_y_prision.png,6,pintado
+objeto,Mazmorra y prisión,montón de paja sucia,obj_10_mazmorra_y_prision.png,7,pintado
+objeto,Mazmorra y prisión,cubo y cadenas,obj_10_mazmorra_y_prision.png,8,pintado
+objeto,Mazmorra y prisión,huesos y cráneos,obj_10_mazmorra_y_prision.png,9,pintado
+objeto,Mazmorra y prisión,mesa de interrogatorio,obj_10_mazmorra_y_prision.png,10,pintado
+objeto,Mazmorra y prisión,palanca en la pared,obj_10_mazmorra_y_prision.png,11,pintado
+objeto,Mazmorra y prisión,charco de agua,obj_10_mazmorra_y_prision.png,12,pintado
+objeto,Mazmorra y prisión,telarañas grandes,obj_10_mazmorra_y_prision.png,13,pintado
+objeto,Mazmorra y prisión,rata gigante muerta,obj_10_mazmorra_y_prision.png,14,pintado
+objeto,Mazmorra y prisión,hoguera con hierros,obj_10_mazmorra_y_prision.png,15,pintado
+objeto,Mazmorra y prisión,reja en el suelo,obj_10_mazmorra_y_prision.png,16,pintado
+objeto,Trampas y peligros,foso con estacas,obj_11_trampas_y_peligros.png,1,pintado
+objeto,Trampas y peligros,placa de presión,obj_11_trampas_y_peligros.png,2,pintado
+objeto,Trampas y peligros,trampa de cepo para osos,obj_11_trampas_y_peligros.png,3,pintado
+objeto,Trampas y peligros,dardos en la pared,obj_11_trampas_y_peligros.png,4,pintado
+objeto,Trampas y peligros,hoja de guadaña oscilante,obj_11_trampas_y_peligros.png,5,pintado
+objeto,Trampas y peligros,roca rodante,obj_11_trampas_y_peligros.png,6,pintado
+objeto,Trampas y peligros,suelo resbaladizo de aceite,obj_11_trampas_y_peligros.png,7,pintado
+objeto,Trampas y peligros,charco de ácido,obj_11_trampas_y_peligros.png,8,pintado
+objeto,Trampas y peligros,gas venenoso verde,obj_11_trampas_y_peligros.png,9,pintado
+objeto,Trampas y peligros,runas explosivas en el suelo,obj_11_trampas_y_peligros.png,10,pintado
+objeto,Trampas y peligros,red colgando del techo,obj_11_trampas_y_peligros.png,11,pintado
+objeto,Trampas y peligros,foso cubierto con lona,obj_11_trampas_y_peligros.png,12,pintado
+objeto,Trampas y peligros,barril de pólvora con mecha,obj_11_trampas_y_peligros.png,13,pintado
+objeto,Trampas y peligros,tentáculos saliendo del suelo,obj_11_trampas_y_peligros.png,14,pintado
+objeto,Trampas y peligros,pinchos en el suelo,obj_11_trampas_y_peligros.png,15,pintado
+objeto,Trampas y peligros,cuerda trampa,obj_11_trampas_y_peligros.png,16,pintado
+objeto,Tesoros y botín,montón de monedas de oro,obj_12_tesoros_y_botin.png,1,pintado
+objeto,Tesoros y botín,pila de gemas,obj_12_tesoros_y_botin.png,2,pintado
+objeto,Tesoros y botín,corona,obj_12_tesoros_y_botin.png,3,pintado
+objeto,Tesoros y botín,cáliz de oro,obj_12_tesoros_y_botin.png,4,pintado
+objeto,Tesoros y botín,espada mágica brillante,obj_12_tesoros_y_botin.png,5,pintado
+objeto,Tesoros y botín,escudo ornamentado,obj_12_tesoros_y_botin.png,6,pintado
+objeto,Tesoros y botín,armadura completa en el suelo,obj_12_tesoros_y_botin.png,7,pintado
+objeto,Tesoros y botín,bolsa de monedas,obj_12_tesoros_y_botin.png,8,pintado
+objeto,Tesoros y botín,anillo mágico brillante,obj_12_tesoros_y_botin.png,9,pintado
+objeto,Tesoros y botín,varita,obj_12_tesoros_y_botin.png,10,pintado
+objeto,Tesoros y botín,bastón de mago,obj_12_tesoros_y_botin.png,11,pintado
+objeto,Tesoros y botín,poción roja,obj_12_tesoros_y_botin.png,12,pintado
+objeto,Tesoros y botín,poción azul,obj_12_tesoros_y_botin.png,13,pintado
+objeto,Tesoros y botín,pergamino lacrado,obj_12_tesoros_y_botin.png,14,pintado
+objeto,Tesoros y botín,llave antigua grande,obj_12_tesoros_y_botin.png,15,pintado
+objeto,Tesoros y botín,huevo de dragón,obj_12_tesoros_y_botin.png,16,pintado
+objeto,Naturaleza,roca grande,obj_13_naturaleza.png,1,pintado
+objeto,Naturaleza,grupo de rocas,obj_13_naturaleza.png,2,pintado
+objeto,Naturaleza,tronco caído,obj_13_naturaleza.png,3,pintado
+objeto,Naturaleza,tocón,obj_13_naturaleza.png,4,pintado
+objeto,Naturaleza,arbusto,obj_13_naturaleza.png,5,pintado
+objeto,Naturaleza,arbusto con bayas,obj_13_naturaleza.png,6,pintado
+objeto,Naturaleza,árbol grande (copa desde arriba),obj_13_naturaleza.png,7,pintado
+objeto,Naturaleza,pino (copa desde arriba),obj_13_naturaleza.png,8,pintado
+objeto,Naturaleza,árbol muerto,obj_13_naturaleza.png,9,pintado
+objeto,Naturaleza,setas gigantes,obj_13_naturaleza.png,10,pintado
+objeto,Naturaleza,charca pequeña,obj_13_naturaleza.png,11,pintado
+objeto,Naturaleza,hierba alta,obj_13_naturaleza.png,12,pintado
+objeto,Naturaleza,flores silvestres,obj_13_naturaleza.png,13,pintado
+objeto,Naturaleza,cristales que brotan del suelo,obj_13_naturaleza.png,14,pintado
+objeto,Naturaleza,hormiguero gigante,obj_13_naturaleza.png,15,pintado
+objeto,Naturaleza,nido de pájaro grande,obj_13_naturaleza.png,16,pintado
+objeto,Campamento y viaje,tienda de campaña,obj_14_campamento_y_viaje.png,1,pintado
+objeto,Campamento y viaje,tienda grande de mando,obj_14_campamento_y_viaje.png,2,pintado
+objeto,Campamento y viaje,petate y mantas,obj_14_campamento_y_viaje.png,3,pintado
+objeto,Campamento y viaje,carro con lona,obj_14_campamento_y_viaje.png,4,pintado
+objeto,Campamento y viaje,caballo,obj_14_campamento_y_viaje.png,5,pintado
+objeto,Campamento y viaje,mula con alforjas,obj_14_campamento_y_viaje.png,6,pintado
+objeto,Campamento y viaje,silla de montar,obj_14_campamento_y_viaje.png,7,pintado
+objeto,Campamento y viaje,mochila de aventurero,obj_14_campamento_y_viaje.png,8,pintado
+objeto,Campamento y viaje,olla sobre trípode,obj_14_campamento_y_viaje.png,9,pintado
+objeto,Campamento y viaje,leña apilada,obj_14_campamento_y_viaje.png,10,pintado
+objeto,Campamento y viaje,estandarte clavado en el suelo,obj_14_campamento_y_viaje.png,11,pintado
+objeto,Campamento y viaje,empalizada de troncos,obj_14_campamento_y_viaje.png,12,pintado
+objeto,Campamento y viaje,pozo de agua de camino,obj_14_campamento_y_viaje.png,13,pintado
+objeto,Campamento y viaje,poste indicador sin texto,obj_14_campamento_y_viaje.png,14,pintado
+objeto,Campamento y viaje,cerca de madera,obj_14_campamento_y_viaje.png,15,pintado
+objeto,Campamento y viaje,abrevadero,obj_14_campamento_y_viaje.png,16,pintado
+objeto,Puerto y barco,bote de remos,obj_15_puerto_y_barco.png,1,pintado
+objeto,Puerto y barco,barca de pesca,obj_15_puerto_y_barco.png,2,pintado
+objeto,Puerto y barco,mástil caído,obj_15_puerto_y_barco.png,3,pintado
+objeto,Puerto y barco,timón de barco,obj_15_puerto_y_barco.png,4,pintado
+objeto,Puerto y barco,cañón de barco,obj_15_puerto_y_barco.png,5,pintado
+objeto,Puerto y barco,ancla,obj_15_puerto_y_barco.png,6,pintado
+objeto,Puerto y barco,rollos de cuerda,obj_15_puerto_y_barco.png,7,pintado
+objeto,Puerto y barco,red de pesca,obj_15_puerto_y_barco.png,8,pintado
+objeto,Puerto y barco,pila de cajas de carga,obj_15_puerto_y_barco.png,9,pintado
+objeto,Puerto y barco,grúa de muelle,obj_15_puerto_y_barco.png,10,pintado
+objeto,Puerto y barco,noray,obj_15_puerto_y_barco.png,11,pintado
+objeto,Puerto y barco,barril de pescado,obj_15_puerto_y_barco.png,12,pintado
+objeto,Puerto y barco,tablón de muelle roto,obj_15_puerto_y_barco.png,13,pintado
+objeto,Puerto y barco,cofre del tesoro mojado,obj_15_puerto_y_barco.png,14,pintado
+objeto,Puerto y barco,mascarón de proa,obj_15_puerto_y_barco.png,15,pintado
+objeto,Puerto y barco,vela de barco caída,obj_15_puerto_y_barco.png,16,pintado
+objeto,Restos y escombros,escombros de piedra,obj_16_restos_y_escombros.png,1,pintado
+objeto,Restos y escombros,pila de ladrillos,obj_16_restos_y_escombros.png,2,pintado
+objeto,Restos y escombros,viga rota,obj_16_restos_y_escombros.png,3,pintado
+objeto,Restos y escombros,mancha de sangre,obj_16_restos_y_escombros.png,4,pintado
+objeto,Restos y escombros,cadáver de aventurero (sin gore),obj_16_restos_y_escombros.png,5,pintado
+objeto,Restos y escombros,esqueleto tumbado,obj_16_restos_y_escombros.png,6,pintado
+objeto,Restos y escombros,armadura oxidada,obj_16_restos_y_escombros.png,7,pintado
+objeto,Restos y escombros,armas rotas en el suelo,obj_16_restos_y_escombros.png,8,pintado
+objeto,Restos y escombros,huellas de monstruo,obj_16_restos_y_escombros.png,9,pintado
+objeto,Restos y escombros,marca de quemadura,obj_16_restos_y_escombros.png,10,pintado
+objeto,Restos y escombros,muro derruido,obj_16_restos_y_escombros.png,11,pintado
+objeto,Restos y escombros,estatua derribada,obj_16_restos_y_escombros.png,12,pintado
+objeto,Restos y escombros,telaraña con capullo,obj_16_restos_y_escombros.png,13,pintado
+objeto,Restos y escombros,huevos de araña,obj_16_restos_y_escombros.png,14,pintado
+objeto,Restos y escombros,charco de lodo,obj_16_restos_y_escombros.png,15,pintado
+objeto,Restos y escombros,montón de huesos,obj_16_restos_y_escombros.png,16,pintado
+mapa,Montañas,montaña sola,mapa_01_montanas.png,1,mapa
+mapa,Montañas,cordillera de tres picos,mapa_01_montanas.png,2,mapa
+mapa,Montañas,montaña nevada,mapa_01_montanas.png,3,mapa
+mapa,Montañas,pico muy alto y afilado,mapa_01_montanas.png,4,mapa
+mapa,Montañas,montaña con cueva,mapa_01_montanas.png,5,mapa
+mapa,Montañas,montaña partida,mapa_01_montanas.png,6,mapa
+mapa,Montañas,montaña con castillo en la cima,mapa_01_montanas.png,7,mapa
+mapa,Montañas,monte redondeado,mapa_01_montanas.png,8,mapa
+mapa,Montañas,sierra baja,mapa_01_montanas.png,9,mapa
+mapa,Montañas,risco escarpado,mapa_01_montanas.png,10,mapa
+mapa,Montañas,montaña oscura y siniestra,mapa_01_montanas.png,11,mapa
+mapa,Montañas,montaña con glaciar,mapa_01_montanas.png,12,mapa
+mapa,Montañas,montaña con cascada,mapa_01_montanas.png,13,mapa
+mapa,Montañas,montaña volcánica apagada,mapa_01_montanas.png,14,mapa
+mapa,Montañas,montaña con nubes alrededor,mapa_01_montanas.png,15,mapa
+mapa,Montañas,par de montañas,mapa_01_montanas.png,16,mapa
+mapa,Colinas y llanuras,colina sola,mapa_02_colinas_y_llanuras.png,1,mapa
+mapa,Colinas y llanuras,grupo de colinas,mapa_02_colinas_y_llanuras.png,2,mapa
+mapa,Colinas y llanuras,colina con árbol,mapa_02_colinas_y_llanuras.png,3,mapa
+mapa,Colinas y llanuras,loma con piedras,mapa_02_colinas_y_llanuras.png,4,mapa
+mapa,Colinas y llanuras,meseta,mapa_02_colinas_y_llanuras.png,5,mapa
+mapa,Colinas y llanuras,acantilado,mapa_02_colinas_y_llanuras.png,6,mapa
+mapa,Colinas y llanuras,cañón,mapa_02_colinas_y_llanuras.png,7,mapa
+mapa,Colinas y llanuras,dunas,mapa_02_colinas_y_llanuras.png,8,mapa
+mapa,Colinas y llanuras,duna grande,mapa_02_colinas_y_llanuras.png,9,mapa
+mapa,Colinas y llanuras,pradera con hierba alta,mapa_02_colinas_y_llanuras.png,10,mapa
+mapa,Colinas y llanuras,campos de cultivo,mapa_02_colinas_y_llanuras.png,11,mapa
+mapa,Colinas y llanuras,viñedo,mapa_02_colinas_y_llanuras.png,12,mapa
+mapa,Colinas y llanuras,túmulo funerario,mapa_02_colinas_y_llanuras.png,13,mapa
+mapa,Colinas y llanuras,colina con molino,mapa_02_colinas_y_llanuras.png,14,mapa
+mapa,Colinas y llanuras,páramo,mapa_02_colinas_y_llanuras.png,15,mapa
+mapa,Colinas y llanuras,llanura pedregosa,mapa_02_colinas_y_llanuras.png,16,mapa
+mapa,Bosques,árbol caducifolio solo,mapa_03_bosques.png,1,mapa
+mapa,Bosques,grupo de árboles,mapa_03_bosques.png,2,mapa
+mapa,Bosques,bosque denso,mapa_03_bosques.png,3,mapa
+mapa,Bosques,bosque claro,mapa_03_bosques.png,4,mapa
+mapa,Bosques,roble enorme,mapa_03_bosques.png,5,mapa
+mapa,Bosques,árbol con hojas rojas de otoño,mapa_03_bosques.png,6,mapa
+mapa,Bosques,huerto de frutales,mapa_03_bosques.png,7,mapa
+mapa,Bosques,bosquecillo,mapa_03_bosques.png,8,mapa
+mapa,Bosques,arboleda sagrada con círculo,mapa_03_bosques.png,9,mapa
+mapa,Bosques,sauce llorón,mapa_03_bosques.png,10,mapa
+mapa,Bosques,árbol gigante ancestral,mapa_03_bosques.png,11,mapa
+mapa,Bosques,bosque con niebla,mapa_03_bosques.png,12,mapa
+mapa,Bosques,bosque con claro,mapa_03_bosques.png,13,mapa
+mapa,Bosques,borde de bosque,mapa_03_bosques.png,14,mapa
+mapa,Bosques,árbol con casa en la copa,mapa_03_bosques.png,15,mapa
+mapa,Bosques,bosque encantado brillante,mapa_03_bosques.png,16,mapa
+mapa,Bosques raros,pino solo,mapa_04_bosques_raros.png,1,mapa
+mapa,Bosques raros,bosque de pinos,mapa_04_bosques_raros.png,2,mapa
+mapa,Bosques raros,pinos nevados,mapa_04_bosques_raros.png,3,mapa
+mapa,Bosques raros,palmera,mapa_04_bosques_raros.png,4,mapa
+mapa,Bosques raros,grupo de palmeras,mapa_04_bosques_raros.png,5,mapa
+mapa,Bosques raros,selva espesa,mapa_04_bosques_raros.png,6,mapa
+mapa,Bosques raros,manglar,mapa_04_bosques_raros.png,7,mapa
+mapa,Bosques raros,bosque muerto,mapa_04_bosques_raros.png,8,mapa
+mapa,Bosques raros,árbol muerto retorcido,mapa_04_bosques_raros.png,9,mapa
+mapa,Bosques raros,bosque de hongos gigantes,mapa_04_bosques_raros.png,10,mapa
+mapa,Bosques raros,bosque de cristal,mapa_04_bosques_raros.png,11,mapa
+mapa,Bosques raros,bosque quemado,mapa_04_bosques_raros.png,12,mapa
+mapa,Bosques raros,cactus,mapa_04_bosques_raros.png,13,mapa
+mapa,Bosques raros,grupo de cactus,mapa_04_bosques_raros.png,14,mapa
+mapa,Bosques raros,bambú,mapa_04_bosques_raros.png,15,mapa
+mapa,Bosques raros,árbol corrupto con ojos,mapa_04_bosques_raros.png,16,mapa
+mapa,Agua,lago,mapa_05_agua.png,1,mapa
+mapa,Agua,isla pequeña,mapa_05_agua.png,2,mapa
+mapa,Agua,archipiélago,mapa_05_agua.png,3,mapa
+mapa,Agua,arrecife,mapa_05_agua.png,4,mapa
+mapa,Agua,cascada,mapa_05_agua.png,5,mapa
+mapa,Agua,río con meandros,mapa_05_agua.png,6,mapa
+mapa,Agua,fuente del río,mapa_05_agua.png,7,mapa
+mapa,Agua,delta,mapa_05_agua.png,8,mapa
+mapa,Agua,pantano,mapa_05_agua.png,9,mapa
+mapa,Agua,oasis,mapa_05_agua.png,10,mapa
+mapa,Agua,géiser,mapa_05_agua.png,11,mapa
+mapa,Agua,remolino en el mar,mapa_05_agua.png,12,mapa
+mapa,Agua,iceberg,mapa_05_agua.png,13,mapa
+mapa,Agua,islote con faro,mapa_05_agua.png,14,mapa
+mapa,Agua,estanque,mapa_05_agua.png,15,mapa
+mapa,Agua,ola grande,mapa_05_agua.png,16,mapa
+mapa,"Desierto, nieve y raros",roca del desierto en forma de arco,mapa_06_desierto_nieve_y_raros.png,1,mapa
+mapa,"Desierto, nieve y raros",esqueleto gigante en la arena,mapa_06_desierto_nieve_y_raros.png,2,mapa
+mapa,"Desierto, nieve y raros",pirámide,mapa_06_desierto_nieve_y_raros.png,3,mapa
+mapa,"Desierto, nieve y raros",obelisco,mapa_06_desierto_nieve_y_raros.png,4,mapa
+mapa,"Desierto, nieve y raros",tormenta de arena,mapa_06_desierto_nieve_y_raros.png,5,mapa
+mapa,"Desierto, nieve y raros",montaña de hielo,mapa_06_desierto_nieve_y_raros.png,6,mapa
+mapa,"Desierto, nieve y raros",cueva de hielo,mapa_06_desierto_nieve_y_raros.png,7,mapa
+mapa,"Desierto, nieve y raros",campo de nieve con huellas,mapa_06_desierto_nieve_y_raros.png,8,mapa
+mapa,"Desierto, nieve y raros",volcán activo,mapa_06_desierto_nieve_y_raros.png,9,mapa
+mapa,"Desierto, nieve y raros",río de lava,mapa_06_desierto_nieve_y_raros.png,10,mapa
+mapa,"Desierto, nieve y raros",grieta en la tierra,mapa_06_desierto_nieve_y_raros.png,11,mapa
+mapa,"Desierto, nieve y raros",cráter,mapa_06_desierto_nieve_y_raros.png,12,mapa
+mapa,"Desierto, nieve y raros",tierra corrompida morada,mapa_06_desierto_nieve_y_raros.png,13,mapa
+mapa,"Desierto, nieve y raros",piedra flotante,mapa_06_desierto_nieve_y_raros.png,14,mapa
+mapa,"Desierto, nieve y raros",portal mágico en un claro,mapa_06_desierto_nieve_y_raros.png,15,mapa
+mapa,"Desierto, nieve y raros",cristal gigante,mapa_06_desierto_nieve_y_raros.png,16,mapa
+mapa,Ciudades,capital amurallada grande,mapa_07_ciudades.png,1,mapa
+mapa,Ciudades,ciudad con puerto,mapa_07_ciudades.png,2,mapa
+mapa,Ciudades,ciudad en la montaña,mapa_07_ciudades.png,3,mapa
+mapa,Ciudades,ciudad élfica en los árboles,mapa_07_ciudades.png,4,mapa
+mapa,Ciudades,ciudad enana excavada en la roca,mapa_07_ciudades.png,5,mapa
+mapa,Ciudades,ciudad del desierto con cúpulas,mapa_07_ciudades.png,6,mapa
+mapa,Ciudades,pueblo pequeño,mapa_07_ciudades.png,7,mapa
+mapa,Ciudades,aldea de pocas casas,mapa_07_ciudades.png,8,mapa
+mapa,Ciudades,granja,mapa_07_ciudades.png,9,mapa
+mapa,Ciudades,pueblo pesquero,mapa_07_ciudades.png,10,mapa
+mapa,Ciudades,pueblo en el pantano sobre pilotes,mapa_07_ciudades.png,11,mapa
+mapa,Ciudades,pueblo nevado,mapa_07_ciudades.png,12,mapa
+mapa,Ciudades,campamento nómada,mapa_07_ciudades.png,13,mapa
+mapa,Ciudades,asentamiento orco,mapa_07_ciudades.png,14,mapa
+mapa,Ciudades,ciudad en ruinas,mapa_07_ciudades.png,15,mapa
+mapa,Ciudades,ciudad flotante en el cielo,mapa_07_ciudades.png,16,mapa
+mapa,Castillos y fortalezas,castillo grande,mapa_08_castillos_y_fortalezas.png,1,mapa
+mapa,Castillos y fortalezas,castillo pequeño,mapa_08_castillos_y_fortalezas.png,2,mapa
+mapa,Castillos y fortalezas,fortaleza en la montaña,mapa_08_castillos_y_fortalezas.png,3,mapa
+mapa,Castillos y fortalezas,torre de vigilancia,mapa_08_castillos_y_fortalezas.png,4,mapa
+mapa,Castillos y fortalezas,fuerte de madera,mapa_08_castillos_y_fortalezas.png,5,mapa
+mapa,Castillos y fortalezas,muralla con puerta,mapa_08_castillos_y_fortalezas.png,6,mapa
+mapa,Castillos y fortalezas,castillo en ruinas,mapa_08_castillos_y_fortalezas.png,7,mapa
+mapa,Castillos y fortalezas,castillo oscuro de villano,mapa_08_castillos_y_fortalezas.png,8,mapa
+mapa,Castillos y fortalezas,castillo de hielo,mapa_08_castillos_y_fortalezas.png,9,mapa
+mapa,Castillos y fortalezas,castillo en una isla,mapa_08_castillos_y_fortalezas.png,10,mapa
+mapa,Castillos y fortalezas,puesto fronterizo,mapa_08_castillos_y_fortalezas.png,11,mapa
+mapa,Castillos y fortalezas,torreón,mapa_08_castillos_y_fortalezas.png,12,mapa
+mapa,Castillos y fortalezas,ciudadela enana,mapa_08_castillos_y_fortalezas.png,13,mapa
+mapa,Castillos y fortalezas,fortaleza orca,mapa_08_castillos_y_fortalezas.png,14,mapa
+mapa,Castillos y fortalezas,castillo élfico,mapa_08_castillos_y_fortalezas.png,15,mapa
+mapa,Castillos y fortalezas,castillo flotante,mapa_08_castillos_y_fortalezas.png,16,mapa
+mapa,Edificios singulares,torre de mago,mapa_09_edificios_singulares.png,1,mapa
+mapa,Edificios singulares,templo,mapa_09_edificios_singulares.png,2,mapa
+mapa,Edificios singulares,monasterio en la montaña,mapa_09_edificios_singulares.png,3,mapa
+mapa,Edificios singulares,faro,mapa_09_edificios_singulares.png,4,mapa
+mapa,Edificios singulares,molino de viento,mapa_09_edificios_singulares.png,5,mapa
+mapa,Edificios singulares,molino de agua,mapa_09_edificios_singulares.png,6,mapa
+mapa,Edificios singulares,posada de camino,mapa_09_edificios_singulares.png,7,mapa
+mapa,Edificios singulares,biblioteca antigua,mapa_09_edificios_singulares.png,8,mapa
+mapa,Edificios singulares,observatorio,mapa_09_edificios_singulares.png,9,mapa
+mapa,Edificios singulares,mina con entrada,mapa_09_edificios_singulares.png,10,mapa
+mapa,Edificios singulares,cantera,mapa_09_edificios_singulares.png,11,mapa
+mapa,Edificios singulares,aserradero,mapa_09_edificios_singulares.png,12,mapa
+mapa,Edificios singulares,santuario pequeño,mapa_09_edificios_singulares.png,13,mapa
+mapa,Edificios singulares,gran árbol con templo,mapa_09_edificios_singulares.png,14,mapa
+mapa,Edificios singulares,coliseo,mapa_09_edificios_singulares.png,15,mapa
+mapa,Edificios singulares,puerto con muelles,mapa_09_edificios_singulares.png,16,mapa
+mapa,Ruinas y mazmorras,entrada de cueva,mapa_10_ruinas_y_mazmorras.png,1,mapa
+mapa,Ruinas y mazmorras,entrada de mazmorra con escaleras,mapa_10_ruinas_y_mazmorras.png,2,mapa
+mapa,Ruinas y mazmorras,ruinas de templo,mapa_10_ruinas_y_mazmorras.png,3,mapa
+mapa,Ruinas y mazmorras,columnas caídas,mapa_10_ruinas_y_mazmorras.png,4,mapa
+mapa,Ruinas y mazmorras,círculo de piedras,mapa_10_ruinas_y_mazmorras.png,5,mapa
+mapa,Ruinas y mazmorras,cementerio,mapa_10_ruinas_y_mazmorras.png,6,mapa
+mapa,Ruinas y mazmorras,mausoleo,mapa_10_ruinas_y_mazmorras.png,7,mapa
+mapa,Ruinas y mazmorras,guarida de dragón en la montaña,mapa_10_ruinas_y_mazmorras.png,8,mapa
+mapa,Ruinas y mazmorras,cueva de monstruo con huesos,mapa_10_ruinas_y_mazmorras.png,9,mapa
+mapa,Ruinas y mazmorras,torre derruida,mapa_10_ruinas_y_mazmorras.png,10,mapa
+mapa,Ruinas y mazmorras,puerta antigua en la roca,mapa_10_ruinas_y_mazmorras.png,11,mapa
+mapa,Ruinas y mazmorras,zigurat,mapa_10_ruinas_y_mazmorras.png,12,mapa
+mapa,Ruinas y mazmorras,cabeza de estatua gigante en el suelo,mapa_10_ruinas_y_mazmorras.png,13,mapa
+mapa,Ruinas y mazmorras,pozo profundo,mapa_10_ruinas_y_mazmorras.png,14,mapa
+mapa,Ruinas y mazmorras,agujero sin fondo,mapa_10_ruinas_y_mazmorras.png,15,mapa
+mapa,Ruinas y mazmorras,ruinas sumergidas,mapa_10_ruinas_y_mazmorras.png,16,mapa
+mapa,Caminos y puentes,puente de piedra,mapa_11_caminos_y_puentes.png,1,mapa
+mapa,Caminos y puentes,puente de madera,mapa_11_caminos_y_puentes.png,2,mapa
+mapa,Caminos y puentes,puente colgante,mapa_11_caminos_y_puentes.png,3,mapa
+mapa,Caminos y puentes,vado de río,mapa_11_caminos_y_puentes.png,4,mapa
+mapa,Caminos y puentes,cruce de caminos,mapa_11_caminos_y_puentes.png,5,mapa
+mapa,Caminos y puentes,camino de tierra (tramo),mapa_11_caminos_y_puentes.png,6,mapa
+mapa,Caminos y puentes,calzada de piedra (tramo),mapa_11_caminos_y_puentes.png,7,mapa
+mapa,Caminos y puentes,paso de montaña,mapa_11_caminos_y_puentes.png,8,mapa
+mapa,Caminos y puentes,túnel en la montaña,mapa_11_caminos_y_puentes.png,9,mapa
+mapa,Caminos y puentes,muelle,mapa_11_caminos_y_puentes.png,10,mapa
+mapa,Caminos y puentes,ferry de río,mapa_11_caminos_y_puentes.png,11,mapa
+mapa,Caminos y puentes,señal de camino sin texto,mapa_11_caminos_y_puentes.png,12,mapa
+mapa,Caminos y puentes,arco de entrada a un reino,mapa_11_caminos_y_puentes.png,13,mapa
+mapa,Caminos y puentes,mojón de piedra,mapa_11_caminos_y_puentes.png,14,mapa
+mapa,Caminos y puentes,escalera tallada en la roca,mapa_11_caminos_y_puentes.png,15,mapa
+mapa,Caminos y puentes,paso elevado de troncos,mapa_11_caminos_y_puentes.png,16,mapa
+mapa,Marcadores,calavera de peligro,mapa_12_marcadores.png,1,mapa
+mapa,Marcadores,cofre de tesoro,mapa_12_marcadores.png,2,mapa
+mapa,Marcadores,cruz de lugar marcado,mapa_12_marcadores.png,3,mapa
+mapa,Marcadores,hoguera de campamento,mapa_12_marcadores.png,4,mapa
+mapa,Marcadores,espadas cruzadas de batalla,mapa_12_marcadores.png,5,mapa
+mapa,Marcadores,bandera,mapa_12_marcadores.png,6,mapa
+mapa,Marcadores,tienda de campaña,mapa_12_marcadores.png,7,mapa
+mapa,Marcadores,huellas,mapa_12_marcadores.png,8,mapa
+mapa,Marcadores,ojo de vigilancia,mapa_12_marcadores.png,9,mapa
+mapa,Marcadores,estrella de misión,mapa_12_marcadores.png,10,mapa
+mapa,Marcadores,"signo de interrogación de misterio (dibujado, sin letra)",mapa_12_marcadores.png,11,mapa
+mapa,Marcadores,llave,mapa_12_marcadores.png,12,mapa
+mapa,Marcadores,luna de lugar maldito,mapa_12_marcadores.png,13,mapa
+mapa,Marcadores,corona de reino,mapa_12_marcadores.png,14,mapa
+mapa,Marcadores,escudo de facción,mapa_12_marcadores.png,15,mapa
+mapa,Marcadores,pergamino de pista,mapa_12_marcadores.png,16,mapa
+mapa,Criaturas del mapa,serpiente marina,mapa_13_criaturas_del_mapa.png,1,mapa
+mapa,Criaturas del mapa,kraken con tentáculos,mapa_13_criaturas_del_mapa.png,2,mapa
+mapa,Criaturas del mapa,dragón volando,mapa_13_criaturas_del_mapa.png,3,mapa
+mapa,Criaturas del mapa,dragón dormido sobre montaña,mapa_13_criaturas_del_mapa.png,4,mapa
+mapa,Criaturas del mapa,grifo,mapa_13_criaturas_del_mapa.png,5,mapa
+mapa,Criaturas del mapa,gigante caminando,mapa_13_criaturas_del_mapa.png,6,mapa
+mapa,Criaturas del mapa,manada de lobos,mapa_13_criaturas_del_mapa.png,7,mapa
+mapa,Criaturas del mapa,ballena,mapa_13_criaturas_del_mapa.png,8,mapa
+mapa,Criaturas del mapa,sirena en una roca,mapa_13_criaturas_del_mapa.png,9,mapa
+mapa,Criaturas del mapa,barco fantasma,mapa_13_criaturas_del_mapa.png,10,mapa
+mapa,Criaturas del mapa,enjambre de murciélagos,mapa_13_criaturas_del_mapa.png,11,mapa
+mapa,Criaturas del mapa,araña gigante en su tela,mapa_13_criaturas_del_mapa.png,12,mapa
+mapa,Criaturas del mapa,ent caminando,mapa_13_criaturas_del_mapa.png,13,mapa
+mapa,Criaturas del mapa,caravana de mercaderes,mapa_13_criaturas_del_mapa.png,14,mapa
+mapa,Criaturas del mapa,jinetes a caballo,mapa_13_criaturas_del_mapa.png,15,mapa
+mapa,Criaturas del mapa,ejército en marcha,mapa_13_criaturas_del_mapa.png,16,mapa
+mapa,Barcos y transporte,galeón,mapa_14_barcos_y_transporte.png,1,mapa
+mapa,Barcos y transporte,barco pirata,mapa_14_barcos_y_transporte.png,2,mapa
+mapa,Barcos y transporte,barca de río,mapa_14_barcos_y_transporte.png,3,mapa
+mapa,Barcos y transporte,drakkar vikingo,mapa_14_barcos_y_transporte.png,4,mapa
+mapa,Barcos y transporte,galera de remos,mapa_14_barcos_y_transporte.png,5,mapa
+mapa,Barcos y transporte,barco élfico,mapa_14_barcos_y_transporte.png,6,mapa
+mapa,Barcos y transporte,nave voladora,mapa_14_barcos_y_transporte.png,7,mapa
+mapa,Barcos y transporte,globo aerostático,mapa_14_barcos_y_transporte.png,8,mapa
+mapa,Barcos y transporte,carromato,mapa_14_barcos_y_transporte.png,9,mapa
+mapa,Barcos y transporte,diligencia,mapa_14_barcos_y_transporte.png,10,mapa
+mapa,Barcos y transporte,caravana de camellos,mapa_14_barcos_y_transporte.png,11,mapa
+mapa,Barcos y transporte,balsa,mapa_14_barcos_y_transporte.png,12,mapa
+mapa,Barcos y transporte,barco hundido asomando,mapa_14_barcos_y_transporte.png,13,mapa
+mapa,Barcos y transporte,flota de barcos,mapa_14_barcos_y_transporte.png,14,mapa
+mapa,Barcos y transporte,barco de guerra,mapa_14_barcos_y_transporte.png,15,mapa
+mapa,Barcos y transporte,bote salvavidas,mapa_14_barcos_y_transporte.png,16,mapa
+mapa,Adornos del mapa,rosa de los vientos ornamentada,mapa_15_adornos_del_mapa.png,1,mapa
+mapa,Adornos del mapa,rosa de los vientos sencilla,mapa_15_adornos_del_mapa.png,2,mapa
+mapa,Adornos del mapa,cartela vacía para el título,mapa_15_adornos_del_mapa.png,3,mapa
+mapa,Adornos del mapa,escala de distancias sin números,mapa_15_adornos_del_mapa.png,4,mapa
+mapa,Adornos del mapa,sello de lacre,mapa_15_adornos_del_mapa.png,5,mapa
+mapa,Adornos del mapa,nubes decorativas,mapa_15_adornos_del_mapa.png,6,mapa
+mapa,Adornos del mapa,olas decorativas,mapa_15_adornos_del_mapa.png,7,mapa
+mapa,Adornos del mapa,esquina ornamental de mapa,mapa_15_adornos_del_mapa.png,8,mapa
+mapa,Adornos del mapa,borde de mapa (tramo),mapa_15_adornos_del_mapa.png,9,mapa
+mapa,Adornos del mapa,sol con cara,mapa_15_adornos_del_mapa.png,10,mapa
+mapa,Adornos del mapa,luna con cara,mapa_15_adornos_del_mapa.png,11,mapa
+mapa,Adornos del mapa,querubín soplando viento,mapa_15_adornos_del_mapa.png,12,mapa
+mapa,Adornos del mapa,dragón decorativo enroscado,mapa_15_adornos_del_mapa.png,13,mapa
+mapa,Adornos del mapa,pluma y tintero,mapa_15_adornos_del_mapa.png,14,mapa
+mapa,Adornos del mapa,marco de pergamino enrollado,mapa_15_adornos_del_mapa.png,15,mapa
+mapa,Adornos del mapa,brújula de latón,mapa_15_adornos_del_mapa.png,16,mapa
+mapa,Terrenos para pintar,parche de hierba,mapa_16_terrenos_para_pintar.png,1,mapa
+mapa,Terrenos para pintar,parche de tierra,mapa_16_terrenos_para_pintar.png,2,mapa
+mapa,Terrenos para pintar,parche de arena,mapa_16_terrenos_para_pintar.png,3,mapa
+mapa,Terrenos para pintar,parche de nieve,mapa_16_terrenos_para_pintar.png,4,mapa
+mapa,Terrenos para pintar,parche de roca,mapa_16_terrenos_para_pintar.png,5,mapa
+mapa,Terrenos para pintar,parche de pantano,mapa_16_terrenos_para_pintar.png,6,mapa
+mapa,Terrenos para pintar,parche de lava,mapa_16_terrenos_para_pintar.png,7,mapa
+mapa,Terrenos para pintar,parche de hielo,mapa_16_terrenos_para_pintar.png,8,mapa
+mapa,Terrenos para pintar,parche de flores,mapa_16_terrenos_para_pintar.png,9,mapa
+mapa,Terrenos para pintar,parche de bosque visto desde arriba,mapa_16_terrenos_para_pintar.png,10,mapa
+mapa,Terrenos para pintar,parche de agua poco profunda,mapa_16_terrenos_para_pintar.png,11,mapa
+mapa,Terrenos para pintar,parche de agua profunda,mapa_16_terrenos_para_pintar.png,12,mapa
+mapa,Terrenos para pintar,parche de ceniza,mapa_16_terrenos_para_pintar.png,13,mapa
+mapa,Terrenos para pintar,parche de cristal,mapa_16_terrenos_para_pintar.png,14,mapa
+mapa,Terrenos para pintar,parche de tierra corrupta,mapa_16_terrenos_para_pintar.png,15,mapa
+mapa,Terrenos para pintar,parche de campo de trigo,mapa_16_terrenos_para_pintar.png,16,mapa
+fondo,interior,taberna rústica de pueblo con barra y chimenea (normal),fondo_001_taberna_rustica_de_pueblo_con_barra_y_ch_normal.png,,pintado
+fondo,interior,taberna rústica de pueblo con barra y chimenea (noche),fondo_002_taberna_rustica_de_pueblo_con_barra_y_ch_noche.png,,pintado
+fondo,interior,taberna rústica de pueblo con barra y chimenea (abandonado),fondo_003_taberna_rustica_de_pueblo_con_barra_y_ch_abandonado.png,,pintado
+fondo,interior,taberna rústica de pueblo con barra y chimenea (tras_pelea),fondo_004_taberna_rustica_de_pueblo_con_barra_y_ch_tras_pelea.png,,pintado
+fondo,interior,taberna rústica de pueblo con barra y chimenea (pixel),fondo_005_taberna_rustica_de_pueblo_con_barra_y_ch_pixel.png,,pixel
+fondo,interior,posada: pasillo y tres habitaciones del piso de arriba (normal),fondo_006_posada_pasillo_y_tres_habitaciones_del_p_normal.png,,pintado
+fondo,interior,posada: pasillo y tres habitaciones del piso de arriba (noche),fondo_007_posada_pasillo_y_tres_habitaciones_del_p_noche.png,,pintado
+fondo,interior,posada: pasillo y tres habitaciones del piso de arriba (abandonado),fondo_008_posada_pasillo_y_tres_habitaciones_del_p_abandonado.png,,pintado
+fondo,interior,posada: pasillo y tres habitaciones del piso de arriba (tras_pelea),fondo_009_posada_pasillo_y_tres_habitaciones_del_p_tras_pelea.png,,pintado
+fondo,interior,posada: pasillo y tres habitaciones del piso de arriba (pixel),fondo_010_posada_pasillo_y_tres_habitaciones_del_p_pixel.png,,pixel
+fondo,interior,herrería y tienda de armas (normal),fondo_011_herreria_y_tienda_de_armas_normal.png,,pintado
+fondo,interior,herrería y tienda de armas (noche),fondo_012_herreria_y_tienda_de_armas_noche.png,,pintado
+fondo,interior,herrería y tienda de armas (abandonado),fondo_013_herreria_y_tienda_de_armas_abandonado.png,,pintado
+fondo,interior,herrería y tienda de armas (tras_pelea),fondo_014_herreria_y_tienda_de_armas_tras_pelea.png,,pintado
+fondo,interior,herrería y tienda de armas (pixel),fondo_015_herreria_y_tienda_de_armas_pixel.png,,pixel
+fondo,interior,tienda de alquimista llena de estanterías (normal),fondo_016_tienda_de_alquimista_llena_de_estanteria_normal.png,,pintado
+fondo,interior,tienda de alquimista llena de estanterías (noche),fondo_017_tienda_de_alquimista_llena_de_estanteria_noche.png,,pintado
+fondo,interior,tienda de alquimista llena de estanterías (abandonado),fondo_018_tienda_de_alquimista_llena_de_estanteria_abandonado.png,,pintado
+fondo,interior,tienda de alquimista llena de estanterías (tras_pelea),fondo_019_tienda_de_alquimista_llena_de_estanteria_tras_pelea.png,,pintado
+fondo,interior,tienda de alquimista llena de estanterías (pixel),fondo_020_tienda_de_alquimista_llena_de_estanteria_pixel.png,,pixel
+fondo,interior,casa de campesinos de una sola sala (normal),fondo_021_casa_de_campesinos_de_una_sola_sala_normal.png,,pintado
+fondo,interior,casa de campesinos de una sola sala (noche),fondo_022_casa_de_campesinos_de_una_sola_sala_noche.png,,pintado
+fondo,interior,casa de campesinos de una sola sala (abandonado),fondo_023_casa_de_campesinos_de_una_sola_sala_abandonado.png,,pintado
+fondo,interior,casa de campesinos de una sola sala (tras_pelea),fondo_024_casa_de_campesinos_de_una_sola_sala_tras_pelea.png,,pintado
+fondo,interior,casa de campesinos de una sola sala (pixel),fondo_025_casa_de_campesinos_de_una_sola_sala_pixel.png,,pixel
+fondo,interior,salón de una mansión noble (normal),fondo_026_salon_de_una_mansion_noble_normal.png,,pintado
+fondo,interior,salón de una mansión noble (noche),fondo_027_salon_de_una_mansion_noble_noche.png,,pintado
+fondo,interior,salón de una mansión noble (abandonado),fondo_028_salon_de_una_mansion_noble_abandonado.png,,pintado
+fondo,interior,salón de una mansión noble (tras_pelea),fondo_029_salon_de_una_mansion_noble_tras_pelea.png,,pintado
+fondo,interior,salón de una mansión noble (pixel),fondo_030_salon_de_una_mansion_noble_pixel.png,,pixel
+fondo,interior,salón del trono de un castillo (normal),fondo_031_salon_del_trono_de_un_castillo_normal.png,,pintado
+fondo,interior,salón del trono de un castillo (noche),fondo_032_salon_del_trono_de_un_castillo_noche.png,,pintado
+fondo,interior,salón del trono de un castillo (abandonado),fondo_033_salon_del_trono_de_un_castillo_abandonado.png,,pintado
+fondo,interior,salón del trono de un castillo (tras_pelea),fondo_034_salon_del_trono_de_un_castillo_tras_pelea.png,,pintado
+fondo,interior,salón del trono de un castillo (pixel),fondo_035_salon_del_trono_de_un_castillo_pixel.png,,pixel
+fondo,interior,biblioteca arcana de dos alturas (normal),fondo_036_biblioteca_arcana_de_dos_alturas_normal.png,,pintado
+fondo,interior,biblioteca arcana de dos alturas (noche),fondo_037_biblioteca_arcana_de_dos_alturas_noche.png,,pintado
+fondo,interior,biblioteca arcana de dos alturas (abandonado),fondo_038_biblioteca_arcana_de_dos_alturas_abandonado.png,,pintado
+fondo,interior,biblioteca arcana de dos alturas (tras_pelea),fondo_039_biblioteca_arcana_de_dos_alturas_tras_pelea.png,,pintado
+fondo,interior,biblioteca arcana de dos alturas (pixel),fondo_040_biblioteca_arcana_de_dos_alturas_pixel.png,,pixel
+fondo,interior,laboratorio en lo alto de una torre de mago (normal),fondo_041_laboratorio_en_lo_alto_de_una_torre_de_m_normal.png,,pintado
+fondo,interior,laboratorio en lo alto de una torre de mago (noche),fondo_042_laboratorio_en_lo_alto_de_una_torre_de_m_noche.png,,pintado
+fondo,interior,laboratorio en lo alto de una torre de mago (abandonado),fondo_043_laboratorio_en_lo_alto_de_una_torre_de_m_abandonado.png,,pintado
+fondo,interior,laboratorio en lo alto de una torre de mago (tras_pelea),fondo_044_laboratorio_en_lo_alto_de_una_torre_de_m_tras_pelea.png,,pintado
+fondo,interior,laboratorio en lo alto de una torre de mago (pixel),fondo_045_laboratorio_en_lo_alto_de_una_torre_de_m_pixel.png,,pixel
+fondo,interior,templo luminoso con bancos y altar (normal),fondo_046_templo_luminoso_con_bancos_y_altar_normal.png,,pintado
+fondo,interior,templo luminoso con bancos y altar (noche),fondo_047_templo_luminoso_con_bancos_y_altar_noche.png,,pintado
+fondo,interior,templo luminoso con bancos y altar (abandonado),fondo_048_templo_luminoso_con_bancos_y_altar_abandonado.png,,pintado
+fondo,interior,templo luminoso con bancos y altar (tras_pelea),fondo_049_templo_luminoso_con_bancos_y_altar_tras_pelea.png,,pintado
+fondo,interior,templo luminoso con bancos y altar (pixel),fondo_050_templo_luminoso_con_bancos_y_altar_pixel.png,,pixel
+fondo,interior,capilla de una secta oscura (normal),fondo_051_capilla_de_una_secta_oscura_normal.png,,pintado
+fondo,interior,capilla de una secta oscura (noche),fondo_052_capilla_de_una_secta_oscura_noche.png,,pintado
+fondo,interior,capilla de una secta oscura (abandonado),fondo_053_capilla_de_una_secta_oscura_abandonado.png,,pintado
+fondo,interior,capilla de una secta oscura (tras_pelea),fondo_054_capilla_de_una_secta_oscura_tras_pelea.png,,pintado
+fondo,interior,capilla de una secta oscura (pixel),fondo_055_capilla_de_una_secta_oscura_pixel.png,,pixel
+fondo,interior,cripta con nichos y sarcófagos (normal),fondo_056_cripta_con_nichos_y_sarcofagos_normal.png,,pintado
+fondo,interior,cripta con nichos y sarcófagos (noche),fondo_057_cripta_con_nichos_y_sarcofagos_noche.png,,pintado
+fondo,interior,cripta con nichos y sarcófagos (abandonado),fondo_058_cripta_con_nichos_y_sarcofagos_abandonado.png,,pintado
+fondo,interior,cripta con nichos y sarcófagos (tras_pelea),fondo_059_cripta_con_nichos_y_sarcofagos_tras_pelea.png,,pintado
+fondo,interior,cripta con nichos y sarcófagos (pixel),fondo_060_cripta_con_nichos_y_sarcofagos_pixel.png,,pixel
+fondo,interior,mazmorra con pasillo y celdas (normal),fondo_061_mazmorra_con_pasillo_y_celdas_normal.png,,pintado
+fondo,interior,mazmorra con pasillo y celdas (noche),fondo_062_mazmorra_con_pasillo_y_celdas_noche.png,,pintado
+fondo,interior,mazmorra con pasillo y celdas (abandonado),fondo_063_mazmorra_con_pasillo_y_celdas_abandonado.png,,pintado
+fondo,interior,mazmorra con pasillo y celdas (tras_pelea),fondo_064_mazmorra_con_pasillo_y_celdas_tras_pelea.png,,pintado
+fondo,interior,mazmorra con pasillo y celdas (pixel),fondo_065_mazmorra_con_pasillo_y_celdas_pixel.png,,pixel
+fondo,interior,cuartel de la guardia de la ciudad (normal),fondo_066_cuartel_de_la_guardia_de_la_ciudad_normal.png,,pintado
+fondo,interior,cuartel de la guardia de la ciudad (noche),fondo_067_cuartel_de_la_guardia_de_la_ciudad_noche.png,,pintado
+fondo,interior,cuartel de la guardia de la ciudad (abandonado),fondo_068_cuartel_de_la_guardia_de_la_ciudad_abandonado.png,,pintado
+fondo,interior,cuartel de la guardia de la ciudad (tras_pelea),fondo_069_cuartel_de_la_guardia_de_la_ciudad_tras_pelea.png,,pintado
+fondo,interior,cuartel de la guardia de la ciudad (pixel),fondo_070_cuartel_de_la_guardia_de_la_ciudad_pixel.png,,pixel
+fondo,interior,cocina grande de castillo (normal),fondo_071_cocina_grande_de_castillo_normal.png,,pintado
+fondo,interior,cocina grande de castillo (noche),fondo_072_cocina_grande_de_castillo_noche.png,,pintado
+fondo,interior,cocina grande de castillo (abandonado),fondo_073_cocina_grande_de_castillo_abandonado.png,,pintado
+fondo,interior,cocina grande de castillo (tras_pelea),fondo_074_cocina_grande_de_castillo_tras_pelea.png,,pintado
+fondo,interior,cocina grande de castillo (pixel),fondo_075_cocina_grande_de_castillo_pixel.png,,pixel
+fondo,interior,bodega de taberna con barriles (normal),fondo_076_bodega_de_taberna_con_barriles_normal.png,,pintado
+fondo,interior,bodega de taberna con barriles (noche),fondo_077_bodega_de_taberna_con_barriles_noche.png,,pintado
+fondo,interior,bodega de taberna con barriles (abandonado),fondo_078_bodega_de_taberna_con_barriles_abandonado.png,,pintado
+fondo,interior,bodega de taberna con barriles (tras_pelea),fondo_079_bodega_de_taberna_con_barriles_tras_pelea.png,,pintado
+fondo,interior,bodega de taberna con barriles (pixel),fondo_080_bodega_de_taberna_con_barriles_pixel.png,,pixel
+fondo,interior,casa de baños con piscinas (normal),fondo_081_casa_de_banos_con_piscinas_normal.png,,pintado
+fondo,interior,casa de baños con piscinas (noche),fondo_082_casa_de_banos_con_piscinas_noche.png,,pintado
+fondo,interior,casa de baños con piscinas (abandonado),fondo_083_casa_de_banos_con_piscinas_abandonado.png,,pintado
+fondo,interior,casa de baños con piscinas (tras_pelea),fondo_084_casa_de_banos_con_piscinas_tras_pelea.png,,pintado
+fondo,interior,casa de baños con piscinas (pixel),fondo_085_casa_de_banos_con_piscinas_pixel.png,,pixel
+fondo,interior,teatro con escenario y butacas (normal),fondo_086_teatro_con_escenario_y_butacas_normal.png,,pintado
+fondo,interior,teatro con escenario y butacas (noche),fondo_087_teatro_con_escenario_y_butacas_noche.png,,pintado
+fondo,interior,teatro con escenario y butacas (abandonado),fondo_088_teatro_con_escenario_y_butacas_abandonado.png,,pintado
+fondo,interior,teatro con escenario y butacas (tras_pelea),fondo_089_teatro_con_escenario_y_butacas_tras_pelea.png,,pintado
+fondo,interior,teatro con escenario y butacas (pixel),fondo_090_teatro_con_escenario_y_butacas_pixel.png,,pixel
+fondo,interior,guarida del gremio de ladrones (normal),fondo_091_guarida_del_gremio_de_ladrones_normal.png,,pintado
+fondo,interior,guarida del gremio de ladrones (noche),fondo_092_guarida_del_gremio_de_ladrones_noche.png,,pintado
+fondo,interior,guarida del gremio de ladrones (abandonado),fondo_093_guarida_del_gremio_de_ladrones_abandonado.png,,pintado
+fondo,interior,guarida del gremio de ladrones (tras_pelea),fondo_094_guarida_del_gremio_de_ladrones_tras_pelea.png,,pintado
+fondo,interior,guarida del gremio de ladrones (pixel),fondo_095_guarida_del_gremio_de_ladrones_pixel.png,,pixel
+fondo,interior,sala de banquetes (normal),fondo_096_sala_de_banquetes_normal.png,,pintado
+fondo,interior,sala de banquetes (noche),fondo_097_sala_de_banquetes_noche.png,,pintado
+fondo,interior,sala de banquetes (abandonado),fondo_098_sala_de_banquetes_abandonado.png,,pintado
+fondo,interior,sala de banquetes (tras_pelea),fondo_099_sala_de_banquetes_tras_pelea.png,,pintado
+fondo,interior,sala de banquetes (pixel),fondo_100_sala_de_banquetes_pixel.png,,pixel
+fondo,interior,cueva natural con estalagmitas (normal),fondo_101_cueva_natural_con_estalagmitas_normal.png,,pintado
+fondo,interior,cueva natural con estalagmitas (noche),fondo_102_cueva_natural_con_estalagmitas_noche.png,,pintado
+fondo,interior,cueva natural con estalagmitas (abandonado),fondo_103_cueva_natural_con_estalagmitas_abandonado.png,,pintado
+fondo,interior,cueva natural con estalagmitas (tras_pelea),fondo_104_cueva_natural_con_estalagmitas_tras_pelea.png,,pintado
+fondo,interior,cueva natural con estalagmitas (pixel),fondo_105_cueva_natural_con_estalagmitas_pixel.png,,pixel
+fondo,interior,mina enana abandonada con raíles (normal),fondo_106_mina_enana_abandonada_con_railes_normal.png,,pintado
+fondo,interior,mina enana abandonada con raíles (noche),fondo_107_mina_enana_abandonada_con_railes_noche.png,,pintado
+fondo,interior,mina enana abandonada con raíles (abandonado),fondo_108_mina_enana_abandonada_con_railes_abandonado.png,,pintado
+fondo,interior,mina enana abandonada con raíles (tras_pelea),fondo_109_mina_enana_abandonada_con_railes_tras_pelea.png,,pintado
+fondo,interior,mina enana abandonada con raíles (pixel),fondo_110_mina_enana_abandonada_con_railes_pixel.png,,pixel
+fondo,interior,cloacas de la ciudad (normal),fondo_111_cloacas_de_la_ciudad_normal.png,,pintado
+fondo,interior,cloacas de la ciudad (noche),fondo_112_cloacas_de_la_ciudad_noche.png,,pintado
+fondo,interior,cloacas de la ciudad (abandonado),fondo_113_cloacas_de_la_ciudad_abandonado.png,,pintado
+fondo,interior,cloacas de la ciudad (tras_pelea),fondo_114_cloacas_de_la_ciudad_tras_pelea.png,,pintado
+fondo,interior,cloacas de la ciudad (pixel),fondo_115_cloacas_de_la_ciudad_pixel.png,,pixel
+fondo,interior,río subterráneo con orillas de piedra (normal),fondo_116_rio_subterraneo_con_orillas_de_piedra_normal.png,,pintado
+fondo,interior,río subterráneo con orillas de piedra (noche),fondo_117_rio_subterraneo_con_orillas_de_piedra_noche.png,,pintado
+fondo,interior,río subterráneo con orillas de piedra (abandonado),fondo_118_rio_subterraneo_con_orillas_de_piedra_abandonado.png,,pintado
+fondo,interior,río subterráneo con orillas de piedra (tras_pelea),fondo_119_rio_subterraneo_con_orillas_de_piedra_tras_pelea.png,,pintado
+fondo,interior,río subterráneo con orillas de piedra (pixel),fondo_120_rio_subterraneo_con_orillas_de_piedra_pixel.png,,pixel
+fondo,interior,caverna de cristales brillantes (normal),fondo_121_caverna_de_cristales_brillantes_normal.png,,pintado
+fondo,interior,caverna de cristales brillantes (noche),fondo_122_caverna_de_cristales_brillantes_noche.png,,pintado
+fondo,interior,caverna de cristales brillantes (abandonado),fondo_123_caverna_de_cristales_brillantes_abandonado.png,,pintado
+fondo,interior,caverna de cristales brillantes (tras_pelea),fondo_124_caverna_de_cristales_brillantes_tras_pelea.png,,pintado
+fondo,interior,caverna de cristales brillantes (pixel),fondo_125_caverna_de_cristales_brillantes_pixel.png,,pixel
+fondo,interior,guarida de dragón con tesoro (normal),fondo_126_guarida_de_dragon_con_tesoro_normal.png,,pintado
+fondo,interior,guarida de dragón con tesoro (noche),fondo_127_guarida_de_dragon_con_tesoro_noche.png,,pintado
+fondo,interior,guarida de dragón con tesoro (abandonado),fondo_128_guarida_de_dragon_con_tesoro_abandonado.png,,pintado
+fondo,interior,guarida de dragón con tesoro (tras_pelea),fondo_129_guarida_de_dragon_con_tesoro_tras_pelea.png,,pintado
+fondo,interior,guarida de dragón con tesoro (pixel),fondo_130_guarida_de_dragon_con_tesoro_pixel.png,,pixel
+fondo,interior,caverna de hongos gigantes de la Infraoscuridad (normal),fondo_131_caverna_de_hongos_gigantes_de_la_infraos_normal.png,,pintado
+fondo,interior,caverna de hongos gigantes de la Infraoscuridad (noche),fondo_132_caverna_de_hongos_gigantes_de_la_infraos_noche.png,,pintado
+fondo,interior,caverna de hongos gigantes de la Infraoscuridad (abandonado),fondo_133_caverna_de_hongos_gigantes_de_la_infraos_abandonado.png,,pintado
+fondo,interior,caverna de hongos gigantes de la Infraoscuridad (tras_pelea),fondo_134_caverna_de_hongos_gigantes_de_la_infraos_tras_pelea.png,,pintado
+fondo,interior,caverna de hongos gigantes de la Infraoscuridad (pixel),fondo_135_caverna_de_hongos_gigantes_de_la_infraos_pixel.png,,pixel
+fondo,interior,templo enano excavado en la roca (normal),fondo_136_templo_enano_excavado_en_la_roca_normal.png,,pintado
+fondo,interior,templo enano excavado en la roca (noche),fondo_137_templo_enano_excavado_en_la_roca_noche.png,,pintado
+fondo,interior,templo enano excavado en la roca (abandonado),fondo_138_templo_enano_excavado_en_la_roca_abandonado.png,,pintado
+fondo,interior,templo enano excavado en la roca (tras_pelea),fondo_139_templo_enano_excavado_en_la_roca_tras_pelea.png,,pintado
+fondo,interior,templo enano excavado en la roca (pixel),fondo_140_templo_enano_excavado_en_la_roca_pixel.png,,pixel
+fondo,exterior,camino de tierra que cruza un bosque (dia),fondo_141_camino_de_tierra_que_cruza_un_bosque_dia.png,,pintado
+fondo,exterior,camino de tierra que cruza un bosque (noche),fondo_142_camino_de_tierra_que_cruza_un_bosque_noche.png,,pintado
+fondo,exterior,camino de tierra que cruza un bosque (invierno),fondo_143_camino_de_tierra_que_cruza_un_bosque_invierno.png,,pintado
+fondo,exterior,camino de tierra que cruza un bosque (tormenta),fondo_144_camino_de_tierra_que_cruza_un_bosque_tormenta.png,,pintado
+fondo,exterior,camino de tierra que cruza un bosque (tinta),fondo_145_camino_de_tierra_que_cruza_un_bosque_tinta.png,,tinta
+fondo,exterior,claro del bosque con ruinas cubiertas de musgo (dia),fondo_146_claro_del_bosque_con_ruinas_cubiertas_de_dia.png,,pintado
+fondo,exterior,claro del bosque con ruinas cubiertas de musgo (noche),fondo_147_claro_del_bosque_con_ruinas_cubiertas_de_noche.png,,pintado
+fondo,exterior,claro del bosque con ruinas cubiertas de musgo (invierno),fondo_148_claro_del_bosque_con_ruinas_cubiertas_de_invierno.png,,pintado
+fondo,exterior,claro del bosque con ruinas cubiertas de musgo (tormenta),fondo_149_claro_del_bosque_con_ruinas_cubiertas_de_tormenta.png,,pintado
+fondo,exterior,claro del bosque con ruinas cubiertas de musgo (tinta),fondo_150_claro_del_bosque_con_ruinas_cubiertas_de_tinta.png,,tinta
+fondo,exterior,puente de piedra sobre un río (dia),fondo_151_puente_de_piedra_sobre_un_rio_dia.png,,pintado
+fondo,exterior,puente de piedra sobre un río (noche),fondo_152_puente_de_piedra_sobre_un_rio_noche.png,,pintado
+fondo,exterior,puente de piedra sobre un río (invierno),fondo_153_puente_de_piedra_sobre_un_rio_invierno.png,,pintado
+fondo,exterior,puente de piedra sobre un río (tormenta),fondo_154_puente_de_piedra_sobre_un_rio_tormenta.png,,pintado
+fondo,exterior,puente de piedra sobre un río (tinta),fondo_155_puente_de_piedra_sobre_un_rio_tinta.png,,tinta
+fondo,exterior,plaza de pueblo con fuente (dia),fondo_156_plaza_de_pueblo_con_fuente_dia.png,,pintado
+fondo,exterior,plaza de pueblo con fuente (noche),fondo_157_plaza_de_pueblo_con_fuente_noche.png,,pintado
+fondo,exterior,plaza de pueblo con fuente (invierno),fondo_158_plaza_de_pueblo_con_fuente_invierno.png,,pintado
+fondo,exterior,plaza de pueblo con fuente (tormenta),fondo_159_plaza_de_pueblo_con_fuente_tormenta.png,,pintado
+fondo,exterior,plaza de pueblo con fuente (tinta),fondo_160_plaza_de_pueblo_con_fuente_tinta.png,,tinta
+fondo,exterior,calle de ciudad con puestos de mercado (dia),fondo_161_calle_de_ciudad_con_puestos_de_mercado_dia.png,,pintado
+fondo,exterior,calle de ciudad con puestos de mercado (noche),fondo_162_calle_de_ciudad_con_puestos_de_mercado_noche.png,,pintado
+fondo,exterior,calle de ciudad con puestos de mercado (invierno),fondo_163_calle_de_ciudad_con_puestos_de_mercado_invierno.png,,pintado
+fondo,exterior,calle de ciudad con puestos de mercado (tormenta),fondo_164_calle_de_ciudad_con_puestos_de_mercado_tormenta.png,,pintado
+fondo,exterior,calle de ciudad con puestos de mercado (tinta),fondo_165_calle_de_ciudad_con_puestos_de_mercado_tinta.png,,tinta
+fondo,exterior,puerto con muelles y barcos amarrados (dia),fondo_166_puerto_con_muelles_y_barcos_amarrados_dia.png,,pintado
+fondo,exterior,puerto con muelles y barcos amarrados (noche),fondo_167_puerto_con_muelles_y_barcos_amarrados_noche.png,,pintado
+fondo,exterior,puerto con muelles y barcos amarrados (invierno),fondo_168_puerto_con_muelles_y_barcos_amarrados_invierno.png,,pintado
+fondo,exterior,puerto con muelles y barcos amarrados (tormenta),fondo_169_puerto_con_muelles_y_barcos_amarrados_tormenta.png,,pintado
+fondo,exterior,puerto con muelles y barcos amarrados (tinta),fondo_170_puerto_con_muelles_y_barcos_amarrados_tinta.png,,tinta
+fondo,exterior,playa con un barco naufragado (dia),fondo_171_playa_con_un_barco_naufragado_dia.png,,pintado
+fondo,exterior,playa con un barco naufragado (noche),fondo_172_playa_con_un_barco_naufragado_noche.png,,pintado
+fondo,exterior,playa con un barco naufragado (invierno),fondo_173_playa_con_un_barco_naufragado_invierno.png,,pintado
+fondo,exterior,playa con un barco naufragado (tormenta),fondo_174_playa_con_un_barco_naufragado_tormenta.png,,pintado
+fondo,exterior,playa con un barco naufragado (tinta),fondo_175_playa_con_un_barco_naufragado_tinta.png,,tinta
+fondo,exterior,oasis en el desierto (dia),fondo_176_oasis_en_el_desierto_dia.png,,pintado
+fondo,exterior,oasis en el desierto (noche),fondo_177_oasis_en_el_desierto_noche.png,,pintado
+fondo,exterior,oasis en el desierto (invierno),fondo_178_oasis_en_el_desierto_invierno.png,,pintado
+fondo,exterior,oasis en el desierto (tormenta),fondo_179_oasis_en_el_desierto_tormenta.png,,pintado
+fondo,exterior,oasis en el desierto (tinta),fondo_180_oasis_en_el_desierto_tinta.png,,tinta
+fondo,exterior,paso de montaña estrecho (dia),fondo_181_paso_de_montana_estrecho_dia.png,,pintado
+fondo,exterior,paso de montaña estrecho (noche),fondo_182_paso_de_montana_estrecho_noche.png,,pintado
+fondo,exterior,paso de montaña estrecho (invierno),fondo_183_paso_de_montana_estrecho_invierno.png,,pintado
+fondo,exterior,paso de montaña estrecho (tormenta),fondo_184_paso_de_montana_estrecho_tormenta.png,,pintado
+fondo,exterior,paso de montaña estrecho (tinta),fondo_185_paso_de_montana_estrecho_tinta.png,,tinta
+fondo,exterior,pantano con pasarelas de madera (dia),fondo_186_pantano_con_pasarelas_de_madera_dia.png,,pintado
+fondo,exterior,pantano con pasarelas de madera (noche),fondo_187_pantano_con_pasarelas_de_madera_noche.png,,pintado
+fondo,exterior,pantano con pasarelas de madera (invierno),fondo_188_pantano_con_pasarelas_de_madera_invierno.png,,pintado
+fondo,exterior,pantano con pasarelas de madera (tormenta),fondo_189_pantano_con_pasarelas_de_madera_tormenta.png,,pintado
+fondo,exterior,pantano con pasarelas de madera (tinta),fondo_190_pantano_con_pasarelas_de_madera_tinta.png,,tinta
+fondo,exterior,campamento junto a una hoguera en el bosque (dia),fondo_191_campamento_junto_a_una_hoguera_en_el_bos_dia.png,,pintado
+fondo,exterior,campamento junto a una hoguera en el bosque (noche),fondo_192_campamento_junto_a_una_hoguera_en_el_bos_noche.png,,pintado
+fondo,exterior,campamento junto a una hoguera en el bosque (invierno),fondo_193_campamento_junto_a_una_hoguera_en_el_bos_invierno.png,,pintado
+fondo,exterior,campamento junto a una hoguera en el bosque (tormenta),fondo_194_campamento_junto_a_una_hoguera_en_el_bos_tormenta.png,,pintado
+fondo,exterior,campamento junto a una hoguera en el bosque (tinta),fondo_195_campamento_junto_a_una_hoguera_en_el_bos_tinta.png,,tinta
+fondo,exterior,granja con establo y cercados (dia),fondo_196_granja_con_establo_y_cercados_dia.png,,pintado
+fondo,exterior,granja con establo y cercados (noche),fondo_197_granja_con_establo_y_cercados_noche.png,,pintado
+fondo,exterior,granja con establo y cercados (invierno),fondo_198_granja_con_establo_y_cercados_invierno.png,,pintado
+fondo,exterior,granja con establo y cercados (tormenta),fondo_199_granja_con_establo_y_cercados_tormenta.png,,pintado
+fondo,exterior,granja con establo y cercados (tinta),fondo_200_granja_con_establo_y_cercados_tinta.png,,tinta
+fondo,exterior,cementerio con mausoleos (dia),fondo_201_cementerio_con_mausoleos_dia.png,,pintado
+fondo,exterior,cementerio con mausoleos (noche),fondo_202_cementerio_con_mausoleos_noche.png,,pintado
+fondo,exterior,cementerio con mausoleos (invierno),fondo_203_cementerio_con_mausoleos_invierno.png,,pintado
+fondo,exterior,cementerio con mausoleos (tormenta),fondo_204_cementerio_con_mausoleos_tormenta.png,,pintado
+fondo,exterior,cementerio con mausoleos (tinta),fondo_205_cementerio_con_mausoleos_tinta.png,,tinta
+fondo,exterior,círculo de piedras en una colina (dia),fondo_206_circulo_de_piedras_en_una_colina_dia.png,,pintado
+fondo,exterior,círculo de piedras en una colina (noche),fondo_207_circulo_de_piedras_en_una_colina_noche.png,,pintado
+fondo,exterior,círculo de piedras en una colina (invierno),fondo_208_circulo_de_piedras_en_una_colina_invierno.png,,pintado
+fondo,exterior,círculo de piedras en una colina (tormenta),fondo_209_circulo_de_piedras_en_una_colina_tormenta.png,,pintado
+fondo,exterior,círculo de piedras en una colina (tinta),fondo_210_circulo_de_piedras_en_una_colina_tinta.png,,tinta
+fondo,exterior,cubierta de un barco en alta mar (dia),fondo_211_cubierta_de_un_barco_en_alta_mar_dia.png,,pintado
+fondo,exterior,cubierta de un barco en alta mar (noche),fondo_212_cubierta_de_un_barco_en_alta_mar_noche.png,,pintado
+fondo,exterior,cubierta de un barco en alta mar (invierno),fondo_213_cubierta_de_un_barco_en_alta_mar_invierno.png,,pintado
+fondo,exterior,cubierta de un barco en alta mar (tormenta),fondo_214_cubierta_de_un_barco_en_alta_mar_tormenta.png,,pintado
+fondo,exterior,cubierta de un barco en alta mar (tinta),fondo_215_cubierta_de_un_barco_en_alta_mar_tinta.png,,tinta
+fondo,exterior,murallas de un castillo bajo asedio (dia),fondo_216_murallas_de_un_castillo_bajo_asedio_dia.png,,pintado
+fondo,exterior,murallas de un castillo bajo asedio (noche),fondo_217_murallas_de_un_castillo_bajo_asedio_noche.png,,pintado
+fondo,exterior,murallas de un castillo bajo asedio (invierno),fondo_218_murallas_de_un_castillo_bajo_asedio_invierno.png,,pintado
+fondo,exterior,murallas de un castillo bajo asedio (tormenta),fondo_219_murallas_de_un_castillo_bajo_asedio_tormenta.png,,pintado
+fondo,exterior,murallas de un castillo bajo asedio (tinta),fondo_220_murallas_de_un_castillo_bajo_asedio_tinta.png,,tinta
+fondo,exterior,arena de gladiadores (dia),fondo_221_arena_de_gladiadores_dia.png,,pintado
+fondo,exterior,arena de gladiadores (noche),fondo_222_arena_de_gladiadores_noche.png,,pintado
+fondo,exterior,arena de gladiadores (invierno),fondo_223_arena_de_gladiadores_invierno.png,,pintado
+fondo,exterior,arena de gladiadores (tormenta),fondo_224_arena_de_gladiadores_tormenta.png,,pintado
+fondo,exterior,arena de gladiadores (tinta),fondo_225_arena_de_gladiadores_tinta.png,,tinta
+fondo,exterior,puente colgante sobre un abismo (dia),fondo_226_puente_colgante_sobre_un_abismo_dia.png,,pintado
+fondo,exterior,puente colgante sobre un abismo (noche),fondo_227_puente_colgante_sobre_un_abismo_noche.png,,pintado
+fondo,exterior,puente colgante sobre un abismo (invierno),fondo_228_puente_colgante_sobre_un_abismo_invierno.png,,pintado
+fondo,exterior,puente colgante sobre un abismo (tormenta),fondo_229_puente_colgante_sobre_un_abismo_tormenta.png,,pintado
+fondo,exterior,puente colgante sobre un abismo (tinta),fondo_230_puente_colgante_sobre_un_abismo_tinta.png,,tinta
+fondo,exterior,borde de un cráter volcánico (dia),fondo_231_borde_de_un_crater_volcanico_dia.png,,pintado
+fondo,exterior,borde de un cráter volcánico (noche),fondo_232_borde_de_un_crater_volcanico_noche.png,,pintado
+fondo,exterior,borde de un cráter volcánico (invierno),fondo_233_borde_de_un_crater_volcanico_invierno.png,,pintado
+fondo,exterior,borde de un cráter volcánico (tormenta),fondo_234_borde_de_un_crater_volcanico_tormenta.png,,pintado
+fondo,exterior,borde de un cráter volcánico (tinta),fondo_235_borde_de_un_crater_volcanico_tinta.png,,tinta
+fondo,exterior,glaciar con grietas (dia),fondo_236_glaciar_con_grietas_dia.png,,pintado
+fondo,exterior,glaciar con grietas (noche),fondo_237_glaciar_con_grietas_noche.png,,pintado
+fondo,exterior,glaciar con grietas (invierno),fondo_238_glaciar_con_grietas_invierno.png,,pintado
+fondo,exterior,glaciar con grietas (tormenta),fondo_239_glaciar_con_grietas_tormenta.png,,pintado
+fondo,exterior,glaciar con grietas (tinta),fondo_240_glaciar_con_grietas_tinta.png,,tinta
+fondo,exterior,torre en ruinas en la cima de un monte (dia),fondo_241_torre_en_ruinas_en_la_cima_de_un_monte_dia.png,,pintado
+fondo,exterior,torre en ruinas en la cima de un monte (noche),fondo_242_torre_en_ruinas_en_la_cima_de_un_monte_noche.png,,pintado
+fondo,exterior,torre en ruinas en la cima de un monte (invierno),fondo_243_torre_en_ruinas_en_la_cima_de_un_monte_invierno.png,,pintado
+fondo,exterior,torre en ruinas en la cima de un monte (tormenta),fondo_244_torre_en_ruinas_en_la_cima_de_un_monte_tormenta.png,,pintado
+fondo,exterior,torre en ruinas en la cima de un monte (tinta),fondo_245_torre_en_ruinas_en_la_cima_de_un_monte_tinta.png,,tinta
+fondo,exterior,paisaje infernal de roca y fuego (dia),fondo_246_paisaje_infernal_de_roca_y_fuego_dia.png,,pintado
+fondo,exterior,paisaje infernal de roca y fuego (noche),fondo_247_paisaje_infernal_de_roca_y_fuego_noche.png,,pintado
+fondo,exterior,paisaje infernal de roca y fuego (invierno),fondo_248_paisaje_infernal_de_roca_y_fuego_invierno.png,,pintado
+fondo,exterior,paisaje infernal de roca y fuego (tormenta),fondo_249_paisaje_infernal_de_roca_y_fuego_tormenta.png,,pintado
+fondo,exterior,paisaje infernal de roca y fuego (tinta),fondo_250_paisaje_infernal_de_roca_y_fuego_tinta.png,,tinta
+interfaz,interfaz,Logo con el nombre,ui_logo_tabernia.png,,pintado
+interfaz,interfaz,Emblema sin texto,ui_emblema.png,,pintado
+interfaz,interfaz,Icono de la aplicación,ui_icono_app.png,,pintado
+interfaz,interfaz,Fondo del launcher,ui_fondo_launcher.png,,pintado
+interfaz,interfaz,Fondo de inicio de sesión,ui_fondo_login.png,,pintado
+interfaz,interfaz,Textura de pergamino,ui_textura_pergamino.png,,pintado
+interfaz,interfaz,Textura de madera oscura,ui_textura_madera.png,,pintado
+interfaz,interfaz,Marco de panel,ui_marco_panel.png,,pintado
+interfaz,Iconos del launcher,inicio (una jarra),ui_iconos_01_iconos_del_launcher.png,1,pintado
+interfaz,Iconos del launcher,campañas (un libro cerrado),ui_iconos_01_iconos_del_launcher.png,2,pintado
+interfaz,Iconos del launcher,amigos (dos jarras chocando),ui_iconos_01_iconos_del_launcher.png,3,pintado
+interfaz,Iconos del launcher,ajustes (engranaje de latón),ui_iconos_01_iconos_del_launcher.png,4,pintado
+interfaz,Iconos del launcher,invitar (carta con sello de lacre),ui_iconos_01_iconos_del_launcher.png,5,pintado
+interfaz,Iconos del launcher,unirse con código (llave),ui_iconos_01_iconos_del_launcher.png,6,pintado
+interfaz,Iconos del launcher,actualizar (reloj de arena),ui_iconos_01_iconos_del_launcher.png,7,pintado
+interfaz,Iconos del launcher,salir (puerta abierta),ui_iconos_01_iconos_del_launcher.png,8,pintado
+interfaz,Iconos del launcher,chat (bocadillo de pergamino),ui_iconos_01_iconos_del_launcher.png,9,pintado
+interfaz,Iconos del launcher,dado de veinte caras,ui_iconos_01_iconos_del_launcher.png,10,pintado
+interfaz,Iconos del launcher,libreta (cuaderno con pluma),ui_iconos_01_iconos_del_launcher.png,11,pintado
+interfaz,Iconos del launcher,reglas (libro con marcapáginas),ui_iconos_01_iconos_del_launcher.png,12,pintado
+interfaz,Iconos del launcher,grupo (tres escudos),ui_iconos_01_iconos_del_launcher.png,13,pintado
+interfaz,Iconos del launcher,encuentro (espadas cruzadas),ui_iconos_01_iconos_del_launcher.png,14,pintado
+interfaz,Iconos del launcher,mapa (pergamino enrollado),ui_iconos_01_iconos_del_launcher.png,15,pintado
+interfaz,Iconos del launcher,guardar (cofre),ui_iconos_01_iconos_del_launcher.png,16,pintado
+interfaz,Herramientas del master,seleccionar (mano),ui_iconos_02_herramientas_del_master.png,1,pintado
+interfaz,Herramientas del master,medir (regla de latón),ui_iconos_02_herramientas_del_master.png,2,pintado
+interfaz,Herramientas del master,plantillas de área (cono y círculo),ui_iconos_02_herramientas_del_master.png,3,pintado
+interfaz,Herramientas del master,dibujar (pluma),ui_iconos_02_herramientas_del_master.png,4,pintado
+interfaz,Herramientas del master,niebla de guerra (nube oscura),ui_iconos_02_herramientas_del_master.png,5,pintado
+interfaz,Herramientas del master,luz y visión (farol),ui_iconos_02_herramientas_del_master.png,6,pintado
+interfaz,Herramientas del master,muros y puertas (muro de ladrillo),ui_iconos_02_herramientas_del_master.png,7,pintado
+interfaz,Herramientas del master,enemigo rápido (calavera),ui_iconos_02_herramientas_del_master.png,8,pintado
+interfaz,Herramientas del master,colocar objeto (caja),ui_iconos_02_herramientas_del_master.png,9,pintado
+interfaz,Herramientas del master,efecto visual (chispas mágicas),ui_iconos_02_herramientas_del_master.png,10,pintado
+interfaz,Herramientas del master,clima (nube con lluvia),ui_iconos_02_herramientas_del_master.png,11,pintado
+interfaz,Herramientas del master,hora del día (sol y luna),ui_iconos_02_herramientas_del_master.png,12,pintado
+interfaz,Herramientas del master,música (laúd),ui_iconos_02_herramientas_del_master.png,13,pintado
+interfaz,Herramientas del master,mostrar imagen (cuadro enmarcado),ui_iconos_02_herramientas_del_master.png,14,pintado
+interfaz,Herramientas del master,tirada secreta (dado detrás de una mano),ui_iconos_02_herramientas_del_master.png,15,pintado
+interfaz,Herramientas del master,pausar la mesa (reloj de arena tumbado),ui_iconos_02_herramientas_del_master.png,16,pintado
+interfaz,Estados,agarrado (mano que agarra),ui_iconos_03_estados.png,1,pintado
+interfaz,Estados,apresado (cadenas),ui_iconos_03_estados.png,2,pintado
+interfaz,Estados,asustado (cara con miedo),ui_iconos_03_estados.png,3,pintado
+interfaz,Estados,aturdido (estrellas girando),ui_iconos_03_estados.png,4,pintado
+interfaz,Estados,cegado (ojo tachado),ui_iconos_03_estados.png,5,pintado
+interfaz,Estados,derribado (figura en el suelo),ui_iconos_03_estados.png,6,pintado
+interfaz,Estados,encantado (corazón),ui_iconos_03_estados.png,7,pintado
+interfaz,Estados,ensordecido (oreja tachada),ui_iconos_03_estados.png,8,pintado
+interfaz,Estados,envenenado (gota verde),ui_iconos_03_estados.png,9,pintado
+interfaz,Estados,incapacitado (figura flácida),ui_iconos_03_estados.png,10,pintado
+interfaz,Estados,"inconsciente (zzz dibujado sin letras, como nubes)",ui_iconos_03_estados.png,11,pintado
+interfaz,Estados,invisible (silueta punteada),ui_iconos_03_estados.png,12,pintado
+interfaz,Estados,paralizado (rayo amarillo),ui_iconos_03_estados.png,13,pintado
+interfaz,Estados,petrificado (piedra),ui_iconos_03_estados.png,14,pintado
+interfaz,Estados,agotamiento (gota de sudor),ui_iconos_03_estados.png,15,pintado
+interfaz,Estados,malherido (corazón roto),ui_iconos_03_estados.png,16,pintado
+interfaz,Tipos de daño y marcadores,ácido,ui_iconos_04_tipos_de_dano_y_marcadores.png,1,pintado
+interfaz,Tipos de daño y marcadores,contundente,ui_iconos_04_tipos_de_dano_y_marcadores.png,2,pintado
+interfaz,Tipos de daño y marcadores,frío,ui_iconos_04_tipos_de_dano_y_marcadores.png,3,pintado
+interfaz,Tipos de daño y marcadores,fuego,ui_iconos_04_tipos_de_dano_y_marcadores.png,4,pintado
+interfaz,Tipos de daño y marcadores,fuerza,ui_iconos_04_tipos_de_dano_y_marcadores.png,5,pintado
+interfaz,Tipos de daño y marcadores,relámpago,ui_iconos_04_tipos_de_dano_y_marcadores.png,6,pintado
+interfaz,Tipos de daño y marcadores,necrótico,ui_iconos_04_tipos_de_dano_y_marcadores.png,7,pintado
+interfaz,Tipos de daño y marcadores,perforante,ui_iconos_04_tipos_de_dano_y_marcadores.png,8,pintado
+interfaz,Tipos de daño y marcadores,veneno,ui_iconos_04_tipos_de_dano_y_marcadores.png,9,pintado
+interfaz,Tipos de daño y marcadores,psíquico,ui_iconos_04_tipos_de_dano_y_marcadores.png,10,pintado
+interfaz,Tipos de daño y marcadores,radiante,ui_iconos_04_tipos_de_dano_y_marcadores.png,11,pintado
+interfaz,Tipos de daño y marcadores,cortante,ui_iconos_04_tipos_de_dano_y_marcadores.png,12,pintado
+interfaz,Tipos de daño y marcadores,trueno,ui_iconos_04_tipos_de_dano_y_marcadores.png,13,pintado
+interfaz,Tipos de daño y marcadores,concentración (anillo brillante),ui_iconos_04_tipos_de_dano_y_marcadores.png,14,pintado
+interfaz,Tipos de daño y marcadores,inspiración heroica (estrella dorada),ui_iconos_04_tipos_de_dano_y_marcadores.png,15,pintado
+interfaz,Tipos de daño y marcadores,salvación de muerte (calavera con vela),ui_iconos_04_tipos_de_dano_y_marcadores.png,16,pintado
+interfaz,Acciones,atacar,ui_iconos_05_acciones.png,1,pintado
+interfaz,Acciones,correr,ui_iconos_05_acciones.png,2,pintado
+interfaz,Acciones,destrabarse,ui_iconos_05_acciones.png,3,pintado
+interfaz,Acciones,esquivar,ui_iconos_05_acciones.png,4,pintado
+interfaz,Acciones,ayudar,ui_iconos_05_acciones.png,5,pintado
+interfaz,Acciones,esconderse,ui_iconos_05_acciones.png,6,pintado
+interfaz,Acciones,influir,ui_iconos_05_acciones.png,7,pintado
+interfaz,Acciones,magia,ui_iconos_05_acciones.png,8,pintado
+interfaz,Acciones,preparar,ui_iconos_05_acciones.png,9,pintado
+interfaz,Acciones,buscar,ui_iconos_05_acciones.png,10,pintado
+interfaz,Acciones,estudiar,ui_iconos_05_acciones.png,11,pintado
+interfaz,Acciones,usar un objeto,ui_iconos_05_acciones.png,12,pintado
+interfaz,Acciones,acción adicional (rombo pequeño),ui_iconos_05_acciones.png,13,pintado
+interfaz,Acciones,reacción (flecha curva),ui_iconos_05_acciones.png,14,pintado
+interfaz,Acciones,movimiento (botas),ui_iconos_05_acciones.png,15,pintado
+interfaz,Acciones,ataque de oportunidad (espada con ojo),ui_iconos_05_acciones.png,16,pintado
+interfaz,Anillos de ficha del tablero,anillo de latón,ui_iconos_06_anillos_de_ficha_del_tablero.png,1,pintado
+interfaz,Anillos de ficha del tablero,anillo de plata,ui_iconos_06_anillos_de_ficha_del_tablero.png,2,pintado
+interfaz,Anillos de ficha del tablero,anillo de oro,ui_iconos_06_anillos_de_ficha_del_tablero.png,3,pintado
+interfaz,Anillos de ficha del tablero,anillo de hierro oxidado,ui_iconos_06_anillos_de_ficha_del_tablero.png,4,pintado
+interfaz,Anillos de ficha del tablero,anillo de madera,ui_iconos_06_anillos_de_ficha_del_tablero.png,5,pintado
+interfaz,Anillos de ficha del tablero,anillo rojo de enemigo,ui_iconos_06_anillos_de_ficha_del_tablero.png,6,pintado
+interfaz,Anillos de ficha del tablero,anillo verde de aliado,ui_iconos_06_anillos_de_ficha_del_tablero.png,7,pintado
+interfaz,Anillos de ficha del tablero,anillo azul,ui_iconos_06_anillos_de_ficha_del_tablero.png,8,pintado
+interfaz,Anillos de ficha del tablero,anillo morado,ui_iconos_06_anillos_de_ficha_del_tablero.png,9,pintado
+interfaz,Anillos de ficha del tablero,anillo negro con pinchos,ui_iconos_06_anillos_de_ficha_del_tablero.png,10,pintado
+interfaz,Anillos de ficha del tablero,anillo de hueso,ui_iconos_06_anillos_de_ficha_del_tablero.png,11,pintado
+interfaz,Anillos de ficha del tablero,anillo de hielo,ui_iconos_06_anillos_de_ficha_del_tablero.png,12,pintado
+interfaz,Anillos de ficha del tablero,anillo de fuego,ui_iconos_06_anillos_de_ficha_del_tablero.png,13,pintado
+interfaz,Anillos de ficha del tablero,anillo de raíces,ui_iconos_06_anillos_de_ficha_del_tablero.png,14,pintado
+interfaz,Anillos de ficha del tablero,anillo de runas,ui_iconos_06_anillos_de_ficha_del_tablero.png,15,pintado
+interfaz,Anillos de ficha del tablero,anillo de cristal,ui_iconos_06_anillos_de_ficha_del_tablero.png,16,pintado
+interfaz,Efectos visuales,llamarada,ui_iconos_07_efectos_visuales.png,1,pintado
+interfaz,Efectos visuales,bola de fuego explotando,ui_iconos_07_efectos_visuales.png,2,pintado
+interfaz,Efectos visuales,rayo,ui_iconos_07_efectos_visuales.png,3,pintado
+interfaz,Efectos visuales,escarcha,ui_iconos_07_efectos_visuales.png,4,pintado
+interfaz,Efectos visuales,nube de veneno,ui_iconos_07_efectos_visuales.png,5,pintado
+interfaz,Efectos visuales,luz sagrada,ui_iconos_07_efectos_visuales.png,6,pintado
+interfaz,Efectos visuales,humo negro,ui_iconos_07_efectos_visuales.png,7,pintado
+interfaz,Efectos visuales,salpicadura de ácido,ui_iconos_07_efectos_visuales.png,8,pintado
+interfaz,Efectos visuales,destello de impacto,ui_iconos_07_efectos_visuales.png,9,pintado
+interfaz,Efectos visuales,aura curativa verde,ui_iconos_07_efectos_visuales.png,10,pintado
+interfaz,Efectos visuales,círculo de runas brillante,ui_iconos_07_efectos_visuales.png,11,pintado
+interfaz,Efectos visuales,espiral de energía arcana,ui_iconos_07_efectos_visuales.png,12,pintado
+interfaz,Efectos visuales,tajo de espada,ui_iconos_07_efectos_visuales.png,13,pintado
+interfaz,Efectos visuales,huella de garras,ui_iconos_07_efectos_visuales.png,14,pintado
+interfaz,Efectos visuales,chispas,ui_iconos_07_efectos_visuales.png,15,pintado
+interfaz,Efectos visuales,calavera necrótica,ui_iconos_07_efectos_visuales.png,16,pintado
+interfaz,Texturas para los dados 3D,mármol blanco,ui_iconos_08_texturas_para_los_dados_3d.png,1,pintado
+interfaz,Texturas para los dados 3D,mármol negro,ui_iconos_08_texturas_para_los_dados_3d.png,2,pintado
+interfaz,Texturas para los dados 3D,madera clara,ui_iconos_08_texturas_para_los_dados_3d.png,3,pintado
+interfaz,Texturas para los dados 3D,madera oscura,ui_iconos_08_texturas_para_los_dados_3d.png,4,pintado
+interfaz,Texturas para los dados 3D,hueso,ui_iconos_08_texturas_para_los_dados_3d.png,5,pintado
+interfaz,Texturas para los dados 3D,hierro,ui_iconos_08_texturas_para_los_dados_3d.png,6,pintado
+interfaz,Texturas para los dados 3D,latón,ui_iconos_08_texturas_para_los_dados_3d.png,7,pintado
+interfaz,Texturas para los dados 3D,oro,ui_iconos_08_texturas_para_los_dados_3d.png,8,pintado
+interfaz,Texturas para los dados 3D,obsidiana,ui_iconos_08_texturas_para_los_dados_3d.png,9,pintado
+interfaz,Texturas para los dados 3D,jade,ui_iconos_08_texturas_para_los_dados_3d.png,10,pintado
+interfaz,Texturas para los dados 3D,rubí,ui_iconos_08_texturas_para_los_dados_3d.png,11,pintado
+interfaz,Texturas para los dados 3D,zafiro,ui_iconos_08_texturas_para_los_dados_3d.png,12,pintado
+interfaz,Texturas para los dados 3D,amatista,ui_iconos_08_texturas_para_los_dados_3d.png,13,pintado
+interfaz,Texturas para los dados 3D,ámbar,ui_iconos_08_texturas_para_los_dados_3d.png,14,pintado
+interfaz,Texturas para los dados 3D,cristal de hielo,ui_iconos_08_texturas_para_los_dados_3d.png,15,pintado
+interfaz,Texturas para los dados 3D,piedra volcánica,ui_iconos_08_texturas_para_los_dados_3d.png,16,pintado

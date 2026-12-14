@@ -1,0 +1,97 @@
+name: Juego
+
+# Exporta el juego de Godot para Windows y Linux y publica la release juego-v<versión de juego/version.txt>.
+# Esa release no se marca como "latest" (la "latest" es la del launcher). El launcher la busca por el prefijo del tag.
+# Una versión con guion (0.2.0-beta.1) sale como prerelease: solo la ven quienes eligen el canal beta.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "juego/**"
+      - ".github/workflows/juego.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: juego
+  cancel-in-progress: false
+
+env:
+  GODOT: "4.4.1"
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(tr -d ' \r\n' < juego/version.txt)
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "juego-v$v" >/dev/null 2>&1; then echo "existe=si" >> "$GITHUB_OUTPUT"; else echo "existe=no" >> "$GITHUB_OUTPUT"; fi
+          case "$v" in *-*) echo "pre=true" >> "$GITHUB_OUTPUT";; *) echo "pre=false" >> "$GITHUB_OUTPUT";; esac
+
+      - uses: actions/cache@v4
+        id: cache-godot
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}
+
+      - name: Descargar Godot y plantillas
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          base="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          curl -fsSL -o plantillas.tpz "$base/Godot_v${GODOT}-stable_export_templates.tpz"
+          unzip -q godot.zip && mv "Godot_v${GODOT}-stable_linux.x86_64" godot && chmod +x godot
+          rm godot.zip
+
+      - name: Instalar plantillas
+        run: |
+          dest="$HOME/.local/share/godot/export_templates/${GODOT}.stable"
+          mkdir -p "$dest"
+          cd ~/godot && unzip -qo plantillas.tpz -d tpl && cp -r tpl/templates/* "$dest/"
+
+      - name: Importar y comprobar scripts
+        run: |
+          ~/godot/godot --headless --path juego --import 2>&1 | tee import.log || true
+          ~/godot/godot --headless --path juego --quit-after 5 2>&1 | tee run.log || true
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Compile Error" import.log run.log; then
+            echo "::error::Hay errores en los scripts del juego"; exit 1
+          fi
+
+      - name: Exportar
+        run: |
+          mkdir -p build/windows build/linux
+          ~/godot/godot --headless --path juego --export-release "Windows" ../build/windows/Tabernia.exe
+          ~/godot/godot --headless --path juego --export-release "Linux" ../build/linux/Tabernia.x86_64
+          ls -la build/windows build/linux
+          test -f build/windows/Tabernia.exe
+          test -f build/linux/Tabernia.x86_64
+          (cd build/windows && zip -q ../Tabernia-Juego-Windows.zip Tabernia.exe)
+          (cd build/linux && chmod +x Tabernia.x86_64 && zip -q ../Tabernia-Juego-Linux.zip Tabernia.x86_64)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: juego
+          path: build/*.zip
+
+      - name: Publicar
+        if: steps.v.outputs.existe == 'no'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: juego-v${{ steps.v.outputs.v }}
+          name: Tabernia (juego) ${{ steps.v.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ steps.v.outputs.pre }}
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: build/*.zip
+          body: |
+            Versión del juego. No hace falta descargarla: el launcher la instala y la actualiza solo.

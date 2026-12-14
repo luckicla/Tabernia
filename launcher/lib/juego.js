@@ -1,0 +1,109 @@
+'use strict';
+// Busca, descarga, instala y arranca el juego (releases juego-v<versión> de luckicla/Tabernia).
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { spawn } = require('child_process');
+const AdmZip = require('adm-zip');
+
+const REPO = 'luckicla/Tabernia';
+const PREFIJO = 'juego-v';
+const UA = 'Tabernia-Launcher';
+
+const ARCHIVO = { win32: 'Tabernia-Juego-Windows.zip', linux: 'Tabernia-Juego-Linux.zip' };
+const EJECUTABLE = { win32: 'Tabernia.exe', linux: 'Tabernia.x86_64' };
+
+function partes(v) { return String(v).replace(/^v/, '').split(/[.-]/).map((n) => (isNaN(+n) ? 0 : +n)); }
+function comparar(a, b) {
+  const pa = partes(a), pb = partes(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1;
+  }
+  return 0;
+}
+
+function crear(carpetaDatos) {
+  const raiz = path.join(carpetaDatos, 'juego');
+  const fichaInstalado = path.join(raiz, 'instalado.json');
+
+  function instalado() {
+    try {
+      const j = JSON.parse(fs.readFileSync(fichaInstalado, 'utf8'));
+      if (j && j.version && fs.existsSync(path.join(raiz, j.version, EJECUTABLE[process.platform] || ''))) return j;
+    } catch (e) { /* no hay juego instalado */ }
+    return null;
+  }
+
+  async function buscar(beta) {
+    const archivo = ARCHIVO[process.platform];
+    if (!archivo) return { error: 'sistema_no_soportado' };
+    let lista;
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=40`, { headers: { 'User-Agent': UA, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) return { error: 'github_' + r.status };
+      lista = await r.json();
+    } catch (e) { return { error: 'sin_conexion' }; }
+    const validas = lista
+      .filter((x) => x && !x.draft && typeof x.tag_name === 'string' && x.tag_name.startsWith(PREFIJO) && (beta || !x.prerelease))
+      .map((x) => ({ version: x.tag_name.slice(PREFIJO.length), asset: (x.assets || []).find((a) => a.name === archivo), notas: x.body || '' }))
+      .filter((x) => x.asset)
+      .sort((a, b) => comparar(b.version, a.version));
+    if (!validas.length) return { error: 'sin_versiones' };
+    const v = validas[0];
+    return { version: v.version, url: v.asset.browser_download_url, tam: v.asset.size, notas: v.notas };
+  }
+
+  async function instalar(info, progreso) {
+    fs.mkdirSync(raiz, { recursive: true });
+    const tmp = path.join(os.tmpdir(), `tabernia-${info.version}-${Date.now()}.zip`);
+    const r = await fetch(info.url, { headers: { 'User-Agent': UA } });
+    if (!r.ok || !r.body) throw new Error('descarga_' + r.status);
+    const total = Number(r.headers.get('content-length')) || info.tam || 0;
+    const out = fs.createWriteStream(tmp);
+    let hecho = 0, ultimo = 0;
+    const lector = r.body.getReader();
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      hecho += value.length;
+      if (!out.write(Buffer.from(value))) await new Promise((res) => out.once('drain', res));
+      const ahora = Date.now();
+      if (ahora - ultimo > 200) { ultimo = ahora; progreso(total ? hecho / total : 0); }
+    }
+    await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
+    progreso(1);
+    const destino = path.join(raiz, info.version);
+    fs.rmSync(destino, { recursive: true, force: true });
+    new AdmZip(tmp).extractAllTo(destino, true);
+    fs.rmSync(tmp, { force: true });
+    const exe = path.join(destino, EJECUTABLE[process.platform]);
+    if (!fs.existsSync(exe)) throw new Error('falta_ejecutable');
+    if (process.platform !== 'win32') fs.chmodSync(exe, 0o755);
+    fs.writeFileSync(fichaInstalado, JSON.stringify({ version: info.version, fecha: new Date().toISOString() }));
+    // borrar versiones viejas
+    for (const d of fs.readdirSync(raiz)) {
+      const p = path.join(raiz, d);
+      if (d !== info.version && fs.statSync(p).isDirectory()) fs.rmSync(p, { recursive: true, force: true });
+    }
+    return instalado();
+  }
+
+  function jugar(sesion, alCerrar) {
+    const inst = instalado();
+    if (!inst) throw new Error('no_instalado');
+    const fichaSesion = path.join(carpetaDatos, 'sesion.json');
+    fs.writeFileSync(fichaSesion, JSON.stringify(sesion), { mode: 0o600 });
+    const exe = path.join(raiz, inst.version, EJECUTABLE[process.platform]);
+    const hijo = spawn(exe, ['--', '--sesion=' + fichaSesion], { cwd: path.dirname(exe), detached: false, stdio: 'ignore' });
+    hijo.on('exit', (code) => {
+      try { fs.rmSync(fichaSesion, { force: true }); } catch (e) { /* nada */ }
+      alCerrar(code);
+    });
+    hijo.on('error', () => alCerrar(-1));
+    return true;
+  }
+
+  return { instalado, buscar, instalar, jugar };
+}
+
+module.exports = { crear, comparar };

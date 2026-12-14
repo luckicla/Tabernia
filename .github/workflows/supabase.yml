@@ -1,0 +1,39 @@
+name: Base de datos
+
+# Aplica supabase/*.sql en el proyecto de Supabase (el mismo de Vesperial, tablas tab_*) y configura el inicio de
+# sesión con Discord. Secretos (Settings > Secrets and variables > Actions):
+#   SUPABASE_ACCESS_TOKEN   token personal: https://supabase.com/dashboard/account/tokens
+#   SUPABASE_PROJECT_REF    la parte xxxx de https://xxxx.supabase.co
+#   DISCORD_CLIENT_ID       de la app de Discord (OAuth2)
+#   DISCORD_CLIENT_SECRET   de la app de Discord (OAuth2)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - "scripts/supabase.mjs"
+      - ".github/workflows/supabase.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: supabase
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Aplicar SQL y configurar Discord
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+        run: node scripts/supabase.mjs

@@ -1,0 +1,385 @@
+extends Node
+## Estilo de Tabernia: colores, tipografías, Theme global y paneles hechos con el arte
+## de arte/ui (marco de madera, pergamino y madera). Autoload "Estilo".
+
+const MADERA := Color("1a110a")
+const PERGAMINO := Color("eadcbc")
+const LATON := Color("c9a56a")
+const VINO := Color("7a1f22")
+const TINTA := Color("2b1b0e")
+
+const MADERA_CLARA := Color("3a2412")
+const LATON_OSCURO := Color("8c6d3c")
+const LATON_CLARO := Color("e0c48a")
+const PERGAMINO_CLARO := Color("f4ead2")
+const PERGAMINO_OSCURO := Color("cdb98f")
+const VERDE := Color("4d6b2f")
+const AMBAR := Color("b07a24")
+
+const ETIQUETA_PESO := 0x77676874  # "wght"
+const RUTA_UI := "res://arte/ui/"
+const TAM_MARCO := 288
+const MARGEN_MARCO := 38
+
+var fuente_titulo: Font    ## Grenze Gotisch (títulos)
+var fuente_texto: Font     ## Alegreya (lectura, crónica)
+var fuente_cursiva: Font
+var fuente_negrita: Font
+var fuente_negrita_cursiva: Font
+var fuente_ui: Font        ## Alegreya Sans (botones, campos)
+var fuente_ui_negrita: Font
+var fuente_versalitas: Font  ## Alegreya SC (etiquetas pequeñas)
+
+var tema: Theme
+var tex_pergamino: Texture2D
+var tex_madera: Texture2D
+var emblema: Texture2D
+
+
+func _init() -> void:
+	_cargar_fuentes()
+	_preparar_texturas()
+	tema = _crear_tema()
+
+
+func _ready() -> void:
+	get_tree().root.theme = tema
+
+
+# ------------------------------------------------------------------ fuentes
+func _cargar_fuentes() -> void:
+	var grenze: Font = load("res://fuentes/GrenzeGotisch.ttf")
+	var alegreya: Font = load("res://fuentes/Alegreya.ttf")
+	var alegreya_i: Font = load("res://fuentes/Alegreya-Italic.ttf")
+	fuente_titulo = _peso(grenze, 700)
+	fuente_texto = alegreya
+	fuente_cursiva = alegreya_i
+	fuente_negrita = _peso(alegreya, 700)
+	fuente_negrita_cursiva = _peso(alegreya_i, 700)
+	fuente_ui = load("res://fuentes/AlegreyaSans-Regular.ttf")
+	fuente_ui_negrita = load("res://fuentes/AlegreyaSans-Bold.ttf")
+	fuente_versalitas = load("res://fuentes/AlegreyaSC-Bold.ttf")
+
+
+func _peso(base: Font, peso: int) -> Font:
+	var f := FontVariation.new()
+	f.base_font = base
+	f.variation_opentype = {ETIQUETA_PESO: peso}
+	return f
+
+
+# ------------------------------------------------------------------ texturas
+func _imagen(nombre: String) -> Image:
+	var t: Texture2D = load(RUTA_UI + nombre)
+	var im := t.get_image()
+	if im.is_compressed():
+		im.decompress()
+	im.convert(Image.FORMAT_RGBA8)
+	return im
+
+
+func _preparar_texturas() -> void:
+	var s := TAM_MARCO
+	var marco := _imagen("ui_marco_panel.webp")
+	marco.resize(s, s, Image.INTERPOLATE_LANCZOS)
+	# Pergamino del catálogo, aclarado para que el texto se lea, bajo el marco.
+	var perg := _imagen("ui_textura_pergamino.webp")
+	perg.resize(s, s, Image.INTERPOLATE_LANCZOS)
+	var velo := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	velo.fill(Color(PERGAMINO, 0.8))
+	perg.blend_rect(velo, Rect2i(0, 0, s, s), Vector2i.ZERO)
+	var lienzo := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	var d := 10
+	lienzo.blend_rect(perg, Rect2i(d, d, s - 2 * d, s - 2 * d), Vector2i(d, d))
+	lienzo.blend_rect(marco, Rect2i(0, 0, s, s), Vector2i.ZERO)
+	tex_pergamino = ImageTexture.create_from_image(lienzo)
+
+	# Madera oscurecida con un filo de latón.
+	var m := 128
+	var mad := _imagen("ui_textura_madera.webp")
+	mad.resize(m, m, Image.INTERPOLATE_LANCZOS)
+	var sombra := Image.create(m, m, false, Image.FORMAT_RGBA8)
+	sombra.fill(Color(MADERA, 0.45))
+	mad.blend_rect(sombra, Rect2i(0, 0, m, m), Vector2i.ZERO)
+	mad.fill_rect(Rect2i(0, 0, m, 1), LATON_OSCURO)
+	mad.fill_rect(Rect2i(0, m - 1, m, 1), LATON_OSCURO)
+	mad.fill_rect(Rect2i(0, 0, 1, m), LATON_OSCURO)
+	mad.fill_rect(Rect2i(m - 1, 0, 1, m), LATON_OSCURO)
+	mad.fill_rect(Rect2i(1, 1, m - 2, 1), LATON)
+	mad.fill_rect(Rect2i(1, 1, 1, m - 2), LATON)
+	tex_madera = ImageTexture.create_from_image(mad)
+
+	emblema = load(RUTA_UI + "ui_emblema.webp")
+
+
+func caja_pergamino() -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex_pergamino
+	sb.set_texture_margin_all(MARGEN_MARCO)
+	sb.set_content_margin_all(MARGEN_MARCO - 6)
+	return sb
+
+
+func caja_madera() -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex_madera
+	sb.set_texture_margin_all(3)
+	sb.set_content_margin_all(8)
+	return sb
+
+
+func caja(fondo: Color, borde: Color, ancho: int = 2, radio: int = 3) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fondo
+	sb.border_color = borde
+	sb.set_border_width_all(ancho)
+	sb.set_corner_radius_all(radio)
+	sb.set_content_margin_all(6)
+	return sb
+
+
+# ------------------------------------------------------------------ piezas
+func panel_pergamino() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", caja_pergamino())
+	return p
+
+
+func panel_madera() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", caja_madera())
+	return p
+
+
+func boton_icono(clave: String, tooltip: String = "", tam: int = 44) -> Button:
+	var b := Button.new()
+	b.icon = Catalogo.icono(clave)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(tam, tam)
+	b.tooltip_text = tooltip
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_constant_override("icon_max_width", tam - 10)
+	b.add_theme_stylebox_override("normal", _boton_icono_caja(LATON_OSCURO.lightened(0.1), LATON_OSCURO.darkened(0.5)))
+	b.add_theme_stylebox_override("hover", _boton_icono_caja(LATON, LATON_CLARO))
+	b.add_theme_stylebox_override("pressed", _boton_icono_caja(VINO, LATON))
+	b.add_theme_stylebox_override("hover_pressed", _boton_icono_caja(VINO.lightened(0.12), LATON_CLARO))
+	return b
+
+
+func _boton_icono_caja(fondo: Color, borde: Color) -> StyleBoxFlat:
+	var sb := caja(fondo, borde, 2, 4)
+	sb.set_content_margin_all(4)
+	return sb
+
+
+func titulo(texto: String, tam: int = 24, color: Color = TINTA) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.add_theme_font_override("font", fuente_titulo)
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func etiqueta_versalitas(texto: String, tam: int = 15, color: Color = VINO) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.add_theme_font_override("font", fuente_versalitas)
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+# ------------------------------------------------------------------ iconos funcionales (formas planas)
+func _icono_casilla(marcada: bool) -> Texture2D:
+	var im := Image.create(22, 22, false, Image.FORMAT_RGBA8)
+	im.fill(TINTA)
+	im.fill_rect(Rect2i(2, 2, 18, 18), PERGAMINO_CLARO)
+	if marcada:
+		im.fill_rect(Rect2i(6, 6, 10, 10), VINO)
+	return ImageTexture.create_from_image(im)
+
+
+func _icono_flecha(w: int, h: int, hacia_abajo: bool, color: Color) -> Image:
+	var im := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		var fila := y if not hacia_abajo else h - 1 - y
+		var ancho := int(round(float(w) * (1.0 - float(fila) / float(h))))
+		var x0 := (w - ancho) / 2
+		for x in ancho:
+			im.set_pixel(x0 + x, y, color)
+	return im
+
+
+func _icono_updown() -> Texture2D:
+	var im := Image.create(14, 20, false, Image.FORMAT_RGBA8)
+	im.blit_rect(_icono_flecha(10, 6, false, TINTA), Rect2i(0, 0, 10, 6), Vector2i(2, 2))
+	im.blit_rect(_icono_flecha(10, 6, true, TINTA), Rect2i(0, 0, 10, 6), Vector2i(2, 12))
+	return ImageTexture.create_from_image(im)
+
+
+# ------------------------------------------------------------------ Theme global
+func _crear_tema() -> Theme:
+	var t := Theme.new()
+	t.default_font = fuente_texto
+	t.default_font_size = 16
+
+	# Etiquetas
+	t.set_color("font_color", "Label", TINTA)
+	t.set_font("font", "Label", fuente_texto)
+	t.set_font_size("font_size", "Label", 16)
+
+	# Paneles
+	t.set_stylebox("panel", "PanelContainer", caja_pergamino())
+	t.set_stylebox("panel", "Panel", caja_pergamino())
+
+	# Botones de latón
+	var normal := caja(LATON_OSCURO.lightened(0.12), LATON_OSCURO.darkened(0.5), 2, 4)
+	var hover := caja(LATON, LATON_CLARO.darkened(0.1), 2, 4)
+	var pulsado := caja(VINO, LATON, 2, 4)
+	var desactivado := caja(PERGAMINO_OSCURO, LATON_OSCURO.darkened(0.2), 2, 4)
+	var foco := caja(Color(0, 0, 0, 0), VINO, 2, 4)
+	for tipo in ["Button", "OptionButton", "CheckBox", "MenuButton"]:
+		t.set_font("font", tipo, fuente_ui_negrita)
+		t.set_font_size("font_size", tipo, 17)
+		t.set_color("font_color", tipo, TINTA)
+		t.set_color("font_hover_color", tipo, TINTA)
+		t.set_color("font_pressed_color", tipo, PERGAMINO)
+		t.set_color("font_hover_pressed_color", tipo, PERGAMINO)
+		t.set_color("font_focus_color", tipo, TINTA)
+		t.set_color("font_disabled_color", tipo, Color(TINTA, 0.45))
+		t.set_color("icon_normal_color", tipo, Color.WHITE)
+		t.set_color("icon_hover_color", tipo, Color(1.15, 1.15, 1.15))
+		t.set_color("icon_pressed_color", tipo, Color.WHITE)
+		t.set_color("icon_disabled_color", tipo, Color(1, 1, 1, 0.4))
+		t.set_color("font_outline_color", tipo, Color(0, 0, 0, 0))
+		t.set_constant("h_separation", tipo, 6)
+	for tipo in ["Button", "OptionButton", "MenuButton"]:
+		for estado in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			var sb: StyleBoxFlat
+			match estado:
+				"normal": sb = normal.duplicate()
+				"hover": sb = hover.duplicate()
+				"pressed": sb = pulsado.duplicate()
+				"hover_pressed": sb = pulsado.duplicate()
+				"disabled": sb = desactivado.duplicate()
+				_: sb = foco.duplicate()
+			sb.content_margin_left = 12
+			sb.content_margin_right = 12
+			sb.content_margin_top = 5
+			sb.content_margin_bottom = 5
+			t.set_stylebox(estado, tipo, sb)
+	t.set_icon("arrow", "OptionButton", ImageTexture.create_from_image(_icono_flecha(12, 8, true, TINTA)))
+	t.set_constant("arrow_margin", "OptionButton", 8)
+
+	# CheckBox: texto sobre pergamino, casilla plana de tinta y vino
+	var vacio := StyleBoxEmpty.new()
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		t.set_stylebox(estado, "CheckBox", vacio)
+	var casilla_off := _icono_casilla(false)
+	var casilla_on := _icono_casilla(true)
+	t.set_icon("unchecked", "CheckBox", casilla_off)
+	t.set_icon("checked", "CheckBox", casilla_on)
+	t.set_icon("unchecked_disabled", "CheckBox", casilla_off)
+	t.set_icon("checked_disabled", "CheckBox", casilla_on)
+	t.set_color("font_pressed_color", "CheckBox", TINTA)
+	t.set_color("font_hover_pressed_color", "CheckBox", TINTA)
+
+	# Campos de texto
+	var campo := caja(PERGAMINO_CLARO, LATON_OSCURO, 2, 3)
+	campo.content_margin_left = 8
+	campo.content_margin_right = 8
+	var campo_foco := campo.duplicate()
+	campo_foco.border_color = VINO
+	t.set_stylebox("normal", "LineEdit", campo)
+	t.set_stylebox("focus", "LineEdit", campo_foco)
+	var campo_ro := campo.duplicate()
+	campo_ro.bg_color = PERGAMINO_OSCURO
+	t.set_stylebox("read_only", "LineEdit", campo_ro)
+	t.set_font("font", "LineEdit", fuente_ui)
+	t.set_font_size("font_size", "LineEdit", 17)
+	t.set_color("font_color", "LineEdit", TINTA)
+	t.set_color("font_uneditable_color", "LineEdit", Color(TINTA, 0.7))
+	t.set_color("font_placeholder_color", "LineEdit", Color(TINTA, 0.5))
+	t.set_color("caret_color", "LineEdit", VINO)
+	t.set_color("selection_color", "LineEdit", Color(VINO, 0.35))
+	t.set_icon("updown", "SpinBox", _icono_updown())
+
+	# Texto enriquecido
+	t.set_font("normal_font", "RichTextLabel", fuente_texto)
+	t.set_font("bold_font", "RichTextLabel", fuente_negrita)
+	t.set_font("italics_font", "RichTextLabel", fuente_cursiva)
+	t.set_font("bold_italics_font", "RichTextLabel", fuente_negrita_cursiva)
+	t.set_font_size("normal_font_size", "RichTextLabel", 17)
+	t.set_font_size("bold_font_size", "RichTextLabel", 17)
+	t.set_font_size("italics_font_size", "RichTextLabel", 17)
+	t.set_font_size("bold_italics_font_size", "RichTextLabel", 17)
+	t.set_color("default_color", "RichTextLabel", TINTA)
+	t.set_color("selection_color", "RichTextLabel", Color(VINO, 0.3))
+	t.set_stylebox("normal", "RichTextLabel", StyleBoxEmpty.new())
+	t.set_stylebox("focus", "RichTextLabel", StyleBoxEmpty.new())
+	t.set_constant("line_separation", "RichTextLabel", 2)
+
+	# Barras de desplazamiento
+	var carril := caja(Color(MADERA, 0.55), Color(0, 0, 0, 0), 0, 4)
+	carril.set_content_margin_all(5)
+	var asa := caja(LATON_OSCURO, LATON_OSCURO.darkened(0.4), 1, 4)
+	asa.set_content_margin_all(5)
+	var asa_alta := asa.duplicate()
+	asa_alta.bg_color = LATON
+	var asa_pulsada := asa.duplicate()
+	asa_pulsada.bg_color = VINO
+	for tipo in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("scroll", tipo, carril)
+		t.set_stylebox("scroll_focus", tipo, carril)
+		t.set_stylebox("grabber", tipo, asa)
+		t.set_stylebox("grabber_highlight", tipo, asa_alta)
+		t.set_stylebox("grabber_pressed", tipo, asa_pulsada)
+
+	# Barra de progreso (PG)
+	t.set_stylebox("background", "ProgressBar", caja(MADERA, LATON_OSCURO, 2, 3))
+	t.set_stylebox("fill", "ProgressBar", caja(VINO, VINO, 0, 2))
+	t.set_color("font_color", "ProgressBar", PERGAMINO)
+	t.set_color("font_outline_color", "ProgressBar", MADERA)
+	t.set_constant("outline_size", "ProgressBar", 3)
+	t.set_font("font", "ProgressBar", fuente_ui_negrita)
+
+	# Separadores
+	var linea := StyleBoxLine.new()
+	linea.color = LATON_OSCURO
+	linea.thickness = 1
+	t.set_stylebox("separator", "HSeparator", linea)
+	var linea_v := StyleBoxLine.new()
+	linea_v.color = LATON_OSCURO
+	linea_v.thickness = 1
+	linea_v.vertical = true
+	t.set_stylebox("separator", "VSeparator", linea_v)
+
+	# Tooltip
+	var tip := caja(MADERA, LATON, 2, 4)
+	tip.set_content_margin_all(8)
+	t.set_stylebox("panel", "TooltipPanel", tip)
+	t.set_color("font_color", "TooltipLabel", PERGAMINO)
+	t.set_font("font", "TooltipLabel", fuente_ui)
+	t.set_font_size("font_size", "TooltipLabel", 16)
+
+	# Menús desplegables
+	var menu := caja(MADERA, LATON, 2, 4)
+	menu.set_content_margin_all(6)
+	t.set_stylebox("panel", "PopupMenu", menu)
+	t.set_stylebox("hover", "PopupMenu", caja(VINO, VINO, 0, 3))
+	t.set_stylebox("separator", "PopupMenu", linea)
+	t.set_font("font", "PopupMenu", fuente_ui)
+	t.set_font_size("font_size", "PopupMenu", 17)
+	t.set_color("font_color", "PopupMenu", PERGAMINO)
+	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	t.set_color("font_disabled_color", "PopupMenu", Color(PERGAMINO, 0.4))
+	t.set_color("font_separator_color", "PopupMenu", LATON)
+	t.set_constant("v_separation", "PopupMenu", 6)
+	t.set_constant("h_separation", "PopupMenu", 8)
+	t.set_constant("icon_max_width", "PopupMenu", 22)
+	t.set_icon("checked", "PopupMenu", casilla_on)
+	t.set_icon("unchecked", "PopupMenu", casilla_off)
+	return t

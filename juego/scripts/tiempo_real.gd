@@ -16,6 +16,8 @@ var _cola: Array = []
 
 
 func conectar(canal: String) -> void:
+	if Sesion.demo:
+		return
 	_tema = "realtime:" + canal
 	_abrir()
 

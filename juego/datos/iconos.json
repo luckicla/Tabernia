@@ -1,0 +1,562 @@
+{
+ "inicio": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 1,
+  "nombre": "inicio (una jarra)"
+ },
+ "campanas": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 2,
+  "nombre": "campañas (un libro cerrado)"
+ },
+ "amigos": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 3,
+  "nombre": "amigos (dos jarras chocando)"
+ },
+ "ajustes": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 4,
+  "nombre": "ajustes (engranaje de latón)"
+ },
+ "invitar": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 5,
+  "nombre": "invitar (carta con sello de lacre)"
+ },
+ "codigo": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 6,
+  "nombre": "unirse con código (llave)"
+ },
+ "actualizar": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 7,
+  "nombre": "actualizar (reloj de arena)"
+ },
+ "salir": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 8,
+  "nombre": "salir (puerta abierta)"
+ },
+ "chat": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 9,
+  "nombre": "chat (bocadillo de pergamino)"
+ },
+ "dado": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 10,
+  "nombre": "dado de veinte caras"
+ },
+ "libreta": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 11,
+  "nombre": "libreta (cuaderno con pluma)"
+ },
+ "reglas": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 12,
+  "nombre": "reglas (libro con marcapáginas)"
+ },
+ "grupo": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 13,
+  "nombre": "grupo (tres escudos)"
+ },
+ "encuentro": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 14,
+  "nombre": "encuentro (espadas cruzadas)"
+ },
+ "mapa": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 15,
+  "nombre": "mapa (pergamino enrollado)"
+ },
+ "guardar": {
+  "hoja": "res://arte/ui/ui_iconos_01_iconos_del_launcher.webp",
+  "casilla": 16,
+  "nombre": "guardar (cofre)"
+ },
+ "seleccionar": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 1,
+  "nombre": "seleccionar (mano)"
+ },
+ "medir": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 2,
+  "nombre": "medir (regla de latón)"
+ },
+ "plantillas": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 3,
+  "nombre": "plantillas de área (cono y círculo)"
+ },
+ "dibujar": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 4,
+  "nombre": "dibujar (pluma)"
+ },
+ "niebla": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 5,
+  "nombre": "niebla de guerra (nube oscura)"
+ },
+ "luz": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 6,
+  "nombre": "luz y visión (farol)"
+ },
+ "muros": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 7,
+  "nombre": "muros y puertas (muro de ladrillo)"
+ },
+ "enemigo": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 8,
+  "nombre": "enemigo rápido (calavera)"
+ },
+ "objeto": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 9,
+  "nombre": "colocar objeto (caja)"
+ },
+ "efecto": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 10,
+  "nombre": "efecto visual (chispas mágicas)"
+ },
+ "clima": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 11,
+  "nombre": "clima (nube con lluvia)"
+ },
+ "hora": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 12,
+  "nombre": "hora del día (sol y luna)"
+ },
+ "musica": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 13,
+  "nombre": "música (laúd)"
+ },
+ "imagen": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 14,
+  "nombre": "mostrar imagen (cuadro enmarcado)"
+ },
+ "tirada_secreta": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 15,
+  "nombre": "tirada secreta (dado detrás de una mano)"
+ },
+ "pausa": {
+  "hoja": "res://arte/ui/ui_iconos_02_herramientas_del_master.webp",
+  "casilla": 16,
+  "nombre": "pausar la mesa (reloj de arena tumbado)"
+ },
+ "agarrado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 1,
+  "nombre": "agarrado (mano que agarra)"
+ },
+ "apresado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 2,
+  "nombre": "apresado (cadenas)"
+ },
+ "asustado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 3,
+  "nombre": "asustado (cara con miedo)"
+ },
+ "aturdido": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 4,
+  "nombre": "aturdido (estrellas girando)"
+ },
+ "cegado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 5,
+  "nombre": "cegado (ojo tachado)"
+ },
+ "derribado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 6,
+  "nombre": "derribado (figura en el suelo)"
+ },
+ "encantado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 7,
+  "nombre": "encantado (corazón)"
+ },
+ "ensordecido": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 8,
+  "nombre": "ensordecido (oreja tachada)"
+ },
+ "envenenado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 9,
+  "nombre": "envenenado (gota verde)"
+ },
+ "incapacitado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 10,
+  "nombre": "incapacitado (figura flácida)"
+ },
+ "inconsciente": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 11,
+  "nombre": "inconsciente (zzz dibujado sin letras, como nubes)"
+ },
+ "invisible": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 12,
+  "nombre": "invisible (silueta punteada)"
+ },
+ "paralizado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 13,
+  "nombre": "paralizado (rayo amarillo)"
+ },
+ "petrificado": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 14,
+  "nombre": "petrificado (piedra)"
+ },
+ "agotamiento": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 15,
+  "nombre": "agotamiento (gota de sudor)"
+ },
+ "malherido": {
+  "hoja": "res://arte/ui/ui_iconos_03_estados.webp",
+  "casilla": 16,
+  "nombre": "malherido (corazón roto)"
+ },
+ "acido": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 1,
+  "nombre": "ácido"
+ },
+ "contundente": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 2,
+  "nombre": "contundente"
+ },
+ "frio": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 3,
+  "nombre": "frío"
+ },
+ "fuego": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 4,
+  "nombre": "fuego"
+ },
+ "fuerza": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 5,
+  "nombre": "fuerza"
+ },
+ "relampago": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 6,
+  "nombre": "relámpago"
+ },
+ "necrotico": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 7,
+  "nombre": "necrótico"
+ },
+ "perforante": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 8,
+  "nombre": "perforante"
+ },
+ "veneno": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 9,
+  "nombre": "veneno"
+ },
+ "psiquico": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 10,
+  "nombre": "psíquico"
+ },
+ "radiante": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 11,
+  "nombre": "radiante"
+ },
+ "cortante": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 12,
+  "nombre": "cortante"
+ },
+ "trueno": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 13,
+  "nombre": "trueno"
+ },
+ "concentracion": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 14,
+  "nombre": "concentración (anillo brillante)"
+ },
+ "inspiracion": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 15,
+  "nombre": "inspiración heroica (estrella dorada)"
+ },
+ "salvacion_muerte": {
+  "hoja": "res://arte/ui/ui_iconos_04_tipos_de_dano_y_marcadores.webp",
+  "casilla": 16,
+  "nombre": "salvación de muerte (calavera con vela)"
+ },
+ "atacar": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 1,
+  "nombre": "atacar"
+ },
+ "correr": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 2,
+  "nombre": "correr"
+ },
+ "destrabarse": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 3,
+  "nombre": "destrabarse"
+ },
+ "esquivar": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 4,
+  "nombre": "esquivar"
+ },
+ "ayudar": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 5,
+  "nombre": "ayudar"
+ },
+ "esconderse": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 6,
+  "nombre": "esconderse"
+ },
+ "influir": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 7,
+  "nombre": "influir"
+ },
+ "magia": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 8,
+  "nombre": "magia"
+ },
+ "preparar": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 9,
+  "nombre": "preparar"
+ },
+ "buscar": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 10,
+  "nombre": "buscar"
+ },
+ "estudiar": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 11,
+  "nombre": "estudiar"
+ },
+ "usar_objeto": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 12,
+  "nombre": "usar un objeto"
+ },
+ "accion_adicional": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 13,
+  "nombre": "acción adicional (rombo pequeño)"
+ },
+ "reaccion": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 14,
+  "nombre": "reacción (flecha curva)"
+ },
+ "movimiento": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 15,
+  "nombre": "movimiento (botas)"
+ },
+ "ataque_de_oportunidad": {
+  "hoja": "res://arte/ui/ui_iconos_05_acciones.webp",
+  "casilla": 16,
+  "nombre": "ataque de oportunidad (espada con ojo)"
+ },
+ "anillo_de_laton": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 1,
+  "nombre": "anillo de latón"
+ },
+ "anillo_de_plata": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 2,
+  "nombre": "anillo de plata"
+ },
+ "anillo_de_oro": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 3,
+  "nombre": "anillo de oro"
+ },
+ "anillo_de_hierro_oxidado": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 4,
+  "nombre": "anillo de hierro oxidado"
+ },
+ "anillo_de_madera": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 5,
+  "nombre": "anillo de madera"
+ },
+ "anillo_rojo_de_enemigo": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 6,
+  "nombre": "anillo rojo de enemigo"
+ },
+ "anillo_verde_de_aliado": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 7,
+  "nombre": "anillo verde de aliado"
+ },
+ "anillo_azul": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 8,
+  "nombre": "anillo azul"
+ },
+ "anillo_morado": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 9,
+  "nombre": "anillo morado"
+ },
+ "anillo_negro_con_pinchos": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 10,
+  "nombre": "anillo negro con pinchos"
+ },
+ "anillo_de_hueso": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 11,
+  "nombre": "anillo de hueso"
+ },
+ "anillo_de_hielo": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 12,
+  "nombre": "anillo de hielo"
+ },
+ "anillo_de_fuego": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 13,
+  "nombre": "anillo de fuego"
+ },
+ "anillo_de_raices": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 14,
+  "nombre": "anillo de raíces"
+ },
+ "anillo_de_runas": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 15,
+  "nombre": "anillo de runas"
+ },
+ "anillo_de_cristal": {
+  "hoja": "res://arte/ui/ui_iconos_06_anillos_de_ficha_del_tablero.webp",
+  "casilla": 16,
+  "nombre": "anillo de cristal"
+ },
+ "llamarada": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 1,
+  "nombre": "llamarada"
+ },
+ "bola_de_fuego_explotando": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 2,
+  "nombre": "bola de fuego explotando"
+ },
+ "rayo": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 3,
+  "nombre": "rayo"
+ },
+ "escarcha": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 4,
+  "nombre": "escarcha"
+ },
+ "nube_de_veneno": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 5,
+  "nombre": "nube de veneno"
+ },
+ "luz_sagrada": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 6,
+  "nombre": "luz sagrada"
+ },
+ "humo_negro": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 7,
+  "nombre": "humo negro"
+ },
+ "salpicadura_de_acido": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 8,
+  "nombre": "salpicadura de ácido"
+ },
+ "destello_de_impacto": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 9,
+  "nombre": "destello de impacto"
+ },
+ "aura_curativa_verde": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 10,
+  "nombre": "aura curativa verde"
+ },
+ "circulo_de_runas_brillante": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 11,
+  "nombre": "círculo de runas brillante"
+ },
+ "espiral_de_energia_arcana": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 12,
+  "nombre": "espiral de energía arcana"
+ },
+ "tajo_de_espada": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 13,
+  "nombre": "tajo de espada"
+ },
+ "huella_de_garras": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 14,
+  "nombre": "huella de garras"
+ },
+ "chispas": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 15,
+  "nombre": "chispas"
+ },
+ "calavera_necrotica": {
+  "hoja": "res://arte/ui/ui_iconos_07_efectos_visuales.webp",
+  "casilla": 16,
+  "nombre": "calavera necrótica"
+ }
+}

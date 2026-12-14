@@ -2,6 +2,7 @@ extends Node
 ## Datos de la sesión que pasa el launcher (cuenta, campaña) y peticiones a Supabase.
 
 var valida := false
+var demo := false
 var url := ""
 var clave := ""
 var token := ""
@@ -15,6 +16,13 @@ func _ready() -> void:
 	var ruta := ""
 	var args := OS.get_cmdline_user_args()
 	args.append_array(OS.get_cmdline_args())
+	if args.has("--demo"):
+		# Mesa de prueba sin servidor (para probar el juego sin el launcher).
+		demo = true
+		valida = true
+		usuario = {"id": "yo", "nombre": "Master"}
+		campana = {"id": "demo", "nombre": "Mesa de prueba", "rol": "jugador" if args.has("--jugador") else "master"}
+		return
 	for a in args:
 		if a.begins_with("--sesion="):
 			ruta = a.substr(9)
@@ -55,6 +63,8 @@ func _cabeceras() -> PackedStringArray:
 
 ## Petición a la API de Supabase. Devuelve el JSON, o null si falla.
 func api(metodo: int, ruta: String, cuerpo = null) -> Variant:
+	if demo:
+		return await _demo(ruta)
 	var h := HTTPRequest.new()
 	h.timeout = 20.0
 	add_child(h)
@@ -126,3 +136,16 @@ func _mirar_token() -> void:
 		token = d["access_token"]
 		refresco = d.get("refresh_token", refresco)
 		expira = int(d.get("expires_at", Time.get_unix_time_from_system() + 3600))
+
+
+func _demo(ruta: String) -> Variant:
+	await get_tree().process_frame
+	if ruta.contains("tab_escenas"):
+		return [{"id": "", "nombre": "Prueba", "datos": {"v": 2, "ancho": 24, "alto": 16, "fichas": {
+			"e1": {"x": 12, "y": 6, "tipo": "enemigo", "nombre": "Trasgo", "color": "#7a1f22", "pg": 7, "pg_max": 7, "ca": 15, "estados": [], "oculto": false, "mult_dano": 1.0, "tam": 1},
+			"e2": {"x": 14, "y": 7, "tipo": "enemigo", "nombre": "Ogro", "color": "#7a1f22", "pg": 59, "pg_max": 59, "ca": 11, "estados": ["derribado"], "oculto": true, "mult_dano": 1.0, "tam": 2}}}}]
+	if ruta.contains("tab_miembros"):
+		return [{"usuario": "yo", "rol": "master"}, {"usuario": "j1", "rol": "jugador"}, {"usuario": "j2", "rol": "jugador"}, {"usuario": "j3", "rol": "jugador"}]
+	if ruta.contains("tab_perfiles"):
+		return [{"id": "j1", "nombre": "Lira", "avatar_url": ""}, {"id": "j2", "nombre": "Brom", "avatar_url": ""}, {"id": "j3", "nombre": "Sael", "avatar_url": ""}]
+	return null

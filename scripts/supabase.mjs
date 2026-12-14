@@ -68,5 +68,10 @@ async function configurarAuth() {
 }
 
 await migrar();
-await configurarAuth();
+try {
+  await configurarAuth();
+} catch (e) {
+  // El token puede no tener permiso para tocar la configuración de Auth: entonces se configura a mano en el panel.
+  console.log('Aviso: no he podido revisar la configuración de inicio de sesión (' + String(e.message).slice(0, 160) + ').');
+}
 console.log('Supabase listo.');

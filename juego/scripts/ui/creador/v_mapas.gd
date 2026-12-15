@@ -1,5 +1,5 @@
 extends "res://scripts/ui/creador/base.gd"
-## Biblioteca de mapas sobre el Navegador: abrir, guardar aquí, duplicar, renombrar, borrar, favorito, exportar e importar .tabmapa.
+## Biblioteca de mapas sobre el Navegador: abrir, guardar aquí, duplicar, renombrar, borrar, favorito, exportar e importar .tabmap.
 signal abrir_mapa(datos: Dictionary, nombre: String)
 const Nav := preload("res://scripts/ui/navegador.gd")
 var nav: Navegador
@@ -18,7 +18,7 @@ func _construir() -> void:
 	nav.activado.connect(func(id: String) -> void: _abrir(id))
 	nav.accion.connect(_accion)
 	nav.poner_botones([["abrir", "Abrir"], ["guardar", "Guardar aquí"], ["duplicar", "Duplicar"], ["renombrar", "Renombrar"],
-		["borrar", "Borrar"], ["exportar", "Exportar .tabmapa"], ["importar", "Importar .tabmapa"]])
+		["borrar", "Borrar"], ["exportar", "Exportar .tabmap"], ["importar", "Importar .tabmap"]])
 	add_child(nav)
 	refrescar()
 
@@ -82,7 +82,7 @@ func _dialogo(modo: String, id: String) -> void:
 		_dlg = FileDialog.new()
 		_dlg.access = FileDialog.ACCESS_FILESYSTEM
 		_dlg.use_native_dialog = true
-		_dlg.filters = PackedStringArray(["*.tabmapa ; Mapa de Tabernia"])
+		_dlg.filters = PackedStringArray(["*.tabmap,*.tabmapa ; Mapa de Tabernia"])
 		add_child(_dlg)
 		_dlg.file_selected.connect(func(r: String) -> void:
 			if _modo_dlg == "exportar":

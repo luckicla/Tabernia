@@ -110,7 +110,7 @@ Datos dentro de la escena: `datos["mundo"]` (si falta, escena plana como ahora):
 ```
 { "suelos": {"x,y": "<material>"},                       # casillas pintadas
   "muros": [ {"a":[x,y], "b":[x,y], "mat":"<material>", "alto":3.0, "grosor":0.25} ],   # puntos en esquinas de casilla
-  "huecos": [ {"muro":i, "t":0.5, "tipo":"puerta|ventana|arco", "ancho":1.0, "abierta":false} ],
+  "huecos": [ {"muro":i, "t":0.5, "tipo":"puerta|puerta_doble|porton|reja|rastrillo|verja|secreta|arco|ventana|ventana_grande", "ancho":1.0, "alto":2.1, "zocalo":0.0, "abierta":false} ],   # alto y zocalo (m) opcionales: si faltan, los del catalogo TIPOS_HUECO de mundo.gd
   "objetos": [ {"uid":"..", "modelo":"<id>", "pos":[x,y,z], "rot":grados_y, "esc":1.0, "oculto":false} ],
   "imagenes": [ {"uid":"..", "url":"..", "modo":"suelo|cartel|standee", "pos":[x,y,z], "rot":0, "tam":[w,h]} ],
   "luces": [ {"uid":"..", "pos":[x,y,z], "color":"#ffb070", "energia":1.5, "radio":6, "parpadeo":true} ],
@@ -246,9 +246,33 @@ Piezas: `supabase/005_imagenes.sql` (sin aplicar), `juego/scripts/nube.gd`, `jue
 ## API cursores (para el integrador)
 - Arte: `herramientas/cursores/preparar.py` (esquemas 32/40/48 y 32 especiales, catálogo `cursores.json`) y `herramientas/cursores/botones.py` (piezas de `juego/arte/ui/botones/`), ambos con `python3 -I`. Copias en `launcher/renderer/cursores/` y `juego/arte/cursores/`.
 - Juego: autoload `Cursor` (`scripts/cursor.gd`) lee `Ajustes.datos["launcher"]["cursor"] = {esquema, especial, tamano}` y pone las 17 formas de Godot.
-  - main.gd / mesa: al cambiar de herramienta llamar `Cursor.herramienta("medir")` (ver tabla `HERRAMIENTAS`: medir, plantilla, niebla, muros, luz, dibujar, mover, objetos, enemigo, efectos, tirada, enlace...); `Cursor.herramienta("")` vuelve al normal. Cambia solo la forma ARROW.
+  - MODELO (corregido): el cursor se CALCULA cada fotograma (`Cursor.calcular()` / `actualizar()`), no hay estados pegados. Orden: sin foco o ratón fuera = flecha normal; con un botón pulsado manda el control donde se pulsó; si hay un control bajo el ratón manda su `mouse_default_cursor_shape` (sube por padres PASS mientras pida flecha); si no hay control (vista 3D o plano 2D) o el control está marcado con `set_meta("vista", true)`, manda la herramienta activa. Cerrar una ventana, soltar o perder el foco recalculan solo.
+  - main.gd / editor: `Cursor.herramienta("medir")` solo dice qué herramienta hay activa (`""` = ninguna); no toca el cursor por sí mismo. Tabla `HERRAMIENTAS`: medir, plantilla, niebla, muros, luz, dibujar, mover, objetos, enemigo, efectos, tirada, enlace...
+  - Si falta el catálogo o una imagen (o es mayor de 256 px), esa forma usa el cursor del sistema (`set_custom_mouse_cursor(null, ...)`), nunca una imagen equivocada.
+  - Prueba: `escenas/prueba_cursor.tscn` (`godot --headless escenas/prueba_cursor.tscn`, sale con código 1 si algo falla).
   - Si hay panel de ajustes en el juego: `Cursor.aplicar(esquema, especial, tamano)`, `Cursor.ids_esquemas()`, `Cursor.ids_especiales()`, señal `cambiado`.
-  - Ventana: botones de barra son TextureButton con piezas de la hoja; para añadir uno más usar `Ventana._boton_barra(normal, iluminada)`.
+  - Tabla forma de Godot -> imagen del esquema (cursores.json; hotspot por tamaño en el propio json):
+
+| Forma de Godot | Imagen | Uso |
+|---|---|---|
+| CURSOR_ARROW | normal (o el especial elegido) | por defecto; en la vista, la de la herramienta |
+| CURSOR_IBEAM | texto | campos de texto |
+| CURSOR_POINTING_HAND | enlace | botones y enlaces |
+| CURSOR_CROSS | precision | medir, plantillas, niebla, muros, luz |
+| CURSOR_WAIT | ocupado (reloj de arena) | bloqueado (estaba cruzado con BUSY, corregido) |
+| CURSOR_BUSY | segundo_plano (flecha con reloj) | ocupado pero usable (corregido) |
+| CURSOR_DRAG, CURSOR_CAN_DROP | agarrar | arrastrar y soltar |
+| CURSOR_FORBIDDEN | no_disponible | acción no permitida |
+| CURSOR_VSIZE, CURSOR_VSPLIT | vertical | redimensionar arriba/abajo |
+| CURSOR_HSIZE, CURSOR_HSPLIT | horizontal | redimensionar izquierda/derecha |
+| CURSOR_FDIAGSIZE | diagonal_1 (NO-SE) | agarre de la esquina de la ventana |
+| CURSOR_BDIAGSIZE | diagonal_2 (NE-SO) | esquina opuesta |
+| CURSOR_MOVE | mover | barra de título de las ventanas (solo con el ratón encima o arrastrando) |
+| CURSOR_HELP | ayuda | ayuda |
+| Herramienta dibujar/escribir/nota | escritura | pluma |
+| Herramienta objetos | alternativa | flecha hacia arriba |
+| Herramienta enemigo / efectos / tirada | especiales calavera_flecha / varita / dado_flecha | |
+
 - Launcher: `renderer/cursores.js` (CSS dinámico: reescribe todo `cursor:` de las hojas de estilo) + `lib/ajustes.js` (`launcher.cursor`, `launcher.cursor_elegido`). No hace falta tocar main.js ni app.js. El modal de la primera vez sale solo cuando `TAB.est.yo` existe.
 
 ## API 0.4.0 mapas (pestañas, interiores y cielos)
@@ -551,7 +575,15 @@ Guarda en el dict: terreno (alturas_z estandar + materiales_capas), bosque v3 (m
 
 Archivos nuevos: scripts/mundo/pintor_{tipos,mundo,esculpir,agua,vida,forma}.gd, scripts/ui/creador/pintor_mundo{,_vista2d,_vista3d,_paleta,_asistente}_*.gd (pintor_mundo_ui.gd), scripts/mundo/prueba_pintor.gd + escenas/prueba_pintor.tscn.
 Retoques en archivos existentes: terreno.gd (a_dict/cargar de materiales_capas) y vegetacion.gd (mascara v3 compatible con v1/v2).
-Prueba: `prueba_pintor.tscn -- --captura --tam=512 --forma= --calidad=` (capturas en /tmp/pm_*.png), `-- --formas` para tiempos. Medido: mundo 512 en ~1 s, 1024 en ~3 s, ~9 ms por sello de pincel, deshacer ~15 ms, guardar 512 ~0,6 s.
+Mapa 2D (vista2d): lo dibuja la GPU. Un shader canvas_item lee tres texturas de datos (alturas RF, capas RGBA8, árboles R8; `modelo.sucio_alt/capas/masc` dicen cuál subir con `_v2d.actualizar()`) y pinta cada punto con la textura real del material de su capa (agrandada por octavas al alejar para que se vea el grano), mezclada por los pesos de capa (o el automático por pendiente y altura, igual que el shader del terreno 3D), hillshade, agua con profundidad y espuma, línea de costa y bosque como copas. Se renderiza en un SubViewport solo cuando algo cambia. Hierba alta y rocas esparcidas se dibujan como grano en la capa fija. Cámara 2D: zoom al cursor, arrastre central o Espacio, doble clic central centra, F encuadra, suavizado y el mapa nunca sale entero de la pantalla.
+
+Cámara 3D (vista3d): órbita alrededor de un foco SOBRE el terreno, sin roll, pitch 10-85 grados, zoom con la rueda hacia el cursor (límites), central desplaza, WASD relativo a la vista, doble clic central o Alt+doble clic centra, F encuadra todo, suavizado. Si el rayo foco-cámara roza el suelo se sube el ángulo (nunca entra en el terreno). Con la cámara lejos el radio de carga del terreno crece hasta la esquina más lejana.
+
+Rendimiento del pincel (objetivo: un paso < 16 ms de CPU, N95): el pincel ancho se reparte en bandas de ~1800 vértices (`ESC.banda`, z0/z1 en `pintar_tipo/capa/arboles`), el relieve de los tipos se recalcula por bandas con presupuesto (`modelo.procesar(ms)`), las mallas 3D se rehacen por chunks pendientes (`modelo.actualizar_3d`, como mucho 2 chunks o 7 ms por fotograma), el historial se cierra cuando acaba el trabajo pendiente (`cerrar_todo()` antes de guardar o deshacer) y las rocas y la hierba entran en Extras por chunks (`extras.agregar/borrar_en`). La barra de estado enseña `paso: X ms (máx. Y)` y `trazo: Z ms`. `ui.ocupado()` y `await ui.esperar_fin()` para esperar al trabajo pendiente en pruebas.
+
+Hierba alta: arbustos, helechos y flores del paquete más matas propias (`mata_hierba`, dos planos cruzados con la textura de hierba del paquete y viento en el shader, ver extras.gd). Las instancias van en `modelo.disp` (modelo -> x, z, rot en grados, esc, nx, nz) y se guardan en `datos["dispersion"]`.
+
+Prueba: `prueba_pintor.tscn -- --captura --tam=512 --forma= --calidad=` (capturas en /tmp/pm_*.png; incluye cámaras y la regla de la rueda), `-- --formas` para tiempos, `-- --pasos --tam=512|1024` mide el coste de un paso de pincel por herramienta y radio (va en headless), `prueba_hierba.tscn -- --captura` comprueba hierba, rocas y bosque (3D, 2D, guardar y cargar). Medido: mundo 512 en ~1 s, 1024 en ~3 s, ~9 ms por sello de pincel, deshacer ~15 ms, guardar 512 ~0,6 s.
 
 ## Reglas de estilo
 
@@ -593,3 +625,22 @@ Se ejecutan con xvfb (`xvfb-run -a godot --rendering-driver opengl3 --resolution
 7. La zona de clic de las fichas debe ser del tamaño de la ficha (toda la peana), para cogerlas fácil.
 8. Mayús+clic añade o quita fichas de la selección (seleccionar varios jugadores).
 9. Mapas grandes: las fichas no se teletransportan al agua; aparecen donde el master quiera (punto de aparición colocable por el master y "traer aquí"); al soltar o mover nunca acaban en el agua salvo que el master lo haga a propósito.
+
+## Huecos del muro: modelos a medida (15 dic 2026)
+- `mundo.gd`: `TIPOS_HUECO` (medidas por defecto, forma del recorte rect/arco, modelos, abertura, paso), `spec_hueco(h)`, `tipos_hueco()`, `_ajustar_modelo` (escala por la AABB real del GLB: el modelo llena ancho x alto, apoyado en el suelo del hueco y centrado en el grosor del muro), `_marco_geometrico` (marco a medida si no hay modelo), `alternar_puerta(i)` (la hoja gira 100 grados sobre su bisagra y la colision se apaga; señal `hueco_alternado`). Clic del master con la herramienta seleccionar (mesa.gd, pick "hoja"). La puerta secreta cerrada es muro del mismo material; abierta, un hueco.
+- El arco usa `abertura` [0.6587, 0.83]: la parte despejada del GLB `arco_arquitectura_modular_v1` (medida a partir de sus vertices) mide ancho x alto del hueco y el marco de piedra sobresale; el recorte del muro es la misma elipse (arranque de la curva al 60 % del alto).
+- Con modelo real: puerta (puerta_madera), puerta_doble (large_castle_door), porton (puerta_de_castillo_v1), reja (puerta_mazmorra), verja (large_iron_gate), arco (arco_arquitectura_modular_v1), ventana y ventana_grande (ventana_piedra). Marco geometrico: rastrillo (reja de barras) y puerta secreta (no dibuja nada).
+- MODELO PENDIENTE DE PEDIR A ARMEN: rastrillo (portcullis) de hierro/madera, de unos 2 x 2,5 m, sin pared alrededor. Las puertas dobles y verjas se abren como una sola hoja (el GLB es una pieza); si se quiere que cada hoja gire aparte, pedir las hojas por separado.
+- Prueba: `escenas/prueba_huecos.tscn` (capturas en /tmp/huecos_*.png; `-- --sin-modelos` fuerza los marcos geometricos).
+
+### Entrega 0.6.5 (parte 1 del pedido 18:28): hecho
+- Barra UNICA arriba (ya no hay barra abajo ni barra de camara suelta). Orden: 6 herramientas (seleccionar, medir, plantillas, dibujar, niebla, enemigo rapido) | botones latón "Escenas" y "Cielo y clima" (solo master) | menus con icono (escena, criaturas, mundo, luz y clima, sonido, dados, sesion, libreta, vista) | botones de ventana con icono (Iniciativa, Bestiario, Cronica, Preparacion, Grupo, Libreta...) y "Mas" desplegable si no caben a 1280x720. El jugador ve un subconjunto. Atajos Mayus+letra se mantienen. Estilo comun en `scripts/ui/estilo_barra.gd`.
+- Ventana "Cielo y clima" (`scripts/ui/ventana_cielo.gd`, id "cielo" en partida y "ed_cielo" en el creador): galeria de miniaturas (render una vez + cache), hora, 9 climas (incluye arena), tipos de espacio, niebla. `Ambiente.valores_clima/valores_espacio`, `Editor.aplicar_ambiente(cambios, quitar)` (un paso de deshacer), se sincroniza por `_cambiar_ambiente`.
+- Escenas: boton "Escenas" destacado en ambas barras; menu "Nueva escena" (en blanco, plantilla, biblioteca, importar .tabmap, mundo generado) tambien en el "+" de la tira de pestanas.
+- Extension `.tabmap` (se sigue leyendo `.tabmapa` y el prefijo de imagenes `tabmapa:`).
+- Fichas homogeneas (peana + retrato/figura; sin icono plano tumbado salvo token sin retrato), zona de clic = cilindro de la peana (`FichaMesa.golpe_rayo`), Mayus/Ctrl+clic = seleccion multiple.
+- Punto de aparicion (`datos["aparicion"]=[x,y]`, marcador de laton, Mundo > poner/traer aqui), fichas nuevas con `auto_pos`; al soltar o mover se encaja a tierra firme salvo Alt (`Mesa.tierra_cercana`, `Mundo.es_agua`). Al cargar el terreno se recolocan las fichas (`Mesa.recolocar_fichas`).
+- Cuadricula 3D mas visible (elevacion 0.07, radio 22 en tercera persona) con interruptor.
+- `Ventana.al_cerrar_alguna`: al cerrar cualquier ventana la herramienta vuelve a Seleccionar.
+- Pruebas nuevas: `prueba_062` (cuadricula, fichas, hitbox, Mayus, agua, aparicion, .tabmap) y `prueba_062_ui` (`-- --demo [--jugador] [--fotos]`: barra, cielo, nueva escena, clic persistente, cerrar vuelve a Seleccionar, traer al punto). OJO: `--captura` en main lanza su propia secuencia que cierra ventanas; las pruebas nuevas usan `--fotos`.
+- Pendiente (2a entrega): vegetacion/rocas seleccionables y "Limpiar zona", materiales de camino solo medievales, Dados/Cronica, Preparacion como Ventana + "Revision de ventanas", ventanas dentro del area util, arrastrar del Bestiario, dados que marcan otro numero, puertas/portones/arco (otro subagente toca mundo.gd).

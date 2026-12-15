@@ -7,9 +7,15 @@ extends PanelContainer
 signal elegido(id: String)
 signal grupo_abierto(grupo: String)
 
-const ALTO := 46
+const ALTO := 54
+const BarraVentanas := preload("res://scripts/ui/barra_ventanas.gd")
+## Icono de cada menú (claves de Catalogo).
+const ICONOS := {"escena": "preparar", "criaturas": "enemigo", "mundo": "movimiento", "luz": "clima", "sonido": "musica", "dados": "dado",
+	"sesion": "grupo", "libreta": "libreta", "vista": "buscar", "personaje": "grupo", "notas": "chat"}
 
 var es_master := false
+var sin_marco := false              ## true: va dentro de la barra de herramientas (sin madera ni filete propios)
+var ventanas: Node = null          ## BarraVentanas integrada (los botones de las ventanas abiertas, a la derecha de los menús)
 var _caja: HBoxContainer
 var _menus: Dictionary = {}      # grupo -> PopupMenu
 var _botones: Dictionary = {}    # grupo -> MenuButton
@@ -22,37 +28,66 @@ func _ready() -> void:
 	name = "BarraInferior"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = Estilo.tema
-	add_theme_stylebox_override("panel", Estilo.caja_madera())
+	if sin_marco:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		EstiloBarra.marco(self, true)
+		custom_minimum_size = Vector2(0, ALTO)
 	_caja = HBoxContainer.new()
-	_caja.add_theme_constant_override("separation", 4)
+	_caja.add_theme_constant_override("separation", 2)
 	add_child(_caja)
 	_definicion = definicion_master() if es_master else definicion_jugador()
 	for g: Dictionary in _definicion:
+		if str(g["id"]) == "ventanas":
+			continue   # las ventanas ya no son un menú: sus botones van en la propia barra
 		var b := MenuButton.new()
-		b.text = str(g["t"])
-		b.flat = false
-		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 16)
-		b.tooltip_text = str(g.get("tip", ""))
-		b.custom_minimum_size = Vector2(0, 32)
+		b.tooltip_text = "%s\n%s" % [str(g["t"]), str(g.get("tip", ""))]
+		if sin_marco and ICONOS.has(str(g["id"])) and Catalogo.existe(str(ICONOS[str(g["id"])])):
+			b.icon = Catalogo.icono(str(ICONOS[str(g["id"])]))
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_theme_constant_override("icon_max_width", 28)
+			b.custom_minimum_size = Vector2(42, 38)
+			EstiloBarra.herramienta(b)
+			EstiloBarra.popup(b.get_popup())
+			b.focus_mode = Control.FOCUS_NONE
+			b.switch_on_hover = false
+			b.set_disable_shortcuts(true)
+		else:
+			b.text = str(g["t"])
+			EstiloBarra.menu_boton(b)
 		var pm := b.get_popup()
-		pm.add_theme_font_size_override("font_size", 16)
 		pm.about_to_popup.connect(_preparar.bind(str(g["id"])))
 		pm.id_pressed.connect(_al_pulsar.bind(str(g["id"])))
 		_caja.add_child(b)
 		_menus[str(g["id"])] = pm
 		_botones[str(g["id"])] = b
 		_rellenar(str(g["id"]))
+	_caja.add_child(EstiloBarra.Separador.new())
+	if ventanas == null:
+		ventanas = BarraVentanas.new()
+	ventanas.integrada = true
+	ventanas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_caja.add_child(ventanas)
 
 
 ## Las definiciones son listas de [id, texto] o ["-"] (separador) o [id, texto, "check"] o [id, texto, "sub", [items]].
 static func definicion_master() -> Array:
 	return [
-		{"id": "escena", "t": "Escena", "tip": "Mapa, fondo, música y tira de escenas", "items": [
-			["tira", "Tira de escenas", "check"], ["prep", "Preparar escenas y encuentros"], ["enlaces", "Enlaces entre escenas"], ["construir", "Construir el mapa (B)"],
+		{"id": "escena", "t": "Escena", "tip": "Escenas, mapa, fondo y música", "items": [
+			["tira", "Escenas (abrir la tira)", "check"],
+			["nueva_escena", "Nueva escena", "sub", [
+				["nueva:blanco", "En blanco"],
+				["nueva_plantilla", "Desde plantilla", "sub", [["nueva:plantilla:taberna", "Taberna"], ["nueva:plantilla:mazmorra", "Mazmorra"], ["nueva:plantilla:casa", "Casa"],
+					["nueva:plantilla:cueva", "Cueva"], ["nueva:plantilla:torre", "Torre"], ["nueva:plantilla:calle_aldea", "Calle de aldea"], ["nueva:plantilla:plaza", "Plaza"]]],
+				["biblioteca", "Desde la biblioteca de mapas", "sub", []],
+				["nueva:importar", "Importar mapa (.tabmap)..."],
+				["nueva_generado", "Mundo generado", "sub", [["nueva:generado:continente", "Continente"], ["nueva:generado:isla", "Isla"],
+					["nueva:generado:valle", "Valle"], ["nueva:generado:montanoso", "Montañoso"], ["nueva:generado:archipielago", "Archipiélago"]]]]],
+			["prep", "Preparar escenas y encuentros"], ["enlaces", "Enlaces entre escenas"], ["construir", "Construir el mapa (B)"],
 			["llevar", "Llevar al grupo a esta escena"], ["-"],
 			["fondo", "Fondo de la escena", "sub", []], ["musica", "Música de la escena", "sub", []],
-			["biblioteca", "Importar un mapa de mi biblioteca", "sub", []],
 			["-"], ["guardar", "Guardar ahora"]]},
 		{"id": "criaturas", "t": "Criaturas", "tip": "Bestiario, iniciativa y selección", "items": [
 			["bestiario", "Bestiario"], ["prehechos", "Enemigos prehechos (con modelo 3D)", "sub", []], ["enemigo", "Enemigo rápido (clic en una casilla)"], ["-"],
@@ -61,12 +96,13 @@ static func definicion_master() -> Array:
 		{"id": "mundo", "t": "Mundo", "tip": "Gizmo, cuadrícula, niebla, medir y marcar", "items": [
 			["h_seleccionar", "Seleccionar y mover fichas (1)"], ["gizmo", "Gizmo de objetos, paredes, luces y fichas (8)"],
 			["gz_mover", "Gizmo: mover (G)"], ["gz_rotar", "Gizmo: rotar (R)"], ["gz_escalar", "Gizmo: escalar (E)"], ["-"],
-			["cuadricula", "Cuadrícula (G)", "check"], ["niebla", "Niebla de guerra", "check"], ["h_niebla_revelar", "Revelar casillas"], ["h_niebla_tapar", "Tapar casillas"], ["-"],
+			["cuadricula", "Cuadrícula (G)", "check"], ["aparicion_poner", "Punto de aparición (pulsa una casilla)"], ["aparicion_traer", "Traer al grupo al punto de aparición"], ["niebla", "Niebla de guerra", "check"], ["h_niebla_revelar", "Revelar casillas"], ["h_niebla_tapar", "Tapar casillas"], ["-"],
 			["h_medir", "Medir (2)"], ["h_circulo", "Plantilla: círculo"], ["h_cono", "Plantilla: cono"], ["h_linea", "Plantilla: línea"], ["h_cubo", "Plantilla: cubo"],
 			["h_dibujar", "Dibujar (4)"], ["h_ping", "Señalar (6)"], ["borrar_marcas", "Borrar marcas y dibujos"]]},
-		{"id": "luz", "t": "Luz y clima", "tip": "Hora, clima y preajustes del cielo", "items": [
+		{"id": "luz", "t": "Luz y clima", "tip": "Cielo, hora, clima y tipo de espacio", "items": [
+			["cielo_win", "Cielo y clima... (galería de cielos)"], ["-"],
 			["hora", "Hora del día", "sub", [["hora:6", "Amanecer (6:00)"], ["hora:12", "Mediodía (12:00)"], ["hora:18", "Atardecer (18:00)"], ["hora:22", "Noche (22:00)"], ["hora:2", "Madrugada (2:00)"]]],
-			["clima", "Clima", "sub", [["clima:despejado", "Despejado"], ["clima:lluvia", "Lluvia"], ["clima:nieve", "Nieve"], ["clima:niebla", "Niebla"]]],
+			["clima", "Clima", "sub", [["clima:despejado", "Despejado"], ["clima:nubes", "Nubes"], ["clima:lluvia", "Lluvia"], ["clima:tormenta", "Tormenta"], ["clima:nieve", "Nieve"], ["clima:ventisca", "Ventisca"], ["clima:niebla", "Niebla"], ["clima:ceniza", "Ceniza"], ["clima:arena", "Arena"]]],
 			["cielo", "Preajustes del cielo", "sub", []], ["cielo_rec", "Cielos del paquete (panorámicos)", "sub", []], ["-"],
 			["relampagos", "Relámpagos", "check"], ["interior", "Escena interior (sin cielo)", "check"]]},
 		{"id": "sonido", "t": "Sonido", "tip": "Efectos para todos y volumen", "items": [
@@ -81,7 +117,6 @@ static func definicion_master() -> Array:
 		{"id": "libreta", "t": "Libreta", "tip": "Tu libreta y la del master (tecla N)", "items": [["libreta", "Abrir o cerrar la libreta (N)", "check"]]},
 		{"id": "vista", "t": "Vista", "tip": "Cámara", "items": [
 			["cam:cenital", "Cenital (2D)"], ["cam:libre", "Libre (3D)"], ["cam:seguir", "Seguir mi ficha"], ["cam:tercera", "Tercera persona"], ["cam:primera", "Primera persona"]]},
-		{"id": "ventanas", "t": "Ventanas", "tip": "Abrir, cerrar y ordenar ventanas", "items": []},
 	]
 
 
@@ -135,8 +170,6 @@ func _rellenar(grupo: String) -> void:
 	for g: Dictionary in _definicion:
 		if str(g["id"]) == grupo:
 			items = (g["items"] as Array).duplicate(true)
-	if grupo == "ventanas":
-		items = (dinamicos.get("ventanas", []) as Array).duplicate(true)
 	_anadir(pm, items, grupo)
 
 
@@ -151,7 +184,7 @@ func _anadir(pm: PopupMenu, items: Array, grupo: String) -> void:
 		if tipo == "sub":
 			var sub := PopupMenu.new()
 			sub.name = "sub_%s_%d" % [id.replace(":", "_"), n]
-			sub.add_theme_font_size_override("font_size", 16)
+			EstiloBarra.popup(sub)
 			var lista: Array = it[3] if it.size() > 3 else []
 			if lista.is_empty():
 				lista = dinamicos.get(id, [])

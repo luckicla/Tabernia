@@ -125,13 +125,13 @@ func _secuencia() -> void:
 	_ok(ng > 0 or hz.num_grupos() > 0, "horneado crea grupos (%d)" % hz.num_grupos())
 	_ok(hz.sacar("h1"), "sacar objeto del grupo para moverlo")
 	hz.queue_free()
-	# .tabmapa ida y vuelta
+	# .tabmap ida y vuelta
 	var esc := {"nombre": "rt", "ancho": 24, "alto": 16, "mundo": editor.datos.duplicate(true)}
-	var ruta := "user://prueba_rt.tabmapa"
+	var ruta := "user://prueba_rt.tabmap"
 	var r: Dictionary = BibliotecaMapas.exportar("", ruta, esc, "rt")
-	_ok(bool(r.get("ok", false)) and FileAccess.file_exists(ruta), "exportar .tabmapa")
+	_ok(bool(r.get("ok", false)) and FileAccess.file_exists(ruta), "exportar .tabmap")
 	var nid := BibliotecaMapas.importar(ruta)
-	_ok(nid != "", "importar .tabmapa")
+	_ok(nid != "", "importar .tabmap")
 	var im: Dictionary = BibliotecaMapas.leer(nid)
 	var m0: Dictionary = esc["mundo"]
 	var m1: Dictionary = im.get("mundo", {})
@@ -198,10 +198,10 @@ func _barra_y_menus() -> void:
 	Ventana.buscar("ed_atajos").cerrar()
 	# Exportar e importar: el mismo mapa
 	var antes := JSON.stringify(JSON.parse_string(JSON.stringify(OptimizarMapa.expandir(OptimizarMapa.compactar(editor.datos_escena().duplicate(true)))["mundo"])))
-	var ruta := "user://ida_vuelta.tabmapa"
-	_ok(panel.exportar_a(ruta) and FileAccess.file_exists(ruta), "Archivo > Exportar escribe el .tabmapa")
+	var ruta := "user://ida_vuelta.tabmap"
+	_ok(panel.exportar_a(ruta) and FileAccess.file_exists(ruta), "Archivo > Exportar escribe el .tabmap")
 	var nid: String = panel.importar_de(ruta)
-	_ok(nid != "", "Archivo > Importar lee el .tabmapa")
+	_ok(nid != "", "Archivo > Importar lee el .tabmap")
 	var despues := JSON.stringify(BibliotecaMapas.leer(nid).get("mundo", {}))
 	_ok(antes == despues, "exportar y luego importar da el mismo mapa (%d / %d bytes)" % [antes.length(), despues.length()])
 	if antes != despues:

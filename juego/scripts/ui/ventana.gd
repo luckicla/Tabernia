@@ -20,6 +20,8 @@ const ALTO_PIE := 18
 const DURACION := 0.16
 
 static var _todas: Array = []
+## Quien quiera enterarse de que se cerró cualquier ventana (Callable(ventana)): main y el creador vuelven a la herramienta Seleccionar.
+static var al_cerrar_alguna: Array = []
 static var _raiz: Control = null
 static var _guardado: Dictionary = {}
 static var _cargado := false
@@ -233,14 +235,7 @@ static func montar_paneles(raiz: Control, iniciativa: Control, cronica: Control,
 	vf.tam_min = Vector2(300, 200)
 	vf.hacer_desplazable()
 	r["ficha"] = vf
-	if barra_master != null:
-		var vm := crear_barra("barra_master", barra_master, Vector2(-2, 8))
-		r["barra_master"] = vm
-		vm.abrir()
-	if barra_camara != null:
-		var vcam := crear_barra("barra_camara", barra_camara, Vector2(-3, 8))
-		r["barra_camara"] = vcam
-		vcam.abrir()
+	# Las barras de herramientas ya no son ventanas (sin asa de puntos): main.gd las coloca arriba, fijas.
 	vc.abrir()
 	if abrir_iniciativa:
 		vi.abrir()
@@ -521,6 +516,11 @@ func _terminar_cierre() -> void:
 	modulate.a = 1.0
 	scale = Vector2.ONE
 	cerrada.emit()
+	for cb: Variant in al_cerrar_alguna.duplicate():
+		if (cb as Callable).is_valid():
+			(cb as Callable).call(self)
+		else:
+			al_cerrar_alguna.erase(cb)
 	if liberar_al_cerrar:
 		_todas.erase(self)
 		queue_free()

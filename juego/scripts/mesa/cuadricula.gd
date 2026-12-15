@@ -5,7 +5,7 @@ extends MeshInstance3D
 ## Se redibuja alrededor del punto que mira la cámara (no entera, para que los mundos enormes sigan fluidos).
 ## Mesa la crea y la mueve con `centrar(Vector3, radio)`; `superficie` es Callable(x, z, y_ref) -> float de la mesa.
 
-const ELEVACION := 0.05           ## las líneas flotan un poco para no parpadear con el terreno
+const ELEVACION := 0.07           ## las líneas flotan un poco para no parpadear con el terreno
 const ALTO_MAX := 3.2             ## hasta qué altura sobre el terreno se buscan objetos donde apoyar la casilla
 const UMBRAL := 0.14              ## diferencia con el terreno a partir de la cual la casilla es "plana elevada"
 
@@ -161,5 +161,5 @@ func _arista(pos: PackedVector3Array, col: PackedColorArray, a: Vector3, b: Vect
 func _color_en(p: Vector3, centro: Vector2, rr: float) -> Color:
 	var d := Vector2(p.x, p.z).distance_to(centro) / rr
 	var c := color
-	c.a *= clampf(1.6 - d * 1.5, 0.0, 1.0)
+	c.a *= clampf(2.2 - d * 1.7, 0.0, 1.0)
 	return c

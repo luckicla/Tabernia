@@ -10,12 +10,12 @@ signal seleccionar(id: String)
 signal reordenar(ids: Array)
 signal accion(id: String, nombre: String)      ## "duplicar", "activar", "borrar", "crear_interior:<plantilla>" ("renombrar" no sale: ver renombrada)
 signal renombrada(id: String, nombre: String)
-signal nueva(opciones: Dictionary)             ## {"tipo": "blanco"|"plantilla"|"generado", "nombre", "plantilla"?, "generado"?, "semilla"?}
+signal nueva(opciones: Dictionary)             ## {"tipo": "blanco"|"plantilla"|"generado"|"biblioteca"|"importar", "nombre", "plantilla"?, "generado"?, "semilla"?, "id"? (biblioteca)}
 
 const PLANTILLAS := [["taberna", "Taberna"], ["mazmorra", "Mazmorra"], ["casa", "Casa"], ["cueva", "Cueva"], ["torre", "Torre"],
 	["calle_aldea", "Calle de aldea"], ["plaza", "Plaza"]]
 const INTERIORES := [["taberna", "Taberna"], ["mazmorra", "Mazmorra"], ["casa", "Casa"], ["cueva", "Cueva"], ["torre", "Torre"]]
-const GENERADOS := [["continente", "Continente"], ["isla", "Isla"], ["valle", "Valle"], ["montanoso", "Montañoso"]]
+const GENERADOS := [["continente", "Continente"], ["isla", "Isla"], ["valle", "Valle"], ["montanoso", "Montañoso"], ["archipielago", "Archipiélago"]]
 const MINIATURA_ANCHO := 160
 
 const TAB_ANCHO := 116
@@ -33,6 +33,7 @@ var _scroll: ScrollContainer
 var _fila: HBoxContainer
 var _mas: Button
 var _menu_nuevo: PopupMenu
+var _sub_biblioteca: PopupMenu
 var _menu: PopupMenu
 var _sub_interior: PopupMenu
 var _menu_id: String = ""
@@ -164,7 +165,7 @@ func _ready() -> void:
 	_scroll.add_child(_fila)
 	_mas = Button.new()
 	_mas.text = "+\nNueva escena"
-	_mas.tooltip_text = "Escena nueva: en blanco, desde plantilla o generada"
+	_mas.tooltip_text = "Escena nueva: en blanco, plantilla, biblioteca, importar un .tabmap o mundo generado"
 	_mas.custom_minimum_size = Vector2(TAB_ANCHO, TAB_ALTO)
 	_mas.focus_mode = Control.FOCUS_NONE
 	_mas.add_theme_font_override("font", Estilo.fuente_ui_negrita)
@@ -229,10 +230,22 @@ func _crear_menus() -> void:
 	sg.index_pressed.connect(func(i: int) -> void:
 		nueva.emit({"tipo": "generado", "generado": str(sg.get_item_metadata(i)), "semilla": randi() % 1000000, "nombre": "Mundo " + sg.get_item_text(i).to_lower()}))
 	_menu_nuevo.add_child(sg)
-	_menu_nuevo.add_submenu_node_item("Generado", sg)
+	_menu_nuevo.add_submenu_node_item("Mundo generado", sg)
+	_sub_biblioteca = PopupMenu.new()
+	_sub_biblioteca.name = "Biblioteca"
+	_estilo_menu(_sub_biblioteca)
+	_sub_biblioteca.index_pressed.connect(func(i: int) -> void:
+		var bid := str(_sub_biblioteca.get_item_metadata(i))
+		if bid != "":
+			nueva.emit({"tipo": "biblioteca", "id": bid, "nombre": _sub_biblioteca.get_item_text(i)}))
+	_menu_nuevo.add_child(_sub_biblioteca)
+	_menu_nuevo.add_submenu_node_item("Desde la biblioteca de mapas", _sub_biblioteca)
+	_menu_nuevo.add_item("Importar mapa (.tabmap)...", 1)
 	_menu_nuevo.id_pressed.connect(func(i: int) -> void:
 		if i == 0:
-			nueva.emit({"tipo": "blanco", "nombre": "Mapa nuevo"}))
+			nueva.emit({"tipo": "blanco", "nombre": "Mapa nuevo"})
+		elif i == 1:
+			nueva.emit({"tipo": "importar"}))
 	add_child(_menu_nuevo)
 
 	_menu = PopupMenu.new()
@@ -257,6 +270,13 @@ func _crear_menus() -> void:
 
 
 func _abrir_menu_nuevo() -> void:
+	_sub_biblioteca.clear()
+	for m: Variant in BibliotecaMapas.listar():
+		_sub_biblioteca.add_item("%s (%s x %s)" % [(m as Dictionary).get("nombre", "?"), (m as Dictionary).get("ancho", "?"), (m as Dictionary).get("alto", "?")])
+		_sub_biblioteca.set_item_metadata(_sub_biblioteca.item_count - 1, str((m as Dictionary).get("id", "")))
+	if _sub_biblioteca.item_count == 0:
+		_sub_biblioteca.add_item("(Vacía: guarda mapas desde el creador)")
+		_sub_biblioteca.set_item_disabled(0, true)
 	var r := _mas.get_global_rect()
 	_menu_nuevo.popup(Rect2i(Vector2i(int(r.position.x), int(r.end.y + 4)), Vector2i.ZERO))
 

@@ -29,6 +29,7 @@ const BarraInferior := preload("res://scripts/ui/barra_inferior.gd")
 const VentanaAjustes := preload("res://scripts/ui/ventana_ajustes.gd")
 const PanelTecnica := preload("res://scripts/ui/panel_tecnica.gd")
 const Ambiente := preload("res://scripts/mundo/ambiente.gd")
+const VentanaCielo := preload("res://scripts/ui/ventana_cielo.gd")
 const MAPA_LOCAL := "user://mapas/mapa.json"
 const CARPETA_MINIATURAS := "user://miniaturas"
 ## Eventos que dependen de la escena que se está viendo: mientras el master prepara otra escena no se envían ni se aplican en su mesa.
@@ -100,6 +101,9 @@ var _avisos_enlace := {}           # id de enlace -> aviso en pantalla
 var _secretas_pendientes := 0
 var _cambiando_escena := false
 var _barra_inf
+var _cielo_ui = null                  # contenido de la ventana "Cielo y clima"
+var _modo_aparicion := false          # el master está eligiendo el punto de aparición
+var _dlg_importar: FileDialog
 var _tecnica
 var _dialogo_fondo: FileDialog
 var _fondos_indice: Array = []
@@ -130,6 +134,8 @@ func _ready() -> void:
 	mesa.ficha_andando.connect(func(id: String, pos: Vector3) -> void: _enviar("andar", {"id": id, "x": pos.x, "y": pos.y, "z": pos.z}))
 	mesa.ficha_encima.connect(_al_pasar)
 	mesa.ficha_pulsada.connect(_al_pulsar_ficha)
+	Ventana.al_cerrar_alguna.append(_volver_a_seleccionar)
+	mesa.mundo_cambiado.connect(_ubicar_auto)
 	mesa.casilla_pulsada.connect(_al_pulsar_casilla)
 	mesa.gizmo_terminado.connect(_al_gizmo_terminado)
 	mesa.ficha_escalada.connect(_al_ficha_escalada)
@@ -338,6 +344,7 @@ func _asegurar_pjs() -> int:
 		if not f.has("x"):
 			f["x"] = 2 + i * 2
 			f["y"] = 2
+			f["auto_pos"] = true   # se recoloca en el punto de aparición (tierra) cuando el mundo ya está construido
 		if not f.has("color"):
 			f["color"] = "#" + COLORES[i % COLORES.size()]
 		datos["fichas"][uid] = f
@@ -406,6 +413,15 @@ func _aplicar_todo() -> void:
 		mesa.poner_marca(dib)
 	_aplicar_niebla()
 	_aplicar_iniciativa()
+	mesa.poner_aparicion(_casilla_de_datos_aparicion())
+	_ubicar_auto()
+
+
+func _casilla_de_datos_aparicion() -> Variant:
+	var ap: Variant = datos.get("aparicion")
+	if typeof(ap) == TYPE_ARRAY and (ap as Array).size() >= 2:
+		return Vector2i(int(ap[0]), int(ap[1]))
+	return null
 
 
 ## Fondo de la escena: el 2D elegido en el creador (datos["mundo"]["fondo2d"]) si lo hay; si no, el de siempre.
@@ -1087,6 +1103,7 @@ func _guardar() -> void:
 
 
 func _exit_tree() -> void:
+	Ventana.al_cerrar_alguna.erase(Callable(self, "_volver_a_seleccionar"))
 	# Cachés estáticas con texturas: se sueltan antes de que el motor cierre el renderizador.
 	if _gen != null:
 		_gen.cancelar()
@@ -1154,6 +1171,13 @@ func _al_pulsar_objeto(uid: String) -> void:
 
 
 func _al_pulsar_casilla(c: Vector2i, boton: int) -> void:
+	if _modo_aparicion and Sesion.es_master() and boton == MOUSE_BUTTON_LEFT:
+		_modo_aparicion = false
+		datos["aparicion"] = [c.x, c.y]
+		mesa.poner_aparicion(c)
+		_avisar("Punto de aparición colocado. Úsalo con «Traer al grupo al punto de aparición».")
+		_cambiado()
+		return
 	if boton == MOUSE_BUTTON_RIGHT and Sesion.es_master() and not mesa.multi.is_empty() and mesa.herramienta == "seleccionar":
 		mesa.llevar_seleccion(c)
 		return
@@ -1350,6 +1374,15 @@ func _ordenar_iniciativa(orden: Array) -> void:
 
 
 # ------------------------------------------------------------------ acciones del master
+## Al cerrar cualquier ventana, la herramienta vuelve a Seleccionar (el ratón normal), también el cursor.
+func _volver_a_seleccionar(_v: Ventana = null) -> void:
+	if mesa == null or not is_inside_tree() or mesa.herramienta == "seleccionar":
+		return
+	_al_elegir_herramienta("seleccionar")
+	if _barra_master:
+		_barra_master.elegir("seleccionar")
+
+
 func _al_elegir_herramienta(h: String) -> void:
 	mesa.herramienta = h
 	_cursor_mesa(h)
@@ -1702,10 +1735,10 @@ func _crear_interfaz() -> void:
 	_alta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_capa_alta.add_child(_alta)
 
-	if master:
-		_barra_master = BarraMaster.new()
-		_barra_master.herramienta_elegida.connect(_al_elegir_herramienta)
-		_barra_master.accion.connect(_al_accion)
+	_barra_master = BarraMaster.new()
+	_barra_master.es_master = master
+	_barra_master.herramienta_elegida.connect(_al_elegir_herramienta)
+	_barra_master.accion.connect(_al_accion)
 	_barra_camara = BarraCamara.new()
 	_barra_camara.modo_elegido.connect(func(m: String) -> void: mesa.modo_camara(m))
 
@@ -1727,7 +1760,13 @@ func _crear_interfaz() -> void:
 	_panel.abrir_ficha.connect(func(id: String) -> void: _abrir_ficha_criatura(id, true))
 
 	# Ventanas: los nodos van sin padre y sin anclajes; montar_paneles los mete dentro de sus ventanas.
-	_vs = Ventana.montar_paneles(raiz, _iniciativa, _cronica, _panel, master, _barra_master, _barra_camara)
+	_vs = Ventana.montar_paneles(raiz, _iniciativa, _cronica, _panel, master)
+	if _barra_master != null:
+		# Herramientas del master: fijas arriba, en madera y latón como la barra del creador (sin asa ni caja suelta).
+		_alta.add_child(_barra_master)
+		_barra_master.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_barra_master.offset_top = 0.0
+		_barra_master.abrir_ventana.connect(_abrir_ventana_master)
 	_panel.ocultar()
 	if master:
 		_barra_master.marcar_accion("movimiento_libre", mesa.movimiento_libre)
@@ -1742,6 +1781,8 @@ func _crear_interfaz() -> void:
 	vt.pos_defecto = Vector2(raiz.get_viewport_rect().size.x - 372, 70)
 	vt.hacer_desplazable()
 	_vs["stats"] = vt
+	if master:
+		_crear_ventana_cielo(raiz)
 
 	if lanzador and lanzador.bandeja:
 		# La bandeja de dados es una ventana más: se minimiza, se cierra y se reabre desde la barra.
@@ -1766,7 +1807,7 @@ func _crear_interfaz() -> void:
 	capa_visor.add_child(_visor)
 
 	_barra_vent = BarraVentanas.new()
-	_alta.add_child(_barra_vent)
+	_barra_vent.integrada = true   # va dentro de la barra inferior (se añade allí en _crear_ajustes_y_barras)
 	if master:
 		_barra_vent.registrar("preparacion", "Preparación", "mapa", Callable(self, "_abrir_prep"), Callable(_prep, "esta_abierto"), Callable(_prep, "cerrar_panel"))
 		_barra_vent.registrar("bestiario", "Bestiario", "reglas", Callable(self, "_abrir_bestiario"), func() -> bool: return false, Callable(), "bestiario")
@@ -1998,6 +2039,12 @@ func _pest_nueva(op: Dictionary) -> void:
 		nombre = "Mapa %d" % (_escenas.size() + 1)
 	var d: Dictionary
 	match str(op.get("tipo", "blanco")):
+		"biblioteca":
+			await _importar_de_biblioteca(str(op.get("id", "")))
+			return
+		"importar":
+			_pedir_importar_mapa()
+			return
 		"plantilla":
 			d = _escena_de_plantilla(str(op.get("plantilla", "taberna")))
 		"generado":
@@ -2662,7 +2709,7 @@ func _ok(texto: String, cond: bool) -> void:
 func _captura_mapas() -> void:
 	_barra_vent.alternar()
 	Ventana.cerrar_todas()
-	for k in ["pestanas", "barra_master", "barra_camara"]:
+	for k in ["pestanas"]:
 		if _vs.has(k):
 			_vs[k].abrir()
 	var n0 := _escenas.size()
@@ -2784,14 +2831,11 @@ func _crear_ajustes_y_barras(_raiz: Control, master: bool) -> void:
 	_vs["ajustes"] = vv
 	_barra_inf = BarraInferior.new()
 	_barra_inf.es_master = master
-	_alta.add_child(_barra_inf)
-	_barra_inf.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_barra_inf.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_barra_inf.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_barra_inf.offset_bottom = -6.0
+	_barra_inf.ventanas = _barra_vent
+	_barra_inf.sin_marco = true
+	_barra_master.poner_menus(_barra_inf)   # una sola barra: herramientas, menús con icono y ventanas, arriba
 	_barra_inf.elegido.connect(_barra_accion)
 	_barra_inf.grupo_abierto.connect(_preparar_menu)
-	_barra_vent.margen_inferior = float(BarraInferior.ALTO + 8)
 	Ajustes.cambiado.connect(_al_ajuste)
 	if bool(Ajustes.valor("interfaz", "barra_ventanas_plegada", false)):
 		_barra_vent.alternar()
@@ -3000,9 +3044,146 @@ func _cambiar_ambiente(cambio: Callable, enviar := true) -> void:
 		_aplicar_mundo()
 	else:
 		mundo.actualizar_parte("ambiente")
+	if _cielo_ui != null and is_instance_valid(_cielo_ui):
+		_cielo_ui.refrescar()
 	if enviar:
 		_enviar("ambiente", {"ambiente": amb})
 		_cambiado()
+
+
+# ---- ventana "Cielo y clima", escenas desde la barra, importar mapas y punto de aparición
+func _crear_ventana_cielo(raiz: Control) -> void:
+	_cielo_ui = VentanaCielo.new()
+	_cielo_ui.configurar(
+		func() -> Dictionary:
+			var m: Variant = datos.get("mundo")
+			if typeof(m) == TYPE_DICTIONARY and typeof((m as Dictionary).get("ambiente")) == TYPE_DICTIONARY:
+				return (m as Dictionary)["ambiente"]
+			return {},
+		func(cambios: Dictionary, quitar: Array) -> void:
+			_cambiar_ambiente(func(a: Dictionary) -> void:
+				for k: Variant in quitar:
+					a.erase(k)
+				a.merge(cambios, true)))
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(400, 420)
+	_cielo_ui.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_cielo_ui)
+	var v := Ventana.crear("cielo", "Cielo y clima", sc, "clima")
+	v.tam_defecto = Vector2(430, 560)
+	v.tam_min = Vector2(360, 260)
+	v.pos_defecto = Vector2(raiz.get_viewport_rect().size.x - 450, 70)
+	v.abierta.connect(func() -> void: _cielo_ui.refrescar())
+	_vs["cielo"] = v
+
+
+func _abrir_ventana_master(id: String) -> void:
+	var clave := "pestanas" if id == "escenas" else id
+	if _vs.has(clave):
+		(_vs[clave] as Ventana).abrir()
+		(_vs[clave] as Ventana).traer_al_frente()
+
+
+## Importar un .tabmap (o un .tabmapa de antes) como escena nueva de la campaña.
+func _pedir_importar_mapa() -> void:
+	if _dlg_importar == null:
+		_dlg_importar = FileDialog.new()
+		_dlg_importar.access = FileDialog.ACCESS_FILESYSTEM
+		_dlg_importar.use_native_dialog = true
+		_dlg_importar.theme = Estilo.tema
+		_dlg_importar.title = "Importar mapa"
+		_dlg_importar.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		_dlg_importar.filters = PackedStringArray(["*.tabmap,*.tabmapa ; Mapa de Tabernia"])
+		add_child(_dlg_importar)
+		_dlg_importar.file_selected.connect(func(r: String) -> void:
+			var id := BibliotecaMapas.importar(r)
+			if id == "":
+				_avisar("Ese archivo no es un mapa de Tabernia.")
+			else:
+				_importar_de_biblioteca(id))
+	_dlg_importar.popup_centered(Vector2i(760, 520))
+
+
+## Casilla de aparición: la que puso el master o, si no, la tierra más cercana al centro del mapa.
+func _casilla_aparicion() -> Vector2i:
+	var ap: Variant = datos.get("aparicion")
+	if typeof(ap) == TYPE_ARRAY and (ap as Array).size() >= 2:
+		return Vector2i(int(ap[0]), int(ap[1]))
+	var con_terreno: bool = typeof(datos.get("mundo")) == TYPE_DICTIONARY and bool((datos["mundo"].get("terreno", {}) as Dictionary).get("activo", false))
+	var base := Vector2i(int(datos["ancho"]) / 2, int(datos["alto"]) / 2) if con_terreno else Vector2i(2, 2)
+	return mesa.tierra_cercana(base, 1.0, 200)
+
+
+## Casillas libres alrededor de `centro` (en espiral, solo tierra, sin fichas encima) para `n` fichas.
+func _casillas_alrededor(centro: Vector2i, n: int, excepto: Array) -> Array:
+	var res: Array = []
+	var ocupadas := {}
+	for id in datos["fichas"]:
+		if excepto.has(id):
+			continue
+		ocupadas[Vector2i(int(datos["fichas"][id].get("x", -1)), int(datos["fichas"][id].get("y", -1)))] = true
+	var r := 0
+	while res.size() < n and r < 40:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r or res.size() >= n:
+					continue
+				var c := Vector2i(centro.x + dx, centro.y + dy)
+				if c.x < 0 or c.y < 0 or c.x >= int(datos["ancho"]) or c.y >= int(datos["alto"]):
+					continue
+				if ocupadas.has(c) or mesa.casilla_en_agua(c):
+					continue
+				res.append(c)
+				ocupadas[c] = true
+		r += 1
+	return res
+
+
+## "Traer aquí": la selección (o, sin selección, todos los jugadores) va al punto de aparición, sin caer en el agua.
+func _traer_al_punto() -> void:
+	if not Sesion.es_master():
+		return
+	var ids: Array = _ids_seleccion()
+	if ids.is_empty():
+		for id in datos["fichas"]:
+			if str(datos["fichas"][id].get("tipo", "")) == "pj":
+				ids.append(id)
+	if ids.is_empty():
+		_avisar("No hay fichas que traer.")
+		return
+	var cs := _casillas_alrededor(_casilla_aparicion(), ids.size(), ids)
+	for i in mini(ids.size(), cs.size()):
+		var id := str(ids[i])
+		datos["fichas"][id]["x"] = (cs[i] as Vector2i).x
+		datos["fichas"][id]["y"] = (cs[i] as Vector2i).y
+		datos["fichas"][id].erase("h")
+		datos["fichas"][id].erase("auto_pos")
+		mesa.mover_ficha(id, cs[i])
+		_enviar_ficha(id)
+	_avisar("Fichas traídas al punto de aparición.")
+
+
+## Fichas recién creadas sin posición (jugadores nuevos): se colocan en el punto de aparición cuando ya existe el terreno.
+func _ubicar_auto() -> void:
+	if not (Sesion.es_master() or creador):
+		return
+	var pendientes: Array = []
+	for id in datos["fichas"]:
+		if bool(datos["fichas"][id].get("auto_pos", false)):
+			pendientes.append(id)
+	if pendientes.is_empty() or not mesa.terreno_listo():
+		return
+	var cs := _casillas_alrededor(_casilla_aparicion(), pendientes.size(), pendientes)
+	for i in mini(pendientes.size(), cs.size()):
+		var id := str(pendientes[i])
+		datos["fichas"][id]["x"] = (cs[i] as Vector2i).x
+		datos["fichas"][id]["y"] = (cs[i] as Vector2i).y
+		datos["fichas"][id].erase("auto_pos")
+		if mesa.fichas.has(id):
+			mesa.mover_ficha(id, cs[i])
+			if Sesion.es_master():
+				_enviar_ficha(id)
 
 
 # ---- menús de la barra inferior
@@ -3137,7 +3318,18 @@ func _barra_accion(id: String) -> void:
 		return
 	if id.begins_with("clima:"):
 		var c := id.substr(6)
-		_cambiar_ambiente(func(a: Dictionary) -> void: a["clima"] = c)
+		_cambiar_ambiente(func(a: Dictionary) -> void:
+			if str(a.get("clima", "")) == "arena" and c != "arena":
+				a.erase("color_niebla")
+			a.merge(Ambiente.valores_clima(c), true))
+		return
+	if id.begins_with("nueva:"):
+		var pn := id.split(":")
+		match pn[1]:
+			"blanco": _pest_nueva({"tipo": "blanco", "nombre": "Mapa nuevo"})
+			"plantilla": _pest_nueva({"tipo": "plantilla", "plantilla": pn[2], "nombre": pn[2].replace("_", " ").capitalize()})
+			"generado": _pest_nueva({"tipo": "generado", "generado": pn[2], "semilla": randi() % 1000000, "nombre": "Mundo " + pn[2].replace("_", " ")})
+			"importar": _pedir_importar_mapa()
 		return
 	if id.begins_with("cielo:"):
 		var pre := id.substr(6)
@@ -3151,6 +3343,11 @@ func _barra_accion(id: String) -> void:
 		_alternar_ventana(id.substr(5))
 		return
 	match id:
+		"cielo_win": _alternar_ventana("cielo")
+		"aparicion_poner":
+			_modo_aparicion = true
+			_avisar("Pulsa la casilla donde deben aparecer los jugadores.")
+		"aparicion_traer": _traer_al_punto()
 		"tira": _alternar_ventana("pestanas")
 		"prep": _abrir_prep()
 		"enlaces": _alternar_ventana("enlaces")

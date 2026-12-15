@@ -6,12 +6,14 @@ extends RefCounted
 ##     <id>.png                   miniatura (opcional, 320 px de ancho)
 ##     biblioteca.json            {"v":1, "carpetas":["Taberna",...], "mapas": {"<id>": {"nombre","carpeta","etiquetas":[],"favorito":bool,
 ##                                 "creado":unix,"modificado":unix,"ancho":n,"alto":n,"objetos":n,"origen":"creador|importado"}}}
-##     imagenes/<id>/<archivo>    imágenes locales de mapas importados desde .tabmapa
-## Un .tabmapa es un ZIP con mapa.json, miniatura.png, meta.json (nombre, etiquetas) e imagenes/<n>.<ext> (las imágenes locales que usa).
-## Las imágenes de dentro se citan como "tabmapa:imagenes/<n>.<ext>" en mapa.json y se reescriben al importar.
+##     imagenes/<id>/<archivo>    imágenes locales de mapas importados desde .tabmap
+## Un .tabmap es un ZIP con mapa.json, miniatura.png, meta.json (nombre, etiquetas) e imagenes/<n>.<ext> (las imágenes locales que usa).
+## Las imágenes de dentro se citan como "tabmap:imagenes/<n>.<ext>" (los .tabmapa de antes llevan "tabmapa:") en mapa.json y se reescriben al importar.
 
 const RAIZ_DEFECTO := "user://mapas"
-const EXT := "tabmapa"
+const EXT := "tabmap"
+## Extensión de los mapas de antes: solo se leen (importar), no se escriben.
+const EXT_VIEJA := "tabmapa"
 
 static var raiz: String = RAIZ_DEFECTO
 
@@ -171,9 +173,9 @@ static func borrar(id: String) -> bool:
 	return true
 
 
-# ------------------------------------------------------------------ .tabmapa
+# ------------------------------------------------------------------ .tabmap (y .tabmapa, solo lectura)
 static func _es_local(s: String) -> bool:
-	return s != "" and not s.begins_with("http") and not s.begins_with("sb://") and not s.begins_with("res://") and not s.begins_with("tabmapa:") \
+	return s != "" and not s.begins_with("http") and not s.begins_with("sb://") and not s.begins_with("res://") and not s.begins_with("tabmap:") and not s.begins_with("tabmapa:") \
 		and (s.begins_with("file://") or s.begins_with("user://") or s.begins_with("/") or (s.length() > 2 and s[1] == ":")) \
 		and s.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp", "hdr", "exr"]
 
@@ -192,7 +194,7 @@ static func _recorrer(v: Variant, cb: Callable) -> Variant:
 	return v
 
 
-## Exporta un mapa de la biblioteca (o unos datos sueltos) a un .tabmapa. Devuelve {"ok", "bytes", "imagenes"}.
+## Exporta un mapa de la biblioteca (o unos datos sueltos) a un .tabmap. Devuelve {"ok", "bytes", "imagenes"}.
 static func exportar(id: String, ruta: String, datos_alt: Dictionary = {}, nombre_alt: String = "") -> Dictionary:
 	var datos: Dictionary = datos_alt.duplicate(true) if not datos_alt.is_empty() else leer(id)
 	if datos.is_empty():
@@ -210,7 +212,7 @@ static func exportar(id: String, ruta: String, datos_alt: Dictionary = {}, nombr
 				return s
 			if not imagenes.has(local):
 				imagenes[local] = "imagenes/%d.%s" % [imagenes.size(), local.get_extension().to_lower()]
-			return "tabmapa:" + str(imagenes[local])
+			return "tabmap:" + str(imagenes[local])
 		return s)
 	zip.start_file("mapa.json")
 	zip.write_file(JSON.stringify(OptimizarMapa.compactar(datos)).to_utf8_buffer())
@@ -231,7 +233,7 @@ static func exportar(id: String, ruta: String, datos_alt: Dictionary = {}, nombr
 	return {"ok": true, "bytes": FileAccess.get_file_as_bytes(ruta).size(), "imagenes": imagenes.size()}
 
 
-## Importa un .tabmapa a la biblioteca. Devuelve el id nuevo o "".
+## Importa un .tabmap a la biblioteca. Devuelve el id nuevo o "".
 static func importar(ruta: String) -> String:
 	var zr := ZIPReader.new()
 	if zr.open(ruta) != OK:
@@ -262,7 +264,7 @@ static func importar(ruta: String) -> String:
 				fa.store_buffer(zr.read_file(f))
 				usa_imagenes = true
 	var datos: Dictionary = OptimizarMapa.expandir(_recorrer(j, func(s: String) -> Variant:
-		if s.begins_with("tabmapa:imagenes/"):
+		if s.begins_with("tabmap:imagenes/") or s.begins_with("tabmapa:imagenes/"):
 			return "%s/%s" % [carpeta_img, s.get_file()]
 		return s))
 	var im: Image = null

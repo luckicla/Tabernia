@@ -15,12 +15,13 @@ const VMundo := preload("res://scripts/ui/creador/v_mundo.gd")
 const VAjustes := preload("res://scripts/ui/creador/v_ajustes.gd")
 const VMapas := preload("res://scripts/ui/creador/v_mapas.gd")
 const BarraCrea := preload("res://scripts/ui/creador/barra_creador.gd")
+const VCielo := preload("res://scripts/ui/ventana_cielo.gd")
 const ALTO_BARRA := 60.0   ## la barra de herramientas de arriba: las ventanas nunca la tapan
 
 ## Ventanas: [id, titulo, icono, clase, modo]
 const VENTANAS := [
 	["ed_herr", "Opciones", "seleccionar"], ["ed_obj", "Objetos", "objeto"], ["ed_props", "Propiedades", "ajustes"],
-	["ed_capas", "Capas", "mapa"], ["ed_terr", "Terreno", "movimiento"], ["ed_amb", "Ambiente", "clima"],
+	["ed_capas", "Capas", "mapa"], ["ed_terr", "Terreno", "movimiento"], ["ed_amb", "Ambiente", "clima"], ["ed_cielo", "Cielo y clima", "clima"],
 	["ed_fondo", "Fondo", "imagen"], ["ed_luces", "Luces", "luz"], ["ed_plant", "Plantillas", "inicio"], ["ed_gen", "Generador", "magia"], ["ed_mapas", "Mapas", "guardar"], ["ed_ajustes", "Ajustes", "ajustes"],
 ]
 
@@ -52,7 +53,13 @@ func _ready() -> void:
 	Ventana.poner_raiz(self)
 
 
+func _al_cerrar_ventana(_v: Ventana = null) -> void:
+	if editor != null and is_instance_valid(editor) and str(editor.herramienta) != "seleccionar":
+		editor.elegir_herramienta("seleccionar")
+
+
 func _exit_tree() -> void:
+	Ventana.al_cerrar_alguna.erase(Callable(self, "_al_cerrar_ventana"))
 	for id: String in _vent:
 		var v: Ventana = _vent[id]
 		if is_instance_valid(v):
@@ -63,6 +70,7 @@ func _exit_tree() -> void:
 
 func vincular(ed: Node) -> void:  # (usa await: no devuelve nada)
 	editor = ed
+	Ventana.al_cerrar_alguna.append(Callable(self, "_al_cerrar_ventana"))
 	_crear_barra()
 	for d: Array in VENTANAS:
 		_crear_ventana(d)
@@ -118,6 +126,11 @@ func _crear_ventana(d: Array) -> void:
 		"ed_amb":
 			c = VMundo.new()
 			c.modo = "ambiente"
+		"ed_cielo":
+			c = VCielo.new()
+			c.configurar(func() -> Dictionary: return editor.datos.get("ambiente", {}),
+				func(cambios: Dictionary, quitar: Array) -> void: editor.aplicar_ambiente(cambios, quitar))
+			editor.estado_cambiado.connect(func() -> void: if is_instance_valid(c): c.refrescar())
 		"ed_fondo":
 			c = VMundo.new()
 			c.modo = "fondo2d"
@@ -189,6 +202,8 @@ func _accion(nombre: String) -> void:
 		"nuevo_grande": abrir_pintor(true)
 		"pintor": abrir_pintor(false)
 		"abrir": _abrir("ed_mapas")
+		"cielo": _abrir("ed_cielo")
+		"escenas": _abrir("ed_escenas" if _vent.has("ed_escenas") else "ed_mapas")
 		"guardar": guardar()
 		"guardar_como": _pedir_nombre("Guardar como", _nombre_actual(), func(n: String) -> void: guardar(n, true))
 		"exportar": _dialogo("exportar")
@@ -251,7 +266,7 @@ func _dialogo(modo: String) -> void:
 		_dlg = FileDialog.new()
 		_dlg.access = FileDialog.ACCESS_FILESYSTEM
 		_dlg.use_native_dialog = true
-		_dlg.filters = PackedStringArray(["*.tabmapa ; Mapa de Tabernia"])
+		_dlg.filters = PackedStringArray(["*.tabmap,*.tabmapa ; Mapa de Tabernia"])
 		add_child(_dlg)
 		_dlg.file_selected.connect(func(r: String) -> void:
 			if _modo_dlg == "exportar":
@@ -261,20 +276,20 @@ func _dialogo(modo: String) -> void:
 	_modo_dlg = modo
 	_dlg.title = "Exportar mapa" if modo == "exportar" else "Importar mapa"
 	_dlg.file_mode = FileDialog.FILE_MODE_SAVE_FILE if modo == "exportar" else FileDialog.FILE_MODE_OPEN_FILE
-	_dlg.current_file = (_nombre_actual().validate_filename() + ".tabmapa") if modo == "exportar" else ""
+	_dlg.current_file = (_nombre_actual().validate_filename() + ".tabmap") if modo == "exportar" else ""
 	_dlg.popup_centered(Vector2i(760, 520))
 
 
-## Exporta el mapa que se está editando a un .tabmapa que otra persona puede importar. Devuelve true si se escribió.
+## Exporta el mapa que se está editando a un .tabmap que otra persona puede importar. Devuelve true si se escribió.
 func exportar_a(ruta: String) -> bool:
-	if not ruta.ends_with(".tabmapa"):
-		ruta += ".tabmapa"
+	if not ruta.ends_with(".tabmap"):
+		ruta += ".tabmap"
 	var r := BibliotecaMapas.exportar("", ruta, editor.datos_escena(), _nombre_actual())
 	editor.mensaje.emit(("Mapa exportado: " + ruta.get_file()) if bool(r.get("ok", false)) else "No se pudo exportar el mapa.")
 	return bool(r.get("ok", false))
 
 
-## Importa un .tabmapa: lo añade a la biblioteca y lo abre. Devuelve el id nuevo o "".
+## Importa un .tabmap: lo añade a la biblioteca y lo abre. Devuelve el id nuevo o "".
 func importar_de(ruta: String) -> String:
 	var id := BibliotecaMapas.importar(ruta)
 	if id == "":
@@ -371,7 +386,7 @@ func _abrir(id: String) -> void:
 		if not _colocadas.has(id):
 			_colocadas[id] = true
 			var ancho_p := get_viewport_rect().size.x
-			var derecha := id in ["ed_props", "ed_terr", "ed_amb", "ed_gen", "ed_mapas", "ed_ajustes"]
+			var derecha := id in ["ed_props", "ed_terr", "ed_amb", "ed_cielo", "ed_gen", "ed_mapas", "ed_ajustes"]
 			var k := _colocadas.size()
 			v.position = Vector2((ancho_p - v.size.x - 8.0 - k * 6.0) if derecha else (8.0 + k * 6.0), ALTO_BARRA + 6.0 + k * 6.0)
 		if v.position.y < ALTO_BARRA:

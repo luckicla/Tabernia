@@ -5,6 +5,7 @@ extends Node3D
 ## No dibuja arte: usa Recursos (si existe) y, si no, materiales lisos y cajas como respaldo.
 
 signal objeto_pulsado(uid: String)
+signal hueco_alternado(indice: int, abierta: bool)   ## el master abrió o cerró una puerta con un clic (para guardar/enviar al resto)
 
 const Nube := preload("res://scripts/nube.gd")
 const M2U := 1.0 / 1.5
@@ -17,6 +18,25 @@ const ALTO_ARCO := 2.5
 const VENTANA_BAJA := 0.9
 const VENTANA_ALTA := 2.1
 const ARCO_SEGMENTOS := 10
+## Tipos de hueco del muro. Medidas por defecto en METROS (ancho, alto, zocalo = altura del borde inferior del hueco).
+## forma: "rect" o "arco" (borde superior curvo; "curva" = fraccion del alto donde empieza la curva).
+## modelos: ids del paquete de recursos (el primero que exista). Sin modelo se dibuja un marco geometrico a medida del hueco.
+## abertura: [fraccion del ancho, fraccion del alto] de la parte DESPEJADA del modelo (arcos de piedra: el marco sobresale
+## alrededor del hueco); sin "abertura" el modelo entero llena el hueco (AABB = hueco).
+## paso: "puerta" (bloquea cerrada, se abre con clic), "libre" (arco: siempre se cruza), "nunca" (ventana).
+const TIPOS_HUECO := {
+	"puerta": {"nombre": "Puerta sencilla", "ancho": 1.0, "alto": 2.1, "zocalo": 0.0, "forma": "rect", "modelos": ["puerta_madera"], "paso": "puerta", "geo": "puerta"},
+	"puerta_doble": {"nombre": "Puerta doble", "ancho": 2.0, "alto": 2.5, "zocalo": 0.0, "forma": "arco", "curva": 0.8, "modelos": ["large_castle_door"], "paso": "puerta", "geo": "puerta"},
+	"porton": {"nombre": "Portón grande", "ancho": 3.0, "alto": 2.9, "zocalo": 0.0, "forma": "rect", "modelos": ["puerta_de_castillo_v1"], "paso": "puerta", "geo": "puerta"},
+	"reja": {"nombre": "Puerta de reja", "ancho": 1.0, "alto": 2.2, "zocalo": 0.0, "forma": "rect", "modelos": ["puerta_mazmorra"], "paso": "puerta", "geo": "reja"},
+	"rastrillo": {"nombre": "Rastrillo", "ancho": 2.0, "alto": 2.5, "zocalo": 0.0, "forma": "rect", "modelos": [], "paso": "puerta", "geo": "reja"},
+	"verja": {"nombre": "Verja doble de hierro", "ancho": 2.8, "alto": 2.6, "zocalo": 0.0, "forma": "arco", "curva": 0.85, "modelos": ["large_iron_gate"], "paso": "puerta", "geo": "reja"},
+	"secreta": {"nombre": "Puerta secreta", "ancho": 1.0, "alto": 2.1, "zocalo": 0.0, "forma": "rect", "modelos": [], "paso": "puerta", "secreta": true},
+	"arco": {"nombre": "Arco", "ancho": 2.0, "alto": 2.5, "zocalo": 0.0, "forma": "arco", "curva": 0.6, "modelos": ["arco_arquitectura_modular_v1"], "abertura": [0.6587, 0.83], "paso": "libre"},
+	"ventana": {"nombre": "Ventana", "ancho": 0.9, "alto": 1.3, "zocalo": 0.9, "forma": "arco", "curva": 0.65, "modelos": ["ventana_piedra"], "paso": "nunca", "geo": "ventana"},
+	"ventana_grande": {"nombre": "Ventana grande", "ancho": 1.6, "alto": 1.8, "zocalo": 0.6, "forma": "arco", "curva": 0.65, "modelos": ["ventana_piedra"], "paso": "nunca", "geo": "ventana"},
+}
+const ANGULO_PUERTA := 1.75           ## radianes que gira la hoja al abrirse (100 grados)
 const RUTA_TERRENO := "res://scripts/mundo/terreno.gd"
 const RUTA_CAMINOS := "res://scripts/mundo/caminos.gd"
 const GeneradorMundo := preload("res://scripts/mundo/generador.gd")
@@ -81,6 +101,7 @@ var _terreno: Node3D = null
 var _caminos: Node3D = null
 var _bosque: Node3D = null
 var _id_hueco: Dictionary = {}
+var _puertas: Dictionary = {}       ## indice de hueco -> {"col": StaticBody3D, "hoja": Node3D, "sp": Dictionary, "alto_h": float}
 var _n_uid: int = 0
 
 
@@ -170,6 +191,38 @@ func altura_en(x: float, z: float) -> float:
 	if _caminos != null and _caminos.has_method("altura_extra"):
 		h += float(_caminos.call("altura_extra", x, z))
 	return h
+
+
+## ¿Hay agua en ese punto? El terreno por debajo del nivel del agua (mar, lagos del terreno); los ríos cuentan si el punto cae en su cauce.
+func es_agua(x: float, z: float) -> bool:
+	if _terreno == null or not is_instance_valid(_terreno) or not _terreno.has_method("altura_en"):
+		return false
+	var nivel: float = float(_terreno.get("nivel_agua"))
+	var h: float = float(_terreno.call("altura_en", x, z))
+	if h < nivel - 0.02:
+		return true
+	var rios: Variant = _terreno.get("rios")
+	if rios is Array:
+		for rio: Variant in rios:
+			var ps: Array = (rio as Dictionary).get("puntos", [])
+			var ws: Array = (rio as Dictionary).get("anchos", [])
+			for i in ps.size() - 1:
+				var a: Array = ps[i]
+				var b: Array = ps[i + 1]
+				var w: float = (float(ws[i]) if i < ws.size() else 2.0) * 0.4
+				if _dist_seg2(x, z, float(a[0]), float(a[1]), float(b[0]), float(b[1])) < w:
+					return true
+	return false
+
+
+static func _dist_seg2(px: float, pz: float, ax: float, az: float, bx: float, bz: float) -> float:
+	var vx := bx - ax
+	var vz := bz - az
+	var l2 := vx * vx + vz * vz
+	var t := 0.0
+	if l2 > 0.0001:
+		t = clampf(((px - ax) * vx + (pz - az) * vz) / l2, 0.0, 1.0)
+	return sqrt(pow(px - (ax + vx * t), 2.0) + pow(pz - (az + vz * t), 2.0))
 
 
 func pulsar(uid: String) -> void:
@@ -363,15 +416,24 @@ func _cuerpo_col(centro: Vector3, tam: Vector3, basis: Basis = Basis.IDENTITY) -
 	return b
 
 
-## Colisión de un muro: tramos sólidos entre huecos; puertas y arcos se pueden cruzar, las ventanas no.
+## Colisión de un muro: tramos sólidos entre huecos. Arcos: se cruzan siempre; ventanas: nunca; puertas (y rejas, portones...):
+## un cuerpo aparte que bloquea mientras estén cerradas (alternar_puerta lo apaga al abrirlas).
 func _colision_muro(o: Vector3, d: Vector3, n: Vector3, ht: float, largo: float, alto_u: float, ops: Array) -> void:
 	var cur := -ht
 	var tramos: Array = []
 	for op: Dictionary in ops:
+		var paso := str((op["sp"] as Dictionary).get("paso", "puerta"))
 		if op["a"] > cur + 0.01:
 			tramos.append([cur, op["a"]])
-		if str((op["h"] as Dictionary).get("tipo", "puerta")) == "ventana":
+		if paso == "nunca":
 			tramos.append([op["a"], op["b"]])
+		elif paso == "puerta":
+			var cen := o + d * ((float(op["a"]) + float(op["b"])) * 0.5) + Vector3(0, alto_u * 0.5, 0)
+			var col := _cuerpo_col(cen, Vector3(float(op["b"]) - float(op["a"]), alto_u, ht * 2.0 + 0.04), Basis(d, Vector3.UP, n))
+			if bool((op["h"] as Dictionary).get("abierta", false)):
+				col.collision_layer = 0
+			_n_muros.add_child(col)
+			_puertas[int(op["i"])] = {"col": col, "hoja": null, "sp": op["sp"], "alto_h": float(op["y1"]) - float(op["y0"])}
 		cur = maxf(cur, op["b"])
 	if largo + ht > cur + 0.01:
 		tramos.append([cur, largo + ht])
@@ -483,11 +545,13 @@ func _construir_muros() -> void:
 	if muros.is_empty():
 		return
 	var por_muro: Dictionary = {}
-	for h: Dictionary in huecos:
+	_puertas.clear()
+	for hi in huecos.size():
+		var h: Dictionary = huecos[hi]
 		var mi := int(h.get("muro", -1))
 		if not por_muro.has(mi):
 			por_muro[mi] = []
-		(por_muro[mi] as Array).append(h)
+		(por_muro[mi] as Array).append({"h": h, "i": hi})
 	var sts: Dictionary = {}
 	for i in muros.size():
 		var w: Dictionary = muros[i]
@@ -508,27 +572,31 @@ func _construir_muros() -> void:
 		var n := Vector3(-d.z, 0, d.x)
 		var o := Vector3(a.x, 0, a.y)
 		var ops: Array = []
-		for h: Dictionary in por_muro.get(i, []):
-			var hw := float(h.get("ancho", 1.0)) * M2U * 0.5
+		for eh: Dictionary in por_muro.get(i, []):
+			var h: Dictionary = eh["h"]
+			var sp := spec_hueco(h)
+			var hw := float(sp["ancho"]) * M2U * 0.5
 			var c := clampf(float(h.get("t", 0.5)) * largo, hw, maxf(hw, largo - hw))
-			ops.append({"h": h, "a": c - hw, "b": c + hw, "c": c, "hw": hw})
+			var y0 := minf(float(sp["zocalo"]) * M2U, alto_u - 0.2)
+			var y1 := minf(y0 + float(sp["alto"]) * M2U, alto_u - 0.05)
+			ops.append({"h": h, "i": eh["i"], "sp": sp, "a": c - hw, "b": c + hw, "c": c, "hw": hw, "y0": y0, "y1": y1})
 		ops.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x["a"] < y["a"])
 		var cur := -ht
 		for op: Dictionary in ops:
-			var tipo := str((op["h"] as Dictionary).get("tipo", "puerta"))
+			var sp: Dictionary = op["sp"]
 			if op["a"] > cur + 0.001:
 				_caja(sts[mid], o, d, n, ht, cur, op["a"], 0.0, alto_u, true)
-			match tipo:
-				"ventana":
-					_caja(sts[mid], o, d, n, ht, op["a"], op["b"], 0.0, minf(VENTANA_BAJA * M2U, alto_u - 0.1), false)
-					var y1 := minf(VENTANA_ALTA * M2U, alto_u - 0.05)
-					if y1 < alto_u:
-						_caja(sts[mid], o, d, n, ht, op["a"], op["b"], y1, alto_u, false)
-				"arco":
-					_arco(sts[mid], o, d, n, ht, op["a"], op["b"], minf(ALTO_ARCO * M2U, alto_u - 0.05), alto_u)
-				_:
-					var y2 := minf(ALTO_PUERTA * M2U, alto_u - 0.05)
-					_caja(sts[mid], o, d, n, ht, op["a"], op["b"], y2, alto_u, false)
+			if bool(sp.get("secreta", false)) and not bool((op["h"] as Dictionary).get("abierta", false)):
+				# Puerta secreta cerrada: el hueco se rellena con el mismo material del muro.
+				_caja(sts[mid], o, d, n, ht, op["a"], op["b"], 0.0, alto_u, false)
+			else:
+				if float(op["y0"]) > 0.001:
+					_caja(sts[mid], o, d, n, ht, op["a"], op["b"], 0.0, op["y0"], false)
+				if str(sp.get("forma", "rect")) == "arco":
+					var y_ini := float(op["y0"]) + (float(op["y1"]) - float(op["y0"])) * float(sp.get("curva", 0.6))
+					_arco(sts[mid], o, d, n, ht, op["a"], op["b"], op["y1"], alto_u, y_ini)
+				else:
+					_caja(sts[mid], o, d, n, ht, op["a"], op["b"], op["y1"], alto_u, false)
 			cur = op["b"]
 		if largo + ht > cur + 0.001:
 			_caja(sts[mid], o, d, n, ht, cur, largo + ht, 0.0, alto_u, true)
@@ -537,7 +605,7 @@ func _construir_muros() -> void:
 			var cen := o + d * (largo * 0.5) + Vector3(0, alto_u * 0.5, 0)
 			_n_muros.add_child(_cuerpo("muros", "", i, cen, Vector3(largo + ht * 2.0, alto_u, ht * 2.0), Basis(d, Vector3.UP, n)))
 		for op: Dictionary in ops:
-			_modelo_de_hueco(op["h"], o + d * float(op["c"]), d, alto_u)
+			_modelo_de_hueco(op, o, d, ht, alto_u)
 	var mesh := ArrayMesh.new()
 	for mid: String in sts:
 		var st: SurfaceTool = sts[mid]
@@ -582,10 +650,10 @@ func _caja(st: SurfaceTool, o: Vector3, d: Vector3, n: Vector3, ht: float, s0: f
 
 
 ## Dintel con curva de medio punto sobre el hueco entre s0 y s1.
-func _arco(st: SurfaceTool, o: Vector3, d: Vector3, n: Vector3, ht: float, s0: float, s1: float, y_tope: float, y_techo: float) -> void:
+func _arco(st: SurfaceTool, o: Vector3, d: Vector3, n: Vector3, ht: float, s0: float, s1: float, y_tope: float, y_techo: float, y_ini_dado: float = -1.0) -> void:
 	var r := (s1 - s0) * 0.5
 	var c := (s0 + s1) * 0.5
-	var y_ini := maxf(y_tope - r, 0.2)
+	var y_ini := maxf(y_tope - r, 0.2) if y_ini_dado < 0.0 else clampf(y_ini_dado, 0.0, y_tope - 0.01)
 	var m := U2M
 	var up := Vector3.UP
 	var p := func(s: float, off: float, y: float) -> Vector3: return o + d * s + n * off + up * y
@@ -607,45 +675,203 @@ func _arco(st: SurfaceTool, o: Vector3, d: Vector3, n: Vector3, ht: float, s0: f
 			[Vector2(sa * m, -ht * m), Vector2(sb * m, -ht * m), Vector2(sb * m, ht * m), Vector2(sa * m, ht * m)])
 
 
-func _id_modelo_hueco(tipo: String) -> String:
+## Medidas efectivas de un hueco (m): lo guardado en el hueco (ancho, alto, zocalo) y, si falta, lo del catalogo del tipo.
+static func spec_hueco(h: Dictionary) -> Dictionary:
+	var tipo := str(h.get("tipo", "puerta"))
+	var base: Dictionary = (TIPOS_HUECO.get(tipo, TIPOS_HUECO["puerta"]) as Dictionary).duplicate()
+	base["tipo"] = tipo
+	base["ancho"] = clampf(float(h.get("ancho", base["ancho"])), 0.3, 8.0)
+	base["alto"] = clampf(float(h.get("alto", base["alto"])), 0.3, 8.0)
+	base["zocalo"] = clampf(float(h.get("zocalo", base["zocalo"])), 0.0, 6.0)
+	return base
+
+
+## Lista [[id, nombre], ...] de los tipos de hueco (para los desplegables del editor).
+static func tipos_hueco() -> Array:
+	var l: Array = []
+	for k: String in TIPOS_HUECO:
+		l.append([k, str((TIPOS_HUECO[k] as Dictionary)["nombre"])])
+	return l
+
+
+## Primer modelo real (del paquete de recursos) de la lista del tipo; "" si no hay ninguno.
+func _id_modelo_hueco(sp: Dictionary) -> String:
+	var tipo := str(sp.get("tipo", ""))
 	if _id_hueco.has(tipo):
 		return _id_hueco[tipo]
 	var res := ""
 	var r := _rec()
-	if r != null and r.has_method("modelos"):
-		var claves: Array = {"puerta": ["door", "puerta"], "ventana": ["window", "ventana"], "arco": ["archway", "arco"]}.get(tipo, [])
-		var l: Variant = r.call("modelos", "arquitectura")
-		if l is Array:
-			for e: Variant in l:
-				var s := (str((e as Dictionary).get("id", "")) + " " + str((e as Dictionary).get("nombre", ""))).to_lower()
-				for k: String in claves:
-					if s.contains(k):
-						res = str((e as Dictionary).get("id", ""))
-						break
-				if res != "":
-					break
+	if r != null and r.has_method("modelo"):
+		for id: String in sp.get("modelos", []):
+			if r.call("modelo", id) != null:
+				res = id
+				break
 	_id_hueco[tipo] = res
 	return res
 
 
-func _modelo_de_hueco(h: Dictionary, centro: Vector3, d: Vector3, alto_u: float) -> void:
-	if bool(h.get("abierta", false)):
-		return
-	var id := _id_modelo_hueco(str(h.get("tipo", "puerta")))
-	if id == "":
-		return
+## Modelo del paquete escalado a MEDIDA del hueco por su caja delimitadora real. Origen local: centro del hueco, a ras de suelo
+## del hueco y en el eje del muro. Sin "abertura": el modelo entero (AABB) llena ancho x alto. Con "abertura" (arcos de piedra):
+## la parte despejada del modelo mide ancho x alto y el marco sobresale alrededor.
+func _ajustar_modelo(sp: Dictionary, id: String, ancho_u: float, alto_h: float, grosor_u: float) -> Node3D:
 	var n := crear_modelo(id)
 	if n == null or not n.has_meta("aabb"):
-		return
+		return null
 	var bb: AABB = n.get_meta("aabb")
-	var ancho_u := float(h.get("ancho", 1.0)) * M2U
-	var e := ancho_u / maxf(maxf(bb.size.x, bb.size.z), 0.01)
-	n.scale = Vector3.ONE * e
-	n.position = centro - Vector3(0, 0, 0)
-	n.rotation.y = atan2(-d.z, d.x)
-	if str(h.get("tipo", "puerta")) == "ventana":
-		n.position.y += VENTANA_BAJA * M2U
-	_n_huecos.add_child(n)
+	var sx := 1.0
+	var sy := 1.0
+	var sz := 1.0
+	var ab: Variant = sp.get("abertura")
+	if ab is Array:
+		sx = ancho_u / maxf(bb.size.x * float((ab as Array)[0]), 0.01)
+		sy = alto_h / maxf(bb.size.y * float((ab as Array)[1]), 0.01)
+		sz = sqrt(sx * sy)
+	else:
+		sx = ancho_u / maxf(bb.size.x, 0.01)
+		sy = alto_h / maxf(bb.size.y, 0.01)
+		var media := sqrt(sx * sy)
+		sz = clampf(grosor_u * 0.95 / maxf(bb.size.z, 0.01), media * 0.5, media * 1.5)
+	n.scale = Vector3(sx, sy, sz)
+	n.position = Vector3(-bb.get_center().x * sx, -bb.position.y * sy, -bb.get_center().z * sz)
+	var cont := Node3D.new()
+	cont.add_child(n)
+	return cont
+
+
+func _mat_geo(clave: String, col: Color, metal: float = 0.0) -> StandardMaterial3D:
+	var k := "hueco_geo_" + clave
+	if _mats.has(k):
+		return _mats[k]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = 0.85
+	m.metallic = metal
+	_mats[k] = m
+	return m
+
+
+func _pieza_geo(padre: Node3D, centro: Vector3, tam: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = tam
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = centro
+	padre.add_child(mi)
+
+
+## Marco sencillo a medida del hueco cuando el tipo no tiene modelo. Mismo origen que _ajustar_modelo. "" = nada que dibujar.
+func _marco_geometrico(sp: Dictionary, ancho_u: float, alto_h: float, grosor_u: float) -> Node3D:
+	var geo := str(sp.get("geo", ""))
+	if geo == "":
+		return null
+	var raiz := Node3D.new()
+	var g := minf(0.07, ancho_u * 0.12)           # grosor de las piezas del marco
+	var e := minf(grosor_u * 0.6, 0.14)           # fondo del marco
+	var madera := _mat_geo("madera", Color(0.30, 0.19, 0.10))
+	var hierro := _mat_geo("hierro", Color(0.16, 0.16, 0.18), 0.6)
+	match geo:
+		"puerta":
+			_pieza_geo(raiz, Vector3(-ancho_u * 0.5 + g * 0.5, alto_h * 0.5, 0), Vector3(g, alto_h, e), madera)
+			_pieza_geo(raiz, Vector3(ancho_u * 0.5 - g * 0.5, alto_h * 0.5, 0), Vector3(g, alto_h, e), madera)
+			_pieza_geo(raiz, Vector3(0, alto_h - g * 0.5, 0), Vector3(ancho_u, g, e), madera)
+			_pieza_geo(raiz, Vector3(0, alto_h * 0.5, 0), Vector3(ancho_u - g * 2.0, alto_h - g, e * 0.5), madera)
+			_pieza_geo(raiz, Vector3(ancho_u * 0.3, alto_h * 0.45, e * 0.4), Vector3(0.05, 0.05, 0.05), hierro)
+		"reja":
+			var barras := maxi(int(ancho_u / 0.12), 3)
+			for k in barras + 1:
+				_pieza_geo(raiz, Vector3(-ancho_u * 0.5 + ancho_u * float(k) / float(barras), alto_h * 0.5, 0), Vector3(0.03, alto_h, 0.03), hierro)
+			for yy: float in [0.08, 0.5, 0.92]:
+				_pieza_geo(raiz, Vector3(0, alto_h * yy, 0), Vector3(ancho_u, 0.04, 0.05), hierro)
+		"ventana":
+			_pieza_geo(raiz, Vector3(-ancho_u * 0.5 + g * 0.5, alto_h * 0.5, 0), Vector3(g, alto_h, e), madera)
+			_pieza_geo(raiz, Vector3(ancho_u * 0.5 - g * 0.5, alto_h * 0.5, 0), Vector3(g, alto_h, e), madera)
+			_pieza_geo(raiz, Vector3(0, g * 0.5, 0), Vector3(ancho_u, g, e), madera)
+			_pieza_geo(raiz, Vector3(0, alto_h - g * 0.5, 0), Vector3(ancho_u, g, e), madera)
+			_pieza_geo(raiz, Vector3(0, alto_h * 0.5, 0), Vector3(g * 0.6, alto_h, e * 0.6), madera)
+			_pieza_geo(raiz, Vector3(0, alto_h * 0.5, 0), Vector3(ancho_u, g * 0.6, e * 0.6), madera)
+	return raiz
+
+
+## Coloca el modelo (o el marco geometrico) de un hueco. Las puertas cuelgan de un pivote en la bisagra (lado "a" del hueco):
+## abrirlas gira ese pivote. Las ventanas y los arcos son fijos. La puerta secreta cerrada no dibuja nada (es muro).
+func _modelo_de_hueco(op: Dictionary, o: Vector3, d: Vector3, ht: float, alto_u: float) -> void:
+	var h: Dictionary = op["h"]
+	var sp: Dictionary = op["sp"]
+	var secreta := bool(sp.get("secreta", false))
+	var ancho_u := float(op["b"]) - float(op["a"])
+	var alto_h := float(op["y1"]) - float(op["y0"])
+	var rot := atan2(-d.z, d.x)
+	var operable := str(sp.get("paso", "")) == "puerta"
+	var cont: Node3D = null
+	if not secreta:
+		var id := _id_modelo_hueco(sp)
+		if id != "":
+			cont = _ajustar_modelo(sp, id, ancho_u, alto_h, ht * 2.0)
+		if cont == null:
+			cont = _marco_geometrico(sp, ancho_u, alto_h, ht * 2.0)
+	if cont == null and not (secreta and operable):
+		return
+	var pivote := Node3D.new()
+	var base_y := float(op["y0"])
+	if operable:
+		pivote.position = o + d * float(op["a"]) + Vector3(0, base_y, 0)
+		if cont != null:
+			cont.position = Vector3(ancho_u * 0.5, 0, 0)
+	else:
+		pivote.position = o + d * float(op["c"]) + Vector3(0, base_y, 0)
+	pivote.rotation.y = rot
+	if cont != null:
+		pivote.add_child(cont)
+	_n_huecos.add_child(pivote)
+	if not operable:
+		return
+	var i := int(op["i"])
+	if _puertas.has(i):
+		(_puertas[i] as Dictionary)["hoja"] = pivote
+	else:
+		_puertas[i] = {"col": null, "hoja": pivote, "sp": sp, "alto_h": alto_h}
+	pivote.set_meta("rot_base", rot)
+	# Zona pulsable (solo jugando): el clic del master sobre la hoja la abre o la cierra (ver alternar_puerta).
+	if not editando:
+		pivote.add_child(_cuerpo("hoja", "", i, Vector3(ancho_u * 0.5, alto_h * 0.5, 0), Vector3(ancho_u, alto_h, 0.16)))
+	_pose_puerta(i, false)
+
+
+## Pone la hoja del hueco i abierta o cerrada segun datos["huecos"][i]["abierta"]; con animar, gira en 0,35 s.
+func _pose_puerta(i: int, animar: bool) -> void:
+	if not _puertas.has(i):
+		return
+	var p: Dictionary = _puertas[i]
+	var h: Dictionary = (datos.get("huecos", []) as Array)[i]
+	var abierta := bool(h.get("abierta", false))
+	var col: Variant = p.get("col")
+	if col is StaticBody3D and is_instance_valid(col):
+		(col as StaticBody3D).collision_layer = 0 if abierta else CAPA_COLISION
+	var hoja: Variant = p.get("hoja")
+	if hoja is Node3D and is_instance_valid(hoja):
+		var pv := hoja as Node3D
+		var meta_rot := float(pv.get_meta("rot_base", 0.0))
+		var destino := meta_rot - (ANGULO_PUERTA if abierta else 0.0)
+		if animar and pv.is_inside_tree():
+			create_tween().tween_property(pv, "rotation:y", destino, 0.35).set_trans(Tween.TRANS_SINE)
+		else:
+			pv.rotation.y = destino
+
+
+## Abre o cierra la puerta del hueco i (clic del master). La hoja gira sobre su bisagra y la colision se actualiza.
+## La puerta secreta cierra/abre el muro, asi que reconstruye los muros.
+func alternar_puerta(i: int) -> void:
+	var hs: Array = datos.get("huecos", [])
+	if i < 0 or i >= hs.size():
+		return
+	var h: Dictionary = hs[i]
+	h["abierta"] = not bool(h.get("abierta", false))
+	if bool(spec_hueco(h).get("secreta", false)):
+		_construir_muros()
+	else:
+		_pose_puerta(i, true)
+	hueco_alternado.emit(i, bool(h["abierta"]))
 
 
 # ------------------------------------------------------------------ modelos y objetos

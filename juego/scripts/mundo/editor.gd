@@ -108,8 +108,16 @@ var p_suelo_radio: int = 1
 var p_muro_mat: String = "muro_piedra"
 var p_muro_alto: float = 3.0
 var p_muro_grosor: float = 0.3
-var p_hueco_tipo: String = "puerta"
-var p_hueco_ancho: float = 1.2
+## Al cambiar de tipo de hueco se cargan sus medidas por defecto (catalogo TIPOS_HUECO de mundo.gd); luego se pueden ajustar.
+var p_hueco_tipo: String = "puerta":
+	set(v):
+		p_hueco_tipo = v
+		var sp: Dictionary = MundoScript.TIPOS_HUECO.get(v, {})
+		if not sp.is_empty():
+			p_hueco_ancho = float(sp["ancho"])
+			p_hueco_alto = float(sp["alto"])
+var p_hueco_ancho: float = 1.0
+var p_hueco_alto: float = 2.1
 var p_modelo_id: String = ""
 var p_modelo_rot: float = 0.0
 var p_modelo_esc: float = 1.0
@@ -732,8 +740,14 @@ func get_prop(clave: String) -> Variant:
 		return null
 	match clave:
 		"y": return float((d.get("pos", [0, 0, 0]) as Array)[1])
-		"ancho": return float(d["tam"][0]) if sel_tipo == "imagenes" else float(d.get("ancho", 1.0))
-		"alto": return float(d["tam"][1]) if sel_tipo == "imagenes" else float(d.get("alto", 3.0))
+		"ancho", "alto", "zocalo":
+			if sel_tipo == "huecos":
+				return float(MundoScript.spec_hueco(d)[clave])   # lo guardado o, si falta, lo del catalogo del tipo
+			if clave == "ancho":
+				return float(d["tam"][0]) if sel_tipo == "imagenes" else float(d.get("ancho", 1.0))
+			if clave == "alto":
+				return float(d["tam"][1]) if sel_tipo == "imagenes" else float(d.get("alto", 3.0))
+			return d.get(clave)
 		"rotx", "rotz": return float(d.get(clave, 0.0))
 		"esc3x": return float((d.get("esc3", [1, 1, 1]) as Array)[0])
 		"esc3y": return float((d.get("esc3", [1, 1, 1]) as Array)[1])
@@ -747,6 +761,18 @@ func aplicar_preajuste(id: String) -> void:
 	_antes("amb_preajuste")
 	var a := datos["ambiente"] as Dictionary
 	AmbienteScript.volcar_preajuste(a, id)
+	_actualizar_ambiente()
+	_emitir()
+	estado_cambiado.emit()
+
+
+## Aplica de golpe varios valores del ambiente (ventana "Cielo y clima"): quita las claves de `quitar`, mezcla `cambios` y refresca. Un solo paso de deshacer.
+func aplicar_ambiente(cambios: Dictionary, quitar: Array = []) -> void:
+	_antes("amb_multi")
+	var a := datos["ambiente"] as Dictionary
+	for k: Variant in quitar:
+		a.erase(k)
+	a.merge(cambios, true)
 	_actualizar_ambiente()
 	_emitir()
 	estado_cambiado.emit()
@@ -796,6 +822,15 @@ func _poner_prop(tipo: String, i: int, d: Dictionary, clave: String, valor: Vari
 				t[0 if clave == "ancho" else 1] = float(valor)
 			else:
 				d[clave] = float(valor)
+		"tipo":
+			d[clave] = valor
+			if tipo == "huecos":
+				# Otro tipo de hueco: sus medidas por defecto (ancho, alto y zocalo).
+				var sph: Dictionary = MundoScript.TIPOS_HUECO.get(str(valor), {})
+				if not sph.is_empty():
+					d["ancho"] = float(sph["ancho"])
+					d["alto"] = float(sph["alto"])
+					d.erase("zocalo")
 		"esc3x", "esc3y", "esc3z":
 			var e3: Array = d.get("esc3", [1.0, 1.0, 1.0])
 			e3[["esc3x", "esc3y", "esc3z"].find(clave)] = float(valor)
@@ -1229,7 +1264,7 @@ func _añadir_hueco(muro_i: int, t: float) -> void:
 		var h: Dictionary = hs[k]
 		if int(h["muro"]) == muro_i and absf(float(h["t"]) - t) * largo < hw + float(h["ancho"]) * MundoScript.M2U * 0.5:
 			hs.remove_at(k)
-	hs.append({"muro": muro_i, "t": t, "tipo": p_hueco_tipo, "ancho": p_hueco_ancho, "abierta": false})
+	hs.append({"muro": muro_i, "t": t, "tipo": p_hueco_tipo, "ancho": p_hueco_ancho, "alto": p_hueco_alto, "abierta": false})
 
 
 func _largo_muro(i: int) -> float:

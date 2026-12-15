@@ -13,6 +13,7 @@ const TAM_TEXTO := 15
 const MARGEN := 6.0
 
 var plegada := false
+var integrada := false          ## true: va dentro de la barra inferior (sin marco propio, sin colocarse sola, sin botón de plegar)
 var margen_inferior := 0.0     ## sube la barra para dejar sitio a la barra inferior de la partida
 var _caja: HBoxContainer
 var _lista: HBoxContainer
@@ -26,8 +27,12 @@ var _botones: Dictionary = {}  # clave -> Button
 
 func _ready() -> void:
 	name = "BarraVentanas"
-	add_theme_stylebox_override("panel", Estilo.caja_madera())
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	if integrada:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		mouse_filter = Control.MOUSE_FILTER_PASS
+	else:
+		add_theme_stylebox_override("panel", Estilo.caja_madera())
+		mouse_filter = Control.MOUSE_FILTER_STOP
 	_caja = HBoxContainer.new()
 	_caja.add_theme_constant_override("separation", 6)
 	add_child(_caja)
@@ -38,6 +43,7 @@ func _ready() -> void:
 	_boton_plegar.add_theme_font_size_override("font_size", 16)
 	_boton_plegar.tooltip_text = "Ocultar o mostrar la barra de ventanas (Tab)"
 	_boton_plegar.pressed.connect(alternar)
+	_boton_plegar.visible = not integrada
 	_caja.add_child(_boton_plegar)
 	_lista = HBoxContainer.new()
 	_lista.add_theme_constant_override("separation", 4)
@@ -53,7 +59,8 @@ func _ready() -> void:
 	_mas.get_popup().id_pressed.connect(func(i: int) -> void:
 		accionar(str(_mas.get_popup().get_item_metadata(_mas.get_popup().get_item_index(i)))))
 	_caja.add_child(_mas)
-	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	if not integrada:
+		set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_repintar()
 	_poner_plegada(plegada)
 
@@ -80,11 +87,13 @@ func _poner_plegada(p: bool) -> void:
 
 
 func _pantalla() -> Vector2:
+	if integrada:
+		return Vector2(maxf(size.x, 260.0), 0.0)
 	return (get_parent() as Control).size if get_parent() is Control else get_viewport_rect().size
 
 
 func _colocar() -> void:
-	if not is_inside_tree():
+	if integrada or not is_inside_tree():
 		return
 	# Pegada al borde inferior, centrada, y nunca más ancha que la pantalla.
 	await get_tree().process_frame
@@ -144,6 +153,7 @@ func _crear_boton(e: Dictionary, estado: String) -> Button:
 	b.toggle_mode = true
 	b.set_pressed_no_signal(estado != "c")
 	b.custom_minimum_size = Vector2(0, ALTO_BOTON)
+	EstiloBarra.laton(b)
 	b.add_theme_font_size_override("font_size", TAM_TEXTO)
 	b.add_theme_constant_override("icon_max_width", 16)
 	b.add_theme_constant_override("h_separation", 5)
@@ -166,6 +176,11 @@ func _crear_boton(e: Dictionary, estado: String) -> Button:
 		sb.content_margin_right = 9
 		b.add_theme_stylebox_override("pressed", sb)
 		b.add_theme_stylebox_override("hover_pressed", sb)
+	if integrada and b.icon != null:
+		b.text = ""            # en la barra de herramientas, solo el icono (el nombre sale en el tooltip)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 26)
+		b.custom_minimum_size = Vector2(40, 36)
 	b.gui_input.connect(_al_boton.bind(e))
 	return b
 
@@ -190,7 +205,7 @@ func _repintar() -> void:
 		_lista.add_child(b)
 		_botones[e["clave"]] = b
 	# Reparto: los botones que caben en una fila (con el hueco de "Más"), el resto en el desplegable. Nunca se corta un nombre.
-	var libre := _pantalla().x - 2.0 * MARGEN - 20.0 - _boton_plegar.get_combined_minimum_size().x - 8.0
+	var libre := _pantalla().x - 2.0 * MARGEN - 20.0 - (0.0 if integrada else _boton_plegar.get_combined_minimum_size().x) - 8.0
 	var usado := 0.0
 	var corte := todas.size()
 	var anchos: Array = []
@@ -228,21 +243,15 @@ func _repintar() -> void:
 
 
 func _estilizar_mas(resaltada: bool) -> void:
-	var sb := Estilo.caja(Estilo.VINO if resaltada else Estilo.LATON_BOTON, Estilo.LATON if resaltada else Estilo.LATON_OSCURO.darkened(0.5), 2, 4)
-	sb.set_content_margin_all(5)
-	sb.content_margin_left = 9
-	sb.content_margin_right = 9
-	_mas.add_theme_stylebox_override("normal", sb)
-	_mas.add_theme_stylebox_override("hover", sb)
-	_mas.add_theme_stylebox_override("pressed", sb)
-	_mas.add_theme_color_override("font_color", Estilo.PERGAMINO if resaltada else Estilo.TINTA)
-	_mas.add_theme_color_override("font_hover_color", Estilo.PERGAMINO if resaltada else Estilo.TINTA)
-	_mas.add_theme_color_override("font_pressed_color", Estilo.PERGAMINO)
-	var p := _mas.get_popup()
-	var fondo := Estilo.caja(Estilo.MADERA, Estilo.LATON, 2, 4)
-	fondo.set_content_margin_all(7)
-	p.add_theme_stylebox_override("panel", fondo)
-	p.add_theme_font_size_override("font_size", 16)
+	EstiloBarra.laton(_mas)
+	if resaltada:
+		var sb := Estilo.caja(Estilo.VINO, Estilo.LATON, 2, 3)
+		sb.set_content_margin_all(5)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		_mas.add_theme_stylebox_override("normal", sb)
+	_mas.add_theme_font_size_override("font_size", TAM_TEXTO)
+	EstiloBarra.popup(_mas.get_popup())
 
 
 func _al_boton(ev: InputEvent, e: Dictionary) -> void:

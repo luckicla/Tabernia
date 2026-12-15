@@ -17,6 +17,7 @@ signal seleccion_cambiada(ids: Array)
 signal gizmo_terminado(info: Dictionary)
 ## Una ficha cambia de tamaño con el gizmo.
 signal ficha_escalada(id: String, tam: float)
+signal mundo_cambiado()   ## el mundo (terreno, suelos, objetos) ha cambiado o ha terminado de cargarse
 
 const CamaraMesa := preload("res://scripts/mesa/camara.gd")
 const FichaMesa := preload("res://scripts/mesa/ficha.gd")
@@ -243,6 +244,58 @@ func actualizar_cuadricula() -> void:
 	_mat_suelo.set_shader_parameter("opacidad_rejilla", opacidad_suelo if ver else 0.0)
 
 
+## ¿Hay terreno con alturas ya cargadas? (si el mundo no usa terreno, siempre true).
+func terreno_listo() -> bool:
+	if mundo == null or not is_instance_valid(mundo):
+		return true
+	var d: Variant = mundo.get("datos")
+	if typeof(d) != TYPE_DICTIONARY or not bool(((d as Dictionary).get("terreno", {}) as Dictionary).get("activo", false)):
+		return true
+	var tr: Variant = mundo.get("_terreno")
+	return tr != null and is_instance_valid(tr) and (tr as Object).get("alturas") is PackedFloat32Array and not ((tr as Object).get("alturas") as PackedFloat32Array).is_empty()
+
+
+## Vuelve a apoyar cada ficha en la superficie que tiene debajo (el terreno puede terminar de cargarse después de poner las fichas).
+func recolocar_fichas() -> void:
+	for f: FichaMesa in fichas.values():
+		if f == _arr or _grupo_arr or _andando:
+			continue
+		var hh: float = float(f.datos.get("h", NAN)) if f.datos.has("h") else NAN
+		var y: float = f.centro_de(f.casilla, hh).y
+		if absf(y - f.position.y) > 0.02 and not f._suave:
+			f.mover_a(f.casilla, false, hh)
+
+
+## Punto de aparición del master (casilla) o null. Solo lo ve el master: un anillo de latón en el suelo.
+var _aparicion: MeshInstance3D = null
+
+
+func poner_aparicion(c: Variant) -> void:
+	if c == null or not es_master:
+		if _aparicion != null:
+			_aparicion.visible = false
+		return
+	if _aparicion == null:
+		_aparicion = MeshInstance3D.new()
+		var tor := TorusMesh.new()
+		tor.outer_radius = 0.46
+		tor.inner_radius = 0.36
+		_aparicion.mesh = tor
+		var mt := StandardMaterial3D.new()
+		mt.albedo_color = Color("c9a56a")
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.no_depth_test = true
+		mt.render_priority = 2
+		_aparicion.material_override = mt
+		_aparicion.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_aparicion.name = "PuntoAparicion"
+		add_child(_aparicion)
+	var cc: Vector2i = c as Vector2i
+	_aparicion.position = Vector3(cc.x + 0.5, superficie(cc.x + 0.5, cc.y + 0.5) + 0.08, cc.y + 0.5)
+	_aparicion.scale = Vector3(1.0, 0.3, 1.0)
+	_aparicion.visible = true
+
+
 ## main.gd lo llama cuando cambia el mundo (objetos, terreno, muros): recalcula alturas de la cuadrícula.
 func refrescar_mundo() -> void:
 	cuadricula.hay_objetos = _hay_colisiones()
@@ -316,7 +369,11 @@ func _firma_mundo() -> String:
 	var m: Dictionary = d
 	var t: Variant = m.get("terreno", {})
 	var act: bool = typeof(t) == TYPE_DICTIONARY and bool((t as Dictionary).get("activo", false))
-	return "%s|%d|%d|%d|%d" % [act, (m.get("suelos", {}) as Dictionary).size(), (m.get("muros", []) as Array).size(), (m.get("objetos", []) as Array).size(), ancho * 1000 + alto]
+	var listo: bool = false
+	var tr: Variant = mundo.get("_terreno")
+	if tr != null and is_instance_valid(tr) and (tr as Object).get("alturas") is PackedFloat32Array:
+		listo = not ((tr as Object).get("alturas") as PackedFloat32Array).is_empty()
+	return "%s|%d|%d|%d|%d|%s" % [act, (m.get("suelos", {}) as Dictionary).size(), (m.get("muros", []) as Array).size(), (m.get("objetos", []) as Array).size(), ancho * 1000 + alto, listo]
 
 
 func _hay_colisiones() -> bool:
@@ -393,6 +450,8 @@ func _process(delta: float) -> void:
 			cuadricula.hay_objetos = _hay_colisiones()
 			cuadricula.invalidar_alturas()
 			actualizar_cuadricula()
+			recolocar_fichas()
+			mundo_cambiado.emit()
 	var f: FichaMesa = fichas.get(mi_ficha)
 	if f != null:
 		match modo:
@@ -406,7 +465,7 @@ func _process(delta: float) -> void:
 		gizmo.solo_horizontal = modo == "cenital"
 	if cuadricula.activa:
 		var c3: Vector3 = camara.objetivo
-		cuadricula.centrar(c3, maxf(camara.zoom * 1.05, 16.0) if camara.modo == "cenital" or camara.modo == "libre" or camara.modo == "seguir" else 18.0)
+		cuadricula.centrar(c3, maxf(camara.zoom * 1.05, 16.0) if camara.modo == "cenital" or camara.modo == "libre" or camara.modo == "seguir" else 22.0)
 	var yaw: float = camara.yaw()
 	if absf(yaw - _yaw_vis) > 0.004:
 		_yaw_vis = yaw
@@ -484,6 +543,7 @@ func _soltar_paseo(f: FichaMesa) -> void:
 	_andando = false
 	_ocioso = 0.0
 	var c: Vector2i = _celda_libre(_limitar(f.celda_de(f.position), f.tam), f)
+	c = _encajar_en_tierra(c, f.tam)
 	f.mover_a(c, true)
 	_refrescar(f)
 	if _se_movio or c != _origen_paseo:
@@ -766,11 +826,8 @@ func _ficha_en(pos: Vector2) -> FichaMesa:
 	for f: FichaMesa in fichas.values():
 		if not f.visible:
 			continue
-		var c: Vector3 = f.centro_picking()
-		var t: float = (c - o).dot(n)
-		if t < 0.0:
-			continue
-		if (o + n * t - c).length() <= f.radio_picking() and t < mejor_t:
+		var t: float = f.golpe_rayo(o, n)
+		if t >= 0.0 and t < mejor_t:
 			mejor = f
 			mejor_t = t
 	return mejor
@@ -821,8 +878,8 @@ func _izq_pulsado(pos: Vector2) -> void:
 		var f: FichaMesa = _ficha_en(pos)
 		var ctrl: bool = Input.is_key_pressed(KEY_CTRL)
 		var mayus: bool = Input.is_key_pressed(KEY_SHIFT)
-		if f != null and ctrl:
-			# Ctrl + clic: añade o quita de la selección múltiple.
+		if f != null and (ctrl or mayus):
+			# Mayús o Ctrl + clic: añade o quita de la selección múltiple.
 			var nuevo: Array = multi.duplicate()
 			if _sel != "" and nuevo.is_empty():
 				nuevo.append(_sel)
@@ -963,6 +1020,44 @@ func _movimiento(pos: Vector2) -> void:
 		ficha_encima.emit(id)
 
 
+## ¿La casilla c (para una ficha de tamaño t) está bajo el agua? Se mira el centro de la casilla.
+func casilla_en_agua(c: Vector2i, t: float = 1.0) -> bool:
+	if mundo == null or not is_instance_valid(mundo) or not mundo.has_method("es_agua"):
+		return false
+	return bool(mundo.call("es_agua", c.x + t * 0.5, c.y + t * 0.5))
+
+
+## La casilla de tierra más cercana a c (en espiral, hasta `radio_max` casillas). Si c ya es tierra, es c. Si no hay tierra a la vista, c.
+func tierra_cercana(c: Vector2i, t: float = 1.0, radio_max: int = 40) -> Vector2i:
+	c = _limitar(c, t)
+	if not casilla_en_agua(c, t):
+		return c
+	for r in range(1, radio_max + 1):
+		var mejor: Vector2i = c
+		var md: float = INF
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var cc: Vector2i = _limitar(c + Vector2i(dx, dy), t)
+				if casilla_en_agua(cc, t):
+					continue
+				var d: float = Vector2(dx, dy).length()
+				if d < md:
+					md = d
+					mejor = cc
+		if md < INF:
+			return mejor
+	return c
+
+
+## Al soltar una ficha: si la casilla es agua, la tierra más cercana (salvo con Alt: el master la quiere ahí a propósito).
+func _encajar_en_tierra(c: Vector2i, t: float) -> Vector2i:
+	if Input.is_key_pressed(KEY_ALT):
+		return c
+	return tierra_cercana(c, t)
+
+
 func _limitar(c: Vector2i, t: float) -> Vector2i:
 	var m: int = ceili(t)
 	return Vector2i(clampi(c.x, 0, maxi(ancho - m, 0)), clampi(c.y, 0, maxi(alto - m, 0)))
@@ -1004,7 +1099,7 @@ func _izq_soltado(pos: Vector2) -> void:
 		var f: FichaMesa = _arr
 		_arr = null
 		_cursor.visible = false
-		var c: Vector2i = _limitar(f.celda_de(f.position), f.tam)
+		var c: Vector2i = _encajar_en_tierra(_limitar(f.celda_de(f.position), f.tam), f.tam)
 		var hh: float = _altura_para(f, c, _arr_y)
 		f.mover_a(c, true, hh)
 		_refrescar(f)
@@ -1076,7 +1171,7 @@ func _mover_grupo(dc: Vector2i, y_ref: float) -> void:
 		var g: FichaMesa = fichas.get(id)
 		if g == null:
 			continue
-		var c: Vector2i = _limitar((_grupo_cel[id] as Vector2i) + dc, g.tam)
+		var c: Vector2i = _encajar_en_tierra(_limitar((_grupo_cel[id] as Vector2i) + dc, g.tam), g.tam)
 		var hh: float = _altura_para(g, c, y_ref)
 		g.mover_a(c, true, hh)
 		_refrescar(g)
@@ -1255,6 +1350,9 @@ func _pulsar_gizmo(pos: Vector2, p: Variant) -> void:
 			return
 		if mundo != null and mundo.has_method("golpear"):
 			var h: Dictionary = mundo.call("golpear", o, n)
+			if not h.is_empty() and str(h.get("tipo", "")) == "hoja" and mundo.has_method("alternar_puerta"):
+				mundo.call("alternar_puerta", int(h.get("indice", -1)))   # clic del master sobre una puerta: la abre o la cierra
+				return
 			if not h.is_empty() and str(h.get("tipo", "")) in ["objetos", "imagenes", "muros", "luces"]:
 				gizmo_elegir({"tipo": str(h["tipo"]), "uid": str(h.get("uid", "")), "indice": int(h.get("indice", -1))})
 				return

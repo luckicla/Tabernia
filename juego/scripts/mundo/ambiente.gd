@@ -14,7 +14,13 @@ extends Node3D
 ## Con cualquiera de ellas el cielo es el procedural con shader (nubes y estrellas), no un HDRI automático.
 ## Calidad (Ajustes.calidad): baja = sin glow ni ajustes, pocas partículas; media y alta = glow suave; alta = sombras del sol.
 
-const CLIMAS := ["despejado", "lluvia", "nieve", "niebla"]
+const CLIMAS := ["despejado", "lluvia", "nieve", "niebla", "arena"]
+## Climas que ofrece la ventana "Cielo y clima": [id, nombre]. Los que no son climas del motor (nubes, tormenta, ventisca, ceniza) son combinaciones de claves.
+const CLIMAS_UI := [["despejado", "Despejado"], ["nubes", "Nubes"], ["lluvia", "Lluvia"], ["tormenta", "Tormenta"], ["nieve", "Nieve"],
+	["ventisca", "Ventisca"], ["niebla", "Niebla"], ["ceniza", "Ceniza"], ["arena", "Arena"]]
+## Tipos de espacio: [id, nombre, grupo]. Los de grupo "plano" son cielos propios (astral, abismo, feérico).
+const ESPACIOS := [["exterior", "Exterior", "base"], ["interior", "Interior", "base"], ["cueva", "Cueva", "base"], ["subterraneo", "Subterráneo", "base"],
+	["astral", "Plano astral", "plano"], ["abismo", "Abismo", "plano"], ["feerico", "Plano feérico", "plano"]]
 ## Dirección del sol dentro de cada HDRI (acimut atan2(x, z) y elevación), medida en la propia imagen.
 const SOL_HDRI := {"dia_claro": [36.0, 42.7], "nublado": [29.5, 23.0]}
 const SIGNO_ROTACION := 1.0
@@ -213,6 +219,54 @@ static func lista_preajustes() -> Array:
 	for id: String in ORDEN_PREAJUSTES:
 		r.append([id, str((PREAJUSTES[id] as Dictionary)["nombre"])])
 	return r
+
+
+## Valores que pone cada clima de CLIMAS_UI en el ambiente.
+static func valores_clima(id: String) -> Dictionary:
+	match id:
+		"nubes": return {"clima": "despejado", "nubes": 0.9, "relampagos": false, "ceniza": false}
+		"lluvia": return {"clima": "lluvia", "relampagos": false, "ceniza": false}
+		"tormenta": return {"clima": "lluvia", "relampagos": true, "nubes": 1.0, "ceniza": false}
+		"nieve": return {"clima": "nieve", "relampagos": false, "ceniza": false}
+		"ventisca": return {"clima": "nieve", "niebla": 0.45, "nubes": 0.9, "nieve_suelo": 1.0, "relampagos": false, "ceniza": false}
+		"niebla": return {"clima": "niebla", "relampagos": false, "ceniza": false}
+		"ceniza": return {"clima": "despejado", "ceniza": true, "niebla": 0.2, "nubes": 0.8, "relampagos": false}
+		"arena": return {"clima": "arena", "niebla": 0.2, "relampagos": false, "ceniza": false}
+	return {"clima": "despejado", "relampagos": false, "ceniza": false}
+
+
+## Clima de la lista CLIMAS_UI que corresponde a un ambiente (para marcar el botón).
+static func clima_ui(a: Dictionary) -> String:
+	var c := str(a.get("clima", "despejado"))
+	if c == "lluvia":
+		return "tormenta" if bool(a.get("relampagos", false)) else "lluvia"
+	if c == "nieve":
+		return "ventisca" if float(a.get("nieve_suelo", 0.0)) > 0.9 and float(a.get("niebla", 0.0)) >= 0.4 else "nieve"
+	if c == "despejado":
+		if bool(a.get("ceniza", false)):
+			return "ceniza"
+		if float(a.get("nubes", 0.0)) >= 0.85:
+			return "nubes"
+	return c if CLIMAS.has(c) else "despejado"
+
+
+## Valores de un tipo de espacio (se mezclan con el ambiente). Las claves de `QUITAR_ESPACIO` se borran antes.
+const QUITAR_ESPACIO := ["color_cielo", "color_horizonte", "color_sol", "color_ambiente", "color_niebla", "estrellas"]
+static func valores_espacio(id: String) -> Dictionary:
+	match id:
+		"interior": return {"espacio": "interior", "interior": true}
+		"cueva": return {"espacio": "cueva", "interior": true, "niebla": 0.3, "color_ambiente": "#46566a", "color_niebla": "#0c121a"}
+		"subterraneo": return {"espacio": "subterraneo", "interior": true, "niebla": 0.4, "color_ambiente": "#6a4228", "color_niebla": "#1c0f08"}
+		"astral": return {"espacio": "astral", "interior": false, "cielo": "", "preajuste": "", "hora": 23.0, "clima": "despejado", "niebla": 0.15, "nubes": 0.4, "estrellas": 1.0,
+			"color_cielo": "#1a0b3a", "color_horizonte": "#7a4fd0", "color_sol": "#c8b0ff", "color_ambiente": "#5a4a9a", "color_niebla": "#3a2a6a",
+			"sol_energia": 1.2, "ambiente_energia": 1.1, "nieve_suelo": 0.0, "relampagos": false, "ceniza": false}
+		"abismo": return {"espacio": "abismo", "interior": false, "cielo": "", "preajuste": "", "hora": 17.0, "clima": "despejado", "niebla": 0.3, "nubes": 0.9, "estrellas": 0.0,
+			"color_cielo": "#14020a", "color_horizonte": "#8a0a1a", "color_sol": "#ff3020", "color_ambiente": "#5a1a22", "color_niebla": "#2a0408",
+			"sol_energia": 0.8, "ambiente_energia": 0.9, "nieve_suelo": 0.0, "relampagos": false, "ceniza": true}
+		"feerico": return {"espacio": "feerico", "interior": false, "cielo": "", "preajuste": "", "hora": 20.0, "clima": "despejado", "niebla": 0.1, "nubes": 0.5, "estrellas": 0.7,
+			"color_cielo": "#2a2a8a", "color_horizonte": "#ff9ae0", "color_sol": "#ffd0f8", "color_ambiente": "#a08ae0", "color_niebla": "#c8a0f0",
+			"sol_energia": 1.1, "ambiente_energia": 1.2, "nieve_suelo": 0.0, "relampagos": false, "ceniza": false}
+	return {"espacio": "exterior", "interior": false}
 
 
 ## Copia un preajuste dentro de un diccionario de ambiente (sin tocar interior ni cielo HDRI).
@@ -436,11 +490,15 @@ func _exterior(a: Dictionary, t: float, dia: float, d01: float, cielo: Color, ni
 		dens += 0.006
 	elif clima == "nieve":
 		dens += 0.009
+	elif clima == "arena":
+		dens += 0.016
 	_niebla_fisica = true
 	_dens_base = dens
 	entorno.fog_enabled = true
 	entorno.fog_density = dens
 	var col_niebla: Color = tono_cielo.lerp(Color(0.6, 0.62, 0.66), 0.35)
+	if clima == "arena":
+		col_niebla = Color(0.78, 0.66, 0.44)
 	if a.has("color_niebla"):
 		col_niebla = _col(a, "color_niebla", col_niebla)
 	entorno.fog_light_color = col_niebla
@@ -601,6 +659,7 @@ func _particulas(a: Dictionary, interior: bool, clima: String, dia: float) -> vo
 		"luciernagas": quiere and not interior and dia < 0.12 and clima == "despejado" and str(a.get("preajuste", "")) != "oscuridad" and not bool(a.get("ceniza", false)),
 		"lluvia": quiere and not interior and clima == "lluvia",
 		"nieve": quiere and not interior and clima == "nieve",
+		"arena": quiere and not interior and clima == "arena",
 		"ceniza": quiere and not interior and bool(a.get("ceniza", false)),
 		"brasas": quiere and not interior and bool(a.get("ceniza", false)),
 	}
@@ -611,7 +670,7 @@ func _particulas(a: Dictionary, interior: bool, clima: String, dia: float) -> vo
 			_luces[k] = _crear(k)
 		if _luces.has(k):
 			var p: GPUParticles3D = _luces[k]
-			var n: int = _cantidad({"polvo": 70, "luciernagas": 40, "lluvia": 1800, "nieve": 900, "ceniza": 500, "brasas": 90}[k])
+			var n: int = _cantidad({"polvo": 70, "luciernagas": 40, "lluvia": 1800, "nieve": 900, "ceniza": 500, "brasas": 90, "arena": 700}[k])
 			if p.amount != n:
 				p.amount = n
 			p.visible = on
@@ -764,6 +823,26 @@ func _crear(tipo: String) -> GPUParticles3D:
 			mat = _material_billboard(Color(0.16, 0.12, 0.11, 1.0), false)
 			mat.albedo_texture = _disco_suave()
 			p.preprocess = 10.0
+		"arena":
+			p.lifetime = 4.0
+			pm.emission_box_extents = Vector3(9.0, 3.0, 9.0)
+			pm.direction = Vector3(1.0, -0.08, 0.2)
+			pm.spread = 12.0
+			pm.initial_velocity_min = 6.0
+			pm.initial_velocity_max = 10.0
+			pm.gravity = Vector3.ZERO
+			pm.scale_min = 0.5
+			pm.scale_max = 1.4
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 1.2
+			pm.turbulence_noise_scale = 2.0
+			pm.turbulence_influence_min = 0.03
+			pm.turbulence_influence_max = 0.1
+			pm.color_ramp = _rampa(0.6)
+			quad.size = Vector2(0.05, 0.05)
+			mat = _material_billboard(Color(0.82, 0.68, 0.42, 1.0), false)
+			mat.albedo_texture = _disco_suave()
+			p.preprocess = 4.0
 		"brasas":
 			p.lifetime = 6.0
 			pm.emission_box_extents = Vector3(9.0, 0.2, 9.0)

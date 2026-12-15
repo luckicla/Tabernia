@@ -143,7 +143,7 @@ func _construir() -> void:
 	_fila.add_child(_menu("Archivo", [
 		["nuevo", "Nuevo mapa", "mapa", ""], ["nuevo_grande", "Nuevo mapa grande...", "mapa", ""], ["pintor", "Pintor de mundos...", "mapa", ""], ["abrir", "Abrir (biblioteca)", "campanas", "Ctrl+O"], [],
 		["guardar", "Guardar", "guardar", "Ctrl+S"], ["guardar_como", "Guardar como...", "guardar", "Ctrl+Mays+S"], [],
-		["exportar", "Exportar mapa (.tabmapa)", "invitar", ""], ["importar", "Importar mapa (.tabmapa)", "codigo", ""], [],
+		["exportar", "Exportar mapa (.tabmap)", "invitar", ""], ["importar", "Importar mapa (.tabmap)", "codigo", ""], [],
 		["optimizar", "Optimizar", "actualizar", ""], [], ["salir", "Salir del creador", "salir", ""]]))
 	var mb_editar := _menu("Editar", [
 		["deshacer", "Deshacer", "", "Ctrl+Z"], ["rehacer", "Rehacer", "", "Ctrl+Y"], [],
@@ -170,6 +170,12 @@ func _construir() -> void:
 	_estilo_laton(b_mundo)
 	b_mundo.pressed.connect(func() -> void: accion.emit("pintor"))
 	_fila.add_child(b_mundo)
+	for e: Array in [["escenas", "Escenas", "Abre la tira de escenas: cambia de mapa o añade una escena nueva."],
+			["cielo", "Cielo y clima", "Galería de cielos, hora del día, clima y tipo de espacio."]]:
+		var bt := _boton_texto(str(e[1]), str(e[2]))
+		_estilo_laton(bt)
+		bt.pressed.connect(func() -> void: accion.emit(str(e[0])))
+		_fila.add_child(bt)
 	_fila.add_child(_sep())
 	# Herramientas
 	for g: Array in GRUPOS:
@@ -188,7 +194,7 @@ func _construir() -> void:
 				dest.add_child(_desplegable("Mover, girar o escalar lo seleccionado", [["mover", "Mover", "G"], ["girar", "Girar", "T"], ["escalar", "Escalar", "E"]],
 					func(v: String) -> void: if editor != null: editor.elegir_gizmo(v)))
 			elif t[0] == "hueco":
-				dest.add_child(_desplegable("Tipo de hueco", [["puerta", "Puerta", ""], ["ventana", "Ventana", ""], ["arco", "Arco", ""]],
+				dest.add_child(_desplegable("Tipo de hueco", (preload("res://scripts/mundo/mundo.gd").tipos_hueco() as Array).map(func(t: Array) -> Array: return [t[0], t[1], ""]),
 					func(v: String) -> void:
 						if editor != null:
 							editor.p_hueco_tipo = v

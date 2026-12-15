@@ -265,9 +265,16 @@ func _construir_contextos() -> void:
 
 	# --- hueco
 	var hu := _ctx_nuevo("hueco")
-	hu.add_child(_etq("Las puertas, ventanas y arcos se abren EN UN MURO: primero dibuja un muro con la herramienta Muro (o pon una plantilla). Luego pasa el ratón por el muro y haz clic donde quieras el hueco. Clic derecho lo quita.", 14, true))
-	hu.add_child(_fila("Tipo", _opcion([["puerta", "Puerta"], ["ventana", "Ventana"], ["arco", "Arco"]], "puerta", func(v: Variant) -> void: editor.p_hueco_tipo = str(v))))
-	hu.add_child(_fila("Ancho (m)", _spin(0.5, 4.0, 0.1, 1.2, func(v: float) -> void: editor.p_hueco_ancho = v)))
+	hu.add_child(_etq("Las puertas, portones, rejas, ventanas y arcos se abren EN UN MURO: primero dibuja un muro con la herramienta Muro (o pon una plantilla). Luego pasa el ratón por el muro y haz clic donde quieras el hueco. Clic derecho lo quita.", 14, true))
+	var sp_ancho := _spin(0.3, 8.0, 0.1, 1.0, func(v: float) -> void: editor.p_hueco_ancho = v)
+	var sp_alto := _spin(0.3, 8.0, 0.1, 2.1, func(v: float) -> void: editor.p_hueco_alto = v)
+	hu.add_child(_fila("Tipo", _opcion(preload("res://scripts/mundo/mundo.gd").tipos_hueco(), "puerta", func(v: Variant) -> void:
+		editor.p_hueco_tipo = str(v)
+		# El tipo carga sus medidas por defecto: se reflejan en los campos sin volver a disparar el cambio.
+		sp_ancho.set_value_no_signal(editor.p_hueco_ancho)
+		sp_alto.set_value_no_signal(editor.p_hueco_alto))))
+	hu.add_child(_fila("Ancho (m)", sp_ancho))
+	hu.add_child(_fila("Alto (m)", sp_alto))
 
 	# --- objeto
 	var ob := _ctx_nuevo("objeto")
@@ -641,6 +648,8 @@ func _construir_props(tipo: String) -> void:
 			_p_num("grosor", "Grosor (m)", 0.1, 2, 0.05)
 		"huecos":
 			_props.add_child(_seccion("Hueco"))
-			_p_opcion("tipo", "Tipo", [["puerta", "Puerta"], ["ventana", "Ventana"], ["arco", "Arco"]])
-			_p_num("ancho", "Ancho (m)", 0.5, 4, 0.1)
-			_p_check("abierta", "Abierta (sin hoja)")
+			_p_opcion("tipo", "Tipo", preload("res://scripts/mundo/mundo.gd").tipos_hueco())
+			_p_num("ancho", "Ancho (m)", 0.3, 8, 0.1)
+			_p_num("alto", "Alto (m)", 0.3, 8, 0.1)
+			_p_num("zocalo", "Altura del borde inferior (m)", 0, 6, 0.1)
+			_p_check("abierta", "Abierta (clic del master)")

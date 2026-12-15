@@ -572,8 +572,11 @@ func _distribuir() -> void:
 		_pies_y = maxf(_techo_peana(), GROSOR_BASE)
 	(_retrato.mesh as QuadMesh).size = Vector2.ONE * (r * 2.0 * 0.82)
 	# qué se ve según el estilo
-	var ver_retrato: bool = plano or estilo_ficha != "standee"
-	var ver_fig: bool = not plano and not primera_persona and estilo_ficha != "incrustado"
+	# Una ficha sin imagen propia (solo el emblema o el icono de relleno) no levanta una figura de pie con ese emblema:
+	# lleva el icono plano sobre la peana, igual que todas las demás fichas.
+	var con_figura: bool = _retrato_real or _tex_figura != null or _mini_circ != null
+	var ver_retrato: bool = plano or estilo_ficha != "standee" or (not con_figura and _criatura == null)
+	var ver_fig: bool = not plano and not primera_persona and estilo_ficha != "incrustado" and (con_figura or _criatura != null)
 	if _criatura != null:
 		ver_retrato = false
 		ver_fig = false
@@ -677,12 +680,56 @@ func centro_picking() -> Vector3:
 	return position + Vector3(0.0, h, 0.0)
 
 
+## Radio del área de clic: toda la peana (la mitad de la casilla), o la figura si es más ancha.
+func radio_clic() -> float:
+	var r: float = tam * 0.5
+	if _criatura != null or _fig_visible:
+		r = maxf(r, minf(_ancho_fig, tam * 1.2) * 0.5)
+	return r
+
+
+## Altura del área de clic sobre la base de la ficha: solo la peana si es plana, y hasta lo alto de la figura si está de pie.
+func alto_clic() -> float:
+	if (plano or not _fig_visible) and _criatura == null:
+		return maxf(_pies_y, GROSOR_BASE) + 0.12
+	return _pies_y + 0.02 + _alto_fig
+
+
+## Rayo contra el cilindro de la ficha (el tamaño de su peana, y hasta lo alto de la figura). Devuelve la distancia o -1.
+func golpe_rayo(o: Vector3, n: Vector3) -> float:
+	var r: float = radio_clic()
+	var y0: float = position.y
+	var y1: float = position.y + alto_clic()
+	var dx: float = o.x - position.x
+	var dz: float = o.z - position.z
+	var a: float = n.x * n.x + n.z * n.z
+	var t0: float = -INF
+	var t1: float = INF
+	if a > 1e-8:
+		var b: float = dx * n.x + dz * n.z
+		var c: float = dx * dx + dz * dz - r * r
+		var disc: float = b * b - a * c
+		if disc < 0.0:
+			return -1.0
+		var sq: float = sqrt(disc)
+		t0 = (-b - sq) / a
+		t1 = (-b + sq) / a
+	elif dx * dx + dz * dz > r * r:
+		return -1.0
+	if absf(n.y) > 1e-8:
+		var ta: float = (y0 - o.y) / n.y
+		var tb: float = (y1 - o.y) / n.y
+		t0 = maxf(t0, minf(ta, tb))
+		t1 = minf(t1, maxf(ta, tb))
+	elif o.y < y0 or o.y > y1:
+		return -1.0
+	if t1 < 0.0 or t0 > t1:
+		return -1.0
+	return maxf(t0, 0.0)
+
+
 func radio_picking() -> float:
-	if _criatura != null:
-		return maxf(tam * 0.46, minf(_alto_fig, tam * 0.9) * 0.5)
-	if plano or not _fig_visible:
-		return tam * 0.46
-	return maxf(tam * 0.46, minf(_alto_fig, _ancho_fig) * 0.5)
+	return radio_clic()
 
 
 # ---------- movimiento ----------

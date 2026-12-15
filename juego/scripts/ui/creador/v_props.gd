@@ -117,9 +117,11 @@ func _construir_props(tipo: String) -> void:
 			_num("grosor", "Grosor (m)", 0.1, 3, 0.05)
 		"huecos":
 			_caja.add_child(seccion("Hueco"))
-			_opc("tipo", "Tipo", [["puerta", "Puerta"], ["ventana", "Ventana"], ["arco", "Arco"]])
-			_num("ancho", "Ancho (m)", 0.5, 6, 0.1)
-			_chk("abierta", "Abierta (sin hoja)")
+			_opc("tipo", "Tipo", preload("res://scripts/mundo/mundo.gd").tipos_hueco())
+			_num("ancho", "Ancho (m)", 0.3, 8, 0.1)
+			_num("alto", "Alto (m)", 0.3, 8, 0.1)
+			_num("zocalo", "Altura del borde inferior (m)", 0, 6, 0.1)
+			_chk("abierta", "Abierta (clic del master)")
 		"lagos":
 			_caja.add_child(seccion("Lago"))
 			_num("r", "Radio", 0.5, 400, 0.5)

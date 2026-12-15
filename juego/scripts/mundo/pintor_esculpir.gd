@@ -24,20 +24,40 @@ static func continua(h: String) -> bool:
 	return h in CONTINUAS
 
 
+## Banda de filas [x, y) a la que se limitan las herramientas (el pincel grande se reparte en bandas entre fotogramas). (-1, -1) = todo.
+static var banda := Vector2i(-1, -1)
+
+
 static func _zona(m: PM, c: Vector2, r: float) -> Rect2i:
 	var rb := m.rect_vertices(c, r, 1)
 	m.tocar(rb)
+	if banda.x >= 0:
+		var z0 := maxi(rb.position.y, banda.x)
+		var z1 := mini(rb.end.y, banda.y)
+		rb = Rect2i(rb.position.x, z0, rb.size.x, maxi(z1 - z0, 0))
 	return rb
 
 
 static func subir(m: PM, c: Vector2, r: float, fuerza: float, dureza: float, dt: float, signo: float = 1.0) -> void:
 	var rb := _zona(m, c, r)
+	var r2 := r * r
+	var inv := 1.0 / r
+	var k0 := signo * fuerza * dt
 	for z in range(rb.position.y, rb.end.y):
-		for x in range(rb.position.x, rb.end.x):
-			var d := Vector2(x - c.x, z - c.y).length() / r
-			if d >= 1.0:
-				continue
-			m.sumar(z * m.w1 + x, signo * fuerza * PM._caida(d, dureza) * dt)
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(rb.position.x, ceili(c.x - hx))
+		var xb := mini(rb.end.x - 1, floori(c.x + hx))
+		var fila := z * m.w1
+		for x in range(xa, xb + 1):
+			var dx := float(x) - c.x
+			var dh := k0 * PM._caida(sqrt(dz2 + dx * dx) * inv, dureza)
+			var k := fila + x
+			m.alt[k] += dh
+			m.delta[k] += dh
 	m.marcar(rb)
 
 
@@ -45,31 +65,39 @@ static func alisar(m: PM, c: Vector2, r: float, fuerza: float, dureza: float, dt
 	var rb := _zona(m, c, r)
 	var nx := rb.size.x
 	var nz := rb.size.y
-	var copia := PackedFloat32Array()
-	copia.resize(nx * nz)
-	for z in nz:
+	if nx <= 0 or nz <= 0:
+		return
+	# media de 5x5 en dos pasadas (horizontal y vertical): 10 sumas por vértice en vez de 25
+	var hor := PackedFloat32Array()
+	hor.resize((nz + 4) * nx)
+	for zz in nz + 4:
+		var gz := clampi(rb.position.y - 2 + zz, 0, m.alto)
+		var fila := gz * m.w1
 		for x in nx:
 			var gx := rb.position.x + x
-			var gz := rb.position.y + z
-			var s := 0.0
-			var q := 0.0
-			for dz in range(-2, 3):
-				for dx in range(-2, 3):
-					var xx := clampi(gx + dx, 0, m.ancho)
-					var zz := clampi(gz + dz, 0, m.alto)
-					s += m.alt[zz * m.w1 + xx]
-					q += 1.0
-			copia[z * nx + x] = s / q
+			var s0 := 0.0
+			for dx in range(-2, 3):
+				s0 += m.alt[fila + clampi(gx + dx, 0, m.ancho)]
+			hor[zz * nx + x] = s0
+	var r2 := r * r
+	var inv := 1.0 / r
+	var kf := fuerza * dt * 0.5
 	for z in nz:
-		for x in nx:
+		var gz := rb.position.y + z
+		var dz := float(gz) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(0, ceili(c.x - hx) - rb.position.x)
+		var xb := mini(nx - 1, floori(c.x + hx) - rb.position.x)
+		for x in range(xa, xb + 1):
 			var gx := rb.position.x + x
-			var gz := rb.position.y + z
-			var d := Vector2(gx - c.x, gz - c.y).length() / r
-			if d >= 1.0:
-				continue
+			var dx := float(gx) - c.x
+			var media := (hor[z * nx + x] + hor[(z + 1) * nx + x] + hor[(z + 2) * nx + x] + hor[(z + 3) * nx + x] + hor[(z + 4) * nx + x]) * 0.04
 			var k := gz * m.w1 + gx
-			var f := clampf(PM._caida(d, dureza) * fuerza * dt * 0.5, 0.0, 1.0)
-			m.sumar(k, (copia[z * nx + x] - m.alt[k]) * f)
+			var f := clampf(PM._caida(sqrt(dz2 + dx * dx) * inv, dureza) * kf, 0.0, 1.0)
+			m.sumar(k, (media - m.alt[k]) * f)
 	m.marcar(rb)
 
 
@@ -81,13 +109,21 @@ static func aplanar(m: PM, c: Vector2, r: float, fuerza: float, dureza: float, d
 		if is_nan(m.ref_aplanar()):
 			m.fijar_ref_aplanar(m.alt_en(c.x, c.y))
 		objetivo = m.ref_aplanar()
+	var r2 := r * r
+	var inv := 1.0 / r
+	var kf := fuerza * dt * 0.6
 	for z in range(rb.position.y, rb.end.y):
-		for x in range(rb.position.x, rb.end.x):
-			var d := Vector2(x - c.x, z - c.y).length() / r
-			if d >= 1.0:
-				continue
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(rb.position.x, ceili(c.x - hx))
+		var xb := mini(rb.end.x - 1, floori(c.x + hx))
+		for x in range(xa, xb + 1):
+			var dx := float(x) - c.x
 			var k := z * m.w1 + x
-			var f := clampf(PM._caida(d, dureza) * fuerza * dt * 0.6, 0.0, 1.0)
+			var f := clampf(PM._caida(sqrt(dz2 + dx * dx) * inv, dureza) * kf, 0.0, 1.0)
 			m.sumar(k, (objetivo - m.alt[k]) * f)
 	m.marcar(rb)
 
@@ -180,15 +216,91 @@ static func _envolver(m: PM, rc_antes: Rect2i, f: Callable) -> void:
 
 
 static func ruido(m: PM, c: Vector2, r: float, fuerza: float, dt: float, sem: int = 1) -> void:
-	_envolver(m, m.rect_vertices(c, r, 1), func(p: Object) -> Rect2i: return TF.ruido(p, c, r, fuerza, sem, dt))
+	var rb := _zona(m, c, r)
+	var fn := FastNoiseLite.new()
+	fn.seed = sem
+	fn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	fn.fractal_type = FastNoiseLite.FRACTAL_FBM
+	fn.fractal_octaves = 4
+	fn.frequency = 0.09
+	var r2 := r * r
+	var k0 := fuerza * dt
+	for z in range(rb.position.y, rb.end.y):
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(rb.position.x, ceili(c.x - hx))
+		var xb := mini(rb.end.x - 1, floori(c.x + hx))
+		for x in range(xa, xb + 1):
+			var dx := float(x) - c.x
+			var d := sqrt(dz2 + dx * dx)
+			var q := 1.0 - d / r
+			m.sumar(z * m.w1 + x, fn.get_noise_2d(x, z) * k0 * q * q * (3.0 - 2.0 * q))
+	m.marcar(rb)
 
 
+## Erosión térmica local: el material de las pendientes fuertes baja a los vecinos más bajos (una pasada por sello).
 static func erosion(m: PM, c: Vector2, r: float, fuerza: float) -> void:
-	_envolver(m, m.rect_vertices(c, r, 1), func(p: Object) -> Rect2i: return TF.erosion(p, c, r, clampf(fuerza, 0.0, 1.0), 2))
+	var rb := _zona(m, c, r)
+	var z0 := maxi(rb.position.y, 1)
+	var z1 := mini(rb.end.y, m.alto)
+	if z1 <= z0:
+		return
+	var f0 := clampf(fuerza, 0.0, 1.0) * 1.6
+	var talud := 0.55
+	var fila0 := z0 - 1
+	var copia := m.alt.slice(fila0 * m.w1, (z1 + 1) * m.w1)
+	var r2 := r * r
+	var w1 := m.w1
+	for z in range(z0, z1):
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(maxi(rb.position.x, 1), ceili(c.x - hx))
+		var xb := mini(mini(rb.end.x - 1, m.ancho - 1), floori(c.x + hx))
+		for x in range(xa, xb + 1):
+			var dx := float(x) - c.x
+			var q := clampf(1.0 - sqrt(dz2 + dx * dx) / r, 0.0, 1.0)
+			var f := q * q * (3.0 - 2.0 * q) * f0
+			var k := z * w1 + x
+			var ck := (z - fila0) * w1 + x
+			for o: int in [1, -1, w1, -w1]:
+				var dif: float = copia[ck] - copia[ck + o]
+				if dif > talud:
+					var mov := (dif - talud) * 0.25 * f
+					m.sumar(k, -mov)
+					m.sumar(k + o, mov)
+	m.marcar(Rect2i(rb.position.x, z0 - 1, rb.size.x, z1 - z0 + 2))
 
 
+## Escalones: redondea la altura a múltiplos de paso con una transición suave.
 static func terraza(m: PM, c: Vector2, r: float, paso: float, fuerza: float) -> void:
-	_envolver(m, m.rect_vertices(c, r, 1), func(p: Object) -> Rect2i: return TF.terraza(p, c, r, paso, clampf(fuerza, 0.0, 1.0)))
+	var rb := _zona(m, c, r)
+	paso = maxf(paso, 0.2)
+	var f0 := clampf(fuerza, 0.0, 1.0)
+	var r2 := r * r
+	for z in range(rb.position.y, rb.end.y):
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(rb.position.x, ceili(c.x - hx))
+		var xb := mini(rb.end.x - 1, floori(c.x + hx))
+		for x in range(xa, xb + 1):
+			var dx := float(x) - c.x
+			var q0 := clampf(1.0 - sqrt(dz2 + dx * dx) / r, 0.0, 1.0)
+			var k := z * m.w1 + x
+			var h := m.alt[k]
+			var q := h / paso
+			var base := floorf(q)
+			var obj := (base + smoothstep(0.62, 0.9, q - base)) * paso
+			m.sumar(k, (obj - h) * q0 * q0 * (3.0 - 2.0 * q0) * f0)
+	m.marcar(rb)
 
 
 ## Pared entre a y b: el lado izquierdo (según el sentido del trazo) sube `altura` (o baja si es negativa).

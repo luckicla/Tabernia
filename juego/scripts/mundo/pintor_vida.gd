@@ -8,6 +8,14 @@ const POBLADO := preload("res://scripts/ui/creador/poblado.gd")
 
 const MODELOS_ROCA := ["roca_grande_v1", "roca_pequena_v1", "boulder_01", "rock_07", "stone_01", "namaqualand_boulder_02"]
 const MODELOS_HIERBA := ["arbusto_v1", "helechos_v1", "flores_v1", "arbusto_v2", "helechos_v2", "flores_v2"]
+const ID_MATA := "mata_hierba"   ## mata de hierba alta propia de Extras (planos cruzados con la textura de hierba y viento)
+
+
+## Lo que esparce el pincel de hierba alta: matas con viento (siempre) y, si el paquete los trae, arbustos, helechos y flores.
+static func modelos_hierba() -> Array:
+	var r: Array = [ID_MATA, ID_MATA]
+	r.append_array(modelos_disponibles(MODELOS_HIERBA))
+	return r
 
 
 static func modelos_disponibles(candidatos: Array) -> Array:
@@ -24,14 +32,14 @@ static func bosque(m: PM, c: Vector2, r: float, densidad: float, dureza: float, 
 	return m.pintar_arboles(c, r, densidad, dureza, borrar)
 
 
-## Esparce instancias de los modelos en el círculo. densidad 0..1 (instancias por casilla cuadrada ~ 0,35 * densidad).
-static func esparcir(m: PM, modelos: Array, c: Vector2, r: float, densidad: float, esc_min: float, esc_max: float, sem: int = 0, pend_max: float = 1.2) -> PackedFloat32Array:
-	var nuevos := PackedFloat32Array()
+## Esparce instancias de los modelos en el círculo. Devuelve modelo -> instancias nuevas (x, z, rot en grados, esc, nx, nz). densidad 0..1 (instancias por casilla cuadrada ~ 0,35 * densidad).
+static func esparcir(m: PM, modelos: Array, c: Vector2, r: float, densidad: float, esc_min: float, esc_max: float, sem: int = 0, pend_max: float = 1.2) -> Dictionary:
+	var nuevos: Dictionary = {}
 	if modelos.is_empty():
 		return nuevos
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(roundi(c.x * 10.0), roundi(c.y * 10.0), sem))
-	var n := int(PI * r * r * 0.35 * densidad)
+	var n := mini(int(PI * r * r * 0.35 * densidad), 500)   # tope por sello: los sellos se solapan al arrastrar
 	n = maxi(n, 1 if rng.randf() < densidad else 0)
 	var por_modelo: Dictionary = {}
 	for _i in n:
@@ -54,14 +62,16 @@ static func esparcir(m: PM, modelos: Array, c: Vector2, r: float, densidad: floa
 		var gx := (m.alt_en(x + 1.0, z) - m.alt_en(x - 1.0, z)) * 0.5
 		var gz := (m.alt_en(x, z + 1.0) - m.alt_en(x, z - 1.0)) * 0.5
 		var nrm := Vector3(-gx, 1.0, -gz).normalized()
-		(por_modelo[modelo] as PackedFloat32Array).append_array(PackedFloat32Array(
-			[x, z, rng.randf() * TAU, rng.randf_range(esc_min, esc_max), nrm.x, nrm.z]))
+		var lista_m: PackedFloat32Array = por_modelo[modelo]
+		lista_m.append_array(PackedFloat32Array(
+			[x, z, rad_to_deg(rng.randf() * TAU), rng.randf_range(esc_min, esc_max), nrm.x, nrm.z]))
+		por_modelo[modelo] = lista_m   # los arrays empaquetados se copian al leerlos: hay que devolverlos al diccionario
 	for id: String in por_modelo:
 		var arr: PackedFloat32Array = por_modelo[id]
 		var actual: PackedFloat32Array = m.disp.get(id, PackedFloat32Array())
 		actual.append_array(arr)
 		m.disp[id] = actual
-		nuevos.append_array(arr)
+		nuevos[id] = arr
 	return nuevos
 
 

@@ -88,6 +88,10 @@ var borrar_pintura := false
 var vista := "partida"
 var ultimo_trazo_ms := 0.0
 var ultimo_3d_ms := 0.0
+var ultimo_paso_ms := 0.0     ## coste medio de CPU de un paso (fotograma) del último trazo
+var max_paso_ms := 0.0        ## el paso más caro del último trazo
+var prof_us: Dictionary = {}  ## microsegundos acumulados por fase mientras hay un trazo activo (herramienta, relieve, mapa2d, mallas3d, vegetacion)
+var pasos_ms: Array = []      ## coste de cada paso del trazo en curso o del último
 var trazos_ms: Array = []
 
 var _al_aplicar := Callable()
@@ -118,6 +122,13 @@ var _extras_sucio := false
 var _masc_rect := Rect2i()
 var _masc_hay := false
 var _t_trazo_us := 0
+var _cola: Array = []          ## bandas de pincel por aplicar (los sellos grandes se reparten entre fotogramas)
+var _cierre_ui := false
+var _jobs: Array = []          ## ríos y lagos por etapas (se reparten entre fotogramas)
+var _fijo_sucio := false
+var _cuenta_fijo := 0
+var _masc_cuenta := 0
+var _us_paso := 0
 var _en_marcha := false
 var _inv := false
 var _lat_extra: Dictionary = {}
@@ -409,13 +420,6 @@ func _limpiar_vistas() -> void:
 func _arrancar_vistas() -> void:
 	_prog(0.0, "Dibujando el mapa")
 	await get_tree().process_frame
-	modelo.preparar_mapa()
-	var z := 0
-	while z <= modelo.alto:
-		modelo.pintar_mapa(Rect2i(0, z, modelo.w1, mini(64, modelo.alto + 1 - z)))
-		z += 64
-		_prog(0.3 * float(z) / float(modelo.alto + 1), "Dibujando el mapa")
-		await get_tree().process_frame
 	_v2d.poner_modelo(modelo)
 	_prog(0.35, "Montando el terreno 3D")
 	await get_tree().process_frame
@@ -432,7 +436,8 @@ func _arrancar_vistas() -> void:
 	var ancho_ok := size.x >= 1100.0
 	poner_vista("partida" if ancho_ok else "mapa")
 	poner_modo("dibujar")
-	_v3d.camara_aire(Vector2(modelo.ancho, modelo.alto) * 0.5, maxf(float(maxi(modelo.ancho, modelo.alto)) * 0.62, 50.0))
+	await get_tree().process_frame
+	_v3d.encuadrar_todo(false)
 	listo_para_pintar.emit()
 
 
@@ -486,13 +491,12 @@ func poner_vista(v: String) -> void:
 	_v3d.visible = v != "mapa"
 	if _v3d.vp != null:
 		_v3d.activa(v != "mapa")
-	if v != "mapa" and modelo != null:
-		modelo.marcar(Rect2i(0, 0, modelo.w1, modelo.alto + 1))
 	if v == "partida":
 		_v2d.size_flags_stretch_ratio = 1.0
 		_v3d.size_flags_stretch_ratio = 1.0
-	await get_tree().process_frame
-	_v2d.encajar()
+	if v != "3d" and modelo != null:
+		_v2d.actualizar()
+	_v2d.refrescar_fijo()
 
 
 func ciclar_vista() -> void:
@@ -509,7 +513,7 @@ func _actualizar_botones() -> void:
 
 func _actualizar_ayuda() -> void:
 	var t := str(AYUDAS.get(herr, ""))
-	_ayuda.text = t + "   |   Rueda: zoom. Central: mover. 3D: derecho gira, WASD mueve. [ ] cambia el radio. Tab: vista. Ctrl+Z / Ctrl+Y."
+	_ayuda.text = t + "   |   Rueda: zoom al cursor. Central: mover (doble clic: centrar). 3D: derecho gira, WASD mueve. F: encuadrar todo. [ ] radio. Tab: vista. Ctrl+Z / Ctrl+Y."
 
 
 func _sincronizar_pinceles() -> void:
@@ -857,6 +861,7 @@ func _panel_vida() -> void:
 func pincel_evento(estado: int, pos: Vector2, boton: int = 1) -> void:
 	if modelo == null or not _en_marcha:
 		return
+	var t0 := Time.get_ticks_usec()
 	_pos = pos
 	match estado:
 		3:
@@ -872,6 +877,8 @@ func pincel_evento(estado: int, pos: Vector2, boton: int = 1) -> void:
 		2:
 			if _pulsado != 0:
 				_terminar(pos)
+	if estado != 3 and (_pulsado != 0 or _cierre_ui):
+		_t_trazo_us += Time.get_ticks_usec() - t0
 
 
 func _es_gesto() -> bool:
@@ -899,6 +906,8 @@ func _empezar(pos: Vector2) -> void:
 	_inicio = pos
 	_trazo = [pos]
 	_t_trazo_us = 0
+	_us_paso = 0
+	pasos_ms = []
 	if not _inv:
 		_inv = Input.is_key_pressed(KEY_CTRL)
 	modelo.iniciar_trazo(herr)
@@ -920,22 +929,19 @@ func _arrastrar(pos: Vector2) -> void:
 
 
 func _terminar(pos: Vector2) -> void:
-	var t0 := Time.get_ticks_usec()
 	if _es_gesto():
 		_trazo.append(pos)
 		match herr:
 			"rio":
-				AGUA.rio(modelo, _trazo, ancho_rio, hondo_rio)
+				_jobs.append(AGUA.RioJob.new(modelo, _trazo.duplicate(), ancho_rio, hondo_rio))
 			"lago":
 				var r := maxf(_inicio.distance_to(pos), radio if _inicio.distance_to(pos) < 3.0 else 0.0)
-				AGUA.lago(modelo, _inicio, maxf(r, 3.0), prof_lago)
+				_jobs.append(AGUA.LagoJob.new(modelo, _inicio, maxf(r, 3.0), prof_lago))
 			"camino":
 				VIDA.camino(modelo, _trazo, 2.0)
-				_v3d.reconstruir_extras()
 			"aldea":
 				var r2 := Rect2(Vector2(minf(_inicio.x, pos.x), minf(_inicio.y, pos.y)), (pos - _inicio).abs())
 				VIDA.aldea(modelo, r2, int(Time.get_ticks_msec()), _v3d.mundo, 0.8)
-				_extras_sucio = true
 				_masc_rect = Rect2i(0, 0, modelo.w1, modelo.alto + 1)
 				_masc_hay = true
 			"acantilado":
@@ -949,23 +955,43 @@ func _terminar(pos: Vector2) -> void:
 		_extras_sucio = true
 	else:
 		_aplicar_ultimos(pos)
-	_t_trazo_us += Time.get_ticks_usec() - t0
 	_pulsado = 0
 	_inv = false
-	var tf := Time.get_ticks_usec()
+	# el trazo se cierra (historial, estadísticas) cuando no quede nada en cola: soltar el ratón nunca cuesta más que un paso
+	_cierre_ui = true
+	_actualizar_estado(pos)
+
+
+## true mientras haya trabajo pendiente del pincel (bandas en cola, relieve por recalcular, trazo por cerrar o mallas 3D).
+func ocupado() -> bool:
+	return _pulsado != 0 or not _cola.is_empty() or not _jobs.is_empty() or _cierre_ui or (modelo != null and (modelo.hay_trabajo_pendiente() or modelo.hay_pendiente_3d()))
+
+
+## Espera (en fotogramas) a que acabe todo el trabajo pendiente. Para pruebas.
+func esperar_fin() -> void:
+	var n := 0
+	while ocupado() and n < 3000:
+		await get_tree().process_frame
+		n += 1
+
+
+func _cerrar_trazo_ui() -> void:
+	_cierre_ui = false
 	modelo.fin_trazo()
-	modelo.procesar()
-	_t_trazo_us += Time.get_ticks_usec() - tf
-	var r_final := modelo.actualizar_mapa()
-	if r_final.size.x > 0:
-		_v2d.actualizar()
-	var t3 := Time.get_ticks_usec()
-	ultimo_3d_ms = modelo.actualizar_3d() if vista != "mapa" else 0.0
-	_t_trazo_us += Time.get_ticks_usec() - t3
+	_v2d.actualizar()
+	_v2d.refrescar_fijo()
+	_cerrar_paso()
 	ultimo_trazo_ms = float(_t_trazo_us) / 1000.0
 	trazos_ms.append(ultimo_trazo_ms)
+	if not pasos_ms.is_empty():
+		var suma := 0.0
+		max_paso_ms = 0.0
+		for v: float in pasos_ms:
+			suma += v
+			max_paso_ms = maxf(max_paso_ms, v)
+		ultimo_paso_ms = suma / float(pasos_ms.size())
 	_actualizar_botones()
-	_actualizar_estado(pos)
+	_actualizar_estado(_pos)
 	_info_agua()
 
 
@@ -1000,13 +1026,38 @@ func _estampar_camino(a: Vector2, b: Vector2, dt: float) -> void:
 		_aplicar_en(a.lerp(b, float(i + 1) / float(n)), dt_i)
 
 
+const VERTS_BANDA := 1800        ## vértices por banda de pincel (unos 4 ms): el pincel ancho se reparte en bandas entre fotogramas
+const PRESUP_HERRAMIENTA_MS := 4.0
+const PRESUP_RELIEVE_MS := 2.0
+const PRESUP_FOTOGRAMA_MS := 12.0
+
 func _aplicar_en(p: Vector2, dt: float) -> void:
-	var t0 := Time.get_ticks_usec()
 	var sem := int(Time.get_ticks_msec() % 100000)
+	var rb := modelo.rect_vertices(p, radio + 2.0, 1)
+	var por_banda := maxi(4, int(float(VERTS_BANDA) / maxf(float(rb.size.x), 1.0)))
+	if rb.size.y <= por_banda or herr in ["rocas", "hierba", "quitar_vida"] or _herr_envuelta():
+		_ejecutar(p, dt, sem, -1, -1)
+		return
+	if _cola.size() > 120:
+		return   # el pincel va por detrás del ratón: se descartan los sellos intermedios
+	var z := rb.position.y
+	while z < rb.end.y:
+		_cola.append([p, dt, sem, z, mini(z + por_banda, rb.end.y)])
+		z += por_banda
+
+
+## Herramientas que trabajan sobre una copia entera del terreno (no se reparten en bandas).
+func _herr_envuelta() -> bool:
+	return false
+
+
+func _ejecutar(p: Vector2, dt: float, sem: int, z0: int, z1: int) -> void:
 	match herr:
 		"tipo":
-			modelo.pintar_tipo(tipo_sel, p, radio, dureza)
+			modelo.pintar_tipo(tipo_sel, p, radio, dureza, z0, z1)
 			var rb := modelo.rect_vertices(p, radio + 2.0, 1)
+			if z0 >= 0:
+				rb = Rect2i(rb.position.x, maxi(rb.position.y, z0), rb.size.x, maxi(mini(rb.end.y, z1) - maxi(rb.position.y, z0), 0))
 			_masc_rect = rb if not _masc_hay else _masc_rect.merge(rb)
 			_masc_hay = true
 		"capa":
@@ -1018,20 +1069,21 @@ func _aplicar_en(p: Vector2, dt: float) -> void:
 				filtro["h_min"] = f_alt_min
 				filtro["h_max"] = f_alt_max
 			var capa := -1 if (borrar_pintura or _inv) else capa_sel
-			modelo.pintar_capa(capa, p, radio, clampf(fuerza / 10.0, 0.05, 3.0), dureza, dt, filtro)
+			modelo.pintar_capa(capa, p, radio, clampf(fuerza / 10.0, 0.05, 3.0), dureza, dt, filtro, z0, z1)
 		"bosque", "quitar_arboles":
-			var r := VIDA.bosque(modelo, p, radio, dens_veg, dureza, herr == "quitar_arboles" or _inv)
+			var r := modelo.pintar_arboles(p, radio, dens_veg, dureza, herr == "quitar_arboles" or _inv, z0, z1)
 			_masc_rect = r if not _masc_hay else _masc_rect.merge(r)
 			_masc_hay = true
 		"rocas":
-			VIDA.esparcir(modelo, VIDA.modelos_disponibles(VIDA.MODELOS_ROCA), p, radio, dens_veg, 0.7, 1.6, sem)
-			_extras_sucio = true
+			_extras_anadir(VIDA.esparcir(modelo, VIDA.modelos_disponibles(VIDA.MODELOS_ROCA), p, radio, dens_veg, 0.7, 1.6, sem))
 		"hierba":
-			VIDA.esparcir(modelo, VIDA.modelos_disponibles(VIDA.MODELOS_HIERBA), p, radio, dens_veg, 0.8, 1.4, sem, 0.7)
-			_extras_sucio = true
+			_extras_anadir(VIDA.esparcir(modelo, VIDA.modelos_hierba(), p, radio, dens_veg, 0.8, 1.4, sem, 0.7))
 		"quitar_vida":
-			VIDA.quitar_dispersion(modelo, p, radio)
-			_extras_sucio = true
+			if VIDA.quitar_dispersion(modelo, p, radio) > 0:
+				var ex = _extras_nodo()
+				if ex != null:
+					ex.borrar_en(p, radio)
+				_fijo_sucio = true
 		_:
 			if modo == "esculpir":
 				var op := {"altura": altura_sello, "semilla": sem, "paso": paso_terraza}
@@ -1042,8 +1094,25 @@ func _aplicar_en(p: Vector2, dt: float) -> void:
 				var f := fuerza
 				if _inv and herr in ["subir", "bajar"]:
 					f = -f
+				ESC.banda = Vector2i(z0, z1)
 				ESC.aplicar(modelo, herr, p, radio, f, dureza, dt, op)
-	_t_trazo_us += Time.get_ticks_usec() - t0
+				ESC.banda = Vector2i(-1, -1)
+
+
+func _extras_nodo() -> Node:
+	if _v3d == null or _v3d.mundo == null:
+		return null
+	var ex = _v3d.mundo.get("_extras")
+	return ex if ex != null and is_instance_valid(ex) else null
+
+
+## Pasa a Extras las instancias nuevas (modelo -> array) sin rehacer el resto: solo se reconstruyen los chunks que tocan.
+func _extras_anadir(nuevos: Dictionary) -> void:
+	var ex = _extras_nodo()
+	if ex != null:
+		for id: String in nuevos:
+			ex.agregar(id, nuevos[id], false)
+	_fijo_sucio = true
 
 
 func _actualizar_previo() -> void:
@@ -1067,41 +1136,79 @@ func _actualizar_estado(pos: Vector2) -> void:
 	var t := modelo.tipos[k]
 	var nombre := "sin tipo (relieve existente)" if t == T.LIBRE else str(T.DEFS[t]["nombre"])
 	var h := modelo.alt[k]
-	_estado.text = "x %d  z %d   |   altura %s m (%s casillas)   |   %s   |   último trazo: %s ms (3D: %s ms)" % [x, z,
-		_fmt_num(h * 1.5), _fmt_num(h), nombre, _fmt_num(ultimo_trazo_ms), _fmt_num(ultimo_3d_ms)]
+	_estado.text = "x %d  z %d   |   altura %s m (%s casillas)   |   %s   |   paso: %s ms (máx. %s)   |   trazo: %s ms" % [x, z,
+		_fmt_num(h * 1.5), _fmt_num(h), nombre, _fmt_num(ultimo_paso_ms), _fmt_num(max_paso_ms), _fmt_num(ultimo_trazo_ms)]
 
 
 # ------------------------------------------------------------------ bucle
 func _process(dt: float) -> void:
 	if modelo == null or not _en_marcha:
 		return
+	var t_ini := Time.get_ticks_usec()
+	var activo := _pulsado != 0 or not _cola.is_empty() or not _jobs.is_empty() or _cierre_ui
 	if _pulsado != 0:
 		_tick(dt)
-	var tp := Time.get_ticks_usec()
-	modelo.procesar()
+	# 1. herramienta: las bandas que quepan en su presupuesto (siempre una)
+	var t0 := Time.get_ticks_usec()
+	while not _cola.is_empty():
+		var j: Array = _cola.pop_front()
+		_ejecutar(j[0], j[1], j[2], j[3], j[4])
+		if float(Time.get_ticks_usec() - t0) / 1000.0 >= PRESUP_HERRAMIENTA_MS:
+			break
+	if not _jobs.is_empty():
+		var job = _jobs[0]
+		if job.paso(PRESUP_HERRAMIENTA_MS):
+			_jobs.pop_front()
+			_extras_sucio = true
+	var t1 := Time.get_ticks_usec()
+	# 2. relieve derivado de los tipos (por bandas, con presupuesto)
+	modelo.procesar(PRESUP_RELIEVE_MS)
+	var t2 := Time.get_ticks_usec()
+	# 3. mapa 2D: solo subir los datos cambiados a la GPU
 	var r := modelo.actualizar_mapa()
-	if r.size.x > 0:
+	if r.size.x > 0 and _v2d.is_visible_in_tree():
 		_v2d.actualizar()
-	if _pulsado != 0:
-		_t_trazo_us += Time.get_ticks_usec() - tp
-	_t3 += dt
-	if modelo.hay_pendiente_3d() and vista != "mapa" and (_t3 >= _int3 or _pulsado == 0):
-		_t3 = 0.0
-		var t0 := Time.get_ticks_usec()
-		ultimo_3d_ms = modelo.actualizar_3d()
-		if _pulsado != 0:
-			_t_trazo_us += Time.get_ticks_usec() - t0
-		_int3 = clampf(ultimo_3d_ms * 0.004, 0.06, 0.5)
-	if _masc_hay and vista != "mapa" and (_t3 >= _int3 or _pulsado == 0):
+	var t3 := Time.get_ticks_usec()
+	# 4. mallas 3D: chunks pendientes, con lo que quede del presupuesto del fotograma
+	if modelo.hay_pendiente_3d() and vista != "mapa":
+		ultimo_3d_ms = modelo.actualizar_3d(false, maxf(2.0, PRESUP_FOTOGRAMA_MS - float(Time.get_ticks_usec() - t_ini) / 1000.0))
+	var t4 := Time.get_ticks_usec()
+	if _masc_hay and vista != "mapa" and (_pulsado == 0 or _masc_cuenta <= 0):
 		_masc_hay = false
+		_masc_cuenta = 4
 		_v3d.actualizar_vegetacion(_masc_rect)
+	_masc_cuenta -= 1
+	var t5 := Time.get_ticks_usec()
+	if activo:
+		for par: Array in [["herramienta", t1 - t0], ["relieve", t2 - t1], ["mapa2d", t3 - t2], ["mallas3d", t4 - t3], ["vegetacion", t5 - t4]]:
+			prof_us[par[0]] = int(prof_us.get(par[0], 0)) + int(par[1])
+		prof_us["pasos"] = int(prof_us.get("pasos", 0)) + 1
 	_t_extras += dt
 	if _extras_sucio and _pulsado == 0 and _t_extras > 0.35 and vista != "mapa":
 		_extras_sucio = false
 		_t_extras = 0.0
 		_v3d.reconstruir_extras()
-		_v2d.queue_redraw()
+		_fijo_sucio = true
+	if _fijo_sucio:
+		_cuenta_fijo += 1
+		if _pulsado == 0 or _cuenta_fijo >= 6:
+			_fijo_sucio = false
+			_cuenta_fijo = 0
+			_v2d.refrescar_fijo()
+	if activo:
+		_t_trazo_us += Time.get_ticks_usec() - t_ini
+		_cerrar_paso()
+	if _cierre_ui and _pulsado == 0 and _cola.is_empty() and _jobs.is_empty():
+		_cerrar_trazo_ui()
 	_actualizar_botones()
+
+
+## Apunta el coste de CPU del paso (fotograma) que acaba: lo que se gastó desde el anterior.
+func _cerrar_paso() -> void:
+	var d := float(_t_trazo_us - _us_paso) / 1000.0
+	_us_paso = _t_trazo_us
+	if d > 0.0:
+		pasos_ms.append(d)
 
 
 # ------------------------------------------------------------------ acciones
@@ -1119,11 +1226,12 @@ func _tras_deshacer() -> void:
 	modelo.procesar()
 	_v2d.actualizar()
 	_masc_hay = true
-	_masc_rect = Rect2i(0, 0, modelo.w1, modelo.alto + 1)
+	_masc_rect = modelo.rect_restaurado if modelo.rect_restaurado.size.x > 0 else Rect2i(0, 0, modelo.w1, modelo.alto + 1)
 	_extras_sucio = true
 	_actualizar_botones()
 	_info_agua()
 	_v2d.queue_redraw()
+	_v2d.refrescar_fijo()
 
 
 func rellenar_todo() -> void:
@@ -1181,6 +1289,9 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		rehacer()
 	elif k.keycode == KEY_TAB:
 		ciclar_vista()
+	elif k.keycode == KEY_F and not k.ctrl_pressed:
+		_v2d.encajar(true)
+		_v3d.encuadrar_todo(true)
 	elif k.keycode == KEY_ESCAPE:
 		if _pulsado != 0:
 			_pulsado = 0

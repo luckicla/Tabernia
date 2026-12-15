@@ -52,6 +52,34 @@ void fragment() {
 }
 """
 
+const ID_MATA := "mata_hierba"   ## matas de hierba alta: dos planos cruzados con la textura de hierba del paquete (sin modelo propio)
+const SHADER_MATA := """
+shader_type spatial;
+render_mode cull_disabled, specular_disabled, diffuse_lambert;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec3 tinte : source_color = vec3(0.78, 0.95, 0.62);
+uniform float viento = 0.09;
+float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+void vertex() {
+	float h = 1.0 - UV.y;
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float f = sin(TIME * 1.7 + w.x * 0.6 + w.z * 0.45) + 0.5 * sin(TIME * 2.9 + w.z * 1.1);
+	VERTEX.x += f * viento * h * h;
+	VERTEX.z += f * viento * 0.5 * h * h;
+}
+void fragment() {
+	float h = 1.0 - UV.y;
+	float x = UV.x * 6.0;
+	float alt = 0.55 + 0.45 * hash(floor(x) + 3.0);
+	float dx = abs(fract(x) - 0.5);
+	if (h > alt || dx > (1.0 - h / alt) * 0.45 + 0.02) {
+		discard;
+	}
+	ALBEDO = texture(tex, vec2(x * 0.3, h * 0.6)).rgb * tinte * mix(0.5, 1.15, h / alt);
+	ROUGHNESS = 1.0;
+}
+"""
+
 var mundo: Node3D = null
 var datos: Dictionary = {}
 var editando: bool = false
@@ -337,6 +365,10 @@ func actualizar_item(tipo: String, _i: int) -> void:
 func _info_modelo(id: String) -> Dictionary:
 	if _partes.has(id):
 		return _partes[id]
+	if id == ID_MATA:
+		var im := _info_mata()
+		_partes[id] = im
+		return im
 	var info := {"partes": [], "aabb": AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.8, 0.6))}
 	if mundo != null and mundo.has_method("crear_modelo"):
 		var raiz := mundo.call("crear_modelo", id) as Node3D
@@ -349,6 +381,54 @@ func _info_modelo(id: String) -> Dictionary:
 			raiz.free()
 	_partes[id] = info
 	return info
+
+
+## Mata de hierba: dos planos cruzados (8 triángulos por mata, un solo MultiMesh por chunk, con viento suave en el shader).
+func _info_mata() -> Dictionary:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var nrm := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var ancho := 0.7
+	var alto := 0.6
+	for k in 2:
+		var d := Vector3(cos(k * PI * 0.5), 0.0, sin(k * PI * 0.5)) * ancho * 0.5
+		var b := v.size()
+		v.append_array([-d, d, d + Vector3(0, alto, 0), -d + Vector3(0, alto, 0)])
+		uv.append_array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)])
+		for _i in 4:
+			nrm.append(Vector3.UP)
+		idx.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_NORMAL] = nrm
+	arr[Mesh.ARRAY_INDEX] = idx
+	var malla := ArrayMesh.new()
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var sh := Shader.new()
+	sh.code = SHADER_MATA
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	var tex: Texture2D = null
+	var rec := get_tree().root.get_node_or_null("Recursos") if is_inside_tree() else null
+	if rec != null and rec.has_method("material"):
+		for id: String in ["hierba_verde_v1", "grass_001", "hierba_con_flores_v1"]:
+			if rec.has_method("tiene_material") and not rec.call("tiene_material", id):
+				continue
+			var m = rec.call("material", id)
+			if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture != null:
+				tex = (m as BaseMaterial3D).albedo_texture
+				break
+	if tex != null:
+		mat.set_shader_parameter("tex", tex)
+	else:
+		var im := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		im.fill(Color(0.35, 0.55, 0.2))
+		mat.set_shader_parameter("tex", ImageTexture.create_from_image(im))
+	malla.surface_set_material(0, mat)
+	return {"partes": [{"malla": malla, "xf": Transform3D.IDENTITY}], "aabb": AABB(Vector3(-0.35, 0, -0.35), Vector3(0.7, alto, 0.7))}
 
 
 func _recoger(n: Node, xf: Transform3D, partes: Array) -> void:

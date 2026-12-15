@@ -69,10 +69,20 @@ var _ta := PackedFloat32Array()
 var _tc := PackedFloat32Array()
 var _tr := PackedFloat32Array()
 
+var sucio_alt := false              ## alturas cambiadas desde la última subida al mapa 2D (las lee la vista 2D y lo apaga)
+var sucio_capas := false            ## texturas pintadas cambiadas
+var sucio_masc := false             ## árboles cambiados
+var rect_restaurado := Rect2i()     ## zona tocada por el último deshacer o rehacer (vértices)
+
+const CHUNK_3D := 32                ## lado de los chunks del terreno 3D (igual que Terreno.TAM_CHUNK)
+const MS_3D_POR_PASO := 7.0         ## presupuesto de mallas 3D por fotograma (al menos un chunk)
+const CHUNKS_3D_POR_PASO := 2
+const BANDA_RELIEVE := 8            ## filas por banda al recalcular el relieve (entre bandas se puede ceder el fotograma)
+
 var _d2d := Rect2i()
 var _h2d := false
-var _d3d := Rect2i()
-var _h3d := false
+var _cola3d: Dictionary = {}        ## Vector2i de chunk -> true: mallas 3D por rehacer (se reparten entre fotogramas)
+var _orden3d: Array = []
 var _p_tipos := Rect2i()            ## cambios de tipo pendientes de recalcular
 var _h_tipos := false
 
@@ -81,6 +91,7 @@ var _rehacer: Array = []
 var _rec: Dictionary = {}
 var _meta_antes: Dictionary = {}
 var _en_trazo := false
+var _cierre := false                ## trazo terminado pero aún no apuntado en el historial (espera al relieve pendiente)
 var _nombre_trazo := ""
 var _ref_aplanar := NAN
 var _uid_n := 0
@@ -198,7 +209,8 @@ func vincular(t: Node3D) -> void:
 	terreno.rios = rios.duplicate(true)
 	terreno.materiales_capas = capas_mat.duplicate()
 	terreno._reconstruir_todo()
-	_h3d = false
+	_cola3d.clear()
+	_orden3d.clear()
 
 
 func idx(x: int, z: int) -> int:
@@ -309,8 +321,8 @@ func recalcular(r: Rect2i) -> void:
 			if a > 0.02:
 				var c := lerpf(lerpf(cr[o], cr[o + 1], tx), lerpf(cr[o + nc], cr[o + nc + 1], tx), tz)
 				var g := lerpf(lerpf(cg[o], cg[o + 1], tx), lerpf(cg[o + nc], cg[o + nc + 1], tx), tz)
-				var lo := _n_bajo.get_noise_2d(x, z)
-				var hi := _n_alto.get_noise_2d(x, z)
+				var lo := _n_bajo.get_noise_2d(x, z) if g < 0.98 else 0.0
+				var hi := _n_alto.get_noise_2d(x, z) if g > 0.02 or c > 0.02 else 0.0
 				var n := lerpf(lo, hi, g)
 				if c > 0.02:
 					var rd := 1.0 - minf(absf(_n_cresta.get_noise_2d(x, z)) * 1.7, 1.0)
@@ -357,11 +369,26 @@ func recalcular_todo(cb: Callable = Callable()) -> void:
 
 
 # ------------------------------------------------------------------ marcas de zona sucia
-func marcar(r: Rect2i) -> void:
+func marcar(r: Rect2i, alt_tocada: bool = true) -> void:
 	_d2d = r if not _h2d else _d2d.merge(r)
 	_h2d = true
-	_d3d = r if not _h3d else _d3d.merge(r)
-	_h3d = true
+	if alt_tocada:
+		sucio_alt = true
+	_encolar_3d(r)
+
+
+## Apunta los chunks 3D que toca el rectángulo (vértices) en la cola de mallas por rehacer.
+func _encolar_3d(r: Rect2i) -> void:
+	var c0x := maxi(0, (r.position.x - 1) / CHUNK_3D)
+	var c1x := mini((ancho - 1) / CHUNK_3D, (r.end.x) / CHUNK_3D)
+	var c0z := maxi(0, (r.position.y - 1) / CHUNK_3D)
+	var c1z := mini((alto - 1) / CHUNK_3D, (r.end.y) / CHUNK_3D)
+	for cz in range(c0z, c1z + 1):
+		for cx in range(c0x, c1x + 1):
+			var k := Vector2i(cx, cz)
+			if not _cola3d.has(k):
+				_cola3d[k] = true
+				_orden3d.append(k)
 
 
 func marcar_2d(r: Rect2i) -> void:
@@ -374,55 +401,102 @@ func hay_pendiente_2d() -> bool:
 
 
 func hay_pendiente_3d() -> bool:
-	return _h3d
+	return not _orden3d.is_empty()
 
 
-## Si hay cambios de tipo sin recalcular, los recalcula ahora (una vez por fotograma como mucho).
-func procesar() -> void:
+func chunks_pendientes_3d() -> int:
+	return _orden3d.size()
+
+
+## Recalcula el relieve de los cambios de tipo pendientes por bandas de filas. Con presupuesto_ms >= 0 se detiene al gastarlo (lo
+## que falte se hace en el fotograma siguiente; siempre se hace al menos una banda); con -1 lo hace todo ahora. Cuando no queda
+## nada pendiente cierra el trazo terminado (deshacer).
+func procesar(presupuesto_ms: float = -1.0) -> void:
 	if _h_tipos:
+		var t0 := Time.get_ticks_usec()
 		var r := _p_tipos
+		var z := r.position.y
+		var fin := r.end.y
+		while z < fin:
+			var h := mini(clampi(int(320.0 / float(maxi(r.size.x, 1))), 2, BANDA_RELIEVE), fin - z)
+			recalcular(Rect2i(r.position.x, z, r.size.x, h))
+			z += h
+			if presupuesto_ms >= 0.0 and float(Time.get_ticks_usec() - t0) / 1000.0 >= presupuesto_ms:
+				break
+		if z < fin:
+			_p_tipos = Rect2i(r.position.x, z, r.size.x, fin - z)
+			return
 		_h_tipos = false
-		recalcular(r)
+	if _cierre:
+		_cerrar_trazo()
 
 
-## Actualiza los píxeles del mapa 2D tocados. Devuelve el rectángulo en vértices (o Rect2i() si no había nada).
+## true si queda relieve por recalcular o un trazo por cerrar.
+func hay_trabajo_pendiente() -> bool:
+	return _h_tipos or _cierre
+
+
+## Termina todo lo pendiente ya (relieve y trazo): antes de guardar, deshacer o empezar otro trazo.
+func cerrar_todo() -> void:
+	if _en_trazo:
+		fin_trazo()
+	procesar(-1.0)
+	if _cierre:
+		_cerrar_trazo()
+
+
+## Toma la zona 2D sucia (la vista 2D sube los datos a la GPU, que dibuja el mapa con shader). Devuelve el rectángulo en vértices
+## (o Rect2i() si no había nada).
 func actualizar_mapa() -> Rect2i:
 	if not _h2d:
 		return Rect2i()
 	var r := _d2d
 	_h2d = false
-	pintar_mapa(r)
 	return r
 
 
-## Manda las alturas, texturas y agua al terreno 3D (solo las mallas de los chunks tocados). Devuelve ms gastados.
-func actualizar_3d() -> float:
-	if not _h3d or terreno == null or not is_instance_valid(terreno):
+## Manda las alturas y texturas al terreno 3D rehaciendo las mallas de los chunks pendientes: los que quepan en el presupuesto
+## (como mucho CHUNKS_3D_POR_PASO y MS_3D_POR_PASO ms, siempre uno), el resto queda para el fotograma siguiente. Devuelve ms gastados.
+func actualizar_3d(todos: bool = false, presupuesto_ms: float = MS_3D_POR_PASO) -> float:
+	if _orden3d.is_empty() or terreno == null or not is_instance_valid(terreno):
 		return 0.0
 	var t0 := Time.get_ticks_usec()
-	var r := _d3d
-	_h3d = false
 	terreno.alturas = alt
 	terreno.capas = capas
-	terreno.refrescar_zona(r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, true, true)
+	var hechos := 0
+	while not _orden3d.is_empty():
+		var k: Vector2i = _orden3d.pop_front()
+		_cola3d.erase(k)
+		var x0 := k.x * CHUNK_3D + 1
+		var z0 := k.y * CHUNK_3D + 1
+		terreno.refrescar_zona(x0, z0, mini(x0 + CHUNK_3D - 3, ancho), mini(z0 + CHUNK_3D - 3, alto), true, true)
+		hechos += 1
+		if todos:
+			continue
+		if hechos >= CHUNKS_3D_POR_PASO or float(Time.get_ticks_usec() - t0) / 1000.0 >= presupuesto_ms:
+			break
 	return float(Time.get_ticks_usec() - t0) / 1000.0
 
 
 func refrescar_todo_3d() -> void:
 	marcar(Rect2i(0, 0, w1, alto + 1))
+	sucio_capas = true
+	sucio_masc = true
 	if terreno != null:
+		_cola3d.clear()
+		_orden3d.clear()
 		terreno.alturas = alt
 		terreno.capas = capas
 		terreno.poner_rios(rios)
 		terreno.poner_nivel_agua(mar)
 		terreno.nieve_altura = nieve
 		terreno._reconstruir_todo()
-		_h3d = false
 
 
 func poner_mar(v: float) -> void:
 	mar = v
 	_h2d = true
+	sucio_alt = true
 	_d2d = Rect2i(0, 0, w1, alto + 1)
 	if terreno != null:
 		terreno.poner_nivel_agua(v)
@@ -430,8 +504,7 @@ func poner_mar(v: float) -> void:
 
 # ------------------------------------------------------------------ deshacer
 func iniciar_trazo(nombre: String = "") -> void:
-	if _en_trazo:
-		fin_trazo()
+	cerrar_todo()
 	_en_trazo = true
 	_nombre_trazo = nombre
 	_rec = {}
@@ -439,12 +512,20 @@ func iniciar_trazo(nombre: String = "") -> void:
 	_ref_aplanar = NAN
 
 
+## Termina el trazo: el historial se apunta en cuanto el relieve pendiente esté recalculado (normalmente ya, o en los
+## fotogramas siguientes si el trazo fue grande), así soltar el ratón nunca gasta más que un paso.
 func fin_trazo() -> void:
 	if not _en_trazo:
 		return
 	_en_trazo = false
 	_ref_aplanar = NAN
-	procesar()
+	_cierre = true
+	if not _h_tipos:
+		_cerrar_trazo()
+
+
+func _cerrar_trazo() -> void:
+	_cierre = false
 	var md := _meta()
 	if _rec.is_empty() and md.hash() == _meta_antes.hash():
 		return
@@ -459,7 +540,7 @@ func fin_trazo() -> void:
 
 
 func puede_deshacer() -> bool:
-	return not _historia.is_empty()
+	return not _historia.is_empty() or _cierre or _en_trazo
 
 
 func puede_rehacer() -> bool:
@@ -467,8 +548,7 @@ func puede_rehacer() -> bool:
 
 
 func deshacer() -> bool:
-	if _en_trazo:
-		fin_trazo()
+	cerrar_todo()
 	if _historia.is_empty():
 		return false
 	var e: Dictionary = _historia.pop_back()
@@ -478,6 +558,7 @@ func deshacer() -> bool:
 
 
 func rehacer() -> bool:
+	cerrar_todo()
 	if _rehacer.is_empty():
 		return false
 	var e: Dictionary = _rehacer.pop_back()
@@ -496,6 +577,9 @@ func _restaurar(e: Dictionary, lado: int) -> void:
 		r = tr if not hay else r.merge(tr)
 		hay = true
 	_aplicar_meta(e["ma"] if lado == 0 else e["md"])
+	rect_restaurado = r
+	sucio_capas = true
+	sucio_masc = true
 	if hay:
 		marcar(r)
 	meta_cambiada.emit()
@@ -592,59 +676,113 @@ func _aplicar_meta(m: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ pincel de tipos de terreno
+## Filas [z0, z1) de un rectángulo de vértices recortadas a la banda (z0b, z1b); la banda -1 = todo.
+static func _filas(rb: Rect2i, z0b: int, z1b: int) -> Vector2i:
+	var zi := rb.position.y
+	var zf := rb.end.y
+	if z0b >= 0:
+		zi = maxi(zi, z0b)
+		zf = mini(zf, z1b)
+	return Vector2i(zi, maxi(zf, zi))
+
+
 ## Pinta el tipo t con un pincel circular (c y r en casillas). dureza 0..1: con 1 el borde es neto, con 0 el tipo solo llena el centro.
-func pintar_tipo(t: int, c: Vector2, r: float, dureza: float = 0.7) -> void:
+## z0b/z1b: solo las filas de la banda (el pincel grande se reparte en bandas entre fotogramas).
+func pintar_tipo(t: int, c: Vector2, r: float, dureza: float = 0.7, z0b: int = -1, z1b: int = -1) -> void:
 	var rb := rect_vertices(c, r, 1)
 	var marg := 2 * maxi(1, roundi(suavidad / (2.0 * S))) * S + 2
 	var rg := Rect2i(maxi(rb.position.x - marg, 0), maxi(rb.position.y - marg, 0), 0, 0)
 	rg.end = Vector2i(mini(rb.end.x + marg, w1), mini(rb.end.y + marg, alto + 1))
 	_preparar(rg)
+	var fl := _filas(rb, z0b, z1b)
 	var rr := lerpf(0.55, 1.0, clampf(dureza, 0.0, 1.0))
+	var lim := rr * r
+	var lim2 := lim * lim
+	var inv := 1.0 / r
 	var dens := 0
 	if t != T.LIBRE:
 		dens = roundi(float(T.DEFS[t]["arboles"]) * 255.0)
 	var pesos: Array = T.DEFS[t]["capas"] if t != T.LIBRE else [0, 0, 0, 0]
-	for z in range(rb.position.y, rb.end.y):
-		for x in range(rb.position.x, rb.end.x):
-			var d := Vector2(x - c.x, z - c.y).length() / r
-			if d > rr:
-				continue
-			var k := z * w1 + x
+	var p0 := int(pesos[0])
+	var p1 := int(pesos[1])
+	var p2 := int(pesos[2])
+	var p3 := int(pesos[3])
+	if capas.is_empty() and t != T.LIBRE:
+		capas.resize(4 * alt.size())
+		capas.fill(0)
+	var bx0 := 1 << 30
+	var bx1 := -1
+	var bz0 := 1 << 30
+	var bz1 := -1
+	for z in range(fl.x, fl.y):
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 > lim2:
+			continue
+		var hx := sqrt(lim2 - dz2)
+		var xa := maxi(rb.position.x, ceili(c.x - hx))
+		var xb := mini(rb.end.x - 1, floori(c.x + hx))
+		var fila := z * w1
+		for x in range(xa, xb + 1):
+			var k := fila + x
 			if tipos[k] == t:
 				continue
+			var dx := float(x) - c.x
+			var d := sqrt(dz2 + dx * dx) * inv
 			var f := 1.0 - smoothstep(0.0, 1.0, d)
 			delta[k] *= (1.0 - f)
 			tipos[k] = t
+			if x < bx0:
+				bx0 = x
+			if x > bx1:
+				bx1 = x
+			if z < bz0:
+				bz0 = z
+			bz1 = z
 			masc[k] = dens
 			if manual[k] == 0 and t != T.LIBRE:
-				if capas.is_empty():
-					capas.resize(4 * alt.size())
-					capas.fill(0)
-				for j in 4:
-					capas[4 * k + j] = int(pesos[j])
-	_p_tipos = rg if not _h_tipos else _p_tipos.merge(rg)
-	_h_tipos = true
+				var o := 4 * k
+				capas[o] = p0
+				capas[o + 1] = p1
+				capas[o + 2] = p2
+				capas[o + 3] = p3
+	if bx1 >= 0:
+		# solo se recalcula el relieve alrededor de lo que de verdad cambió de tipo (al arrastrar, la media luna nueva del pincel)
+		var rgb := Rect2i(maxi(bx0 - marg, 0), maxi(bz0 - marg, 0), 0, 0)
+		rgb.end = Vector2i(mini(bx1 + 1 + marg, w1), mini(bz1 + 1 + marg, alto + 1))
+		_p_tipos = rgb if not _h_tipos else _p_tipos.merge(rgb)
+		_h_tipos = true
+		sucio_capas = true
+		sucio_masc = true
+		marcar_2d(Rect2i(bx0, bz0, bx1 - bx0 + 1, bz1 - bz0 + 1))
 
 
 # ------------------------------------------------------------------ pincel de texturas (las 4 capas del terreno)
 ## capa 0..3, o -1 para borrar la pintura (vuelve al automático). fuerza 0..1 por segundo. filtro: pend_min/pend_max (tangente),
 ## h_min/h_max (altura en casillas).
-func pintar_capa(capa: int, c: Vector2, r: float, fuerza: float, dureza: float, dt: float, filtro: Dictionary = {}) -> void:
+func pintar_capa(capa: int, c: Vector2, r: float, fuerza: float, dureza: float, dt: float, filtro: Dictionary = {}, z0b: int = -1, z1b: int = -1) -> void:
 	var rb := rect_vertices(c, r, 0)
 	_preparar(rb)
 	if capas.is_empty():
 		capas.resize(4 * alt.size())
 		capas.fill(0)
+	var fl := _filas(rb, z0b, z1b)
 	var pmin := float(filtro.get("pend_min", 0.0))
 	var pmax := float(filtro.get("pend_max", 99.0))
 	var hmin := float(filtro.get("h_min", -1e9))
 	var hmax := float(filtro.get("h_max", 1e9))
 	var usa_pend := pmin > 0.001 or pmax < 90.0
-	for z in range(rb.position.y, rb.end.y):
-		for x in range(rb.position.x, rb.end.x):
-			var d := Vector2(x - c.x, z - c.y).length() / r
-			if d >= 1.0:
-				continue
+	var r2 := r * r
+	var inv := 1.0 / r
+	for z in range(fl.x, fl.y):
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(rb.position.x, ceili(c.x - hx))
+		var xb := mini(rb.end.x - 1, floori(c.x + hx))
+		for x in range(xa, xb + 1):
 			var k := z * w1 + x
 			var h := alt[k]
 			if h < hmin or h > hmax:
@@ -653,13 +791,16 @@ func pintar_capa(capa: int, c: Vector2, r: float, fuerza: float, dureza: float, 
 				var p := pend_en(x, z)
 				if p < pmin or p > pmax:
 					continue
-			var f := _caida(d, dureza)
+			var dx := float(x) - c.x
+			var f := _caida(sqrt(dz2 + dx * dx) * inv, dureza)
 			var q := clampf(f * fuerza * dt, 0.0, 1.0)
 			if q <= 0.0:
 				continue
 			_pintar_vertice(k, capa, q)
 			manual[k] = 1 if capa >= 0 else (1 if _suma_capas(k) > 0 else 0)
-	marcar(rb)
+	if fl.y > fl.x:
+		sucio_capas = true
+		marcar(Rect2i(rb.position.x, fl.x, rb.size.x, fl.y - fl.x), false)
 
 
 func _suma_capas(k: int) -> int:
@@ -795,23 +936,33 @@ func _color_mapa(x: int, z: int) -> Color:
 
 
 # ------------------------------------------------------------------ vegetación (máscara de árboles)
-func pintar_arboles(c: Vector2, r: float, densidad: float, dureza: float, borrar: bool) -> Rect2i:
+func pintar_arboles(c: Vector2, r: float, densidad: float, dureza: float, borrar: bool, z0b: int = -1, z1b: int = -1) -> Rect2i:
 	var rb := rect_vertices(c, r, 0)
 	_preparar(rb)
-	for z in range(rb.position.y, rb.end.y):
-		for x in range(rb.position.x, rb.end.x):
-			var d := Vector2(x - c.x, z - c.y).length() / r
-			if d >= 1.0:
-				continue
+	var fl := _filas(rb, z0b, z1b)
+	var r2 := r * r
+	var inv := 1.0 / r
+	var meta := int(255.0 * clampf(densidad, 0.0, 1.0))
+	for z in range(fl.x, fl.y):
+		var dz := float(z) - c.y
+		var dz2 := dz * dz
+		if dz2 >= r2:
+			continue
+		var hx := sqrt(r2 - dz2)
+		var xa := maxi(rb.position.x, ceili(c.x - hx))
+		var xb := mini(rb.end.x - 1, floori(c.x + hx))
+		for x in range(xa, xb + 1):
 			var k := z * w1 + x
-			var f := _caida(d, dureza)
+			var dx := float(x) - c.x
+			var f := _caida(sqrt(dz2 + dx * dx) * inv, dureza)
 			if borrar:
 				masc[k] = maxi(0, masc[k] - int(255.0 * f * 0.6))
 			else:
-				var meta := int(255.0 * clampf(densidad, 0.0, 1.0))
 				masc[k] = clampi(int(lerpf(float(masc[k]), float(meta), f * 0.7 + 0.3 * (1.0 if f > 0.5 else 0.0))), 0, 255)
-	marcar_2d(rb)
-	return rb
+	var rz := Rect2i(rb.position.x, fl.x, rb.size.x, maxi(fl.y - fl.x, 0))
+	sucio_masc = true
+	marcar_2d(rz)
+	return rz
 
 
 # ------------------------------------------------------------------ guardado
@@ -890,6 +1041,7 @@ func a_datos_bosque() -> Dictionary:
 
 ## Escribe todo en el diccionario del mundo (datos["mundo"]): terreno, bosque, lagos, dispersión, caminos, objetos, luces y pintor.
 func volcar_en(mundo: Dictionary) -> void:
+	cerrar_todo()
 	mundo["terreno"] = a_datos_terreno()
 	var b := a_datos_bosque()
 	if b.is_empty():

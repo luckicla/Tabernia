@@ -421,7 +421,8 @@ func configurar(p_caras: int, p_decenas: bool, p_material: int, p_visual: bool, 
 	material_id = clampi(p_material, 0, MATERIALES.size() - 1)
 	visual = p_visual
 	tipo = p_tipo if p_tipo != "" else tipo_de(p_caras, p_decenas)
-	glb = hay_glb(tipo, material_id)
+	# d3: el modelo propio es un prisma que deja su número contra la mesa y no se ve; se usa un d6 con 1, 2 y 3 repetidos.
+	glb = tipo != "d3" and hay_glb(tipo, material_id)
 	if glb:
 		caras = int(CARAS_DE[tipo])
 		_configurar_glb(escala)
@@ -702,6 +703,22 @@ func valor_suma() -> int:
 	if decenas:
 		return v * 10
 	return v
+
+
+## Giro (en el mundo) que deja exactamente plana la cara que ahora está más arriba.
+func giro_plano() -> Quaternion:
+	var ns: Array = normales
+	var meta := Vector3.DOWN if (glb and modo_abajo) else Vector3.UP
+	if not glb and caras == 4:
+		ns = Array(poliedro(4)["verts"])
+	var mejor := Vector3.UP
+	var m := -INF
+	for n in ns:
+		var v: Vector3 = (global_transform.basis * (n as Vector3)).normalized()
+		if v.dot(meta) > m:
+			m = v.dot(meta)
+			mejor = v
+	return Quaternion(mejor, meta)
 
 
 ## Cuanto de "plana" queda la cara de arriba (1 = perfectamente horizontal). Para detectar dados ladeados.

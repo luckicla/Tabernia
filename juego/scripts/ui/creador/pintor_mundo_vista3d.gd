@@ -346,32 +346,30 @@ func _gui_input(ev: InputEvent) -> void:
 				_zoom(b.button_index == MOUSE_BUTTON_WHEEL_UP, b.position)
 			accept_event()
 			return
-		if b.button_index == MOUSE_BUTTON_RIGHT:
-			_giro = b.pressed
-			accept_event()
-			return
 		if b.button_index == MOUSE_BUTTON_MIDDLE:
-			_paneo = b.pressed
+			# central: girar; Mayús + central: desplazar. El derecho es del pincel (quita)
+			_paneo = b.pressed and b.shift_pressed
+			_giro = b.pressed and not b.shift_pressed
 			if b.pressed and b.double_click:
 				_centrar_en_cursor(b.position)
 			accept_event()
 			return
-		if b.button_index == MOUSE_BUTTON_LEFT:
-			if b.pressed:
+		if b.button_index == MOUSE_BUTTON_LEFT or b.button_index == MOUSE_BUTTON_RIGHT:
+			if b.pressed and _pulsado == 0:
 				grab_focus()
 				if b.double_click and b.alt_pressed:
 					_centrar_en_cursor(b.position)
 					accept_event()
 					return
-				_pulsado = MOUSE_BUTTON_LEFT
+				_pulsado = b.button_index
 				var p: Variant = _suelo_en(b.position)
 				if p != null:
-					pincel.emit(0, Vector2((p as Vector3).x, (p as Vector3).z), MOUSE_BUTTON_LEFT)
-			elif _pulsado == MOUSE_BUTTON_LEFT:
+					pincel.emit(0, Vector2((p as Vector3).x, (p as Vector3).z), b.button_index)
+			elif not b.pressed and _pulsado == b.button_index:
 				_pulsado = 0
 				var p2: Variant = _suelo_en(b.position)
 				var q: Vector2 = Vector2(_pos_cursor.x, _pos_cursor.z) if p2 == null else Vector2((p2 as Vector3).x, (p2 as Vector3).z)
-				pincel.emit(2, q, MOUSE_BUTTON_LEFT)
+				pincel.emit(2, q, b.button_index)
 			accept_event()
 	elif ev is InputEventMouseMotion:
 		var mo := ev as InputEventMouseMotion

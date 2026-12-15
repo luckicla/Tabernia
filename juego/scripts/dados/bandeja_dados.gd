@@ -13,7 +13,7 @@ var abierta: bool = true
 var _cuerpo: VBoxContainer
 var _cab: Button
 var _mat_i: int = 0
-var _mat_boton: Button
+var _mat_boton: OptionButton
 var _botones: Dictionary = {}              # caras -> Button
 static var _cache: Dictionary = {}         # "caras_material" -> Texture2D (miniaturas renderizadas una vez)
 var _generando := false
@@ -47,14 +47,14 @@ func _ready() -> void:
 	_cuerpo.clip_contents = true
 	raiz.add_child(_cuerpo)
 	var ayuda := Label.new()
-	ayuda.text = "Pulsa un dado, arrástralo\ny suelta para lanzarlo"
+	ayuda.text = "Pulsa un dado, arrástralo y suelta para lanzarlo"
 	ayuda.add_theme_font_override("font", Estilo.fuente_cursiva)
 	ayuda.add_theme_font_size_override("font_size", 14)
 	ayuda.add_theme_color_override("font_color", Estilo.PERGAMINO_OSCURO)
 	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cuerpo.add_child(ayuda)
 	var rejilla := GridContainer.new()
-	rejilla.columns = 4
+	rejilla.columns = 5
 	rejilla.add_theme_constant_override("h_separation", 6)
 	rejilla.add_theme_constant_override("v_separation", 6)
 	_cuerpo.add_child(rejilla)
@@ -64,9 +64,13 @@ func _ready() -> void:
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-		b.add_theme_constant_override("icon_max_width", 46)
-		b.custom_minimum_size = Vector2(56, 56)
+		b.add_theme_constant_override("icon_max_width", 56)
+		b.custom_minimum_size = Vector2(66, 66)
 		_botones[c] = b
+		for est: String in ["normal", "hover", "pressed"]:
+			var sb := Estilo.tema.get_stylebox(est, "Button").duplicate() as StyleBoxFlat
+			sb.set_content_margin_all(3)
+			b.add_theme_stylebox_override(est, sb)
 		b.focus_mode = Control.FOCUS_NONE
 		b.set_meta("sin_sonido", true)
 		b.add_theme_font_override("font", Estilo.fuente_titulo)
@@ -74,11 +78,21 @@ func _ready() -> void:
 		b.tooltip_text = "Coge un d%d" % c
 		b.button_down.connect(func() -> void: coger.emit(c))
 		rejilla.add_child(b)
-	_mat_boton = Button.new()
+	var fm := HBoxContainer.new()
+	fm.add_theme_constant_override("separation", 8)
+	_cuerpo.add_child(fm)
+	var lm := Label.new()
+	lm.text = "Material"
+	lm.add_theme_color_override("font_color", Estilo.PERGAMINO_OSCURO)
+	fm.add_child(lm)
+	_mat_boton = OptionButton.new()
 	_mat_boton.focus_mode = Control.FOCUS_NONE
-	_mat_boton.add_theme_font_override("font", Estilo.fuente_ui)
-	_mat_boton.pressed.connect(_siguiente_material)
-	rejilla.add_child(_mat_boton)
+	_mat_boton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for n: String in Dado.NOMBRES_MATERIAL:
+		_mat_boton.add_item(n)
+	EstiloBarra.popup(_mat_boton.get_popup())
+	_mat_boton.item_selected.connect(_poner_material)
+	fm.add_child(_mat_boton)
 	var campo := LineEdit.new()
 	campo.placeholder_text = "2d6+3"
 	campo.add_theme_font_override("font", Estilo.fuente_ui)
@@ -102,8 +116,8 @@ func para_ventana() -> void:
 		alternar()
 
 
-func _siguiente_material() -> void:
-	_mat_i = (_mat_i + 1) % Dado.MATERIALES.size()
+func _poner_material(i: int) -> void:
+	_mat_i = i
 	material_elegido.emit(_mat_i)
 	_actualizar()
 	_poner_miniaturas()
@@ -134,7 +148,7 @@ func _poner_miniaturas() -> void:
 ## Imagen de un dado de `caras` en el material `mat`: un SubViewport propio con el modelo 3D, una luz y una cámara ortogonal.
 func _renderizar(caras: int, mat: int) -> Texture2D:
 	var vp := SubViewport.new()
-	vp.size = Vector2i(96, 96)
+	vp.size = Vector2i(128, 128)
 	vp.own_world_3d = true
 	vp.transparent_bg = true
 	vp.msaa_3d = Viewport.MSAA_4X
@@ -212,4 +226,4 @@ func _actualizar() -> void:
 	if _cab:
 		_cab.text = ("Dados  [-]" if abierta else "Dados  [+]")
 	if _mat_boton:
-		_mat_boton.text = Dado.NOMBRES_MATERIAL[_mat_i]
+		_mat_boton.select(_mat_i)

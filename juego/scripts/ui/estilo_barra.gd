@@ -52,6 +52,12 @@ static func laton(b: Button) -> void:
 	p.border_color = Estilo.LATON
 	b.add_theme_stylebox_override("normal", n)
 	b.add_theme_stylebox_override("hover", h)
+	var d := n.duplicate() as StyleBoxFlat
+	d.bg_color = Color(Estilo.MADERA_CLARA, 0.45)
+	d.border_color = Color(Estilo.LATON_OSCURO, 0.5)
+	b.add_theme_stylebox_override("disabled", d)
+	b.add_theme_color_override("font_disabled_color", Color(Estilo.PERGAMINO, 0.4))
+	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.35))
 	b.add_theme_stylebox_override("pressed", p)
 	b.add_theme_stylebox_override("hover_pressed", p)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -60,6 +66,41 @@ static func laton(b: Button) -> void:
 	b.add_theme_color_override("font_pressed_color", Estilo.PERGAMINO)
 	b.add_theme_color_override("font_hover_pressed_color", Estilo.PERGAMINO)
 	b.add_theme_font_size_override("font_size", 16)
+
+
+## Menú desplegable con la misma caja que los botones de ventana (menú de abajo), con su icono.
+static func menu_laton(m: MenuButton, icono: String = "") -> void:
+	m.focus_mode = Control.FOCUS_NONE
+	m.flat = false
+	m.switch_on_hover = true
+	laton(m)
+	_compacto(m, icono)
+	m.set_disable_shortcuts(true)
+	popup(m.get_popup())
+
+
+## Botón de acción del menú de abajo (Guardar, Salir, Plano 2D...): misma caja y mismo alto que los demás.
+static func boton_menu(texto: String, tip: String, icono: String = "") -> Button:
+	var b := Button.new()
+	b.text = texto
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	laton(b)
+	_compacto(b, icono)
+	return b
+
+
+static func _compacto(b: Button, icono: String) -> void:
+	b.custom_minimum_size = Vector2(0, 32)
+	b.add_theme_font_size_override("font_size", 15)
+	b.add_theme_constant_override("icon_max_width", 16)
+	b.add_theme_constant_override("h_separation", 5)
+	for est: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sb := b.get_theme_stylebox(est) as StyleBoxFlat
+		sb.content_margin_left = 9
+		sb.content_margin_right = 9
+	if icono != "" and Catalogo.existe(icono):
+		b.icon = Catalogo.icono(icono)
 
 
 ## Menú desplegable de la barra (Archivo, Escena...): texto pergamino sin caja, aureola al pasar.

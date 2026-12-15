@@ -40,6 +40,7 @@ var liberar_al_cerrar := false      ## true para las ventanas de criatura: se de
 var redimensionable := true
 var en_barra := false                ## ventana compacta que también sale en la barra de ventanas (se cierra y se reabre desde ahí)
 var compacta := false                ## sin título ni pergamino: solo un asa para arrastrar (barras de herramientas)
+var con_escape := true               ## false: Escape no la cierra (la ventana de herramientas)
 var recordar := true                ## false: no guarda posición ni tamaño (ventanas de criatura)
 
 var _barra: PanelContainer
@@ -67,6 +68,21 @@ var _vis_contenido := true
 # ------------------------------------------------------------------ API estática
 static func poner_raiz(raiz: Control) -> void:
 	_raiz = raiz
+
+
+## Alto que ocupa el menú de abajo de esa raíz: ninguna ventana se mete debajo. Recoloca las que ya están abiertas.
+static func reservar_abajo(raiz: Control, alto: float) -> void:
+	if raiz == null or not is_instance_valid(raiz) or is_equal_approx(float(raiz.get_meta("reserva_abajo", 0.0)), alto):
+		return
+	raiz.set_meta("reserva_abajo", alto)
+	for v in _todas:
+		if is_instance_valid(v) and (v as Ventana).get_parent() == raiz:
+			(v as Ventana)._reencajar()
+
+
+## true si la ventana pertenece a la interfaz que está delante (con el creador abierto, las de la partida no cuentan).
+static func _de_la_raiz(w: Ventana) -> bool:
+	return _raiz == null or not is_instance_valid(_raiz) or w.get_parent() == _raiz
 
 
 ## Todas las ventanas normales (sin las barras compactas), abiertas o cerradas.
@@ -147,8 +163,28 @@ static func confirmar(titulo_: String, texto: String, al_aceptar: Callable, etiq
 		if arbol != null:
 			arbol.root.add_child(v)
 	v.abrir()
-	var pant := v._pantalla()
-	v.position = ((pant - v.size) * 0.5).max(Vector2.ZERO)
+	v.centrar()
+	return v
+
+
+## desde_x / libre_derecha: lo que ocupan las ventanas de los lados, para no taparlas.
+## La ventana "Herramientas" de cada pantalla: título y botones como todas, cuerpo de madera, arriba en el centro; Escape no la cierra.
+static func crear_herramientas(id_: String, contenido_: Control, ancho: float, desde_x: float = 0.0, libre_derecha: float = 0.0) -> Ventana:
+	var v := crear(id_, "Herramientas", contenido_, "seleccionar")
+	v.con_escape = false
+	v.poner_cuerpo_madera()
+	v.tam_min = Vector2(250, 0)
+	v.custom_minimum_size = v.tam_min
+	v.tam_defecto = Vector2(ancho, 126.0)
+	var pant := v._pantalla().x if v.get_parent() != null else 1280.0
+	v.pos_defecto = Vector2(clampf((pant - ancho) * 0.5, desde_x, maxf(desde_x, pant - ancho - libre_derecha)), 8.0)
+	# el alto va siempre pegado a los iconos: una fila si es ancha, varias si se estrecha
+	var pegar := func() -> void:
+		if is_instance_valid(v) and not v.maximizada and not v.minimizada:
+			v.size.y = v.get_combined_minimum_size().y
+	contenido_.resized.connect(func() -> void: pegar.call_deferred())
+	contenido_.minimum_size_changed.connect(func() -> void: pegar.call_deferred())
+	v.resized.connect(func() -> void: pegar.call_deferred())
 	return v
 
 
@@ -180,7 +216,7 @@ func reajustar() -> void:
 
 static func cerrar_todas() -> void:
 	for v in _todas.duplicate():
-		if is_instance_valid(v) and (v as Ventana).visible:
+		if is_instance_valid(v) and (v as Ventana).visible and _de_la_raiz(v as Ventana):
 			(v as Ventana).cerrar()
 
 
@@ -189,7 +225,7 @@ static func cima() -> Ventana:
 	var mejor: Ventana = null
 	for v in _todas:
 		var w := v as Ventana
-		if not is_instance_valid(w) or not w.visible or w._cerrando or not w.cerrable:
+		if not is_instance_valid(w) or not w.visible or w._cerrando or not w.cerrable or not w.con_escape or not _de_la_raiz(w):
 			continue
 		if mejor == null or w.get_index() > mejor.get_index():
 			mejor = w
@@ -200,7 +236,7 @@ static func _cima_en(p: Vector2) -> Ventana:
 	var mejor: Ventana = null
 	for v in _todas:
 		var w := v as Ventana
-		if not is_instance_valid(w) or not w.visible or w._cerrando:
+		if not is_instance_valid(w) or not w.visible or w._cerrando or not _de_la_raiz(w):
 			continue
 		if not w.get_global_rect().has_point(p):
 			continue
@@ -220,22 +256,21 @@ static func montar_paneles(raiz: Control, iniciativa: Control, cronica: Control,
 	var pantalla := raiz.get_viewport_rect().size
 	var vi := crear("iniciativa", "Iniciativa", iniciativa, "encuentro")
 	vi.tam_defecto = Vector2(300, 380)
-	vi.pos_defecto = Vector2(12, 80)
+	vi.pos_defecto = Vector2(12, 246 if abrir_iniciativa else 12)
 	vi.tam_min = Vector2(250, 150)
 	vi.hacer_desplazable()
 	r["iniciativa"] = vi
 	var vc := crear("cronica", "Crónica de la mesa", cronica, "chat")
 	vc.tam_defecto = Vector2(360, 300)
-	vc.pos_defecto = Vector2(pantalla.x - 372, pantalla.y - 312)
+	vc.pos_defecto = Vector2(pantalla.x - 372, pantalla.y)
 	vc.tam_min = Vector2(260, 190)
 	r["cronica"] = vc
 	var vf := crear("ficha", "Ficha", panel_ficha, "grupo")
 	vf.tam_defecto = Vector2(360, 380)
-	vf.pos_defecto = Vector2(pantalla.x - 372, 70)
+	vf.pos_defecto = Vector2(pantalla.x - 372, 8)
 	vf.tam_min = Vector2(300, 200)
 	vf.hacer_desplazable()
 	r["ficha"] = vf
-	# Las barras de herramientas ya no son ventanas (sin asa de puntos): main.gd las coloca arriba, fijas.
 	vc.abrir()
 	if abrir_iniciativa:
 		vi.abrir()
@@ -245,6 +280,7 @@ static func montar_paneles(raiz: Control, iniciativa: Control, cronica: Control,
 # ------------------------------------------------------------------ construcción
 func _construir(icono_clave: String) -> void:
 	name = "Ventana_" + id.validate_node_name()
+	theme = Estilo.tema       # todo lo de dentro, con el estilo del juego (nunca los botones grises de Godot)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = tam_min
 	var marco := Estilo.caja(Estilo.MADERA, Estilo.LATON_OSCURO, 2, 6)
@@ -402,6 +438,20 @@ func _poner_contenido(c: Control) -> void:
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var destino: Control = _desplazamiento if _desplazamiento != null else _cuerpo
 	destino.add_child(c)
+
+
+## Cuerpo de madera con poco margen (para la ventana de herramientas: solo iconos, sin pergamino).
+func poner_cuerpo_madera() -> void:
+	var sb := Estilo.caja_madera()
+	sb.set_content_margin_all(7)
+	_cuerpo.add_theme_stylebox_override("panel", sb)
+
+
+## La pone en el centro de la zona útil.
+func centrar() -> void:
+	var a := _pantalla()
+	_inicializada_posicion = true
+	position = ((a - size) * 0.5).max(Vector2.ZERO)
 
 
 ## Envuelve el contenido en un ScrollContainer (para fichas largas).
@@ -564,6 +614,8 @@ func alternar_maximizada() -> void:
 		_rect_previo = Rect2(position, size)
 		maximizada = true
 		position = Vector2.ZERO
+		if get_combined_minimum_size().y > pantalla.y:
+			hacer_desplazable()
 		size = pantalla
 		_poner_piezas(_b_max, "restaurar", "restaurar_hl")
 		_b_max.tooltip_text = "Restaurar tamaño"
@@ -588,6 +640,7 @@ func _aplicar_minimizada() -> void:
 	else:
 		custom_minimum_size = tam_min
 		size.y = maxf(_alto_previo, tam_min.y)
+		_encajar_en_pantalla(_pantalla())
 	_b_min.modulate = Color(1, 1, 1, 0.75) if minimizada else Color.WHITE
 	_b_min.tooltip_text = "Restaurar" if minimizada else "Minimizar"
 
@@ -625,7 +678,8 @@ static func _cargar_archivo() -> void:
 	if f == null:
 		return
 	var d = JSON.parse_string(f.get_as_text())
-	if typeof(d) == TYPE_DICTIONARY:
+	# Las posiciones de antes del menú de abajo (formato 1) se olvidan una vez: así todo sale ordenado por zonas.
+	if typeof(d) == TYPE_DICTIONARY and int((d as Dictionary).get("_formato", 1)) >= 2:
 		_guardado = d
 
 
@@ -662,8 +716,7 @@ func _aplicar_posicion_inicial() -> void:
 		if pos_defecto.x >= 0:
 			position = pos_defecto
 		else:
-			position = Vector2(60 + 34 * (_cascada % 8), 70 + 30 * (_cascada % 8))
-			_cascada += 1
+			position = _hueco_libre(pantalla)
 	_inicializada_posicion = true
 	if compacta:
 		size = get_combined_minimum_size()
@@ -685,22 +738,69 @@ func _aplicar_minimizada_inicial() -> void:
 	_b_min.tooltip_text = "Restaurar"
 
 
+## Zona útil: la pantalla menos el menú de abajo.
 func _pantalla() -> Vector2:
 	if get_parent() is Control:
-		return (get_parent() as Control).size
+		var p := get_parent() as Control
+		return Vector2(p.size.x, maxf(p.size.y - float(p.get_meta("reserva_abajo", 0.0)), 120.0))
 	return get_viewport_rect().size
 
 
+## Sitio para una ventana nueva: en cascada y donde menos tape a las que ya están abiertas.
+func _hueco_libre(pantalla: Vector2) -> Vector2:
+	var mejor := Vector2(60, 40)
+	var menos := INF
+	for k in 8:
+		var arr := fposmod(40.0 + 30.0 * ((_cascada + k) % 8), maxf(pantalla.y - size.y, 1.0))
+		for fx: float in [0.05, 0.3, 0.55, 0.8, 1.0]:
+			var p := Vector2(maxf(pantalla.x - size.x, 0.0) * fx, arr)
+			var tapa := float(k) * 400.0
+			for v in _todas:
+				var o := v as Ventana
+				if is_instance_valid(o) and o != self and o.visible and not o._cerrando and o.get_parent() == get_parent():
+					tapa += Rect2(p, size).intersection(Rect2(o.position, o.size)).get_area()
+					if o.position.distance_to(p) < 24.0:
+						tapa += 1e5
+			if tapa < menos:
+				menos = tapa
+				mejor = p
+	_cascada += 1
+	return mejor
+
+
+## Mete la ventana entera en la zona útil: si no cabe, encoge; si el contenido no deja encoger, pasa a tener scroll dentro.
 func _encajar_en_pantalla(pantalla: Vector2) -> void:
-	size.x = minf(size.x, pantalla.x)
-	size.y = minf(size.y, pantalla.y)
-	position.x = clampf(position.x, 0.0, maxf(0.0, pantalla.x - minf(size.x, 120.0)))
-	position.y = clampf(position.y, 0.0, maxf(0.0, pantalla.y - 40.0))
-	# Si se sale por abajo y cabe entera, súbela; si no cabe, recorta la altura.
-	if position.y + size.y > pantalla.y:
-		position.y = maxf(0.0, pantalla.y - size.y)
-		if position.y + size.y > pantalla.y:
-			size.y = pantalla.y - position.y
+	if not compacta and not minimizada:
+		if _desplazamiento == null and contenido != null and get_combined_minimum_size().y > pantalla.y:
+			hacer_desplazable()
+		if custom_minimum_size.y > pantalla.y or custom_minimum_size.x > pantalla.x:
+			custom_minimum_size = custom_minimum_size.min(pantalla)
+	var s := size.min(pantalla)
+	if s != size:
+		size = s
+	position = position.clamp(Vector2.ZERO, (pantalla - size).max(Vector2.ZERO))
+
+
+## Al cambiar la resolución, el menú de abajo o el contenido.
+func _reencajar() -> void:
+	if not is_inside_tree() or not visible or _arrastrando or not _inicializada_posicion:
+		return
+	if maximizada:
+		position = Vector2.ZERO
+		size = _pantalla()
+	else:
+		_encajar_en_pantalla(_pantalla())
+
+
+func _enter_tree() -> void:
+	if get_parent() is Control and not (get_parent() as Control).resized.is_connected(_reencajar):
+		(get_parent() as Control).resized.connect(_reencajar)
+	if not resized.is_connected(_pedir_reencajar):
+		resized.connect(_pedir_reencajar)
+
+
+func _pedir_reencajar() -> void:
+	_reencajar.call_deferred()
 
 
 func _guardar() -> void:
@@ -713,6 +813,7 @@ func _guardar() -> void:
 		"w": int(r.size.x), "h": int(_alto_previo if minimizada else r.size.y),
 		"fijada": fijada, "min": minimizada,
 	}
+	_guardado["_formato"] = 2
 	var f := FileAccess.open(ARCHIVO, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(_guardado))
@@ -738,9 +839,9 @@ func _mover_a(destino: Vector2) -> void:
 		if absf(y - float(t)) < IMAN:
 			y = float(t)
 			break
-	# Que la barra de título nunca quede fuera de la pantalla.
-	x = clampf(x, minf(0.0, -size.x + 120.0), maxf(0.0, pantalla.x - 120.0))
-	y = clampf(y, 0.0, maxf(0.0, pantalla.y - 38.0))
+	# Siempre entera dentro de la zona útil.
+	x = clampf(x, 0.0, maxf(0.0, pantalla.x - size.x))
+	y = clampf(y, 0.0, maxf(0.0, pantalla.y - size.y))
 	position = Vector2(x, y)
 
 
@@ -793,6 +894,8 @@ func _input(ev: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	if get_parent() is Control and (get_parent() as Control).resized.is_connected(_reencajar):
+		(get_parent() as Control).resized.disconnect(_reencajar)
 	if liberar_al_cerrar:
 		_todas.erase(self)
 

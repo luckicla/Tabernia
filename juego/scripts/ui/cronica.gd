@@ -4,6 +4,8 @@ extends PanelContainer
 
 signal escrito(texto: String)
 
+## Los colores pensados para madera oscura no se leen sobre el pergamino: aquí pasan a su versión de tinta.
+const TINTAS := {"#e9c477": "#8a4b0f", "#9cc79a": "#2f6b2a", "#e07a6a": "#a3201c", "#a8916c": "#6b5638", "#c9a56a": "#7a4e12", "#8c6d3c": "#6b5638"}
 const DADOS := [4, 6, 8, 10, 12, 20, 100]  # el d20 lleva icono
 
 ## true cuando vive dentro de una Ventana (sin marco propio ni título).
@@ -41,6 +43,7 @@ func _ready() -> void:
 	_registro = RichTextLabel.new()
 	_registro.bbcode_enabled = true
 	_registro.scroll_following = true
+	_registro.add_theme_color_override("default_color", Estilo.TINTA)
 	_registro.selection_enabled = true
 	_registro.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_registro.custom_minimum_size = Vector2(0 if en_ventana else 240, 50)
@@ -91,9 +94,11 @@ func apuntar(bbcode: String) -> void:
 		tipo = "chat"
 	if (tipo == "tirada" and not ver_tiradas) or (tipo == "chat" and not ver_chat) or (tipo == "sistema" and not ver_sistema):
 		return
+	for c: String in TINTAS:
+		bbcode = bbcode.replace(c, TINTAS[c])
 	if marcas_tiempo:
 		var t := Time.get_time_dict_from_system()
-		bbcode = "[color=#8c6d3c][%02d:%02d][/color] %s" % [t["hour"], t["minute"], bbcode]
+		bbcode = "[color=#6b5638][%02d:%02d][/color] %s" % [t["hour"], t["minute"], bbcode]
 	_registro.append_text(bbcode + "\n")
 	if sonido_mensajes and tipo == "chat" and is_inside_tree():
 		Sonido.tocar("pergamino", 0.35)

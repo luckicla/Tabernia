@@ -481,7 +481,47 @@ func _grabar(t: Tirada) -> void:
 	t.frames += 1
 
 
+## Último recurso: un dado que sigue apoyado en otro tras varios intentos se posa plano en un hueco libre (se ve el movimiento y
+## queda grabado para los demás). El número nunca se lee con el dado ladeado.
+func _enderezar(t: Tirada) -> void:
+	for d0 in t.dados:
+		var d: Dado = d0
+		if d.planitud() >= 0.985:
+			continue
+		d.freeze = true
+		var b := d.global_transform.basis.orthonormalized()
+		var final := Basis(d.giro_plano()) * b
+		var bajo := INF
+		for h in d.get_children():
+			if h is CollisionShape3D and (h as CollisionShape3D).shape is ConvexPolygonShape3D:
+				for p in ((h as CollisionShape3D).shape as ConvexPolygonShape3D).points:
+					bajo = minf(bajo, (final * p).y)
+		if bajo == INF:
+			bajo = -0.5
+		var m := _medidas()
+		var ini := d.global_position
+		var destino := Vector3(ini.x, base_y - bajo, ini.z)
+		for k in 60:
+			var r := 0.35 * sqrt(float(k)) * 1.6
+			var c := Vector3(clampf(ini.x + cos(k * 2.4) * r, 1.0, m.x - 1.0), destino.y, clampf(ini.z + sin(k * 2.4) * r, 1.0, m.y - 1.0))
+			var libre := true
+			for x in _tiradas:
+				for o in (x as Tirada).dados:
+					if o != d and is_instance_valid(o) and Vector2((o as Node3D).global_position.x - c.x, (o as Node3D).global_position.z - c.z).length() < 1.15 * escala_dados:
+						libre = false
+			destino = c
+			if libre:
+				break
+		var q0 := b.get_rotation_quaternion()
+		var q1 := final.get_rotation_quaternion()
+		for k in 8:
+			var f := float(k + 1) / 8.0
+			d.global_transform = Transform3D(Basis(q0.slerp(q1, f)), ini.lerp(destino, f) + Vector3.UP * sin(f * PI) * 0.6)
+			_grabar(t)
+
+
 func _terminar_sim(t: Tirada) -> void:
+	_enderezar(t)
 	_grabar(t)
 	for d in t.dados:
 		(d as Dado).freeze = true

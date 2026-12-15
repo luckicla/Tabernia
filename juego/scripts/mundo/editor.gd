@@ -210,6 +210,7 @@ var _muro_ini_arrastre: bool = false
 var _gz: Dictionary = {}
 var _cambio_gz: bool = false
 var _pinta: bool = false
+var _quitar: bool = false            ## trazo con el botón derecho: hace lo contrario de la herramienta (baja, borra...)
 var _a_ini: Vector2 = Vector2.ZERO
 var _ult_stamp: Vector2 = Vector2(-999, -999)
 var _rio_pts: Array = []
@@ -1294,6 +1295,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_movimiento(ev)
 
 
+## Herramientas de pincel: con el botón derecho quitan mientras se arrastra. Las demás quitan con un clic derecho (_clic_derecho).
+const DERECHO_QUITA := ["terreno", "vegetacion", "suelo"]
+
+
 func _boton(ev: InputEventMouseButton) -> void:
 	_mouse = ev.position
 	match ev.button_index:
@@ -1308,7 +1313,15 @@ func _boton(ev: InputEventMouseButton) -> void:
 		MOUSE_BUTTON_MIDDLE:
 			_medio = ev.pressed
 		MOUSE_BUTTON_RIGHT:
-			if ev.pressed:
+			if ev.pressed and herramienta in DERECHO_QUITA and not _izq:
+				_quitar = true         # trazo de quitar: la cámara ni se entera
+				_izq = true
+				_izq_pulsado(ev)
+			elif not ev.pressed and _quitar:
+				_izq = false
+				_izq_soltado(ev)
+				_quitar = false
+			elif ev.pressed:
 				_der = true
 				_der_mov = false
 				_der_ini = ev.position
@@ -1317,6 +1330,8 @@ func _boton(ev: InputEventMouseButton) -> void:
 				if not _der_mov:
 					_clic_derecho(ev.position)
 		MOUSE_BUTTON_LEFT:
+			if _quitar:
+				return
 			if ev.pressed:
 				_izq = true
 				_izq_pulsado(ev)
@@ -1327,16 +1342,16 @@ func _boton(ev: InputEventMouseButton) -> void:
 
 func _movimiento(ev: InputEventMouseMotion) -> void:
 	_mouse = ev.position
-	if _medio or (_der and vista == "2d"):
+	if (_medio and (vista == "2d" or ev.shift_pressed)) or (_der and vista == "2d"):
 		if _der and ev.position.distance_to(_der_ini) > 5.0:
 			_der_mov = true
 		if _medio or _der_mov:
 			_paneo(ev.relative)
 		return
-	if _der and vista == "3d":
-		if ev.position.distance_to(_der_ini) > 5.0:
+	if (_der or _medio) and vista == "3d":
+		if _der and ev.position.distance_to(_der_ini) > 5.0:
 			_der_mov = true
-		if _der_mov:
+		if _der_mov or _medio:
 			var sens := 0.006 * float(AjustesCreador.v("cam_sensibilidad"))
 			_yaw -= ev.relative.x * sens
 			_pitch = clampf(_pitch + ev.relative.y * sens * (-1.0 if bool(AjustesCreador.v("cam_invertir_y")) else 1.0), 0.12, 1.5)
@@ -1411,6 +1426,29 @@ func _quitar_calle_cercana() -> void:
 		_emitir()
 
 
+## Quita el río que pasa más cerca del cursor (el cauce tallado se queda: se rellena subiendo el terreno).
+func _quitar_rio_cercano() -> void:
+	var t := terreno()
+	if t == null or not _hover_ok:
+		return
+	var rs: Array = (t.get("rios") as Array).duplicate(true)
+	var q := Vector2(_hover.x, _hover.z)
+	var mejor := -1
+	var md := 4.0
+	for k in rs.size():
+		for p: Array in (rs[k] as Dictionary).get("puntos", []):
+			var d := q.distance_to(Vector2(float(p[0]), float(p[1])))
+			if d < md:
+				md = d
+				mejor = k
+	if mejor < 0:
+		return
+	_antes()
+	rs.remove_at(mejor)
+	t.call("poner_rios", rs)
+	sync_terreno()
+
+
 func _clic_derecho(_mp: Vector2) -> void:
 	match herramienta:
 		"calle":
@@ -1418,16 +1456,36 @@ func _clic_derecho(_mp: Vector2) -> void:
 				_terminar_calle()
 			elif _hover_ok:
 				_quitar_calle_cercana()
-		"muro":
-			_muro_activo = false
+		"muro", "habitacion":
+			if _muro_activo:
+				_muro_activo = false
+			elif _hover_ok:
+				var m := _muro_cercano(_hover, 0.6)
+				if not m.is_empty():
+					seleccionar("muros", int(m["i"]))
+					borrar()
 		"rio":
-			terminar_rio()
-		"suelo":
-			if _hover_ok:
-				_antes()
-				if _poner_celdas(_celdas_pincel(_celda(_hover)), ""):
-					mundo.actualizar_parte("suelos")
-					_emitir()
+			if not _rio_pts.is_empty():
+				terminar_rio()
+			else:
+				_quitar_rio_cercano()
+		"objeto", "imagen", "luz":
+			var o := _cam.project_ray_origin(_mp)
+			var h: Dictionary = mundo.golpear(o, _cam.project_ray_normal(_mp))
+			if not h.is_empty() and h["tipo"] in ["objetos", "imagenes", "luces"]:
+				var k := _indice_de(h["tipo"], h["uid"])
+				if k >= 0 and not bool(((datos[h["tipo"]] as Array)[k] as Dictionary).get("bloq", false)):
+					seleccionar(h["tipo"], k)
+					borrar()
+		"lago", "niebla_zona":
+			var clave := "lagos" if herramienta == "lago" else "zonas_niebla"
+			var lista: Array = datos.get(clave, [])
+			for k in lista.size():
+				var pp: Array = (lista[k] as Dictionary).get("pos", [0, 0, 0])
+				if _hover_ok and Vector2(_hover.x - float(pp[0]), _hover.z - float(pp[2])).length() <= float((lista[k] as Dictionary).get("r", 3.0)):
+					seleccionar(clave, k)
+					borrar()
+					break
 		"hueco":
 			if _hover_ok:
 				var hs: Array = datos["huecos"]
@@ -1461,7 +1519,7 @@ func _izq_pulsado(ev: InputEventMouseButton) -> void:
 	_actualizar_hover()
 	if not _hover_ok and herramienta != "seleccionar":
 		return
-	var shift := ev.shift_pressed
+	var shift := ev.shift_pressed or _quitar
 	match herramienta:
 		"suelo":
 			_antes()
@@ -1578,7 +1636,7 @@ func _izq_arrastrado(ev: InputEventMouseMotion) -> void:
 		"vegetacion":
 			if _pinta and _hover_ok and Vector2(_hover.x, _hover.z).distance_to(_ult_stamp) > maxf(p_veg_radio * 0.45, 0.8):
 				_ult_stamp = Vector2(_hover.x, _hover.z)
-				_veg_estampar(_ult_stamp, ev.shift_pressed or p_veg_borrar)
+				_veg_estampar(_ult_stamp, ev.shift_pressed or _quitar or p_veg_borrar)
 		"seleccionar":
 			if gizmo_comun != null and gizmo_comun.esta_arrastrando():
 				gizmo_comun.arrastrar(ev.position, ev.alt_pressed, ev.shift_pressed, ev.ctrl_pressed)
@@ -2224,11 +2282,14 @@ func _terreno_continuo(dt: float) -> void:
 	var c := Vector3(_hover.x, 0, _hover.z)
 	var c2 := Vector2(c.x, c.z)
 	var rc := Rect2i()
-	match p_terr_modo:
+	var modo_t := p_terr_modo
+	if _quitar:
+		modo_t = str({"subir": "bajar", "bajar": "subir", "ruido": "alisar", "terraza": "alisar"}.get(p_terr_modo, p_terr_modo))
+	match modo_t:
 		"subir", "bajar", "alisar", "aplanar":
-			t.call("pincel", p_terr_modo, c, p_terr_radio, p_terr_fuerza, 0, dt)
+			t.call("pincel", modo_t, c, p_terr_radio, p_terr_fuerza, 0, dt)
 		"pintar":
-			t.call("pincel", "pintar", c, p_terr_radio, clampf(p_terr_fuerza * 0.25, 0.1, 3.0), p_terr_capa, dt)
+			t.call("pincel", "pintar", c, p_terr_radio, clampf(p_terr_fuerza * 0.25, 0.1, 3.0), -1 if _quitar else p_terr_capa, dt)
 		"ruido":
 			rc = Terra.ruido(t, c2, p_terr_radio, p_terr_fuerza * 0.3, 7, dt)
 		"erosion":
@@ -2285,7 +2346,7 @@ func _terreno_arrastre_fin() -> void:
 		return
 	var rc: Rect2i
 	if p_terr_modo == "acantilado":
-		rc = Terra.acantilado(t, _a_ini, b, p_terr_altura, maxf(p_terr_ancho, 2.0))
+		rc = Terra.acantilado(t, _a_ini, b, -p_terr_altura if _quitar else p_terr_altura, maxf(p_terr_ancho, 2.0))
 	else:
 		rc = Terra.rampa(t, _a_ini, b, maxf(p_terr_ancho, 1.0))
 	sync_terreno()
@@ -3118,7 +3179,9 @@ func _dibujar_herramienta() -> void:
 		"terreno", "vegetacion":
 			var rad := p_terr_radio if herramienta == "terreno" else p_veg_radio
 			var col_b := COL_OK
-			if herramienta == "vegetacion" and (p_veg_borrar or Input.is_key_pressed(KEY_SHIFT)):
+			if herramienta == "vegetacion" and (p_veg_borrar or _quitar or Input.is_key_pressed(KEY_SHIFT)):
+				col_b = COL_MAL
+			if herramienta == "terreno" and _quitar:
 				col_b = COL_MAL
 			if herramienta == "terreno" and p_terr_modo in ["acantilado", "rampa"]:
 				if _arrastre_suelo:

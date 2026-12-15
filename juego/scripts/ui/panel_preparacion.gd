@@ -51,10 +51,39 @@ var _aviso: Label
 var _tween: Tween
 
 
+var ventana: Ventana = null      ## la ventana estándar que lo contiene (en_ventana)
+
+
+## Lo mete en su Ventana (título, candado, minimizar, maximizar y cerrar como todas) y la devuelve.
+func en_ventana() -> Ventana:
+	ventana = Ventana.crear("preparacion", "Preparación", self, "preparar")
+	ventana.tam_defecto = Vector2(700, 620)
+	ventana.tam_min = Vector2(480, 260)
+	ventana.custom_minimum_size = ventana.tam_min
+	ventana.abierta.connect(func() -> void:
+		_abierto = true
+		_emitir_fantasmas())
+	ventana.cerrada.connect(_al_cerrar_ventana)
+	return ventana
+
+
+func para_ventana() -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+
+
+func _al_cerrar_ventana() -> void:
+	_abierto = false
+	_cancelar_colocar()
+	fantasmas_cambiados.emit({})
+	cerrado.emit()
+
+
 func _ready() -> void:
 	theme = Estilo.tema   # bajo un CanvasLayer no se hereda el tema de la ventana
-	custom_minimum_size = Vector2(maxf(640.0, custom_minimum_size.x), maxf(560.0, custom_minimum_size.y))
-	add_theme_stylebox_override("panel", Estilo.caja_pergamino())
+	var suelto := not (get_parent() is Control and get_parent().get_parent() != null and has_theme_stylebox_override("panel"))
+	if suelto:
+		custom_minimum_size = Vector2(maxf(640.0, custom_minimum_size.x), maxf(560.0, custom_minimum_size.y))
+		add_theme_stylebox_override("panel", Estilo.caja_pergamino())
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	add_child(col)
@@ -71,6 +100,7 @@ func _ready() -> void:
 	cerrar.focus_mode = Control.FOCUS_NONE
 	cerrar.pressed.connect(cerrar_panel)
 	cab.add_child(cerrar)
+	cab.visible = suelto
 
 	_aviso = Label.new()
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -99,7 +129,7 @@ func _ready() -> void:
 
 	var zona := Control.new()
 	zona.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	zona.custom_minimum_size.y = 420
+	zona.custom_minimum_size.y = 420 if suelto else 120
 	col.add_child(zona)
 	for i in PESTANAS.size():
 		var sc := ScrollContainer.new()
@@ -112,7 +142,8 @@ func _ready() -> void:
 		sc.add_child(v)
 		_contenido.append(v)
 	_botones_pestana[0].button_pressed = true
-	visible = false
+	if suelto:
+		visible = false
 	_reconstruir()
 
 
@@ -144,6 +175,9 @@ func poner_escenas(lista: Array, viendo: String) -> void:
 
 
 func abrir() -> void:
+	if ventana != null:
+		ventana.abrir()
+		return
 	if _abierto:
 		return
 	_abierto = true
@@ -163,6 +197,9 @@ func abrir() -> void:
 
 
 func cerrar_panel() -> void:
+	if ventana != null:
+		ventana.cerrar()
+		return
 	if not _abierto:
 		return
 	_abierto = false
@@ -186,7 +223,7 @@ func alternar() -> void:
 
 
 func esta_abierto() -> bool:
-	return _abierto
+	return ventana.esta_abierta() if ventana != null else _abierto
 
 
 ## True si el panel está esperando una casilla (modo "colocar encuentro").

@@ -159,11 +159,14 @@ func _barra_y_menus() -> void:
 	for v: Ventana in Ventana.todas():
 		v.cerrar()
 	await _f(8)
-	var barra: Control = panel.get_node("BarraCreador")
-	_ok(barra != null and barra.get_global_rect().position.y <= 1.0 and barra.size.x >= get_viewport().get_visible_rect().size.x - 2.0, "barra de herramientas fija arriba y a lo ancho")
+	var barra: Control = panel.get("_barra")
+	var vherr: Ventana = panel.ventana("ed_herramientas")
+	vherr.abrir()
+	await _f(10)
+	_ok(barra != null and (panel.get("_barra_v") as Control).is_ancestor_of(barra), "los menús van en el menú de abajo, con las ventanas")
 	_ok(Ventana.buscar("ed_herr") == null or Ventana.buscar("ed_herr").titulo != "Constructor", "no hay ventana Constructor")
 	var tool_btns: Array = []
-	for b in barra.find_children("*", "Button", true, false):
+	for b in vherr.contenido.find_children("*", "Button", true, false):
 		if (b as Button).toggle_mode and (b as Button).icon != null and not (b is MenuButton):
 			tool_btns.append(b)
 	_ok(tool_btns.size() >= 10, "diez herramientas en la barra (%d)" % tool_btns.size())
@@ -180,7 +183,7 @@ func _barra_y_menus() -> void:
 	for m in barra.find_children("*", "MenuButton", true, false):
 		if (m as MenuButton).text.length() > 1:
 			menus[(m as MenuButton).text] = m
-	for n: String in ["Archivo", "Editar", "Ventanas", "Vista", "Ayuda"]:
+	for n: String in ["Archivo", "Editar", "Construir", "Terreno", "Cielo", "Vista"]:
 		_ok(menus.has(n), "menú " + n)
 		if not menus.has(n):
 			continue

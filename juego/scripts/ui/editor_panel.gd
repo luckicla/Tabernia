@@ -1,5 +1,5 @@
 extends Control
-## Gestor del creador de mapas: barra superior de madera + ventanas flotantes (mismo sistema que la partida) + barra inferior de ventanas.
+## Gestor del creador de mapas: ventanas flotantes (la de Herramientas incluida) y el menú de abajo, igual que en la partida.
 ## Uso: var p := EditorPanel.new(); add_child(p); p.vincular(editor); p.cerrar_pedido.connect(...)
 
 signal cerrar_pedido()
@@ -16,7 +16,7 @@ const VAjustes := preload("res://scripts/ui/creador/v_ajustes.gd")
 const VMapas := preload("res://scripts/ui/creador/v_mapas.gd")
 const BarraCrea := preload("res://scripts/ui/creador/barra_creador.gd")
 const VCielo := preload("res://scripts/ui/ventana_cielo.gd")
-const ALTO_BARRA := 60.0   ## la barra de herramientas de arriba: las ventanas nunca la tapan
+const ARRIBA := 8.0   ## margen de las ventanas con el borde de arriba
 
 ## Ventanas: [id, titulo, icono, clase, modo]
 const VENTANAS := [
@@ -38,11 +38,6 @@ var _barra_v
 var _t_auto: Timer
 var _t_estado: float = 0.0
 var _colocadas: Dictionary = {}
-
-
-class BarraEditor extends BarraVent:
-	func _entradas() -> Array:
-		return super._entradas().filter(func(e: Dictionary) -> bool: return not e.has("ventana") or str((e["ventana"] as Ventana).id).begins_with("ed_"))
 
 
 func _ready() -> void:
@@ -74,13 +69,20 @@ func vincular(ed: Node) -> void:  # (usa await: no devuelve nada)
 	_crear_barra()
 	for d: Array in VENTANAS:
 		_crear_ventana(d)
-	_barra_v = BarraEditor.new()
-	add_child(_barra_v)
+	var capa := Control.new()          # el menú de abajo, por encima de todas las ventanas
+	capa.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa.z_index = 50
+	add_child(capa)
+	_barra_v = BarraVent.new()
+	_barra_v.cabecera = _barra
+	_barra_v.raiz_ventanas = self
+	capa.add_child(_barra_v)
 	_info = InfoTecnica.new()
 	add_child(_info)
 	_info.visible = bool(AjustesCreador.v("ver_info_tecnica"))
 	AjustesCreador.avisador.cambiado.connect(_al_ajuste)
-	editor.mensaje.connect(func(t: String) -> void: _barra.poner_estado(t))
+	editor.mensaje.connect(func(t: String) -> void: _barra_v.poner_estado(t))
 	editor.herramienta_cambiada.connect(_al_herramienta)
 	_t_auto = Timer.new()
 	_t_auto.timeout.connect(_autoguardar)
@@ -92,7 +94,7 @@ func vincular(ed: Node) -> void:  # (usa await: no devuelve nada)
 	# ventanas iniciales
 	(_vent["ed_obj"] as Ventana).abrir()
 	await get_tree().process_frame
-	(_vent["ed_obj"] as Ventana).position = Vector2(get_viewport_rect().size.x - 640, ALTO_BARRA + 6.0)
+	(_vent["ed_obj"] as Ventana).position = Vector2(get_viewport_rect().size.x - 640, ARRIBA + 6.0)
 
 
 ## Añade una ventana de fuera (la tira de escenas de la partida): sale en el menú Ventanas y arranca abierta bajo la barra, sin tapar nada.
@@ -100,9 +102,8 @@ func agregar_ventana(id: String, titulo: String, icono: String, contenido: Contr
 	var v := Ventana.crear(id, titulo, contenido, icono)
 	v.tam_defecto = tam
 	v.tam_min = Vector2(300, 150)
-	v.pos_defecto = Vector2(12, ALTO_BARRA + 8.0)
+	v.pos_defecto = Vector2(12, 136)      # bajo las herramientas
 	_vent[id] = v
-	_barra.agregar_ventana(id, titulo)
 	v.abrir()
 	return v
 
@@ -159,7 +160,7 @@ func _crear_ventana(d: Array) -> void:
 	sc.add_child(cont)
 	var v := Ventana.crear(id, str(d[1]), sc, str(d[2]))
 	_vent[id] = v
-	v.pos_defecto = Vector2(12 + _vent.size() * 26, ALTO_BARRA + 8.0 + _vent.size() * 22)
+	v.pos_defecto = Vector2(12 + _vent.size() * 26, ARRIBA + 8.0 + _vent.size() * 22)
 	if id == "ed_herr":
 		var pc := c.get_child(0) as PanelContainer
 		pc.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -171,19 +172,12 @@ func _crear_ventana(d: Array) -> void:
 
 func _crear_barra() -> void:
 	_barra = BarraCrea.new()
-	add_child(_barra)
-	var lista: Array = []
-	for d: Array in VENTANAS:
-		lista.append([d[0], d[1]])
-	_barra.vincular(editor, lista)
+	_barra.vincular(editor)
 	_barra.accion.connect(_accion)
-	_barra.abrir_cerrar_ventana.connect(func(id: String) -> void:
-		var v: Ventana = _vent.get(id)
-		if v != null and v.esta_abierta():
-			v.cerrar()
-		else:
-			_abrir(id))
 	_barra.salir_pedido.connect(func() -> void: cerrar_pedido.emit())
+	var vh := Ventana.crear_herramientas("ed_herramientas", _barra.herramientas, 624.0, 8.0, 644.0)
+	_vent["ed_herramientas"] = vh
+	vh.abrir()
 
 
 ## Al elegir una herramienta con opciones (materiales, tamaño...) se abre la ventana "Opciones".
@@ -222,6 +216,7 @@ func _accion(nombre: String) -> void:
 		"todo": editor.seleccionar_todo()
 		"vista_2d3d": editor.alternar_vista()
 		"atajos": _ver_atajos()
+		"vent_cerrar": Ventana.cerrar_todas()
 
 
 ## Abre el Pintor de mundos sobre el mapa actual (o, con `nuevo`, sobre uno vacío que enseña el asistente).
@@ -354,9 +349,9 @@ func _ver_atajos() -> void:
 		t.text = "[b]Herramientas[/b]\nV seleccionar, F suelo, M muro, H habitación, P puerta o ventana, O objeto, I imagen, L luz, C calle, N interior\n\n" \
 			+ "[b]Lo seleccionado[/b]\nG mover, T girar, E escalar. Flechas: empujar. Re Pág y Av Pág: altura. Mayús: fino. Supr: borrar\n\n" \
 			+ "[b]Edición[/b]\nCtrl+Z deshacer, Ctrl+Y rehacer, Ctrl+C copiar, Ctrl+V pegar, Ctrl+D duplicar, Ctrl+A seleccionar todo\n\n" \
-			+ "[b]Mapa[/b]\nRueda: zoom. Botón central o derecho: desplazar (2D) o girar (3D). Tab: 2D / 3D. Ctrl+S guardar, Ctrl+O abrir"
+			+ "[b]Mapa[/b]\nRueda: zoom. Clic derecho: quitar lo que pone la herramienta (baja el terreno, borra el suelo...). Botón central: desplazar (2D) o girar (3D); con Mayús, desplazar en 3D. Tab: 2D / 3D. Ctrl+S guardar, Ctrl+O abrir"
 		v = Ventana.crear("ed_atajos", "Atajos", t, "reglas")
-		v.position = Vector2(get_viewport_rect().size.x * 0.5 - 240, ALTO_BARRA + 20.0)
+		v.position = Vector2(get_viewport_rect().size.x * 0.5 - 240, ARRIBA + 20.0)
 	v.abrir()
 
 
@@ -388,9 +383,7 @@ func _abrir(id: String) -> void:
 			var ancho_p := get_viewport_rect().size.x
 			var derecha := id in ["ed_props", "ed_terr", "ed_amb", "ed_cielo", "ed_gen", "ed_mapas", "ed_ajustes"]
 			var k := _colocadas.size()
-			v.position = Vector2((ancho_p - v.size.x - 8.0 - k * 6.0) if derecha else (8.0 + k * 6.0), ALTO_BARRA + 6.0 + k * 6.0)
-		if v.position.y < ALTO_BARRA:
-			v.position.y = ALTO_BARRA + 4.0
+			v.position = Vector2((ancho_p - v.size.x - 8.0 - k * 6.0) if derecha else (8.0 + k * 6.0), ARRIBA + 6.0 + k * 6.0)
 
 
 func abrir_ventana(id: String) -> void:
@@ -432,4 +425,4 @@ func _process(dt: float) -> void:
 		return
 	_t_estado = 0.0
 	if bool(AjustesCreador.v("ver_rendimiento")):
-		_barra.poner_estado("%d FPS" % Engine.get_frames_per_second())
+		_barra_v.poner_estado("%d FPS" % Engine.get_frames_per_second())

@@ -898,14 +898,14 @@ func _izq_pulsado(pos: Vector2) -> void:
 			return
 		if f != null:
 			if multi.size() > 1 and multi.has(f.id):
-				ficha_pulsada.emit(f.id)
+				_clic_ficha = [f.id, pos, Time.get_ticks_msec()]
 				if p != null and not camara.caminando():
 					_empezar_grupo(f, p as Vector3)
 				return
 			if not multi.is_empty():
 				seleccionar_varios([])
 			seleccionar(f.id)
-			ficha_pulsada.emit(f.id)
+			_clic_ficha = [f.id, pos, Time.get_ticks_msec()]
 			if p != null and not camara.caminando() and puede_mover.is_valid() and bool(puede_mover.call(f.id)):
 				_arr = f
 				_arr_origen = f.casilla
@@ -1074,7 +1074,15 @@ func _altura_para(f: FichaMesa, c: Vector2i, y_ref: float) -> float:
 	return NAN if absf(hh - auto) < 0.03 else hh
 
 
+var _clic_ficha: Array = []      ## [id, posición, ms] de la ficha pulsada: su hoja se abre al soltar, y solo si no se ha movido
+
+
 func _izq_soltado(pos: Vector2) -> void:
+	if not _clic_ficha.is_empty():
+		var cf := _clic_ficha
+		_clic_ficha = []
+		if (cf[1] as Vector2).distance_to(pos) < 5.0 and Time.get_ticks_msec() - int(cf[2]) < 350:
+			ficha_pulsada.emit.call_deferred(str(cf[0]))
 	if _rect_activo:
 		_rect_activo = false
 		_rect_ui.visible = false

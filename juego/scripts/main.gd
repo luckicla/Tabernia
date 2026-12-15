@@ -1762,11 +1762,9 @@ func _crear_interfaz() -> void:
 	# Ventanas: los nodos van sin padre y sin anclajes; montar_paneles los mete dentro de sus ventanas.
 	_vs = Ventana.montar_paneles(raiz, _iniciativa, _cronica, _panel, master)
 	if _barra_master != null:
-		# Herramientas del master: fijas arriba, en madera y latón como la barra del creador (sin asa ni caja suelta).
-		_alta.add_child(_barra_master)
-		_barra_master.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		_barra_master.offset_top = 0.0
-		_barra_master.abrir_ventana.connect(_abrir_ventana_master)
+		var vh := Ventana.crear_herramientas("herramientas", _barra_master, 290.0, 606.0 if master else 0.0, 376.0)
+		_vs["herramientas"] = vh
+		vh.abrir()
 	_panel.ocultar()
 	if master:
 		_barra_master.marcar_accion("movimiento_libre", mesa.movimiento_libre)
@@ -1778,7 +1776,7 @@ func _crear_interfaz() -> void:
 	var vt := Ventana.crear("stats", "Detalles", _tarjeta, "enemigo")
 	vt.tam_defecto = Vector2(330, 370)
 	vt.tam_min = Vector2(270, 220)
-	vt.pos_defecto = Vector2(raiz.get_viewport_rect().size.x - 372, 70)
+	vt.pos_defecto = Vector2(raiz.get_viewport_rect().size.x - 372, 8)
 	vt.hacer_desplazable()
 	_vs["stats"] = vt
 	if master:
@@ -1787,9 +1785,10 @@ func _crear_interfaz() -> void:
 	if lanzador and lanzador.bandeja:
 		# La bandeja de dados es una ventana más: se minimiza, se cierra y se reabre desde la barra.
 		var vd := Ventana.crear("dados", "Dados", lanzador.bandeja, "dado")
-		vd.tam_defecto = Vector2(270, 290)
+		vd.tam_defecto = Vector2(424, 384)
 		vd.tam_min = Vector2(240, 200)
-		vd.pos_defecto = Vector2(12, raiz.get_viewport_rect().size.y - 350)
+		vd.hacer_desplazable()
+		vd.pos_defecto = Vector2(346 if master else 12, raiz.get_viewport_rect().size.y)
 		vd.abrir()
 		_vs["dados"] = vd
 	# Libreta personal (y la del master): una ventana más, con su botón en la barra inferior y la tecla N.
@@ -1807,18 +1806,9 @@ func _crear_interfaz() -> void:
 	capa_visor.add_child(_visor)
 
 	_barra_vent = BarraVentanas.new()
-	_barra_vent.integrada = true   # va dentro de la barra inferior (se añade allí en _crear_ajustes_y_barras)
-	if master:
-		_barra_vent.registrar("preparacion", "Preparación", "mapa", Callable(self, "_abrir_prep"), Callable(_prep, "esta_abierto"), Callable(_prep, "cerrar_panel"))
-		_barra_vent.registrar("bestiario", "Bestiario", "reglas", Callable(self, "_abrir_bestiario"), func() -> bool: return false, Callable(), "bestiario")
-		_barra_vent.registrar("editor", "Construir", "mapa", Callable(self, "_abrir_editor"), func() -> bool: return editor != null, Callable(self, "_cerrar_editor"))
+	_barra_vent.raiz_ventanas = raiz
 	_crear_ajustes_y_barras(raiz, master)
-	_estado = Label.new()
 	_estado.text = "Conectando..."
-	_alta.add_child(_estado)
-	_estado.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_estado.position = Vector2(16, 50)
-	Estilo.sombrear(_estado, true)
 
 	_info = PanelContainer.new()
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1860,21 +1850,9 @@ func _crear_interfaz() -> void:
 
 ## Piezas que solo ve el master: construir, preparación, enlaces y pestañas de escenas.
 func _crear_master_ui(raiz: Control) -> void:
-	var bc := Button.new()
-	bc.text = "Construir (B)"
-	bc.icon = Catalogo.icono("mapa")
-	bc.add_theme_constant_override("icon_max_width", 24)
-	bc.tooltip_text = "Modo construcción: suelos, muros, objetos, luces y terreno"
-	raiz.add_child(bc)
-	bc.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	bc.position = Vector2(12, 12)
-	bc.pressed.connect(_abrir_editor)
-
 	_prep = PanelPrep.new()
 	_prep.nombre_master = str(Sesion.usuario.get("nombre", ""))
-	_prep.custom_minimum_size = Vector2(640, 0)
-	raiz.add_child(_prep)
-	_prep.position = Vector2(84, 70)
+	_vs["preparacion"] = _prep.en_ventana()
 	_prep.eventos.connect(_al_eventos_prep)
 	_prep.cambiado.connect(_cambiado)
 	_prep.fantasmas_cambiados.connect(_al_fantasmas)
@@ -1902,7 +1880,7 @@ func _crear_master_ui(raiz: Control) -> void:
 	var vp := Ventana.crear("escenas", "Escenas", _pest, "mapa")
 	vp.tam_defecto = Vector2(560, 190)
 	vp.tam_min = Vector2(300, 150)
-	vp.pos_defecto = Vector2(12, 96)
+	vp.pos_defecto = Vector2(12, 8)
 	vp.en_barra = true
 	_vs["pestanas"] = vp
 	vp.abrir()
@@ -1917,7 +1895,7 @@ func _crear_master_ui(raiz: Control) -> void:
 	_alta.add_child(_boton_llevar)
 	_boton_llevar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_boton_llevar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_boton_llevar.position.y = 196.0
+	_boton_llevar.position.y = 150.0
 
 
 # ------------------------------------------------------------------ libreta
@@ -2436,7 +2414,6 @@ func _llevar_grupo(e: Dictionary) -> void:
 
 
 func _abrir_prep() -> void:
-	_raiz_ui.move_child(_prep, -1)   # por encima de las ventanas
 	_prep.abrir()
 
 
@@ -2831,9 +2808,10 @@ func _crear_ajustes_y_barras(_raiz: Control, master: bool) -> void:
 	_vs["ajustes"] = vv
 	_barra_inf = BarraInferior.new()
 	_barra_inf.es_master = master
-	_barra_inf.ventanas = _barra_vent
-	_barra_inf.sin_marco = true
-	_barra_master.poner_menus(_barra_inf)   # una sola barra: herramientas, menús con icono y ventanas, arriba
+	# Un solo menú, abajo y de una sola fila; todo lo demás, en sus submenús. Armen lo quiere así: no moverlo arriba ni partirlo en dos.
+	_barra_vent.cabecera = _barra_inf
+	_alta.add_child(_barra_vent)
+	_estado = _barra_vent._estado
 	_barra_inf.elegido.connect(_barra_accion)
 	_barra_inf.grupo_abierto.connect(_preparar_menu)
 	Ajustes.cambiado.connect(_al_ajuste)
@@ -3078,13 +3056,6 @@ func _crear_ventana_cielo(raiz: Control) -> void:
 	_vs["cielo"] = v
 
 
-func _abrir_ventana_master(id: String) -> void:
-	var clave := "pestanas" if id == "escenas" else id
-	if _vs.has(clave):
-		(_vs[clave] as Ventana).abrir()
-		(_vs[clave] as Ventana).traer_al_frente()
-
-
 ## Importar un .tabmap (o un .tabmapa de antes) como escena nueva de la campaña.
 func _pedir_importar_mapa() -> void:
 	if _dlg_importar == null:
@@ -3230,25 +3201,8 @@ func _preparar_menu(grupo: String) -> void:
 		for e in _leer_prehechos():
 			pre.append(["pre:" + str(e.get("id", "")), "%s (VD %s)" % [e.get("nombre", "?"), e.get("vd", "?")]])
 		din["prehechos"] = pre
-	elif grupo == "ventanas":
-		var v: Array = []
-		for w in Ventana.todas():
-			var wv := w as Ventana
-			v.append(["vent:" + wv.id, wv.titulo if wv.titulo != "" else wv.id, "marcado" if wv.esta_abierta() else ""])
-		v.append(["-"])
-		v.append(["vent_cerrar", "Cerrar todas las ventanas"])
-		v.append(["vent_barra", "Barra de ventanas (Tab)"])
-		din["ventanas"] = v
 	_barra_inf.dinamicos = din
 	# casillas marcadas
-	var abierta := func(id: String) -> bool:
-		return _vs.has(id) and (_vs[id] as Ventana).esta_abierta()
-	_barra_inf.marcar("tira", abierta.call("pestanas"))
-	_barra_inf.marcar("bandeja", abierta.call("dados"))
-	_barra_inf.marcar("cronica", abierta.call("cronica"))
-	_barra_inf.marcar("iniciativa", abierta.call("iniciativa"))
-	_barra_inf.marcar("stats", abierta.call("stats"))
-	_barra_inf.marcar("libreta", abierta.call("libreta"))
 	_barra_inf.marcar("cuadricula", mesa.ver_cuadricula)
 	_barra_inf.marcar("niebla", bool(datos["niebla"].get("activa", false)))
 	_barra_inf.marcar("pausa", _pausa.visible)
@@ -3407,13 +3361,6 @@ func _barra_accion(id: String) -> void:
 		"interior":
 			_cambiar_ambiente(func(a: Dictionary) -> void: a["interior"] = not bool(a.get("interior", false)))
 		"secreta": _al_accion("tirada_secreta")
-		"bandeja": _alternar_ventana("dados")
-		"cronica": _alternar_ventana("cronica")
-		"iniciativa": _alternar_ventana("iniciativa")
-		"stats": _alternar_ventana("stats")
-		"libreta": _alternar_ventana("libreta")
-		"ajustes":
-			_abrir_ajustes()
 		"ajustes_sonido":
 			_abrir_ajustes("sonido")
 		"mi_ficha": _al_pulsar_ficha(yo)

@@ -32,7 +32,6 @@ var _boton_cancelar: Button
 func _init() -> void:
 	add_theme_stylebox_override("panel", Estilo.caja_pergamino())
 	set_anchors_preset(Control.PRESET_CENTER)
-	custom_minimum_size = Vector2(860, 560)
 	_construir()
 
 
@@ -45,7 +44,6 @@ func _construir() -> void:
 	var raiz := VBoxContainer.new()
 	raiz.add_theme_constant_override("separation", 10)
 	add_child(raiz)
-	raiz.add_child(Estilo.titulo("Nuevo mundo", 34))
 	var sub := Label.new()
 	sub.text = "Tres elecciones y a dibujar. Todo se puede cambiar después con los pinceles."
 	raiz.add_child(sub)

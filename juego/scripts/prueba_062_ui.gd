@@ -42,10 +42,19 @@ func _secuencia() -> void:
 	var master: bool = not ("--jugador" in OS.get_cmdline_user_args())
 	print("== barra única (%s)" % ("master" if master else "jugador"))
 	var bm = _main._barra_master
-	_ok(bm != null and bm.is_visible_in_tree(), "la barra superior existe")
-	var r: Rect2 = bm.get_global_rect()
-	_ok(r.position.y <= 1.0 and r.end.x <= get_viewport().get_visible_rect().size.x + 1.0, "la barra cabe en la pantalla (ancho %d de %d)" % [int(r.size.x), int(get_viewport().get_visible_rect().size.x)])
-	_ok(_main._barra_inf.get_parent() != null and bm.is_ancestor_of(_main._barra_inf), "los menús van dentro de la misma barra (no hay barra abajo)")
+	_ok(bm != null and Ventana.buscar("herramientas").esta_abierta(), "la ventana Herramientas está abierta")
+	var pant: Vector2 = get_viewport().get_visible_rect().size
+	var menu: Rect2 = _main._barra_vent.get_global_rect()
+	_ok(_main._barra_vent.is_ancestor_of(_main._barra_inf), "un solo menú abajo")
+	_ok(menu.end.y > pant.y - 12.0 and menu.position.x >= 0.0 and menu.end.x <= pant.x, "el menú va abajo y cabe (%s)" % str(menu))
+	_ok(menu.size.y < 52.0, "y de una sola fila (%d px de alto)" % int(menu.size.y))
+	for vx: Ventana in Ventana.todas():
+		if vx.esta_abierta():
+			var rx := vx.get_global_rect()
+			_ok(rx.position.x >= -1.0 and rx.position.y >= -1.0 and rx.end.x <= pant.x + 1.0 and rx.end.y <= menu.position.y + 1.0, "%s entera en la zona útil (%s)" % [vx.titulo, str(rx)])
+			for vy: Ventana in Ventana.todas():
+				if vy != vx and vy.esta_abierta() and vy.get_index() > vx.get_index():
+					_ok(not rx.grow(-2.0).intersects(vy.get_global_rect()), "al empezar, %s y %s no se tapan" % [vx.titulo, vy.titulo])
 	_ok(not _main._barra_camara.is_inside_tree(), "la barra de cámara suelta ya no existe")
 	await _foto("10_barra_unica")
 	if master:
@@ -87,6 +96,13 @@ func _secuencia() -> void:
 		var pe: PopupMenu = bi.menu("escena")
 		_ok(pe != null and pe.item_count > 0, "el menú Escena de la barra tiene entradas")
 		_ok(bi.menu("luz") != null, "menú Luz y clima")
+		for g: String in ["escena", "mundo"]:
+			(bi.boton(g) as MenuButton).show_popup()
+			await _f(6)
+			var pr: Window = bi.menu(g)
+			_ok(pr.position.y + pr.size.y <= _main._barra_vent.get_global_rect().position.y + 1.0 and pr.position.y >= 0, "el submenú %s sale hacia arriba sin tapar la barra" % g)
+			await _foto("14_menu_" + g)
+			bi.menu(g).hide()
 	print("== (6) clic abre la información y se queda")
 	var mesa = _main.mesa
 	mesa.modo_camara("cenital")

@@ -3,7 +3,6 @@ extends PanelContainer
 
 signal herramienta_elegida(nombre: String)
 signal accion(nombre: String)
-signal abrir_ventana(id: String)   ## "escenas" o "cielo": las dos ventanas que el master necesita a mano
 
 ## [clave, icono, tooltip (qué hace), tecla de atajo]. Sin nombres visibles: el tooltip sale en 0,12 s.
 const HERRAMIENTAS := [
@@ -15,6 +14,13 @@ const HERRAMIENTAS := [
 	["enemigo", "enemigo", "Enemigo rápido: pulsa una casilla para colocar un enemigo al instante.", KEY_7],
 ]
 ## Herramientas que ya no tienen botón (se hacen desde los menús y los atajos): Señalar está en Mundo > Señalar (6).
+## Las del jugador: mirar, medir y señalar; nada que cambie la mesa.
+const HERRAMIENTAS_JUGADOR := [
+	["seleccionar", "seleccionar", "Seleccionar: pulsa una ficha para verla; arrastra la tuya para moverla.", KEY_1],
+	["medir", "", "Medir: arrastra de un punto a otro para ver la distancia.", KEY_2],
+	["plantillas", "", "Plantillas de área: círculo, cono, línea o cubo para ver a quién alcanza un conjuro.", KEY_3],
+	["ping", "destello_de_impacto", "Señalar: pulsa un punto y todos ven un aviso ahí.", KEY_6],
+]
 const PLANTILLAS := [["circulo", "Círculo"], ["cono", "Cono"], ["linea", "Línea"], ["cubo", "Cubo"]]
 const NIEBLA := [["niebla_revelar", "Revelar casillas"], ["niebla_tapar", "Tapar casillas"]]
 const ACCIONES := [
@@ -28,87 +34,58 @@ const ACCIONES := [
 ## Las herramientas se eligen con las teclas 1 a 7; las acciones, con Mayús + la letra del tooltip.
 
 var es_master := true
-var menus: Control = null        ## BarraInferior sin marco: los menús con icono y los botones de las ventanas
 var herramienta_actual := "seleccionar"
 var _grupo := ButtonGroup.new()
 var _botones: Dictionary = {}   # nombre -> Button
 var _menus: Dictionary = {}     # nombre del botón -> PopupMenu
-var _horizontal := true
-var _caja: BoxContainer
+var _caja: HFlowContainer
 
 
 func _ready() -> void:
-	EstiloBarra.marco(self, false)
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_construir()
-
-
-## Cambia entre barra horizontal (true, por defecto: arriba y centrada) y vertical (false).
-func orientacion(horizontal: bool) -> void:
-	if horizontal == _horizontal or _caja != null:
-		return
-	_horizontal = horizontal
-	if is_node_ready():
-		var actual := herramienta_actual
-		_construir()
-		elegir(actual)
 
 
 func _construir() -> void:
 	for c in get_children():
-		if c is EstiloBarra.Filete:
-			continue
 		remove_child(c)
 		c.queue_free()
 	_botones.clear()
 	_menus.clear()
 	_grupo = ButtonGroup.new()
-	_caja = HBoxContainer.new()
-	_caja.add_theme_constant_override("separation", 4)
+	_caja = HFlowContainer.new()      # en la ventana Herramientas: si se estrecha, pasa a varias filas
+	_caja.add_theme_constant_override("h_separation", 4)
+	_caja.add_theme_constant_override("v_separation", 4)
 	add_child(_caja)
-	if es_master:
-		for h in HERRAMIENTAS:
-			_caja.add_child(_boton_herramienta(h[0], h[1] if h[1] != "" else h[0], _tip(h[2], OS.get_keycode_string(h[3]))))
-		_caja.add_child(EstiloBarra.Separador.new())
-	for e: Array in ([["escenas", "Escenas", "Abre la tira de escenas: cambia de mapa o añade una escena nueva.", "mapa"],
-			["cielo", "Cielo y clima", "Abre la galería de cielos, la hora, el clima y el tipo de espacio.", "clima"]] if es_master else []):
-		var bt := Button.new()
-		bt.text = str(e[1])
-		bt.icon = Catalogo.icono(str(e[3]))
-		bt.expand_icon = true
-		bt.add_theme_constant_override("icon_max_width", 24)
-		bt.tooltip_text = str(e[2])
-		bt.focus_mode = Control.FOCUS_NONE
-		bt.custom_minimum_size = Vector2(0, 38)
-		EstiloBarra.laton(bt)
-		bt.pressed.connect(func() -> void: abrir_ventana.emit(str(e[0])))
-		_caja.add_child(bt)
-		_botones["v_" + str(e[0])] = bt
-	if es_master:
-		_caja.add_child(EstiloBarra.Separador.new())
-	if menus != null:
-		_caja.add_child(menus)
+	for h in _lista():
+		_caja.add_child(_boton_herramienta(h[0], h[1] if h[1] != "" else h[0], _tip(h[2], OS.get_keycode_string(h[3]))))
 	elegir(herramienta_actual)
 
 
-## Mete en la barra los menús con icono y los botones de las ventanas (la BarraInferior sin marco).
-func poner_menus(m: Control) -> void:
-	menus = m
-	if _caja != null:
-		_caja.add_child(m)
+func _lista() -> Array:
+	return HERRAMIENTAS if es_master else HERRAMIENTAS_JUGADOR
 
 
 func _tip(texto: String, tecla: String) -> String:
 	return "%s\nAtajo: %s" % [texto, tecla]
 
 
+## Los atajos valen aunque la ventana Herramientas esté cerrada, mientras la interfaz de la partida esté delante.
+func _atajos_activos() -> bool:
+	var n: Node = self
+	while n != null and not (n is Ventana):
+		n = n.get_parent()
+	return n != null and n.get_parent() is Control and (n.get_parent() as Control).is_visible_in_tree()
+
+
 func _unhandled_key_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k == null or not k.pressed or k.echo or not is_visible_in_tree():
+	if k == null or not k.pressed or k.echo or not _atajos_activos():
 		return
 	if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
 		return
 	if not k.shift_pressed:
-		for h in HERRAMIENTAS:
+		for h in _lista():
 			if k.keycode == h[3]:
 				var destino: String = h[0]
 				if destino == "plantillas":
@@ -119,7 +96,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 				_elegido(destino)
 				get_viewport().set_input_as_handled()
 				return
-	else:
+	elif es_master:
 		for a in ACCIONES:
 			if k.keycode == a[4]:
 				if a[3] and _botones.has(a[0]):
@@ -149,7 +126,7 @@ func _boton_herramienta(nombre: String, icono: String, tip: String) -> Button:
 		b.pressed.connect(func():
 			b.set_pressed_no_signal(true)
 			var r := b.get_global_rect()
-			var origen := Vector2i(int(r.position.x), int(r.end.y + 6)) if _horizontal else Vector2i(int(r.end.x + 6), int(r.position.y))
+			var origen := Vector2i(int(r.position.x), int(r.end.y + 6))
 			menu.popup(Rect2i(origen, Vector2i.ZERO)))
 	else:
 		b.pressed.connect(_elegido.bind(nombre))

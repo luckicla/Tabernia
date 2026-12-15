@@ -220,7 +220,7 @@ func _camara(s: float) -> void:
 	ok(is_equal_approx(v3._o_dist, d3a) and is_equal_approx(v2._obj_escala, e2a), "la rueda sobre la barra de arriba no mueve ninguna cámara")
 	await _rueda(v2.get_global_rect().get_center(), true)
 	ok(not is_equal_approx(v2._obj_escala, e2a), "la rueda sobre el mapa 2D sí hace zoom")
-	await _rueda(v3.get_global_rect().get_center(), true)
+	await _rueda(v3.get_global_rect().position + Vector2(60, v3.size.y * 0.6), true)
 	ok(not is_equal_approx(v3._o_dist, d3a), "la rueda sobre la vista 3D sí hace zoom")
 	v2.encajar(false)
 	v3.encuadrar_todo(false)

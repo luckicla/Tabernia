@@ -18,6 +18,7 @@ const VIDA := preload("res://scripts/mundo/pintor_vida.gd")
 const VISTA2D := preload("res://scripts/ui/creador/pintor_mundo_vista2d.gd")
 const VISTA3D := preload("res://scripts/ui/creador/pintor_mundo_vista3d.gd")
 const PALETA := preload("res://scripts/ui/creador/pintor_mundo_paleta.gd")
+const MENU := preload("res://scripts/ui/barra_ventanas.gd")
 const ASISTENTE := preload("res://scripts/ui/creador/pintor_mundo_asistente.gd")
 
 signal aplicado(mundo: Dictionary)
@@ -109,7 +110,11 @@ var _asistente
 var _progreso: Control
 var _prog_barra: ProgressBar
 var _prog_txt: Label
-var _centro: HBoxContainer
+var _raiz_v: Control             ## de aquí cuelgan las ventanas del pintor
+var _raiz_previa: Control = null
+var _menu: PanelContainer
+var _v_asistente: Ventana = null
+var _ventanas: Dictionary = {}   ## "herramientas", "pincel", "ayuda" -> Ventana
 var _pulsado := 0
 var _ultimo := Vector2.ZERO
 var _pos := Vector2.ZERO
@@ -159,6 +164,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	z_index = 100          # por encima del menú de abajo del creador (z 50): el pintor lleva el suyo
 
 
 func _ready() -> void:
@@ -172,147 +178,113 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ construcción de la ventana
 func _construir_base() -> void:
-	var fondo := ColorRect.new()
-	fondo.color = Estilo.MADERA
+	var fondo := PanelContainer.new()
+	fondo.add_theme_stylebox_override("panel", Estilo.caja_madera())
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fondo)
-	var raiz := VBoxContainer.new()
-	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
-	raiz.add_theme_constant_override("separation", 4)
-	add_child(raiz)
-	# barra superior
-	var barra := Estilo.panel_madera()
-	raiz.add_child(barra)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 5)
-	barra.add_child(hb)
-	var tit := Estilo.titulo("Pintor de mundos", 23, Estilo.PERGAMINO)
-	hb.add_child(tit)
-	var sp0 := Control.new()
-	sp0.custom_minimum_size.x = 14
-	hb.add_child(sp0)
-	var g := ButtonGroup.new()
-	for m: Array in MODOS:
-		var b := Button.new()
-		b.toggle_mode = true
-		b.button_group = g
-		b.focus_mode = Control.FOCUS_NONE
-		b.text = " " + str(m[1])
-		b.icon = Catalogo.icono(str(m[2]))
-		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 30)
-		b.custom_minimum_size = Vector2(118, 50)
-		b.add_theme_font_size_override("font_size", 17)
-		b.button_pressed = str(m[0]) == modo
-		var id: String = m[0]
-		b.pressed.connect(func() -> void: poner_modo(id))
-		hb.add_child(b)
-		_btn_modos[id] = b
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hb.add_child(sp)
-	var gv := ButtonGroup.new()
-	for v: Array in [["mapa", "Mapa"], ["partida", "Partida"], ["3d", "3D"]]:
-		var bv := Button.new()
-		bv.toggle_mode = true
-		bv.button_group = gv
-		bv.focus_mode = Control.FOCUS_NONE
-		bv.text = str(v[1])
-		bv.custom_minimum_size = Vector2(68, 44)
-		bv.tooltip_text = "Vista (Tab cambia de vista)"
-		bv.button_pressed = str(v[0]) == vista
-		var vid: String = v[0]
-		bv.pressed.connect(func() -> void: poner_vista(vid))
-		hb.add_child(bv)
-		_btn_vistas[vid] = bv
-	_btn_undo = Button.new()
-	_btn_undo.text = "Deshacer"
-	_btn_undo.focus_mode = Control.FOCUS_NONE
-	_btn_undo.custom_minimum_size = Vector2(84, 44)
-	_btn_undo.tooltip_text = "Deshacer el último trazo (Ctrl+Z)"
-	_btn_undo.pressed.connect(deshacer)
-	hb.add_child(_btn_undo)
-	_btn_redo = Button.new()
-	_btn_redo.text = "Rehacer"
-	_btn_redo.focus_mode = Control.FOCUS_NONE
-	_btn_redo.custom_minimum_size = Vector2(78, 44)
-	_btn_redo.tooltip_text = "Rehacer (Ctrl+Y)"
-	_btn_redo.pressed.connect(rehacer)
-	hb.add_child(_btn_redo)
-	var b_nuevo := Button.new()
-	b_nuevo.text = "Nuevo"
-	b_nuevo.focus_mode = Control.FOCUS_NONE
-	b_nuevo.custom_minimum_size = Vector2(70, 44)
-	b_nuevo.tooltip_text = "Empezar otro mundo (abre el asistente)"
-	b_nuevo.pressed.connect(func() -> void: _mostrar_asistente(true))
-	hb.add_child(b_nuevo)
-	var b_ap := Button.new()
-	b_ap.text = "Guardar"
-	b_ap.focus_mode = Control.FOCUS_NONE
-	b_ap.custom_minimum_size = Vector2(80, 44)
-	b_ap.tooltip_text = "Escribe el mundo en el mapa y sigue pintando"
-	b_ap.pressed.connect(func() -> void: aplicar(false))
-	hb.add_child(b_ap)
-	var b_ce := Button.new()
-	b_ce.text = "Guardar y salir"
-	b_ce.focus_mode = Control.FOCUS_NONE
-	b_ce.custom_minimum_size = Vector2(120, 44)
-	b_ce.pressed.connect(func() -> void: aplicar(true))
-	hb.add_child(b_ce)
-	var b_x := Button.new()
-	b_x.text = "Salir"
-	b_x.focus_mode = Control.FOCUS_NONE
-	b_x.custom_minimum_size = Vector2(60, 44)
-	b_x.tooltip_text = "Salir sin guardar los cambios (Esc)"
-	b_x.pressed.connect(cerrar)
-	hb.add_child(b_x)
-	# cuerpo
-	_centro = HBoxContainer.new()
-	_centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_centro.add_theme_constant_override("separation", 4)
-	raiz.add_child(_centro)
-	var lateral := Estilo.panel_pergamino()
-	lateral.custom_minimum_size = Vector2(420, 0)
-	_centro.add_child(lateral)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	lateral.add_child(scroll)
-	_lat = VBoxContainer.new()
-	_lat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lat.add_theme_constant_override("separation", 7)
-	scroll.add_child(_lat)
+	# las vistas ocupan toda la pantalla; encima, las ventanas y el menú de abajo, como en la partida y el creador
 	var vistas := HBoxContainer.new()
-	vistas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vistas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vistas.add_theme_constant_override("separation", 4)
-	_centro.add_child(vistas)
+	add_child(vistas)
 	_v2d = VISTA2D.new()
-	_v2d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_v2d.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_v2d.custom_minimum_size = Vector2(300, 200)
-	_v2d.pincel.connect(pincel_evento)
-	vistas.add_child(_v2d)
 	_v3d = VISTA3D.new()
-	_v3d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_v3d.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_v3d.custom_minimum_size = Vector2(300, 200)
+	for v: Control in [_v2d, _v3d]:
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.custom_minimum_size = Vector2(300, 200)
+		v.visible = false
+		vistas.add_child(v)
+	_v2d.pincel.connect(pincel_evento)
 	_v3d.pincel.connect(pincel_evento)
-	vistas.add_child(_v3d)
-	# barra inferior
-	var pie := Estilo.panel_madera()
-	raiz.add_child(pie)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 1)
-	pie.add_child(vb)
-	_ayuda = Label.new()
-	_ayuda.add_theme_color_override("font_color", Estilo.PERGAMINO)
-	_ayuda.add_theme_font_size_override("font_size", 16)
-	vb.add_child(_ayuda)
-	Estilo.sombrear(_ayuda, true)
 	_estado = Label.new()
 	_estado.add_theme_color_override("font_color", Estilo.LATON_CLARO)
 	_estado.add_theme_font_size_override("font_size", 14)
-	vb.add_child(_estado)
+	_estado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_estado.position = Vector2(14, 8)
+	add_child(_estado)
 	Estilo.sombrear(_estado, true)
+	_raiz_v = Control.new()
+	_raiz_v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_raiz_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_raiz_v)
+	_raiz_previa = Ventana._raiz
+	Ventana.poner_raiz(_raiz_v)
+	# ventana Herramientas: los cinco modos
+	var modos := HFlowContainer.new()
+	modos.add_theme_constant_override("h_separation", 5)
+	modos.add_theme_constant_override("v_separation", 5)
+	var g := ButtonGroup.new()
+	for m: Array in MODOS:
+		var b := EstiloBarra.boton_menu(str(m[1]), "", str(m[2]))
+		b.toggle_mode = true
+		b.button_group = g
+		b.custom_minimum_size = Vector2(0, 40)
+		b.add_theme_constant_override("icon_max_width", 26)
+		b.button_pressed = str(m[0]) == modo
+		var id: String = m[0]
+		b.pressed.connect(func() -> void:
+			poner_modo(id)
+			(_ventanas["pincel"] as Ventana).abrir())
+		modos.add_child(b)
+		_btn_modos[id] = b
+	_ventanas["herramientas"] = Ventana.crear_herramientas("pm_herramientas", modos, 620.0, 8.0, 444.0)
+	# ventana Pincel: las opciones del modo elegido
+	_lat = VBoxContainer.new()
+	_lat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lat.add_theme_constant_override("separation", 7)
+	var vp := Ventana.crear("pm_pincel", "Pincel", _lat, "dibujar")
+	vp.tam_defecto = Vector2(430, 620)
+	vp.tam_min = Vector2(330, 200)
+	vp.pos_defecto = Vector2(9999, 8)          # a la derecha: se encaja sola en el borde
+	vp.hacer_desplazable()
+	_ventanas["pincel"] = vp
+	_ayuda = Label.new()
+	_ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ayuda.add_theme_font_size_override("font_size", 16)
+	var va := Ventana.crear("pm_ayuda", "Ayuda", _ayuda, "reglas")
+	va.tam_defecto = Vector2(400, 420)
+	va.hacer_desplazable()
+	_ventanas["ayuda"] = va
+	# menú de abajo
+	var fila := FilaMenus.new()
+	fila.iconos = {"nuevo": "mapa", "guardar": "guardar", "guardar_salir": "guardar", "salir": "salir"}
+	fila.construir([
+		{"id": "herramientas", "t": "Herramientas", "icono": "seleccionar", "tip": "Dibujar, esculpir, texturas, agua y vida", "ventana": "pm_herramientas"},
+		{"id": "pincel", "t": "Pincel", "icono": "dibujar", "tip": "Opciones del modo elegido", "ventana": "pm_pincel"},
+		{"id": "mundo", "t": "Mundo", "icono": "mapa", "tip": "Empezar, guardar y salir", "items": [
+			["nuevo", "Nuevo mundo"], ["-"], ["guardar", "Guardar y seguir"], ["guardar_salir", "Guardar y volver al creador"], ["-"], ["salir", "Salir sin guardar"]]},
+		{"id": "ayuda", "t": "Ayuda", "icono": "reglas", "tip": "Qué hace la herramienta y los controles", "ventana": "pm_ayuda"},
+	])
+	fila.elegido.connect(_al_menu)
+	var accion := func(t: String, tip: String, icono: String, cb: Callable) -> Button:
+		var b := EstiloBarra.boton_menu(t, tip, icono)
+		b.pressed.connect(cb)
+		fila.add_child(b)
+		return b
+	fila.add_child(EstiloBarra.Separador.new())
+	_btn_undo = accion.call("Deshacer", "Deshacer el último trazo (Ctrl+Z)", "reaccion", deshacer)
+	_btn_redo = accion.call("Rehacer", "Rehacer (Ctrl+Y)", "", rehacer)
+	fila.add_child(EstiloBarra.Separador.new())
+	var gv := ButtonGroup.new()
+	for v: Array in [["mapa", "Mapa 2D"], ["partida", "Las dos"], ["3d", "Vista 3D"]]:
+		var vid: String = v[0]
+		var bv: Button = accion.call(str(v[1]), "Vista (Tab cambia de vista)", "", func() -> void: poner_vista(vid))
+		bv.toggle_mode = true
+		bv.button_group = gv
+		bv.button_pressed = vid == vista
+		_btn_vistas[vid] = bv
+	fila.add_child(EstiloBarra.Separador.new())
+	accion.call("Guardar y salir", "Escribe el mundo en el mapa y vuelve al creador", "guardar", func() -> void: aplicar(true))
+	accion.call("Salir", "Volver al creador sin guardar", "salir", pedir_salir)
+	var capa := Control.new()
+	capa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(capa)
+	_menu = MENU.new()
+	_menu.cabecera = fila
+	_menu.raiz_ventanas = _raiz_v
+	capa.add_child(_menu)
 	# progreso
 	_progreso = ColorRect.new()
 	(_progreso as ColorRect).color = Color(0, 0, 0, 0.65)
@@ -338,6 +310,14 @@ func _construir_base() -> void:
 	_actualizar_botones()
 
 
+func _al_menu(id: String) -> void:
+	match id:
+		"nuevo": _mostrar_asistente(true)
+		"guardar": aplicar(false)
+		"guardar_salir": aplicar(true)
+		"salir": pedir_salir()
+
+
 func _mostrar_progreso(v: bool, f: float = 0.0, txt: String = "") -> void:
 	_progreso.visible = v
 	if v:
@@ -353,27 +333,29 @@ func _prog(f: float, txt: String) -> void:
 # ------------------------------------------------------------------ asistente y arranque
 func _mostrar_asistente(con_cancelar: bool) -> void:
 	if _asistente != null and is_instance_valid(_asistente):
+		_v_asistente.traer_al_frente()
 		return
-	var cc := CenterContainer.new()
-	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var fondo := ColorRect.new()
-	fondo.color = Color(0, 0, 0, 0.55)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(fondo)
-	fondo.add_child(cc)
 	_asistente = ASISTENTE.new()
 	_asistente.con_cancelar(con_cancelar)
-	cc.add_child(_asistente)
+	_v_asistente = Ventana.crear("pm_nuevo", "Nuevo mundo", _asistente, "mapa")
+	var v := _v_asistente
+	v.liberar_al_cerrar = true
+	v.recordar = false
+	v.tam_min = Vector2(700, 300)
+	v.tam_defecto = Vector2(920, 600)
 	_asistente.empezar.connect(func(op: Dictionary) -> void:
-		fondo.queue_free()
 		_asistente = null
+		v.cerrar()
 		_crear(op))
-	_asistente.cancelado.connect(func() -> void:
-		fondo.queue_free()
+	_asistente.cancelado.connect(v.cerrar)
+	v.cerrada.connect(func() -> void:
+		if _asistente == null:
+			return                       # se cerró por Empezar
 		_asistente = null
 		if modelo == null:
 			cerrar())
+	v.abrir()
+	v.centrar()
 
 
 func _crear(op: Dictionary) -> void:
@@ -433,6 +415,8 @@ func _arrancar_vistas() -> void:
 	await get_tree().process_frame
 	_mostrar_progreso(false)
 	_en_marcha = true
+	(_ventanas["herramientas"] as Ventana).abrir()
+	(_ventanas["pincel"] as Ventana).abrir()
 	var ancho_ok := size.x >= 1100.0
 	poner_vista("partida" if ancho_ok else "mapa")
 	poner_modo("dibujar")
@@ -453,8 +437,8 @@ func _al_mover_camara() -> void:
 # ------------------------------------------------------------------ modos y vistas
 func poner_modo(m: String) -> void:
 	modo = m
-	if _btn_modos.has(m):
-		(_btn_modos[m] as Button).set_pressed_no_signal(true)
+	for k: String in _btn_modos:
+		(_btn_modos[k] as Button).set_pressed_no_signal(k == m)
 	match m:
 		"dibujar":
 			if not (herr == "tipo" or herr == "rio" or herr == "lago"):
@@ -471,6 +455,9 @@ func poner_modo(m: String) -> void:
 			if not (herr in ["bosque", "quitar_arboles", "rocas", "hierba", "quitar_vida", "aldea", "camino"]):
 				herr = "bosque"
 	_reconstruir_panel()
+	for m2: Array in MODOS:
+		if str(m2[0]) == m:
+			(_ventanas["pincel"] as Ventana).poner_titulo(str(m2[1]))
 	_actualizar_ayuda()
 	_sincronizar_pinceles()
 
@@ -485,8 +472,8 @@ func poner_herramienta(h: String) -> void:
 
 func poner_vista(v: String) -> void:
 	vista = v
-	if _btn_vistas.has(v):
-		(_btn_vistas[v] as Button).set_pressed_no_signal(true)
+	for k: String in _btn_vistas:
+		(_btn_vistas[k] as Button).set_pressed_no_signal(k == v)
 	_v2d.visible = v != "3d"
 	_v3d.visible = v != "mapa"
 	if _v3d.vp != null:
@@ -513,7 +500,9 @@ func _actualizar_botones() -> void:
 
 func _actualizar_ayuda() -> void:
 	var t := str(AYUDAS.get(herr, ""))
-	_ayuda.text = t + "   |   Rueda: zoom al cursor. Central: mover (doble clic: centrar). 3D: derecho gira, WASD mueve. F: encuadrar todo. [ ] radio. Tab: vista. Ctrl+Z / Ctrl+Y."
+	_ayuda.text = t + "\n\nClic izquierdo: pone lo que dice la herramienta. Clic derecho: lo quita (baja el terreno, borra la textura, los árboles, el río...)." \
+		+ "\n\nRueda: zoom hacia el cursor. Botón central: girar la vista 3D o mover el mapa 2D; con Mayús, mover también en 3D. Doble clic central: centrar. W, A, S y D: moverse." \
+		+ "\n\nF: ver todo. [ y ]: radio. Tab: cambiar de vista. 1 a 5: modos. Ctrl+Z y Ctrl+Y: deshacer y rehacer."
 
 
 func _sincronizar_pinceles() -> void:
@@ -867,8 +856,9 @@ func pincel_evento(estado: int, pos: Vector2, boton: int = 1) -> void:
 		3:
 			_actualizar_estado(pos)
 		0:
-			if boton == MOUSE_BUTTON_RIGHT and herr in ["tipo", "capa", "bosque"]:
-				_inv = true
+			if _pulsado != 0:
+				return
+			_inv = boton == MOUSE_BUTTON_RIGHT
 			_empezar(pos)
 		1:
 			_actualizar_estado(pos)
@@ -928,10 +918,36 @@ func _arrastrar(pos: Vector2) -> void:
 		_actualizar_previo()
 
 
+## Clic derecho con río, lago o camino: quita el que haya bajo el cursor.
+func _quitar_gesto(pos: Vector2) -> void:
+	var lista: Array = {"rio": modelo.rios, "lago": modelo.lagos, "camino": modelo.caminos}.get(herr, [])
+	var mejor := -1
+	var md := INF
+	for k in lista.size():
+		var e: Dictionary = lista[k]
+		var d := INF
+		if herr == "lago":
+			d = maxf(Vector2(float(e["pos"][0]), float(e["pos"][2])).distance_to(pos) - float(e.get("r", 3.0)), 0.0)
+		else:
+			for p: Array in e["puntos"]:
+				d = minf(d, Vector2(float(p[0]), float(p[1])).distance_to(pos))
+		if d < md:
+			md = d
+			mejor = k
+	if mejor < 0 or md > 6.0:
+		return
+	lista.remove_at(mejor)
+	if herr == "rio" and modelo.terreno != null:
+		modelo.terreno.poner_rios(modelo.rios)
+	modelo.meta_cambiada.emit()
+
+
 func _terminar(pos: Vector2) -> void:
 	if _es_gesto():
 		_trazo.append(pos)
-		match herr:
+		match (herr if not _inv or herr == "acantilado" else "quitar_gesto"):
+			"quitar_gesto":
+				_quitar_gesto(pos)
 			"rio":
 				_jobs.append(AGUA.RioJob.new(modelo, _trazo.duplicate(), ancho_rio, hondo_rio))
 			"lago":
@@ -946,7 +962,7 @@ func _terminar(pos: Vector2) -> void:
 				_masc_hay = true
 			"acantilado":
 				if _trazo.size() >= 2:
-					ESC.acantilado(modelo, _inicio, pos, altura_sello, 8.0)
+					ESC.acantilado(modelo, _inicio, pos, -altura_sello if _inv else altura_sello, 8.0)
 		_trazo = []
 		_v2d.trazo = []
 		_v2d.circulo_previo = []
@@ -1051,10 +1067,17 @@ func _herr_envuelta() -> bool:
 	return false
 
 
+## Quitar (clic derecho) con el pincel de tipos: la tierra se vuelve agua y el agua, llanura.
+func _tipo_activo() -> int:
+	if not _inv:
+		return tipo_sel
+	return T.LLANURA if tipo_sel in [T.OCEANO, T.POCA_AGUA] else T.POCA_AGUA
+
+
 func _ejecutar(p: Vector2, dt: float, sem: int, z0: int, z1: int) -> void:
-	match herr:
+	match ("quitar_vida" if _inv and herr in ["rocas", "hierba"] else herr):
 		"tipo":
-			modelo.pintar_tipo(tipo_sel, p, radio, dureza, z0, z1)
+			modelo.pintar_tipo(_tipo_activo(), p, radio, dureza, z0, z1)
 			var rb := modelo.rect_vertices(p, radio + 2.0, 1)
 			if z0 >= 0:
 				rb = Rect2i(rb.position.x, maxi(rb.position.y, z0), rb.size.x, maxi(mini(rb.end.y, z1) - maxi(rb.position.y, z0), 0))
@@ -1092,10 +1115,14 @@ func _ejecutar(p: Vector2, dt: float, sem: int, z0: int, z1: int) -> void:
 				elif herr == "aplanar":
 					op["altura"] = NAN
 				var f := fuerza
-				if _inv and herr in ["subir", "bajar"]:
-					f = -f
+				var h2 := herr
+				if _inv:
+					match herr:
+						"subir", "bajar": f = -f
+						"montana", "colina", "crater", "valle": op["altura"] = -altura_sello
+						"ruido", "terraza": h2 = "alisar"
 				ESC.banda = Vector2i(z0, z1)
-				ESC.aplicar(modelo, herr, p, radio, f, dureza, dt, op)
+				ESC.aplicar(modelo, h2, p, radio, f, dureza, dt, op)
 				ESC.banda = Vector2i(-1, -1)
 
 
@@ -1269,6 +1296,22 @@ func aplicar(salir: bool) -> void:
 		cerrar()
 
 
+## Salir sin guardar: si hay cambios, pregunta antes.
+func pedir_salir() -> void:
+	if modelo != null and modelo.puede_deshacer():
+		Ventana.confirmar("Salir sin guardar", "Hay cambios en el mundo que no se han guardado. Si sales ahora, se pierden.", cerrar, "Salir sin guardar", "salir")
+	else:
+		cerrar()
+
+
+func _exit_tree() -> void:
+	for v in Ventana._todas.duplicate():
+		if is_instance_valid(v) and (v as Ventana).get_parent() == _raiz_v:
+			Ventana._todas.erase(v)
+	if Ventana._raiz == _raiz_v:
+		Ventana.poner_raiz(_raiz_previa if is_instance_valid(_raiz_previa) else null)
+
+
 func cerrar() -> void:
 	cerrado.emit()
 	queue_free()
@@ -1298,7 +1341,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 			modelo.fin_trazo()
 			_trazo = []
 		else:
-			cerrar()
+			pedir_salir()
 	elif k.keycode == KEY_BRACKETLEFT:
 		radio = maxf(1.0, radio * 0.85)
 		_sincronizar_pinceles()

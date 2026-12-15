@@ -71,6 +71,31 @@ Interfaz (todas `extends Control` o `PanelContainer`, sin red; solo señales):
 - Antes de entrar a la partida (launcher): configurar perfil y personaje de esa campaña.
 - Animaciones suaves en todo (paneles que se abren, botones, fichas) y sonidos de madera (clics, pergamino, dados, fichas). Los sonidos: buscar paquetes CC0 en GitHub; si no hay, sintetizarlos con cuidado y que suenen naturales.
 
+## Constructor de mapas 2D + 3D realista (petición del 15 dic, la más importante)
+
+Nada generado por código: todo con modelos e imágenes reales. Fuentes CC0 encontradas (se descargan archivo a archivo por raw.githubusercontent.com, cada repo tiene MANIFEST.tsv con tamaños):
+- Texturas PBR realistas: `zuujis-cc0/ambientcg-materials-*` (bricks, paving-stones-7, road, rock-3, grass, gravel, snow, granite, facade-2, concrete-2, fabric-2) y `zuujis-cc0/polyhaven-textures-*` (wood, wood-2, stone, stone-2, stone-5, ground-and-terrain-2, organic). Carpetas 1K con color, normal GL, rugosidad, AO.
+- Modelos glTF realistas: `zuujis-cc0/polyhaven-models-*` (furniture 83, containers-and-storage, lighting, food-and-kitchen, decor-and-art, weapons, tools-and-equipment, nature 1-5, architecture). Carpetas con .gltf, .bin y textures/ a 1K.
+- Cielos HDRI: `zuujis-cc0/polyhaven-hdris-pure-skies`, `-fields-and-countryside`.
+- Kenney 3D: `zuujis-cc0/opengameart-kenney-3d-art`. Lo que falte (fantasía: estandartes, altares, mapas pintados) se pide a ChatGPT como imagen.
+
+Rendimiento: texturas reducidas a 512 px (calidad baja) y 1K (alta), comprimidas (VRAM compressed), mallas con LOD automático de Godot, MultiMesh para lo repetido (hierba, rocas, árboles), luces con sombras solo en calidad alta, oclusión por distancia. Todo el arte 3D va en un **paquete de recursos aparte** (.pck descargado por el launcher, fase 9 adelantada) para que el ejecutable siga pequeño.
+
+Constructor (modo del master, también accesible desde el launcher al crear partida):
+- Capa 2D primero: cuadrícula, pintar suelos con texturas (pincel, relleno, rectángulo), dibujar muros por segmentos sobre la cuadrícula, puertas y ventanas, caminos con curva (spline) que se adaptan al terreno.
+- Vista 3D encima, en tiempo real: los muros se levantan con altura y textura (ladrillo, piedra, madera), suelos con relieve, techos ocultables para ver dentro.
+- Objetos en categorías (muebles, contenedores, luces, comida, decoración, armas, herramientas, naturaleza, arquitectura, imágenes propias): colocar, girar, escalar, apilar, seleccionar, duplicar y borrar en 2D y en 3D.
+- Imágenes propias: subir una imagen y usarla como suelo, cartel/cuadro, standee plano o objeto recortado.
+- Terreno exterior: mapa de alturas pintable (subir, bajar, alisar, aplanar), texturas por capas (hierba, tierra, roca, nieve, arena) mezcladas por pendiente y altura, agua.
+- Generador aleatorio con semilla (basado en el Atlas de Aventuras de `luckicla/MapGenerator`): montañas 3D reales en el terreno, ríos, bosques con árboles 3D, caminos y aldeas; todo editable después.
+- Interiores: un lugar del mapa del mundo abre su escena interior (taberna, mazmorra); plantillas de habitaciones.
+- Iluminación: sol con hora del día, antorchas y velas con parpadeo, luces de colores, niebla volumétrica ligera, interiores oscuros con luz de las antorchas.
+- Fichas físicas: miniaturas tipo standee con base real (modelo 3D de peana) y el retrato a dos caras; más adelante miniaturas 3D.
+
+## Master (sistema muy currado)
+
+Libertad total con reglas opcionales: cada ayuda de reglas se puede usar, sugerir o apagar; el master puede saltarse cualquier cosa, editar cualquier valor, deshacer, crear sus propias tablas, tiradas y efectos, preparar encuentros y escenas antes de la sesión, y tener paneles personalizables.
+
 ## Fases
 
 1. (esta) Mesa 3D con perspectivas, interfaz con el arte, herramientas del master básicas, niebla, iniciativa, enemigos rápidos, PG y estados.

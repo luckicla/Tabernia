@@ -18,6 +18,7 @@ Estilo="*res://scripts/estilo.gd"
 Catalogo="*res://scripts/catalogo.gd"
 Sonido="*res://scripts/sonido.gd"
 Recursos="*res://scripts/recursos.gd"
+Cursor="*res://scripts/cursor.gd"
 
 [gui]
 

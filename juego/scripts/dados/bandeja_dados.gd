@@ -7,7 +7,7 @@ signal material_elegido(indice: int)
 signal formula_pedida(texto: String)
 
 const Dado := preload("res://scripts/dados/dado.gd")
-const TIPOS := [4, 6, 8, 10, 12, 20, 100]
+const TIPOS := [2, 3, 4, 6, 8, 10, 12, 20, 100]
 
 var abierta: bool = true
 var _cuerpo: VBoxContainer

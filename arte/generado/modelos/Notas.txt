@@ -1,0 +1,12 @@
+TABERNIA   /   36 modelos estáticos
+Blender 4.3.2   ·   glTF 2.0 binario   ·   metros
+
+Cada GLB se puede importar por separado. El eje vertical es Y. En Blender el importador convierte automáticamente la escena a Z vertical. Cada pivote está centrado en la base de la caja envolvente, salvo los d20, cuyo pivote está en el centro geométrico. Las medidas sin especificar son estimaciones a escala humana. El ancho de la bandeja se mide entre vértices opuestos. El d20 mide 20 mm de punta a punta en vertical.
+
+Las cifras del catálogo indican triángulos. La escala de cada miniatura se ha ajustado para mostrar los detalles. Medidas.csv contiene las dimensiones reales en metros.
+
+Materiales PBR de 1024 × 1024 integrados en los GLB. Color en sRGB, normal tangencial y textura ORM con oclusión en rojo, rugosidad en verde y metal en azul. La oclusión representa el relieve local de los materiales. Los objetos de escenario comparten el mismo atlas, que se puede reutilizar en el motor. Los dados tienen sus propios mapas. La resina utiliza KHR_materials_transmission con máscara. Si el motor no interpreta esta extensión se verá opaca.
+
+La superficie retrato de la peana tiene UV propias de 0 a 1 y material blanco sin imagen. Asigna una imagen cuadrada como color base de ese material. El círculo recorta las esquinas de la imagen.
+
+Los números del dado están tallados en la malla. El pequeño triángulo distingue el 6 y el 9. Para física de juego conviene usar una envolvente convexa del dado. Los archivos no incluyen colisionadores ni simulación.

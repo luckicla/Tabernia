@@ -78,14 +78,16 @@
     const botones = [];
     if (!yoMismo && esAmigo) botones.push({ txt: 'Invitar a partida', clase: 'btn-laton', cerrar: false, accion: () => { invitarAPartida(uid); } });
     if (!yoMismo && !esAmigo) botones.push({ txt: 'Añadir amigo', clase: 'btn-laton', cerrar: false, accion: async (m) => { await TAB.acc.anadirAmigo(p.usuario); m.cerrar(); } });
+    if (yoMismo) botones.push({ txt: 'Cambiar retrato', clase: 'btn-claro', cerrar: false, accion: async (m) => { if (await TAB.acc.cambiarRetrato()) pintarRetrato(m.el.querySelector('#perfil-retrato'), uid); } });
     botones.push({ txt: 'Copiar usuario', clase: 'btn-claro', cerrar: false, accion: () => TAB.copiar(p.usuario, 'Usuario copiado.') });
     botones.push({ txt: 'Cerrar', clase: 'btn-claro' });
     const m = TAB.modal({
       titulo: yoMismo ? 'Tu perfil' : 'Perfil', ancho: 440, clase: 'perfil',
-      cuerpo: `<div class="perfil-cab">${TAB.avatarImg(p, 'grande')}<div><div class="perfil-nom">${esc(p.nombre || '')}</div><div class="perfil-usu">@${esc(p.usuario || '')}</div><div class="perfil-est ${c ? 'on' : ''}">${esc(estado)}</div></div></div>
+      cuerpo: `<div class="perfil-cab">${TAB.avatarImg(p, 'grande')}<div class="perfil-retrato oculto" id="perfil-retrato"></div><div><div class="perfil-nom">${esc(p.nombre || '')}</div><div class="perfil-usu">@${esc(p.usuario || '')}</div><div class="perfil-est ${c ? 'on' : ''}">${esc(estado)}</div></div></div>
         <div class="etiqueta">${yoMismo ? 'Tus campañas' : 'Campañas en común'}</div><div class="perfil-camp" id="perfil-camp"><span class="vacio">Mirando...</span></div>`,
       botones,
     });
+    pintarRetrato(m.el.querySelector('#perfil-retrato'), uid);
     let comunes = [];
     if (yoMismo) comunes = est.campanas;
     else {
@@ -95,6 +97,18 @@
     }
     const zona = m.el.querySelector('#perfil-camp');
     if (zona) zona.innerHTML = comunes.length ? comunes.map((x) => `<div class="perfil-c">${esc(x.nombre)}</div>`).join('') : '<span class="vacio">Ninguna todavía.</span>';
+  }
+
+  // El retrato (columna "retrato" de tab_perfiles, migración 005). Si la columna no existe, no se muestra.
+  async function pintarRetrato(el, uid) {
+    if (!el) return;
+    const { data, error } = await sb.from('tab_perfiles').select('retrato').eq('id', uid);
+    const ref = !error && data && data[0] && data[0].retrato;
+    if (!ref) { el.classList.add('oculto'); return; }
+    const url = await TAB.urlImagen(ref);
+    if (!url || !el.isConnected) return;
+    el.innerHTML = `<img src="${esc(url)}" alt="Retrato">`;
+    el.classList.remove('oculto');
   }
 
   // Elegir en cuál de mis campañas invitar a un amigo.
@@ -189,6 +203,8 @@
       { txt: 'Copiar código', ico: 'llave', accion: () => TAB.copiar(c.codigo, 'Código copiado: ' + c.codigo) },
       { txt: 'Invitar', ico: 'invitar', accion: () => invitarACampana(id) },
       { sep: true },
+      { txt: 'Editar campaña', ico: 'libreta', off: !master, motivo: 'Solo el master', accion: () => TAB.acc.editarCampana(id) },
+      { txt: 'Preparar mapas', ico: 'mapa', off: !master, motivo: 'Solo el master', accion: () => TAB.acc.prepararMapas(id) },
       { txt: 'Renombrar', ico: 'libreta', off: !master, motivo: 'Solo el master', accion: () => renombrar(id) },
       { txt: 'Salir de la campaña', ico: 'salir', off: master, motivo: 'Eres el master: bórrala', accion: () => salirDeCampana(id) },
       master ? { sep: true } : null,

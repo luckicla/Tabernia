@@ -169,5 +169,4 @@ func _secuencia() -> void:
 	await get_tree().create_timer(1.0).timeout
 	await _foto("12_mediodia")
 	print("secuencia terminada")
-	if _captura:
-		get_tree().quit()
+	get_tree().quit()   # siempre: sin captura también termina (antes se quedaba abierta)

@@ -44,7 +44,16 @@ func _ready() -> void:
 	var t2 = ClassDB.instantiate("Node3D")
 	t2.set_script(terreno.get_script())
 	t2.cargar(d)
-	print("ida y vuelta: ", absf(t2.altura_en(30.3, 40.7) - terreno.altura_en(30.3, 40.7)) < 0.0001)
+	print("ida y vuelta (u16 comprimido, tolerancia 0,01): ", absf(t2.altura_en(30.3, 40.7) - terreno.altura_en(30.3, 40.7)) < 0.01,
+		"  tamaño base64 de alturas: ", str(d["alturas_z"]).length(), " (float32 plano: ", (terreno.alturas.size() * 4 * 4 / 3), ")")
+	# formato viejo: float32 en base64 y capas en base64 (compatibilidad hacia atrás)
+	var viejo := {"activo": true, "res": 1, "ancho": terreno.ancho, "alto": terreno.alto,
+		"alturas": Marshalls.raw_to_base64(terreno.alturas.to_byte_array()), "capas": "", "agua": 0.0, "rios": []}
+	var t3 = ClassDB.instantiate("Node3D")
+	t3.set_script(terreno.get_script())
+	t3.cargar(viejo)
+	print("lee el formato viejo: ", t3.altura_en(30.3, 40.7) == terreno.altura_en(30.3, 40.7))
+	t3.free()
 	t2.free()
 	for p in res["lugares"]:
 		if p["tipo"] == "city":
@@ -57,6 +66,39 @@ func _ready() -> void:
 	var w := float(res["tamano"][0])
 	var h := float(res["tamano"][1])
 	_poner_camara(Vector3(w * 0.5, 55.0, h * 1.05), -0.55, 0.0)
+	_prueba_uniones()
+	terreno.cargar_ahora()
+
+
+## Comprueba que la arista compartida entre un chunk fino y su vecino grosero coincide (sin grietas).
+func _prueba_uniones() -> void:
+	var peor := 0.0
+	var comprobadas := 0
+	for paso_vecino in [2, 4, 8]:
+		for cz in range(1, 3):
+			# chunk (1, cz) en LOD 0 con su arista +x pegada a un vecino (2, cz) de paso "paso_vecino"
+			var cx := 1
+			var x0: int = cx * terreno.TAM_CHUNK
+			var z0: int = cz * terreno.TAM_CHUNK
+			var n: int = terreno.TAM_CHUNK
+			var fino: Array = terreno._datos_malla(x0, z0, n, n, 1, PackedInt32Array([1, paso_vecino, 1, 1]), terreno._topologia(n + 1, n + 1))
+			var grueso: Array = terreno._datos_malla(x0 + n, z0, n, n, paso_vecino, PackedInt32Array([1, 1, 1, 1]), terreno._topologia(terreno._cortes(n, paso_vecino).size(), terreno._cortes(n, paso_vecino).size()))
+			var vf: PackedVector3Array = fino[Mesh.ARRAY_VERTEX]
+			var vg: PackedVector3Array = grueso[Mesh.ARRAY_VERTEX]
+			var cg: int = terreno._cortes(n, paso_vecino).size()
+			# arista +x del fino: vértices (a = n, b = 0..n); arista -x del grueso: (a = 0, b = 0..cg-1)
+			var puntos_g: Array = []
+			for b in cg:
+				puntos_g.append(vg[b * cg])
+			for b in n + 1:
+				var pf := vf[b * (n + 1) + n]
+				var j := mini(int(float(b) / paso_vecino), cg - 2)
+				var a: Vector3 = puntos_g[j]
+				var c: Vector3 = puntos_g[j + 1]
+				var t := (pf.z - a.z) / (c.z - a.z)
+				peor = maxf(peor, absf(lerpf(a.y, c.y, t) - pf.y))
+				comprobadas += 1
+	print("uniones entre LOD: ", comprobadas, " vértices de arista comprobados, diferencia máxima ", peor, " (", "sin grietas" if peor < 0.0001 else "GRIETA", ")")
 
 
 func _ambiente(calidad: int) -> void:

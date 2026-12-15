@@ -215,3 +215,124 @@ Se mete en el CanvasLayer de la interfaz (ya fija `theme = Estilo.tema`), p. ej.
   - Niebla de distancia para ocultar el límite de dibujado.
   - Presupuesto de dibujado según Ajustes.calidad (baja: 400 m de vista, sin sombras ni glow).
   - Medir FPS en la prueba y mantener 60 en calidad media con un PC modesto (iGPU).
+
+## API 0.4.0 nube (imágenes en Storage y creador con campaña)
+
+Piezas: `supabase/005_imagenes.sql` (sin aplicar), `juego/scripts/nube.gd`, `juego/scripts/creador_campana.gd`, prueba `escenas/prueba_nube.tscn`; launcher: `renderer/imagenes.js`, `renderer/editar.js`, `asistente.js`, `menus.js`, IPC `mapas:listar|leer` en `main.js`.
+
+### Base de datos (005)
+- Bucket privado `tab_imagenes` (8 MB, image/webp, png, jpeg). Rutas `<campana>/<uuid>.webp` (leen miembros, suben/borran masters) y `perfiles/<uid>/<archivo>.webp` (sube cada uno lo suyo, lee cualquiera con sesión). Funciones auxiliares `tab_ruta_campana`, `tab_ruta_perfil`. Columna `tab_perfiles.retrato text`.
+- Las políticas sobre `storage.objects` se crean por SQL con el rol postgres de la API de gestión; debería funcionar. Si fallase por permisos, pegar el bloque de políticas en el editor SQL del panel. Nada de esto toca config de Auth.
+- Referencia en los datos: `"sb://tab_imagenes/<ruta>"` (el retrato lleva `?v=<hora>` porque se sobrescribe).
+
+### Nube (`const Nube := preload("res://scripts/nube.gd")`, todo static; las que hablan con red son corrutinas: await)
+- `await Nube.subir_imagen(ruta_local, carpeta, nombre := "") -> String`: a WebP (calidad 85, 2048 px máx.), sube con `Sesion.token` y devuelve `sb://...`. Carpeta: `Nube.carpeta_campana()` o `Nube.carpeta_perfil()`. Con `nombre` fijo sobrescribe (retrato). Sin sesión real o en `--demo` devuelve `file://<ruta>`; "" si falla.
+- `await Nube.textura(ref, forzar := false) -> Texture2D`: acepta `sb://` (descarga `object/authenticated`, caché en `user://cache_img/` y en memoria), `file://`, `res://`, rutas locales. `Nube.en_memoria(ref)` sin esperar. Otras: `subir_bytes`, `borrar(ref)`, `url_firmada(ref)`, `hay_nube()`, `es_ref(v)`, `a_webp(ruta)`.
+- `Sesion.imagen(dir)` ya acepta `sb://` y `file://`. `mundo.gd`: `textura(url)` y `pedir_textura(url, cb)` aceptan `sb://` y `file://`.
+- Para main.gd: la línea que carga `datos["fondo"]` solo entiende `res://`; si empieza por `sb://` o `file://`, usar `await Nube.textura(...)` (el asistente del launcher guarda las imágenes propias como `"fondo": "sb://..."`). Igual con cualquier visor, cartel o retrato nuevo: guardar la referencia que devuelva `subir_imagen`.
+
+### Creador con campaña (`const Camp := preload("res://scripts/creador_campana.gd")`)
+- `Camp.en_nube()`: `--creador` con sesión real y rol master. Si es false, trabajar con mapas locales como hasta ahora. En `_abrir_creador()`: `if Camp.en_nube(): ... else: (código actual)`; `Sesion.valida` ya es true con `--sesion`, así que el chequeo `not Sesion.valida and not creador` de `_ready` no cambia.
+- `await Camp.cargar_escenas() -> Array` [{id,nombre,activa,preparada,orden}]; `await Camp.abrir(id) -> {id,nombre,datos,activa,preparada}` (pasar `datos` por `_migrar` y `Prep.asegurar`); `await Camp.guardar(id, datos) -> bool` (sube antes las imágenes locales a `sb://`, luego `tab_guardar_escena`); `await Camp.nueva(nombre, datos_base := {}) -> Dictionary` (`tab_crear_escena`); `renombrar(id, nombre)`, `activar(id)` (avisar por el canal con evento `escena {id}`), `borrar(id)`, `ordenar(ids)`.
+- Mapas locales para importar: `Camp.mapas_locales() -> [{nombre,ruta,modificado}]`, `leer_mapa_local(ruta)`, `guardar_mapa_local(nombre, datos) -> ruta`, `await Camp.importar_local(ruta, nombre := "") -> fila`. `await Camp.subir_locales(datos) -> int` cambia en sitio las imágenes locales por `sb://`.
+- Mundo generado: la escena creada por el asistente es `{"v":2,"ancho":n,"alto":n,"casilla_m":1.5,"fichas":{},"generar":{"semilla","tipo","tam"}}` (tipos `continente|isla|valle|montanoso|archipielago`, tam 128 a 2048). Al abrir: `if Camp.necesita_generar(datos): var op := Camp.opciones_generar(datos)` (da `{semilla, ancho, alto, tipo}` para `Generador.generar(op.semilla, op)`), meter el resultado en `datos["terreno"]` etc. y `Camp.quitar_generar(datos)`; guardar con `Camp.guardar`. Ojo: el generador actual no conoce `archipielago`; hasta que lo tenga cae en `continente`.
+
+### Launcher
+- Asistente: mapa inicial = catálogo, en blanco, mapa del creador (`tab.mapas.listar()` lee `user://mapas/*.json` de la carpeta de datos de Godot "Tabernia"; al crear, sus imágenes locales se suben a `<campana>/`), mundo generado o imagen propia (subida a `<campana>/` tras crear la campaña, `fondo: "sb://..."`). El mapa elegido se escribe con `tab_guardar_escena` en la primera escena.
+- "Editar campaña" (clic derecho y detalle): nombre, descripción, portada (catálogo o imagen subida) y reglas, a `tab_campanas.ajustes`. "Preparar mapas": `TAB.acc.jugar(campana, ['--creador'])` abre el juego con sesión y `--creador`.
+- Retrato: en "Tu perfil", "Cambiar retrato" sube `perfiles/<uid>/retrato.webp` y lo guarda en `tab_perfiles.retrato`. El juego puede mostrarlo con `Nube.textura(perfil.retrato)` (leer `retrato` en la consulta de perfiles de main.gd).
+- La portada subida (`sb://`) se resuelve con URL firmada (`TAB.urlImagen`, `TAB.precargarImagenes`); `TAB.miniatura(valor)` sigue siendo síncrono.
+
+## API cursores (para el integrador)
+- Arte: `herramientas/cursores/preparar.py` (esquemas 32/40/48 y 32 especiales, catálogo `cursores.json`) y `herramientas/cursores/botones.py` (piezas de `juego/arte/ui/botones/`), ambos con `python3 -I`. Copias en `launcher/renderer/cursores/` y `juego/arte/cursores/`.
+- Juego: autoload `Cursor` (`scripts/cursor.gd`) lee `Ajustes.datos["launcher"]["cursor"] = {esquema, especial, tamano}` y pone las 17 formas de Godot.
+  - main.gd / mesa: al cambiar de herramienta llamar `Cursor.herramienta("medir")` (ver tabla `HERRAMIENTAS`: medir, plantilla, niebla, muros, luz, dibujar, mover, objetos, enemigo, efectos, tirada, enlace...); `Cursor.herramienta("")` vuelve al normal. Cambia solo la forma ARROW.
+  - Si hay panel de ajustes en el juego: `Cursor.aplicar(esquema, especial, tamano)`, `Cursor.ids_esquemas()`, `Cursor.ids_especiales()`, señal `cambiado`.
+  - Ventana: botones de barra son TextureButton con piezas de la hoja; para añadir uno más usar `Ventana._boton_barra(normal, iluminada)`.
+- Launcher: `renderer/cursores.js` (CSS dinámico: reescribe todo `cursor:` de las hojas de estilo) + `lib/ajustes.js` (`launcher.cursor`, `launcher.cursor_elegido`). No hace falta tocar main.js ni app.js. El modal de la primera vez sale solo cuando `TAB.est.yo` existe.
+
+## API 0.4.0 mapas (pestañas, interiores y cielos)
+
+### PestanasMapas (`scripts/ui/pestanas_mapas.gd`, `extends PanelContainer`, prueba `escenas/prueba_pestanas.tscn`)
+Tira compacta de miniaturas, estilo antiguo (Estilo). Se mete en el CanvasLayer de la interfaz anclada arriba (ya fija `theme`), p. ej. `PRESET_TOP_WIDE` con márgenes.
+- `poner(lista: Array[{id, nombre, activa, preparada, miniatura: Texture2D}])`: repinta; conserva la selección (si no existe, elige la activa). `elegir(id)` marca sin emitir. `poner_miniatura(id, tex)`. `ids() -> Array`. Propiedad `seleccionada`.
+- Miniatura: `static capturar_miniatura(viewport) -> Texture2D` (160 px de ancho, null si no hay imagen) y `static miniatura_de_imagen(img: Image)`. Llamar al guardar la escena y poner `datos`/lista con ella (p. ej. subirla o guardarla en user://).
+- Señales: `abrir(id)` (doble clic: poner ese mapa en grande como mapa de trabajo y de fondo), `seleccionar(id)` (clic y clic derecho), `reordenar(ids)` (tras arrastrar; llamar a `tab_ordenar_escenas`), `accion(id, nombre)` con nombre `duplicar`, `activar`, `borrar` (ya confirmado por un diálogo; la activa no se puede borrar) y `crear_interior:<plantilla>` (taberna, mazmorra, casa, cueva, torre), `renombrada(id, nombre)` (el renombrado se edita en la propia pestaña; no hay `accion` "renombrar"), `nueva(opciones)`.
+- `nueva(opciones)`: `{"tipo":"blanco","nombre"}`, `{"tipo":"plantilla","plantilla":id,"nombre"}` (`Editor._crear_plantilla`: taberna, mazmorra, casa, cueva, torre, calle_aldea, plaza) o `{"tipo":"generado","generado":"continente|isla|valle|montanoso","semilla":int,"nombre"}` (Generador).
+- Integración en main.gd: al cambiar escenas, `poner(lista)`; `abrir`, `seleccionar` y `accion` -> `Prep`/`tab_*` como en el panel de preparación; no hace falta tocar nada del interior de la tira.
+
+### Interiores (`editor.gd`, `editor_panel.gd`)
+- Herramienta nueva `interior` (tecla N, botón "Crear interior aquí"): clic en una casilla o arrastrar un rectángulo; o botón "Crear interior en la selección" (usa la casilla del objeto, luz o imagen seleccionado). Plantilla elegida en `editor.p_interior_plantilla`.
+- Señal `editor.crear_interior(casillas: Array, plantilla: String)`, `casillas = [[x,y],...]`. main.gd debe crear la escena nueva con `editor._crear_plantilla(plantilla)` (método interno; o `aplicar_plantilla` sobre un editor aparte) y añadir en la escena de origen `datos["enlaces"].append({id, nombre, casillas, escena_destino: <id nuevo>, aviso})` y en la nueva un enlace de vuelta a la casilla de origen. Función pública: `editor.crear_interior_aqui(casillas := [], plantilla := "")`.
+- Plantillas nuevas en `aplicar_plantilla`/`_crear_plantilla`: `cueva` y `torre` (el panel las lista en "Plantillas rápidas").
+
+### Cielos (`scripts/mundo/ambiente.gd`)
+Claves nuevas en `datos["mundo"]["ambiente"]`, todas opcionales (sin ellas, todo igual que antes): `preajuste` (informativa), `color_cielo`, `color_horizonte`, `color_sol`, `color_ambiente`, `color_niebla` ("#rrggbb"), `nubes` 0-1, `estrellas` 0-1 (solo de noche), `sol_energia` y `ambiente_energia` (multiplicadores, 1 = normal), `nieve_suelo` 0-1, `relampagos` bool, `ceniza` bool (ceniza y brasas). Con cualquiera de ellas el cielo es el procedural con shader propio (nubes, estrellas, disco de sol o luna, halo), no el HDRI automático. La densidad de niebla es la clave `niebla` de siempre.
+- Preajustes (`ambiente.gd`): `PREAJUSTES`, `ORDEN_PREAJUSTES` (despejado, atardecer, noche_estrellada, tormenta, nevado, niebla_espesa, infernal, oscuridad), `static lista_preajustes()`, `preajuste(id)`, `volcar_preajuste(ambiente, id)` (copia los valores, hora y clima incluidos), `quitar_personalizado(ambiente)`, `es_personalizado(ambiente)`. En el editor: `editor.aplicar_preajuste(id)` y `editor.restablecer_cielo()`; sección "Cielo" del panel de Ambiente.
+- Tormenta: relámpagos que iluminan sol, ambiente y cielo, y `Sonido.tocar("golpe", 0.2)` lejano unos segundos después. `ambiente.relampago()` lo dispara a mano.
+- Nieve: con `nieve_suelo > 0` ambiente.gd pone un `material_overlay` (shader de nieve, solo caras que miran arriba, borde irregular) en los MeshInstance3D de suelos, muros y terreno/caminos (no agua, ríos ni MultiMesh), y lo revisa cada 0.8 s por si el mundo se reconstruye. En el editor se muestra al 60 %. Sin tocar mundo.gd ni terreno.gd. Sin probar sobre un terreno generado real.
+- Rendimiento: glow solo en calidad alta (antes también en media); la niebla volumétrica no existe en Compatibility y queda apagada; el shader del cielo usa 2/3/4 octavas según calidad (baja/media/alta) y estrellas apagadas en baja.
+- Pruebas: `escenas/prueba_cielos.tscn` (`-- --captura` guarda `/tmp/cielo_<id>.png` y `/tmp/cielo_tormenta_rayo.png`; `--alta`, `--baja`) y `escenas/prueba_pestanas.tscn` (`-- --captura` simula clic, doble clic, arrastre y menús y escribe líneas OK/FALLO).
+
+## API 0.4.0 mundos (mundos enormes y fluidos)
+
+Todo en `juego/scripts/mundo/`. Medición: `escenas/prueba_mundo_enorme.tscn` (ver al final).
+
+### generador.gd
+- Nuevo tipo `"archipielago"`: isla central grande y de 3 a 6 continentes o islas alrededor, con mar entre ellos (`op["tipo"]`; `tierra` por defecto 0,34).
+- Tamaños de 32 a **2048** casillas por lado (`TAM_MAX`). Por encima de `RES_CALCULO = 384` el relieve, la erosión, la hidrología, los lugares y los caminos se calculan en una rejilla menor (factor `f` = 2, 4 u 8) y se reescalan con `Image.resize` bicúbico más un ruido fino a tamaño completo; ríos, aplanado de asentamientos y nivelado de caminos se aplican ya a tamaño completo. `res["escala_calculo"]` dice el factor usado y `res["tiempos"]` los milisegundos de cada fase. En 2048 son unos 5 s (1024: unos 4 s).
+- Generación en hilo: `var g = GEN.new(); g.progreso.connect(func(fraccion: float, texto: String): ...); g.terminado.connect(func(res: Dictionary): ...); g.generar_async(semilla, opciones)`. `g.cancelar()` para (y `terminado` llega con `{}`). `GEN.generar(semilla, opciones)` sigue siendo síncrono. Hay que conservar la referencia a `g` hasta `terminado`.
+- `res["bosque"]` pasa a ser `{"v":2,"semilla","ancho","alto","umbral","linea","paso","densidad"}`: ya no lleva la lista de árboles (en 2048 serían millones); la vegetación genera los árboles de cada chunk al cargarlo, de forma determinista. El formato `"v":1` (lista `datos` en base64) se sigue leyendo.
+- `GEN.construir_todo(padre, res, calidad)` devuelve `{"terreno": Terreno, "caminos": Caminos, "bosque": Vegetacion}`. `GEN.construir_bosque(padre, bosque, terreno, calidad, extras)` ahora devuelve el nodo `vegetacion.gd` (`extras = {"caminos":[...], "lugares":[...]}` para no plantar árboles sobre caminos ni aldeas; los ríos los toma de `terreno.rios`).
+
+### terreno.gd (streaming)
+- Datos serializados (`a_dict()`): `{"activo","res","fmt":2,"ancho","alto","alturas_z","alt_min","alt_esc","alt_n","capas_z","capas_n","agua","nieve","rios"}`. Alturas en u16 con escala (`alt_min + q * alt_esc`), diferencias entre casillas consecutivas, planos de bytes bajos y altos, zstd y base64: 2048x2048 pasa de unos 22 MB (float32 en base64) a unos 5 MB; 128x128 de 88 KB a 39 KB. Precisión mejor que 0,01 casillas. `capas_z` (u8 RGBA comprimido) solo existe si hay algo pintado; si no, `"capas": ""`. `cargar(d)` lee también el formato viejo (`"alturas"` float32 en base64 y `"capas"` en base64). `Terreno.comprimir_alturas(PackedFloat32Array) -> Dictionary` y `Terreno.descomprimir_alturas(d, n)` son estáticas. `terreno.capas` está vacío si no hay pintura (antes tenía siempre 4 bytes por vértice).
+- `construir(d, ancho, alto)` existe (alias de `cargar`), que es lo que llama `Mundo._parte_terreno()`.
+- Solo existen los chunks (32x32 casillas) a menos de `radio_vista` casillas de la cámara activa (o de `terreno.objetivo`, un Node3D opcional): baja 400 m (266 casillas), media 800 m (533), alta 1500 m (1000), según `Ajustes.calidad` (si no se fija `terreno.calidad` a mano) o `terreno.poner_radio_vista(casillas)`. Un chunk = un `MeshInstance3D` (de un pool) con una sola malla al LOD que toca: pasos 1, 2, 4 y 8 (LOD 0 a 60 casillas, 1 a 140, 2 a 300, 3 más allá, con histéresis). Las aristas pegadas a un vecino más grosero siguen sus segmentos (sin grietas, comprobado en `prueba_terreno`) y hay además un faldón de seguridad.
+- La malla se calcula en hilos de `WorkerThreadPool` (trabajos más cercanos primero) y se aplica en el hilo principal como mucho `max_chunks_frame` (4, más si los fotogramas son lentos) por fotograma y 4 ms. La revisión de LOD y descargas se reparte en trozos de 2 ms por fotograma. Coste medido en el hilo principal: ver cifras abajo.
+- Señales nuevas: `chunk_cargado(clave)`, `chunk_descargado(clave)`, `carga_completa`, `zona_cambiada(rect: Rect2i)` (la vegetación se recoloca al pintar con el pincel). Métodos nuevos: `cargar_ahora(centro := null)` (bloquea y construye todo lo que toca; pruebas y capturas), `listo()`, `stats()`, `poner_radio_vista(r)`, `niebla_rango() -> Vector2`, `aplicar_niebla(env: Environment)`, `poner_color_niebla(c)`, `reiniciar_medidas()`/`ms_process_medio()`.
+- Niebla de distancia: `terreno.niebla_rango()` da (inicio, fin) = 58 % y 93 % del radio. `terreno.aplicar_niebla(env)` pone esa niebla de profundidad en el `Environment` (modo DEPTH, funciona en Compatibility) y toma su `fog_light_color`. Aunque nadie la llame, el terreno, el agua, los ríos y los caminos se desvanecen solos hacia `niebla_color` en ese rango (shader propio), así que el límite de carga nunca se ve. **Pendiente de integrar** (ambiente.gd, no tocado): llamar a `terreno.aplicar_niebla(entorno)` o `terreno.poner_color_niebla(color_del_horizonte)` al cambiar el cielo, para que el color coincida.
+- Agua: un solo `PlaneMesh` que sigue a la cámara (saltos de 16 casillas, tamaño 2,3 x radio); la textura de alturas del agua se reduce por salto en mundos de más de 1024. Ríos: tramos de 24 puntos con `visibility_range`, construidos poco a poco (2,5 ms por fotograma).
+- Los `MeshInstance3D` de los chunks cuelgan de `Terreno/Chunks` y se reutilizan (pool); ambiente.gd, que pone el `material_overlay` de nieve cada 0,8 s, sigue valiendo.
+
+### vegetacion.gd (nuevo, `extends Node3D`)
+- `iniciar(bosque, terreno, calidad, extras)`. Chunks de 32 casillas generados en hilo; un `MultiMesh` por modelo y parte con `visibility_range_end` hasta el radio de árboles (baja 60, media 100, alta 150 casillas); de ahí hasta el radio de impostores (110, 210, 360) un solo `MultiMesh` de quads por chunk con billboard sobre un atlas capturado al vuelo en un `SubViewport` (una vez por tipo de árbol; con renderizador "headless" no hay impostores); más lejos nada. Densidad por calidad: 50 %, 78 %, 100 %. Troncos y tocones se tratan como rocas, no como árboles.
+- `disponible()`, `activo()`, `esta_listo()`, `cargar_ahora()`, `stats()`, `guardar_atlas(ruta)`, señal `listo`.
+- Los modelos salen de `Recursos.modelos("naturaleza")`; sin paquete no hay vegetación y no da error.
+
+### caminos.gd
+- Nuevas propiedades `distancia_max` (parte los caminos largos en tramos de 24 puntos, cada uno con `visibility_range_end`) y `set_niebla(Vector2)`; el shader de caminos se desvanece con la niebla.
+
+### Prueba
+- `escenas/prueba_mundo_enorme.tscn` (`scripts/mundo/prueba_mundo_enorme.gd`): genera archipiélagos de 1024 y 2048 en hilo, los construye, recorre en espiral durante 20 s y escribe `/tmp/fps_<calidad>.txt`. Argumentos tras `--`: `--calidad=baja|media|alta`, `--tam=1024|2048`, `--segundos=20`, `--captura` (aire, lejos, suelo, malla en alambre, bosque y costa en `/tmp/mundo_<tam>_<calidad>_*.png`), `--sin-recorrido`, `--recursos=<recursos.pck>`. Con xvfb: `xvfb-run -a godot --path juego res://escenas/prueba_mundo_enorme.tscn --rendering-driver opengl3 --resolution 640x360 -- --calidad=media --recursos=...`.
+- `prueba_terreno` ahora comprueba también la lectura del formato viejo y la ausencia de grietas entre LOD.
+
+### Cifras medidas (xvfb, render por software con 2 núcleos, 640x360, recorrido de 20 s; los FPS absolutos no valen, vale la comparación y los tirones)
+| calidad | mundo | FPS medio | fotograma medio / p99 / máx (ms) | CPU hilo principal terreno medio / máx (ms) | memoria estática pico |
+|---|---|---|---|---|---|
+| baja | 1024 | 17,8 | 56 / 80 / 88 | 1,1 / 3,2 | 81 MB |
+| baja | 2048 | 20,4 | 49 / 74 / 95 | 1,2 / 2,3 | 161 MB |
+| media | 1024 | 4,6 | 218 / 447 / 447 | 1,8 / 2,7 | 90 MB |
+| media | 2048 | 11,3 | 88 / 328 / 392 | 1,9 / 3,3 | 168 MB |
+| alta | 1024 | 1,9 | 516 / 816 / 816 | 2,0 / 4,1 | 97 MB |
+| alta | 2048 | 1,8 | 563 / 995 / 995 | 3,5 / 7,6 | 207 MB |
+Generación en hilo: 1024 en 4,2 s y 2048 en 5,2 s; el peor fotograma mientras genera 2048 fue de 13 ms (la interfaz no se congela). Construir el mundo generado en el hilo principal: 0,7 s (1024) y 1,4 s (2048); la carga inicial de chunks, con hilos, ronda 0,4 a 4,6 s según calidad. En baja el máximo es 1,9 veces la mediana (sin tirones); en media y alta el tiempo lo manda la rasterización por software (miles de píxeles de agua, árboles y 350 a 900 llamadas de dibujo), no el código del juego, que gasta de 1 a 8 ms por fotograma en el hilo principal.
+Vistas de revisión: `/tmp/mundo_<tam>_<calidad>_{aire,lejos,suelo,malla,bosque,costa}.png`.
+Pendiente fuera de esta parte: los árboles Kenney del paquete salen de color cian (material del modelo en el paquete de recursos, no del terreno); `scripts/dados/prueba_tiradas.gd` tiene un error de parseo (variable `c` repetida) ajeno a esto.
+
+## API modelos ASTRA (GLB propios de Armen: objetos, peana, bandeja y dados)
+
+Fuente: `arte/generado/modelos/` (30 objetos, `peana.glb`, `bandeja_dados.glb`, `dados/` con 44 dados). Pivote en la base (objetos) o en el centro (dados), metros, Y arriba.
+- Paquete: `python3 -I herramientas/recursos/preparar.py --solo-locales` (sin red, sin borrar nada) copia los GLB a `juego/recursos/modelos/<id>/` y `recursos/dados/`, recorta las miniaturas de `Catalogo.jpg` y mezcla todo en `catalogo.json`. El modo normal también los incluye (lista `locales` de `seleccion.json`).
+- Categorías nuevas en `Recursos.categorias_modelos()`: `taberna` (barra, barril con grifo, chimenea) y `exterior` (casa, torre, muro, puente, pozo, carreta, tienda). `peana` y `bandeja_dados` van en la categoría oculta `sistema` (solo por id).
+- `Recursos.dado(tipo, material) -> PackedScene`, `tiene_dado`, `luz_modelo(id) -> {offset, llamas, color, energia, radio, tam}`.
+- Luces con llama (antorcha_pared, candelabro, brasero, hoguera, chimenea): `mundo.gd` (`_anadir_llama`) pone una OmniLight3D que parpadea más CPUParticles3D ligeras. Sin tocar la escena: salen solas al colocar el objeto.
+- Dados (`scripts/dados/`): `Dado.configurar(caras, decenas, material, visual, escala, tipo="")`. Con paquete usa el GLB, forma convexa de la malla y lectura por `juego/datos/caras_dados.json` (normal -> número tallado; modo `cara_arriba`, o `cara_abajo` en d3 y d4). Sin paquete queda la geometría de siempre (d2 y d3 sin paquete son un d6 con números repetidos). Fórmulas nuevas: `d2` (moneda, 1 corona, 2 calavera) y `d3`.
+- Herramienta de caras: `xvfb-run -a godot --path juego -s ../herramientas/dados/caras.gd -- --tipos=d20 [--celda=300 --vista=1.5 --columnas=5 --salida=/tmp/caras]` saca las caras planas, comprueba que los 4 materiales comparten geometría (así es) y hace hojas de contacto con el índice.
+- Pruebas: `escenas/prueba_tiradas.tscn` (`-- --tipos=d6,d20`, `-- --caida`; 30 tiradas por tipo y capturas en /tmp), `prueba_ficha.tscn`, `prueba_modelos.tscn`.
+
+### Lo que debe hacer el integrador (main.gd)
+1. Ajustes del jugador (sección `dados` de `Ajustes.datos`, lo lee `Lanzador.leer_ajustes()` al arrancar): `material_dados` (ya existe), `d100_una_pieza` (bool o "una"/"dos") y `d6_puntos` (bool). Si hay panel de ajustes en el juego, añadir los dos selectores y, al cambiar, poner `lanzador.d100_una_pieza` y `lanzador.d6_puntos` (y `lanzador.material_actual`).
+2. La bandeja de la interfaz (`bandeja_dados.gd`) ya tiene botones d2 y d3. `bandeja_dados.glb` no se usa todavía como objeto 3D en el tablero (la bandeja del juego es un panel de interfaz); si se quiere, colocarla como objeto del mundo con `Recursos.instanciar("bandeja_dados")`.
+3. Tiradas de otros jugadores: `cuerpos` ahora lleva `"t"` (tipo de pieza) y d100 de una pieza es un cuerpo con `c = 100`; las trayectorias viejas siguen valiendo.
+4. Fichas: `ficha.gd` usa `peana.glb` solo si hay paquete; nada que hacer.

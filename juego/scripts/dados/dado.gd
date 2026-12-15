@@ -2,6 +2,9 @@ extends RigidBody3D
 ## Un dado físico: malla con caras biseladas, forma convexa y números de las caras con Label3D.
 ## Tipos: 4, 6, 8, 10, 12, 20. El d100 son dos d10 (uno con decenas: 00..90).
 ## Modo visual (reproducción de la tirada de otro): sin colisión, congelado, lo mueve el Lanzador.
+## Con el paquete de recursos usa el GLB propio del dado (Recursos.dado(tipo, material)): forma convexa de la malla y
+## lectura por las caras de res://datos/caras_dados.json. Sin paquete se queda la geometría de siempre.
+## Tipos de pieza: d4 d6 d6puntos d8 d10 d100 (decenas) d12 d20 d100esfera moneda (d2) d3.
 
 const MATERIALES := ["hueso", "resina", "laton", "madera"]
 const NOMBRES_MATERIAL := ["Hueso", "Resina", "Latón", "Madera"]
@@ -10,12 +13,22 @@ const CASILLA_HOJA := {"hueso": 5, "resina": 11, "laton": 7, "madera": 4}
 const TINTA := {"hueso": "4a1810", "resina": "f0d28a", "laton": "2b1b0e", "madera": "f1dfae"}
 const RADIO := {4: 0.68, 6: 0.56, 8: 0.62, 10: 0.66, 12: 0.64, 20: 0.74}
 const CAPA := 1 << 19
+const RUTA_CARAS := "res://datos/caras_dados.json"
+const ESC_GLB := 47.0            ## unidades por metro de modelo (un d20 de 20 mm queda como el d20 de siempre)
+const CARAS_DE := {"moneda": 2, "d3": 3, "d4": 4, "d6": 6, "d6puntos": 6, "d8": 8, "d10": 10, "d100": 10, "d12": 12, "d20": 20, "d100esfera": 100}
 
 static var _geo_cache := {}
 static var _mat_cache := {}
 static var _tex_cache := {}
+static var _caras_json := {}
+static var _hull_cache := {}
 
 var caras: int = 6
+var caras_logicas: int = 6        ## 2 y 3 sin paquete: se tiran con un d6 y se reparten los números
+var tipo: String = ""
+var glb: bool = false
+var modo_abajo: bool = false      ## d3 y d4: vale la cara apoyada en la mesa
+var _mats: Array = []             ## materiales que tocan brillo y fundido
 var decenas: bool = false
 var material_id: int = 0
 var visual: bool = false
@@ -29,10 +42,10 @@ var _fade: float = 1.0
 var brillo: float = 0.0:
 	set(v):
 		brillo = v
-		if _mat:
-			_mat.emission_enabled = v > 0.01
-			_mat.emission = Color(1.0, 0.82, 0.45)
-			_mat.emission_energy_multiplier = v * 0.35
+		for m: StandardMaterial3D in _mats:
+			m.emission_enabled = v > 0.01
+			m.emission = Color(1.0, 0.82, 0.45)
+			m.emission_energy_multiplier = v * 0.35
 var fundido: float = 0.0:
 	set(v):
 		fundido = v
@@ -307,6 +320,8 @@ static func malla(n: int, escala: float) -> ArrayMesh:
 static func liberar_cache() -> void:
 	_mat_cache.clear()
 	_tex_cache.clear()
+	_geo_cache.clear()
+	_hull_cache.clear()
 
 
 static func _textura(nombre: String) -> Texture2D:
@@ -366,16 +381,69 @@ static func material_base(id: int) -> StandardMaterial3D:
 
 
 # ------------------------------------------------------------------ montaje
-func configurar(p_caras: int, p_decenas: bool, p_material: int, p_visual: bool, escala: float = 1.0) -> void:
+## Tipo de pieza por defecto de un dado lógico (c caras; decenas para el d10 de las decenas del d100).
+static func tipo_de(c: int, p_decenas: bool) -> String:
+	match c:
+		2: return "moneda"
+		3: return "d3"
+		10: return "d100" if p_decenas else "d10"
+		100: return "d100esfera"
+	return "d%d" % c
+
+
+static func _datos_caras() -> Dictionary:
+	if _caras_json.is_empty():
+		var f := FileAccess.open(RUTA_CARAS, FileAccess.READ)
+		if f != null:
+			var j: Variant = JSON.parse_string(f.get_as_text())
+			if typeof(j) == TYPE_DICTIONARY:
+				_caras_json = (j as Dictionary).get("tipos", {})
+	return _caras_json
+
+
+## true si hay GLB del dado en el paquete y sus caras en caras_dados.json.
+static func _recursos() -> Node:
+	var ml := Engine.get_main_loop()
+	return (ml as SceneTree).root.get_node_or_null("Recursos") if ml is SceneTree else null
+
+
+static func hay_glb(p_tipo: String, p_material: int) -> bool:
+	var r := _recursos()
+	if r == null or not _datos_caras().has(p_tipo):
+		return false
+	return bool(r.call("tiene_dado", p_tipo, MATERIALES[clampi(p_material, 0, MATERIALES.size() - 1)]))
+
+
+func configurar(p_caras: int, p_decenas: bool, p_material: int, p_visual: bool, escala: float = 1.0, p_tipo: String = "") -> void:
 	caras = p_caras
+	caras_logicas = p_caras
 	decenas = p_decenas
 	material_id = clampi(p_material, 0, MATERIALES.size() - 1)
 	visual = p_visual
+	tipo = p_tipo if p_tipo != "" else tipo_de(p_caras, p_decenas)
+	glb = hay_glb(tipo, material_id)
+	if glb:
+		caras = int(CARAS_DE[tipo])
+		_configurar_glb(escala)
+	else:
+		if tipo == "d6puntos":
+			tipo = "d6"
+		if caras == 2 or caras == 3:
+			caras = 6     # sin paquete: un d6 con los números repetidos
+		elif caras == 100:
+			caras = 10
+			decenas = false
+		_configurar_procedural(escala)
+	_fisica_comun()
+
+
+func _configurar_procedural(escala: float) -> void:
 	var radio: float = RADIO[caras] * escala
 	var g := poliedro(caras)
 	var verts: PackedVector3Array = g["verts"]
 	var cs: Array = g["caras"]
 	_mat = material_base(material_id).duplicate()
+	_mats = [_mat]
 	_mallas.mesh = malla(caras, radio)
 	_mallas.material_override = _mat
 	_mallas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Ajustes.calidad == "alta" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -389,6 +457,80 @@ func configurar(p_caras: int, p_decenas: bool, p_material: int, p_visual: bool, 
 		var cuerpo := CollisionShape3D.new()
 		cuerpo.shape = sh
 		add_child(cuerpo)
+	_asignar_valores(verts, cs)
+	if caras_logicas == 2 or caras_logicas == 3:
+		for i in valores.size():
+			valores[i] = (int(valores[i]) - 1) % caras_logicas + 1
+	_poner_numeros(verts, cs, radio)
+
+
+func _recoger_mallas(n: Node, xf: Transform3D, out: Array) -> void:
+	var t := xf
+	if n is Node3D:
+		t = xf * (n as Node3D).transform
+	if n is MeshInstance3D:
+		out.append([n, t])
+	for c in n.get_children():
+		_recoger_mallas(c, t, out)
+
+
+func _configurar_glb(escala: float) -> void:
+	var r := _recursos()
+	_mallas.free()
+	_mallas = null
+	var inst := (r.call("dado", tipo, MATERIALES[material_id]) as PackedScene).instantiate() as Node3D
+	var k := ESC_GLB * escala
+	inst.scale = Vector3.ONE * k
+	add_child(inst)
+	var ms: Array = []
+	_recoger_mallas(inst, Transform3D.IDENTITY, ms)
+	_mats.clear()
+	var sombra := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Ajustes.calidad == "alta" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for e in ms:
+		var mi: MeshInstance3D = e[0]
+		mi.cast_shadow = sombra
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(s)
+			if m is StandardMaterial3D:
+				var c := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+				if MATERIALES[material_id] == "laton":
+					c.metallic = minf(c.metallic, 0.4)   # sin reflejos de cielo un metal puro sale negro
+				mi.set_surface_override_material(s, c)
+				_mats.append(c)
+	if not visual:
+		var clave := "%s_%.3f" % [tipo, escala]
+		if not _hull_cache.has(clave):
+			var vistos := {}
+			var pts := PackedVector3Array()
+			for e in ms:
+				var mi: MeshInstance3D = e[0]
+				var xf: Transform3D = e[1]
+				for s in mi.mesh.get_surface_count():
+					var v: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+					for p in v:
+						var q := xf * p   # xf ya incluye la escala de la instancia
+						var h := Vector3i(roundi(q.x * 2000.0), roundi(q.y * 2000.0), roundi(q.z * 2000.0))
+						if not vistos.has(h):
+							vistos[h] = true
+							pts.append(q * 0.98)
+			var sh := ConvexPolygonShape3D.new()
+			sh.points = pts
+			_hull_cache[clave] = sh
+		var cuerpo := CollisionShape3D.new()
+		cuerpo.shape = _hull_cache[clave]
+		add_child(cuerpo)
+	var d: Dictionary = _datos_caras()[tipo]
+	modo_abajo = str(d.get("modo", "cara_arriba")) == "cara_abajo"
+	normales = []
+	valores = []
+	for c in d["caras"]:
+		var n: Array = c["n"]
+		normales.append(Vector3(n[0], n[1], n[2]).normalized())
+		valores.append(int(c["v"]))
+
+
+func _fisica_comun() -> void:
+	if not visual:
 		var pm := PhysicsMaterial.new()
 		pm.bounce = 0.32
 		pm.friction = 0.7
@@ -408,8 +550,6 @@ func configurar(p_caras: int, p_decenas: bool, p_material: int, p_visual: bool, 
 		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		collision_layer = 0
 		collision_mask = 0
-	_asignar_valores(verts, cs)
-	_poner_numeros(verts, cs, radio)
 
 
 func _asignar_valores(verts: PackedVector3Array, cs: Array) -> void:
@@ -518,6 +658,21 @@ func valor_arriba() -> int:
 
 
 func _valor(b: Basis) -> int:
+	if glb:
+		var signo := -1.0 if modo_abajo else 1.0
+		var mejor_g := -INF
+		var ig := 0
+		for i in normales.size():
+			var yg: float = (b * (normales[i] as Vector3)).y * signo
+			if yg > mejor_g:
+				mejor_g = yg
+				ig = i
+		var vg: int = int(valores[ig])
+		if decenas:
+			return vg / 10
+		if caras == 10:
+			return 10 if vg == 0 else vg
+		return vg
 	if caras == 4:
 		var g := poliedro(4)
 		var mejor := -INF
@@ -551,6 +706,12 @@ func valor_suma() -> int:
 
 ## Cuanto de "plana" queda la cara de arriba (1 = perfectamente horizontal). Para detectar dados ladeados.
 func planitud() -> float:
+	if glb:
+		var m_g := -INF
+		var sg := -1.0 if modo_abajo else 1.0
+		for n in normales:
+			m_g = maxf(m_g, (global_transform.basis * (n as Vector3)).y * sg)
+		return m_g
 	if caras == 4:
 		var g := poliedro(4)
 		var mejor := -INF
@@ -564,16 +725,22 @@ func planitud() -> float:
 
 
 func _aplicar_fundido() -> void:
-	if _mat == null:
+	if _mats.is_empty():
 		return
 	if fundido > 0.0:
-		_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var c := _mat.albedo_color
-		c.a = 1.0 - fundido
-		_mat.albedo_color = c
+		for m: StandardMaterial3D in _mats:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			var c := m.albedo_color
+			c.a = 1.0 - fundido
+			m.albedo_color = c
 	for l in etiquetas:
 		var cl := l.modulate
 		cl.a = 1.0 - fundido
 		l.modulate = cl
 		l.visible = fundido < 0.98
-	_mallas.visible = fundido < 0.99
+	if _mallas != null:
+		_mallas.visible = fundido < 0.99
+	if glb:
+		for h in get_children():
+			if h is Node3D and not (h is CollisionShape3D):
+				(h as Node3D).visible = fundido < 0.99

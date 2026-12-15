@@ -210,12 +210,8 @@ func etiqueta_versalitas(texto: String, tam: int = 15, color: Color = VINO) -> L
 
 # ------------------------------------------------------------------ iconos funcionales (formas planas)
 func _icono_casilla(marcada: bool) -> Texture2D:
-	var im := Image.create(22, 22, false, Image.FORMAT_RGBA8)
-	im.fill(TINTA)
-	im.fill_rect(Rect2i(2, 2, 18, 18), PERGAMINO_CLARO)
-	if marcada:
-		im.fill_rect(Rect2i(6, 6, 10, 10), VINO)
-	return ImageTexture.create_from_image(im)
+	# Casilla de latón de la hoja botones_ventana.png (vacía o con la cruz roja).
+	return load(RUTA_UI + "botones/casilla_%s_22.png" % ("marcada" if marcada else "vacia"))
 
 
 func _icono_flecha(w: int, h: int, hacia_abajo: bool, color: Color) -> Image:
@@ -287,7 +283,7 @@ func _crear_tema() -> Theme:
 			sb.content_margin_top = 5
 			sb.content_margin_bottom = 5
 			t.set_stylebox(estado, tipo, sb)
-	t.set_icon("arrow", "OptionButton", ImageTexture.create_from_image(_icono_flecha(12, 8, true, TINTA)))
+	t.set_icon("arrow", "OptionButton", load(RUTA_UI + "botones/abajo_16.png"))
 	t.set_constant("arrow_margin", "OptionButton", 8)
 
 	# CheckBox: texto sobre pergamino, casilla plana de tinta y vino
@@ -302,6 +298,23 @@ func _crear_tema() -> Theme:
 	t.set_icon("checked_disabled", "CheckBox", casilla_on)
 	t.set_color("font_pressed_color", "CheckBox", TINTA)
 	t.set_color("font_hover_pressed_color", "CheckBox", TINTA)
+
+	# Deslizadores: carril de madera con borde de latón y gema roja de la hoja de botones
+	var carril_d := caja(MADERA, LATON_OSCURO, 1, 3)
+	carril_d.content_margin_top = 3
+	carril_d.content_margin_bottom = 3
+	var relleno_d := caja(VINO, LATON_OSCURO, 1, 3)
+	relleno_d.content_margin_top = 3
+	relleno_d.content_margin_bottom = 3
+	var gema: Texture2D = load(RUTA_UI + "botones/gema_20.png")
+	var gema_hl: Texture2D = load(RUTA_UI + "botones/gema_hl_20.png")
+	for tipo in ["HSlider", "VSlider"]:
+		t.set_stylebox("slider", tipo, carril_d)
+		t.set_stylebox("grabber_area", tipo, relleno_d)
+		t.set_stylebox("grabber_area_highlight", tipo, relleno_d)
+		t.set_icon("grabber", tipo, gema)
+		t.set_icon("grabber_highlight", tipo, gema_hl)
+		t.set_icon("grabber_disabled", tipo, gema)
 
 	# Campos de texto
 	var campo := caja(PERGAMINO_CLARO, LATON_OSCURO, 2, 3)

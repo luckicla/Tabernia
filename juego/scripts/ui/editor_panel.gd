@@ -4,6 +4,8 @@ extends PanelContainer
 
 signal cerrar_pedido()
 
+const AmbienteScript := preload("res://scripts/mundo/ambiente.gd")
+
 const TOOLS := [
 	["seleccionar", "seleccionar", "Seleccionar (V)"],
 	["suelo", "mapa", "Suelo (F): pincel, rectángulo, relleno"],
@@ -14,10 +16,11 @@ const TOOLS := [
 	["imagen", "imagen", "Imagen propia (I)"],
 	["luz", "luz", "Luz (L)"],
 	["calle", "movimiento", "Calle (C): traza una calle adoquinada con aceras"],
+	["interior", "inicio", "Crear interior aquí (N): elige casillas y crea una escena enlazada"],
 ]
 const NOMBRES := {"seleccionar": "Seleccionar", "suelo": "Suelo", "muro": "Muro", "habitacion": "Habitación", "hueco": "Puerta, ventana o arco",
-	"objeto": "Objeto", "imagen": "Imagen", "luz": "Luz", "calle": "Calle"}
-const PLANTILLAS := [["taberna", "Taberna"], ["mazmorra", "Mazmorra pequeña"], ["casa", "Casa"], ["calle_aldea", "Calle de aldea"], ["plaza", "Plaza"]]
+	"objeto": "Objeto", "imagen": "Imagen", "luz": "Luz", "calle": "Calle", "interior": "Crear interior aquí"}
+const PLANTILLAS := [["taberna", "Taberna"], ["mazmorra", "Mazmorra pequeña"], ["casa", "Casa"], ["cueva", "Cueva"], ["torre", "Torre"], ["calle_aldea", "Calle de aldea"], ["plaza", "Plaza"]]
 
 var anclar: bool = true
 var editor: Node = null
@@ -288,6 +291,12 @@ func _construir_contextos() -> void:
 	var ha := _ctx_nuevo("habitacion")
 	ha.add_child(_etq("Arrastra un rectángulo: se pone el suelo y los cuatro muros a la vez. Usa el suelo y el muro elegidos en sus herramientas.", 14, true))
 
+	# --- interior
+	var it := _ctx_nuevo("interior")
+	it.add_child(_etq("Haz clic en una casilla o arrastra varias: se crea una escena interior nueva con la plantilla elegida y un enlace de ida y vuelta. Con algo seleccionado, usa el botón.", 14, true))
+	it.add_child(_fila("Plantilla", _opcion([["taberna", "Taberna"], ["mazmorra", "Mazmorra"], ["casa", "Casa"], ["cueva", "Cueva"], ["torre", "Torre"]], "taberna", func(v: Variant) -> void: editor.p_interior_plantilla = str(v))))
+	it.add_child(_boton("Crear interior en la selección", func() -> void: editor.crear_interior_aqui()))
+
 	# --- hueco
 	var hu := _ctx_nuevo("hueco")
 	hu.add_child(_etq("Pasa el ratón por un muro y haz clic. Clic derecho quita el hueco.", 14, true))
@@ -456,6 +465,7 @@ func _construir_ambiente_y_plantillas() -> void:
 			editor.set_prop("clima", str(v)))
 	_col.add_child(_fila("Clima", cli))
 	_amb = {"hora": hora, "interior": inte, "niebla": nie, "lh": lh, "cielo": cie, "clima": cli}
+	_construir_cielo()
 
 	_col.add_child(HSeparator.new())
 	_col.add_child(_seccion("Plantillas rápidas"))
@@ -470,6 +480,53 @@ func _construir_ambiente_y_plantillas() -> void:
 		editor._poner_vista(editor.vista))
 	_col.add_child(luz_ed)
 	_col.add_child(_etq("Tab: 2D / 3D. Rueda: zoom. Botón central o derecho arrastrando: mover la vista (en 3D, el derecho gira). WASD mueve. Ctrl+Z / Ctrl+Y deshacer y rehacer, Ctrl+D duplicar, Supr borra.", 14, true))
+
+
+## Cielo editable: preajustes, colores, nubes, estrellas, energías, nieve, relámpagos y ceniza (claves nuevas de ambiente.gd).
+func _construir_cielo() -> void:
+	_col.add_child(_seccion("Cielo"))
+	var items: Array = [["", "Personalizado"]]
+	items.append_array(AmbienteScript.lista_preajustes())
+	var pre := _opcion(items, "", func(v: Variant) -> void:
+		if not _sync and editor != null and str(v) != "":
+			editor.aplicar_preajuste(str(v)))
+	_col.add_child(_fila("Preajuste", pre))
+	_amb["preajuste"] = pre
+	for e: Array in [["color_cielo", "Cielo", "#2c63c4"], ["color_horizonte", "Horizonte", "#b7cfe8"], ["color_sol", "Sol", "#fff2da"],
+			["color_ambiente", "Ambiente", "#9db3d8"], ["color_niebla", "Niebla", "#b8cce6"]]:
+		var cb := ColorPickerButton.new()
+		cb.custom_minimum_size = Vector2(0, 28)
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.edit_alpha = false
+		cb.color = Color.html(e[2])
+		cb.color_changed.connect(func(c: Color) -> void:
+			if not _sync and editor != null:
+				editor.set_prop(e[0], "#" + c.to_html(false)))
+		_amb[e[0]] = cb
+		_col.add_child(_fila(e[1], cb))
+	for e: Array in [["nubes", "Nubes", 0.0, 1.0, 0.05, 0.0], ["estrellas", "Estrellas", 0.0, 1.0, 0.05, 0.0],
+			["sol_energia", "Luz del sol", 0.0, 3.0, 0.05, 1.0], ["ambiente_energia", "Luz ambiente", 0.0, 3.0, 0.05, 1.0],
+			["nieve_suelo", "Nieve en el suelo", 0.0, 1.0, 0.05, 0.0]]:
+		var sl := HSlider.new()
+		sl.min_value = e[2]
+		sl.max_value = e[3]
+		sl.step = e[4]
+		sl.value = e[5]
+		sl.custom_minimum_size = Vector2(0, 22)
+		sl.focus_mode = Control.FOCUS_NONE
+		sl.value_changed.connect(func(v: float) -> void:
+			if not _sync and editor != null:
+				editor.set_prop(e[0], v))
+		_amb[e[0]] = sl
+		_col.add_child(_fila(e[1], sl))
+	var rel := _check("Relámpagos y trueno lejano", false, func(v: bool) -> void: editor.set_prop("relampagos", v))
+	_amb["relampagos"] = rel
+	_col.add_child(rel)
+	var cen := _check("Ceniza y brasas", false, func(v: bool) -> void: editor.set_prop("ceniza", v))
+	_amb["ceniza"] = cen
+	_col.add_child(cen)
+	_col.add_child(_boton("Volver al cielo automático", func() -> void: editor.restablecer_cielo()))
+	_col.add_child(_etq("El cielo automático sale de la hora. Con un preajuste o un color, el cielo es propio (con nubes y estrellas).", 14, true))
 
 
 # ------------------------------------------------------------------ vínculo con el editor
@@ -517,6 +574,18 @@ func _al_cambiar_estado() -> void:
 		for ii in ob.item_count:
 			if str(ob.get_item_metadata(ii)) == cur:
 				ob.select(ii)
+	var pid := str(a.get("preajuste", ""))
+	var pre := _amb["preajuste"] as OptionButton
+	for ii in pre.item_count:
+		if str(pre.get_item_metadata(ii)) == pid:
+			pre.select(ii)
+	for k: String in ["color_cielo", "color_horizonte", "color_sol", "color_ambiente", "color_niebla"]:
+		if a.has(k):
+			(_amb[k] as ColorPickerButton).color = Color.html(str(a[k]))
+	for k: String in ["nubes", "estrellas", "sol_energia", "ambiente_energia", "nieve_suelo"]:
+		(_amb[k] as HSlider).set_value_no_signal(float(a.get(k, 1.0 if k.ends_with("energia") else 0.0)))
+	for k: String in ["relampagos", "ceniza"]:
+		(_amb[k] as CheckBox).set_pressed_no_signal(bool(a.get(k, false)))
 	var hv := float(a.get("hora", 18.0))
 	(_amb["lh"] as Label).text = "Hora %02d:%02d" % [int(hv) % 24, int(fmod(hv, 1.0) * 60.0)]
 	_sync = false

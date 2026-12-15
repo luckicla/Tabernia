@@ -12,7 +12,10 @@ extends Node
 ##   Recursos.miniatura(id)                     -> Texture2D (modelo, material o cielo)
 ##   Recursos.cielo("atardecer")                -> Environment con el cielo panorámico
 ## Categorías de materiales: suelo, muro, tejado, camino, terreno.
-## De modelos: muebles, contenedores, luces, cocina, decoracion, armas, herramientas, naturaleza, arquitectura.
+## De modelos: muebles, taberna, contenedores, luces, cocina, decoracion, armas, herramientas, naturaleza, arquitectura, exterior
+## (la categoría "sistema" guarda peana y bandeja_dados y no sale en el constructor).
+##   Recursos.dado("d20", "resina") -> PackedScene del dado GLB (null si no hay paquete); Recursos.tiene_dado(tipo, material)
+##   Recursos.luz_modelo(id) -> Dictionary {offset, llamas, color, energia, radio, tam} si el modelo tiene llama, o {}
 ## Calidad: Recursos.calidad_alta (true: texturas de 1024; false: de 512). Se puede forzar con --recursos-calidad=baja.
 
 signal cargado(hay_paquete: bool)
@@ -25,6 +28,8 @@ var _catalogo := {}
 var _modelos := {}      # id -> entrada
 var _materiales := {}
 var _cielos := {}
+var _arreglados := {}   # id -> true: modelos Kenney ya corregidos
+var _dados := {}        # "d20_resina" -> ruta
 var _entornos := {}     # id -> Environment
 var _disponible := -1   # -1 sin comprobar, 0 no, 1 sí
 
@@ -71,6 +76,7 @@ func _leer_catalogo() -> void:
 	_modelos.clear()
 	_materiales.clear()
 	_cielos.clear()
+	_dados.clear()
 	_disponible = -1
 	var f := FileAccess.open("res://recursos/catalogo.json", FileAccess.READ)
 	if f == null:
@@ -85,6 +91,8 @@ func _leer_catalogo() -> void:
 		_materiales[e["id"]] = e
 	for e in d.get("cielos", []):
 		_cielos[e["id"]] = e
+	for e in d.get("dados", []):
+		_dados[e["id"]] = e["ruta"]
 
 
 ## true si hay catálogo y los archivos que describe existen (paquete montado o carpeta recursos/ en el proyecto).
@@ -145,7 +153,48 @@ func modelo(id: String) -> PackedScene:
 	var r: String = _modelos[id]["ruta"]
 	if not ResourceLoader.exists(r):
 		return null
-	return load(r) as PackedScene
+	var ps := load(r) as PackedScene
+	if ps != null and not _arreglados.has(id):
+		_arreglados[id] = true
+		if str(_modelos[id].get("autor", "")) == "Kenney":
+			_arreglar_kenney(ps)
+	return ps
+
+
+## Los GLB de Kenney llevan KHR_materials_unlit y colores que en Godot salen cian y planos (hojas 0.16,0.79,0.67).
+## Se cambian por materiales normales con colores de bosque en las mallas (compartidas por todas las instancias).
+const COLORES_KENNEY := [["leaf", Color(0.24, 0.46, 0.16)], ["wood", Color(0.36, 0.25, 0.16)], ["bark", Color(0.36, 0.25, 0.16)]]
+
+
+func _arreglar_kenney(ps: PackedScene) -> void:
+	var inst := ps.instantiate()
+	_arreglar_mallas(inst)
+	inst.free()
+
+
+func _arreglar_mallas(n: Node) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		var malla: Mesh = (n as MeshInstance3D).mesh
+		for i in malla.get_surface_count():
+			var m := malla.surface_get_material(i) as BaseMaterial3D
+			if m == null:
+				continue
+			var nombre := m.resource_name.to_lower()
+			var color := m.albedo_color
+			for par in COLORES_KENNEY:
+				if nombre.contains(par[0]):
+					color = par[1]
+					if nombre.contains("dark"):
+						color = color.darkened(0.3)
+			var nuevo := StandardMaterial3D.new()
+			nuevo.resource_name = m.resource_name
+			nuevo.albedo_color = color
+			nuevo.roughness = 0.95
+			nuevo.metallic = 0.0
+			nuevo.metallic_specular = 0.2
+			malla.surface_set_material(i, nuevo)
+	for h in n.get_children():
+		_arreglar_mallas(h)
 
 
 ## Instancia el modelo (o null). Cómodo para el constructor.
@@ -154,6 +203,24 @@ func instanciar(id: String) -> Node3D:
 	if ps == null:
 		return null
 	return ps.instantiate() as Node3D
+
+
+## Dado GLB de un tipo (moneda, d3, d4, d6, d6puntos, d8, d10, d100, d12, d20, d100esfera) y material (hueso, resina, laton, madera).
+func dado(tipo: String, material: String) -> PackedScene:
+	var r: String = _dados.get(tipo + "_" + material, "")
+	if r == "" or not ResourceLoader.exists(r):
+		return null
+	return load(r) as PackedScene
+
+
+func tiene_dado(tipo: String, material: String) -> bool:
+	var r: String = _dados.get(tipo + "_" + material, "")
+	return r != "" and ResourceLoader.exists(r)
+
+
+## Datos de la llama de un modelo con luz (antorcha, candelabro, brasero, hoguera, chimenea) o {}.
+func luz_modelo(id: String) -> Dictionary:
+	return _modelos.get(id, {}).get("luz", {})
 
 
 func datos_modelo(id: String) -> Dictionary:

@@ -437,3 +437,43 @@ body[data-anim="off"] *, body[data-anim="off"] *::before, body[data-anim="off"] 
 /* Creador de mapas */
 .creador { display: grid; gap: 18px; max-width: 1100px; margin: 0 auto; padding: 22px 28px; }
 .creador-portada { min-height: 300px; background-image: linear-gradient(90deg, rgba(20,12,6,.95) 0%, rgba(20,12,6,.8) 50%, rgba(20,12,6,.3) 100%), url('img/fondo-taberna.webp'); background-size: cover; background-position: center; }
+
+/* 0.4.0: mapa inicial (creador, mundo, imagen), editar campaña y retrato */
+.fila-mapa { width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #cdb98f; color: var(--tinta); cursor: pointer; }
+.fila-mapa:hover { background: rgba(255,255,255,.3); }
+.fila-mapa.sel { background: rgba(122,31,34,.13); box-shadow: inset 3px 0 0 var(--vino); }
+.en-mundo { display: grid; grid-template-columns: 230px 190px 250px minmax(0, 1fr); gap: 16px; align-items: start; padding: 8px 0; }
+.en-mundo .campo { margin-bottom: 0; }
+.semilla { display: flex; gap: 6px; }
+.semilla input { flex: 1; min-width: 0; }
+.semilla .btn-claro { padding: 0 6px; display: flex; align-items: center; }
+.en-imagen { display: flex; flex-direction: column; gap: 10px; padding: 8px 0; }
+.portada-vista.grande { height: 190px; }
+.det-botones { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.det-master { display: flex; gap: 8px; }
+.ed-fila { display: flex; align-items: center; gap: 8px; }
+.perfil-retrato { width: 84px; height: 112px; border: 2px solid var(--laton-osc, #8a6a42); background: #d8c59c; overflow: hidden; flex: none; }
+.perfil-retrato img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ============================================================ selector de cursor (ajustes y primera vez) */
+.cur-sel { display: flex; flex-direction: column; gap: 8px; }
+.cur-tit { font-family: 'Alegreya SC', serif; font-weight: 700; font-size: 14px; color: var(--vino); letter-spacing: .04em; }
+.cur-tit small { font-family: 'Alegreya Sans', sans-serif; font-weight: 400; font-size: 12.5px; color: var(--sepia); letter-spacing: 0; text-transform: none; }
+.cur-esq { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cur-esp { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; max-height: 200px; overflow-y: auto; padding: 2px; }
+.cur-op { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; min-height: 54px; border: 1px solid #8a6a42; background: #e2d1aa; border-radius: 2px; transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease; }
+.cur-op:hover { transform: translateY(-1px); border-color: var(--vino); }
+.cur-op.sel { border-color: var(--vino); box-shadow: 0 0 0 2px var(--vino); background: #f2e6c9; }
+.cur-op img { display: block; max-width: 40px; max-height: 40px; image-rendering: auto; pointer-events: none; }
+.cur-trio { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 40px; }
+.cur-trio img { max-width: 30px; max-height: 30px; }
+.cur-nom { font-family: 'Alegreya SC', serif; font-size: 13px; color: var(--tinta); text-align: center; line-height: 1.1; }
+.cur-ninguno .cur-nom { font-size: 11px; }
+.cur-fila { display: flex; align-items: center; gap: 12px; }
+.cur-vista { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; padding: 10px 8px; background: #3a2412; border: 2px solid #8c6d3c; border-radius: 2px; }
+.cur-muestra { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 58px; }
+.cur-muestra img { display: block; }
+.cur-muestra small { font-family: 'Alegreya SC', serif; font-size: 11.5px; color: #e0c48a; }
+.aj-fila-cursor { flex-direction: column; align-items: stretch; }
+.aj-fila-cursor .aj-cursor { width: 100%; margin-top: 8px; }
+.cur-dialogo .dlg-texto { margin-bottom: 10px; }

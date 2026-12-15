@@ -96,6 +96,9 @@
         + fila('Carpeta de instalación', e.carpeta || '', '<button class="btn-claro" id="aj-carpeta">Cambiar</button><button class="btn-claro" id="aj-abrir-carpeta">Abrir</button>')
         + fila('Reinstalar el juego', 'Borra lo instalado y descarga la última versión.', '<button class="btn-claro" id="aj-reinstalar">Reinstalar</button>')
         + fila('Borrar caché', e.cache ? `Descargas a medias y archivos temporales (${Math.max(0.1, e.cache / 1048576).toFixed(1)} MB).` : 'Descargas a medias y archivos temporales del launcher.', '<button class="btn-claro" id="aj-cache">Borrar caché</button>')
+        + fila('Material de los dados', 'Cómo se ven los dados 3D de tus tiradas.', segmento('juego', 'material_dados', a.juego.material_dados, [['hueso', 'Hueso'], ['resina', 'Resina'], ['laton', 'Latón'], ['madera', 'Madera']]))
+        + fila('Dado de 100 de una pieza', 'Un solo dado de 100 caras en vez de decenas y unidades.', interruptor('juego', 'd100_una_pieza', a.juego.d100_una_pieza))
+        + fila('Dados de 6 con puntos', 'Los d6 llevan puntos en vez de números.', interruptor('juego', 'd6_puntos', a.juego.d6_puntos))
         + fila('Canal beta', 'Recibe antes las versiones de prueba del juego (las que llevan guion). Pueden fallar.', interruptor('juego', 'canal_beta', a.juego.canal_beta));
     },
     launcher(a) {
@@ -106,6 +109,7 @@
         + fila('Arrancar con Windows', linux ? 'Solo está disponible en Windows.' : 'Abre el launcher al encender el PC.', interruptor('launcher', 'arrancar_con_windows', l.arrancar_con_windows, linux))
         + fila('Minimizar a la bandeja', 'Al minimizar, el launcher se queda junto al reloj.', interruptor('launcher', 'minimizar_a_bandeja', l.minimizar_a_bandeja))
         + fila('Cerrar el launcher al jugar', 'Libera memoria en PCs modestos. Tus amigos te verán desconectado.', interruptor('launcher', 'cerrar_al_jugar', l.cerrar_al_jugar))
+        + `<div class="aj-fila aj-fila-cursor"><div class="aj-etq"><div class="aj-nom">Cursor</div><div class="aj-ayuda">Se aplica al momento en el launcher y en el juego.</div></div><div id="aj-cursor" class="aj-cursor"></div></div>`
         + fila('Animaciones', 'Transiciones, cartas y brillos. Apágalas si el PC va justo.', interruptor('launcher', 'animaciones', l.animaciones))
         + fila('Idioma', 'Solo español de momento.', seleccion('launcher', 'idioma', 'es', [['es', 'Español']], true))
         + `<div class="aj-pie"><span class="aj-version">Launcher ${esc(TAB.est.app.version)}</span><button class="btn-claro pequeno" id="aj-ruta">Ver dónde se guardan</button><button class="btn-claro pequeno" data-restablecer="launcher">Restablecer esta sección</button></div>`;
@@ -177,6 +181,12 @@
       await guardar({ controles: { [b.dataset.vacio]: ATAJOS_DEFECTO[b.dataset.vacio] } });
       pintar();
     }));
+    const hueco = cuerpo.querySelector('#aj-cursor');
+    if (hueco && TAB.cursores) TAB.cursores.listo.then(() => {
+      if (!TAB.cursores.catalogo || !hueco.isConnected) return;
+      const c = TAB.cfg.launcher.cursor;
+      TAB.cursores.selector(hueco, c, (v) => guardar({ launcher: { cursor: v, cursor_elegido: true } }));
+    });
     const on = (id, f) => { const e = $(id); if (e) e.addEventListener('click', f); };
     on('aj-perfil', () => TAB.acc.verPerfil(TAB.est.yo.id));
     on('aj-copiar-usuario', () => TAB.copiar(TAB.est.perfil.usuario, 'Usuario copiado.'));

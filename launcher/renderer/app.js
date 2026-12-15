@@ -123,6 +123,7 @@
     const rol = {};
     (m.data || []).forEach((x) => { rol[x.campana] = x.rol; });
     est.campanas = camp.map((c) => Object.assign({ ajustes: {} }, c, { rol: rol[c.id] }));
+    await TAB.precargarImagenes(est.campanas.map((c) => c.ajustes && c.ajustes.portada));
     const am = a.data || [];
     est.amigos = am.filter((x) => x.estado === 'aceptada').map((x) => (x.de === uid ? x.para : x.de));
     est.pendientesDe = am.filter((x) => x.estado === 'pendiente' && x.para === uid).map((x) => x.de);
@@ -170,6 +171,7 @@
     if (cambia && TAB.animar()) { det.classList.remove('entra'); void det.offsetWidth; det.classList.add('entra'); }
     $('det-rol').textContent = c.rol === 'master' ? 'Diriges tú' : 'Juegas en esta campaña';
     $('det-nombre').textContent = c.nombre;
+    $('det-master').classList.toggle('oculto', c.rol !== 'master');
     $('det-codigo').textContent = c.codigo;
     const desc = c.ajustes && c.ajustes.descripcion;
     $('det-desc').textContent = desc || '';
@@ -333,7 +335,7 @@
   }
   TAB.acc.instalarJuego = instalarJuego;
 
-  async function jugar(camp) {
+  async function jugar(camp, extra) {
     if (!camp || est.ocupado) return;
     est.ocupado = true;
     document.querySelectorAll('.btn-jugar-ya').forEach((b) => { b.disabled = true; });
@@ -359,7 +361,7 @@
         expira: s.expires_at,
         usuario: { id: est.perfil.id, nombre: est.perfil.nombre, avatar_url: est.perfil.avatar_url },
         campana: { id: camp.id, nombre: camp.nombre, rol: camp.rol },
-      });
+      }, extra || []);
       if (!r.ok) { TAB.aviso('No se ha podido abrir el juego: ' + r.error, 'error'); return; }
       localStorage.setItem('tab_ultima', camp.id);
       conectarPresencia('jugando', camp.nombre);
@@ -369,6 +371,8 @@
       pintarJuego();
     }
   }
+
+  TAB.acc.jugar = jugar;
 
   // ------------------------------------------------------------ inicio: continuar, novedades y estado
   function ultimaCampana() {
@@ -553,6 +557,8 @@
     $('btn-unirme').addEventListener('click', unirme);
     $('codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') unirme(); });
     $('btn-jugar').addEventListener('click', () => jugar(est.sel));
+    $('btn-editar-camp').addEventListener('click', () => TAB.acc.editarCampana(est.sel.id));
+    $('btn-preparar').addEventListener('click', () => TAB.acc.prepararMapas(est.sel.id));
     $('btn-jugar').classList.add('btn-jugar-ya');
     $('btn-copiar-codigo').addEventListener('click', () => { if (est.sel) TAB.copiar(est.sel.codigo, 'Código copiado: ' + est.sel.codigo); });
     document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => ir(b.dataset.vista)));

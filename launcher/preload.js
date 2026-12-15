@@ -20,6 +20,10 @@ contextBridge.exposeInMainWorld('tab', {
     ruta: () => ipcRenderer.invoke('ajustes:ruta'),
     alCambiar: (cb) => on('ajustes:cambio', cb),
   },
+  mapas: {
+    listar: () => ipcRenderer.invoke('mapas:listar'),
+    leer: (archivo) => ipcRenderer.invoke('mapas:leer', String(archivo)),
+  },
   recursos: { asegurar: () => ipcRenderer.invoke('recursos:asegurar') },
   juego: {
     estado: () => ipcRenderer.invoke('juego:estado'),

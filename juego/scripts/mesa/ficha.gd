@@ -9,6 +9,7 @@ extends Node3D
 const ALTURA_HUMANA: float = 1.2
 const ALTURA_OJOS: float = 1.12
 const GROSOR_BASE: float = 0.09
+const RADIO_PEANA_M: float = 0.0125   ## radio de peana.glb en metros
 
 const SHADER_BARRA := """
 shader_type spatial;
@@ -64,6 +65,10 @@ var _mat_barra: ShaderMaterial = ShaderMaterial.new()
 var _tex_retrato: Texture2D = null   # recortado en círculo
 var _tex_figura: Texture2D = null    # imagen vertical propia (opcional)
 var _alfa: float = 1.0
+var _peana: Node3D = null            ## peana.glb del paquete de recursos (base real con el retrato en su material "retrato")
+var _mat_peana_ret: StandardMaterial3D = null
+var _mats_peana: Array = []
+var _ver_retrato: bool = true
 var _hover: bool = false
 var _sel: bool = false
 var _tween: Tween = null
@@ -110,6 +115,7 @@ func _init(p_id: String = "") -> void:
 	_aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_aro)
 
+	_montar_peana()
 	_pivote.position = Vector3(0.0, GROSOR_BASE + 0.012, 0.0)
 	add_child(_pivote)
 	_retrato.mesh = QuadMesh.new()
@@ -210,6 +216,31 @@ func poner_figura(tex: Texture2D) -> void:
 	_distribuir()
 
 
+## Con paquete de recursos la base es peana.glb (el anillo de color va alrededor); sin él, la base de siempre.
+func _montar_peana() -> void:
+	if not Recursos.tiene_modelo("peana"):
+		return
+	var inst := Recursos.instanciar("peana")
+	if inst == null:
+		return
+	_peana = inst
+	add_child(_peana)
+	for mi: Node in _peana.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		m3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in m3.mesh.get_surface_count():
+			var mat := m3.get_active_material(i) as StandardMaterial3D
+			if mat == null:
+				continue
+			var c := mat.duplicate() as StandardMaterial3D
+			m3.set_surface_override_material(i, c)
+			_mats_peana.append(c)
+			if mat.resource_name == "retrato":
+				_mat_peana_ret = c
+				c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_base.visible = false
+
+
 func _poner_generica() -> void:
 	var n: int = 64
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
@@ -260,11 +291,18 @@ func _distribuir() -> void:
 	var tor := _aro.mesh as TorusMesh
 	tor.outer_radius = r * 0.99
 	tor.inner_radius = r * 0.87
+	if _peana != null:
+		_peana.scale = Vector3.ONE * (r * 0.9 / RADIO_PEANA_M)
+		tor.outer_radius = r * 1.0
+		tor.inner_radius = r * 0.88
 	(_retrato.mesh as QuadMesh).size = Vector2.ONE * (r * 2.0 * 0.82)
 	# qué se ve según el estilo
 	var ver_retrato: bool = plano or estilo_ficha != "standee"
 	var ver_fig: bool = not plano and not primera_persona and estilo_ficha != "incrustado"
-	_retrato.visible = ver_retrato
+	_ver_retrato = ver_retrato
+	_retrato.visible = ver_retrato and _peana == null
+	if _mat_peana_ret != null:
+		_mat_peana_ret.albedo_texture = _tex_retrato if ver_retrato else null
 	_fig_visible = ver_fig
 	_sprite.visible = ver_fig
 	_inicial.visible = _inicial.visible and false
@@ -402,6 +440,8 @@ func poner_visibilidad(vis: bool, alfa: float) -> void:
 	_mat_base.transparency = t
 	_mat_aro.transparency = t
 	_mat_base.albedo_color.a = alfa
+	for m: StandardMaterial3D in _mats_peana:
+		m.transparency = t
 	_estilo()
 
 
@@ -416,6 +456,12 @@ func _estilo() -> void:
 	_mat_aro.albedo_color = Color(color.r, color.g, color.b, _alfa).lerp(Color(1, 1, 1, _alfa), brillo * 0.3)
 	_mat_aro.emission_energy_multiplier = 0.45 + brillo * 1.1
 	_mat_ret.albedo_color = Color(1.0, 1.0, 1.0, _alfa)
+	if _mat_peana_ret != null:
+		var cr := Color(1.0, 1.0, 1.0, _alfa) if _ver_retrato else Color(0.29, 0.19, 0.125, _alfa)
+		_mat_peana_ret.albedo_color = cr
+	for m: StandardMaterial3D in _mats_peana:
+		if m != _mat_peana_ret:
+			m.albedo_color.a = _alfa
 	var m: float = 1.0 + brillo * 0.25
 	_sprite.modulate = Color(m, m, m, _alfa)
 	_nombre.modulate = Color(1.0, 0.95 if _sel else 1.0, 0.8 if _sel else 1.0, _alfa)

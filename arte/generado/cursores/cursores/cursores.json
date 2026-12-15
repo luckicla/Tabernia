@@ -1,0 +1,452 @@
+{
+  "cursores": [
+    {
+      "archivo": "cursores/01_laton/01_normal.png",
+      "hotspot": {
+        "x": 16,
+        "y": 15
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/02_ayuda.png",
+      "hotspot": {
+        "x": 13,
+        "y": 14
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/03_segundo_plano.png",
+      "hotspot": {
+        "x": 15,
+        "y": 14
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/04_ocupado.png",
+      "hotspot": {
+        "x": 48,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/05_precision.png",
+      "hotspot": {
+        "x": 61,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/06_texto.png",
+      "hotspot": {
+        "x": 33,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/07_escritura.png",
+      "hotspot": {
+        "x": 12,
+        "y": 13
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/08_no_disponible.png",
+      "hotspot": {
+        "x": 62,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/09_vertical.png",
+      "hotspot": {
+        "x": 32,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/10_horizontal.png",
+      "hotspot": {
+        "x": 64,
+        "y": 34
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/11_diagonal_1.png",
+      "hotspot": {
+        "x": 63,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/12_diagonal_2.png",
+      "hotspot": {
+        "x": 64,
+        "y": 63
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/13_mover.png",
+      "hotspot": {
+        "x": 62,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/14_alternativa.png",
+      "hotspot": {
+        "x": 36,
+        "y": 11
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/15_enlace.png",
+      "hotspot": {
+        "x": 14,
+        "y": 12
+      }
+    },
+    {
+      "archivo": "cursores/01_laton/16_agarrar.png",
+      "hotspot": {
+        "x": 62,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/01_normal.png",
+      "hotspot": {
+        "x": 13,
+        "y": 11
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/02_ayuda.png",
+      "hotspot": {
+        "x": 11,
+        "y": 11
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/03_segundo_plano.png",
+      "hotspot": {
+        "x": 13,
+        "y": 10
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/04_ocupado.png",
+      "hotspot": {
+        "x": 50,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/05_precision.png",
+      "hotspot": {
+        "x": 62,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/06_texto.png",
+      "hotspot": {
+        "x": 39,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/07_escritura.png",
+      "hotspot": {
+        "x": 12,
+        "y": 12
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/08_no_disponible.png",
+      "hotspot": {
+        "x": 63,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/09_vertical.png",
+      "hotspot": {
+        "x": 34,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/10_horizontal.png",
+      "hotspot": {
+        "x": 64,
+        "y": 34
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/11_diagonal_1.png",
+      "hotspot": {
+        "x": 59,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/12_diagonal_2.png",
+      "hotspot": {
+        "x": 60,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/13_mover.png",
+      "hotspot": {
+        "x": 63,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/14_alternativa.png",
+      "hotspot": {
+        "x": 35,
+        "y": 10
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/15_enlace.png",
+      "hotspot": {
+        "x": 12,
+        "y": 12
+      }
+    },
+    {
+      "archivo": "cursores/02_hierro/16_agarrar.png",
+      "hotspot": {
+        "x": 64,
+        "y": 63
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/01_normal.png",
+      "hotspot": {
+        "x": 15,
+        "y": 14
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/02_ayuda.png",
+      "hotspot": {
+        "x": 13,
+        "y": 12
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/03_segundo_plano.png",
+      "hotspot": {
+        "x": 12,
+        "y": 13
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/04_ocupado.png",
+      "hotspot": {
+        "x": 48,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/05_precision.png",
+      "hotspot": {
+        "x": 64,
+        "y": 63
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/06_texto.png",
+      "hotspot": {
+        "x": 36,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/07_escritura.png",
+      "hotspot": {
+        "x": 11,
+        "y": 10
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/08_no_disponible.png",
+      "hotspot": {
+        "x": 64,
+        "y": 63
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/09_vertical.png",
+      "hotspot": {
+        "x": 33,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/10_horizontal.png",
+      "hotspot": {
+        "x": 64,
+        "y": 33
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/11_diagonal_1.png",
+      "hotspot": {
+        "x": 64,
+        "y": 61
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/12_diagonal_2.png",
+      "hotspot": {
+        "x": 64,
+        "y": 61
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/13_mover.png",
+      "hotspot": {
+        "x": 63,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/14_alternativa.png",
+      "hotspot": {
+        "x": 35,
+        "y": 13
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/15_enlace.png",
+      "hotspot": {
+        "x": 15,
+        "y": 11
+      }
+    },
+    {
+      "archivo": "cursores/03_madera/16_agarrar.png",
+      "hotspot": {
+        "x": 63,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/01_normal.png",
+      "hotspot": {
+        "x": 16,
+        "y": 15
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/02_ayuda.png",
+      "hotspot": {
+        "x": 16,
+        "y": 24
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/03_segundo_plano.png",
+      "hotspot": {
+        "x": 16,
+        "y": 27
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/04_ocupado.png",
+      "hotspot": {
+        "x": 48,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/05_precision.png",
+      "hotspot": {
+        "x": 63,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/06_texto.png",
+      "hotspot": {
+        "x": 42,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/07_escritura.png",
+      "hotspot": {
+        "x": 14,
+        "y": 14
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/08_no_disponible.png",
+      "hotspot": {
+        "x": 62,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/09_vertical.png",
+      "hotspot": {
+        "x": 32,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/10_horizontal.png",
+      "hotspot": {
+        "x": 64,
+        "y": 32
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/11_diagonal_1.png",
+      "hotspot": {
+        "x": 64,
+        "y": 63
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/12_diagonal_2.png",
+      "hotspot": {
+        "x": 61,
+        "y": 64
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/13_mover.png",
+      "hotspot": {
+        "x": 64,
+        "y": 63
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/14_alternativa.png",
+      "hotspot": {
+        "x": 37,
+        "y": 14
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/15_enlace.png",
+      "hotspot": {
+        "x": 15,
+        "y": 14
+      }
+    },
+    {
+      "archivo": "cursores/04_oro_elfico/16_agarrar.png",
+      "hotspot": {
+        "x": 63,
+        "y": 64
+      }
+    }
+  ]
+}

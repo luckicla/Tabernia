@@ -17,7 +17,7 @@
   const mayus = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const nombreVariante = (v) => (v || 'normal').replace(/_/g, ' ');
   TAB.catalogo = catalogo;
-  TAB.miniatura = (archivo) => (/^[A-Za-z0-9_.-]+\.webp$/.test(archivo || '') ? 'img/fondos/' + archivo : '');
+  TAB.miniatura = (archivo) => (TAB.esRefImagen(archivo) ? (TAB.urlsImagen[archivo] || '') : /^[A-Za-z0-9_.-]+\.webp$/.test(archivo || '') ? 'img/fondos/' + archivo : '');
 
   // Rejilla de miniaturas con búsqueda y filtros por grupo, variante y estilo.
   async function selectorFondos(cont, op) {
@@ -70,6 +70,8 @@
   TAB.selectorFondos = selectorFondos;
 
   // ------------------------------------------------------------ el asistente
+  const MUNDOS = [['continente', 'Continente'], ['isla', 'Isla'], ['valle', 'Valle'], ['montanoso', 'Montañoso'], ['archipielago', 'Archipiélago']];
+  const TAMS = [[128, '128 x 128 casillas (pequeño)'], [256, '256 x 256 casillas'], [512, '512 x 512 casillas (grande)'], [1024, '1024 x 1024 casillas'], [2048, '2048 x 2048 casillas (enorme)']];
   const PASOS = ['Datos', 'Mapa inicial', 'Reglas', 'Invitar'];
 
   async function abrir() {
@@ -77,7 +79,7 @@
     const inicial = lista.find((x) => /taberna/.test(x.tema) && x.variante === 'normal') || lista[0];
     const d = {
       nombre: '', descripcion: '', portada: '',
-      mapa: { tipo: lista.length ? 'catalogo' : 'blanco', fondo: inicial ? inicial.archivo : '', ancho: 24, alto: 16 },
+      mapa: { tipo: lista.length ? 'catalogo' : 'blanco', fondo: inicial ? inicial.archivo : '', ancho: 24, alto: 16, archivo: '', semilla: Math.floor(Math.random() * 900000) + 100000, mundo: 'continente', tam: 256, imagen: null },
       reglas: { modo: 'oficiales', nivel: 1 },
       invitar: new Set(),
     };
@@ -113,6 +115,8 @@
       if (paso === 0 && !d.nombre.trim()) { TAB.aviso('Ponle un nombre a la campaña.', 'error'); const i = cuerpo.querySelector('#as-nombre'); if (i) i.focus(); return false; }
       if (paso === 1) {
         if (d.mapa.tipo === 'catalogo' && !d.mapa.fondo) { TAB.aviso('Elige una escena del catálogo.', 'error'); return false; }
+        if (d.mapa.tipo === 'creador' && !d.mapa.archivo) { TAB.aviso('Elige uno de tus mapas del creador.', 'error'); return false; }
+        if (d.mapa.tipo === 'imagen' && !d.mapa.imagen) { TAB.aviso('Elige una imagen para el mapa.', 'error'); return false; }
         if (d.mapa.tipo === 'blanco' && !(d.mapa.ancho >= 4 && d.mapa.ancho <= 80 && d.mapa.alto >= 4 && d.mapa.alto <= 80)) { TAB.aviso('El ancho y el alto van de 4 a 80 casillas.', 'error'); return false; }
       }
       return true;
@@ -164,7 +168,9 @@
         <div class="as-tipos">
           <button class="opcion ${d.mapa.tipo === 'catalogo' ? 'sel' : ''}" data-t="catalogo" data-mudo="1"><b>Escena del catálogo</b><span>Una de las ${(catalogoCache || []).length} escenas ya pintadas.</span></button>
           <button class="opcion ${d.mapa.tipo === 'blanco' ? 'sel' : ''}" data-t="blanco" data-mudo="1"><b>En blanco</b><span>Cuadrícula vacía del tamaño que digas.</span></button>
-          <button class="opcion off" data-t="mundo" disabled><b>Mapa del mundo aleatorio</b><span>Generado con semilla y biomas.</span><em class="pronto">Próximamente</em></button>
+          <button class="opcion ${d.mapa.tipo === 'creador' ? 'sel' : ''}" data-t="creador" data-mudo="1"><b>Mapa del creador</b><span>Uno de los mapas que has hecho en el Creador de mapas.</span></button>
+          <button class="opcion ${d.mapa.tipo === 'mundo' ? 'sel' : ''}" data-t="mundo" data-mudo="1"><b>Mundo generado</b><span>Terreno, ríos y aldeas con semilla.</span></button>
+          <button class="opcion ${d.mapa.tipo === 'imagen' ? 'sel' : ''}" data-t="imagen" data-mudo="1"><b>Imagen propia</b><span>Un mapa pintado que subes tú.</span></button>
         </div>
         <div id="as-mapa-det"></div>`;
       const det = el.querySelector('#as-mapa-det');
@@ -172,6 +178,12 @@
         if (d.mapa.tipo === 'catalogo') {
           det.innerHTML = '<div id="as-sel-mapa"></div>';
           selectorFondos(det.querySelector('#as-sel-mapa'), { valor: d.mapa.fondo, altura: 290, alElegir: (a) => { d.mapa.fondo = a; } });
+        } else if (d.mapa.tipo === 'creador') {
+          pintarCreador(det);
+        } else if (d.mapa.tipo === 'mundo') {
+          pintarMundo(det);
+        } else if (d.mapa.tipo === 'imagen') {
+          pintarImagen(det);
         } else {
           det.innerHTML = `
             <div class="en-blanco">
@@ -203,6 +215,61 @@
       pintarDet();
     }
 
+    function pintarCreador(det) {
+      det.innerHTML = '<div class="lista-dlg alta" id="as-mapas"><div class="vacio">Mirando tus mapas...</div></div>';
+      const lista = det.querySelector('#as-mapas');
+      window.tab.mapas.listar().then((r) => {
+        if (!lista.isConnected) return;
+        if (!r.mapas.length) { lista.innerHTML = `<div class="vacio">Aún no has guardado mapas en el Creador de mapas. Se buscan en:<br><small>${esc(r.carpeta)}</small></div>`; return; }
+        lista.innerHTML = r.mapas.map((m) => `<button class="fila-dlg fila-mapa ${m.archivo === d.mapa.archivo ? 'sel' : ''}" data-a="${esc(m.archivo)}" data-mudo="1"><div class="fila-dlg-nom">${esc(m.nombre)}<small>${m.ancho && m.alto ? m.ancho + ' x ' + m.alto + ' casillas, ' : ''}${esc(new Date(m.modificado).toLocaleDateString('es-ES'))}</small></div></button>`).join('');
+        lista.querySelectorAll('.fila-mapa').forEach((b) => b.addEventListener('click', () => {
+          TAB.sonar('boton');
+          d.mapa.archivo = b.dataset.a;
+          lista.querySelectorAll('.fila-mapa').forEach((x) => x.classList.toggle('sel', x === b));
+        }));
+      }).catch(() => { lista.innerHTML = '<div class="vacio">No se han podido leer los mapas.</div>'; });
+    }
+
+    function pintarMundo(det) {
+      det.innerHTML = `
+        <div class="en-mundo">
+          <label class="campo"><span class="etiqueta">Semilla</span>
+            <div class="semilla"><input type="number" id="as-semilla" min="1" max="999999999" value="${d.mapa.semilla}"><button class="btn-claro" id="as-dado" title="Semilla al azar" data-mudo="1">${TAB.ico('dado', 24)}</button></div>
+          </label>
+          <label class="campo"><span class="etiqueta">Tipo de mundo</span>
+            <select id="as-mundo">${MUNDOS.map(([v, n]) => `<option value="${v}" ${v === d.mapa.mundo ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          </label>
+          <label class="campo"><span class="etiqueta">Tamaño</span>
+            <select id="as-tam">${TAMS.map(([v, n]) => `<option value="${v}" ${v === d.mapa.tam ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          </label>
+          <div class="ayuda-blanco">La misma semilla y el mismo tipo dan siempre el mismo mundo. Se genera al abrir la campaña por primera vez; en el mapa podrás retocarlo todo.</div>
+        </div>`;
+      const sem = det.querySelector('#as-semilla');
+      sem.addEventListener('input', () => { d.mapa.semilla = Math.max(1, Math.min(999999999, Math.floor(Number(sem.value) || 1))); });
+      det.querySelector('#as-dado').addEventListener('click', () => { TAB.sonar('boton'); d.mapa.semilla = Math.floor(Math.random() * 900000) + 100000; sem.value = d.mapa.semilla; });
+      det.querySelector('#as-mundo').addEventListener('change', (e) => { d.mapa.mundo = e.target.value; });
+      det.querySelector('#as-tam').addEventListener('change', (e) => { d.mapa.tam = Number(e.target.value); });
+    }
+
+    function pintarImagen(det) {
+      det.innerHTML = `
+        <div class="en-imagen">
+          <div class="portada-vista grande" id="as-img-vista">${d.mapa.imagen ? '' : '<span>Elige una imagen (png, jpg o webp)</span>'}</div>
+          <div><button class="btn-claro" id="as-img-elegir">${d.mapa.imagen ? 'Cambiar imagen' : 'Elegir imagen'}</button></div>
+          <div class="ayuda-blanco">Se convierte a WebP (2048 px como máximo) y se sube a la campaña cuando la crees. Podrás calibrar la cuadrícula en el juego.</div>
+        </div>`;
+      const vista = det.querySelector('#as-img-vista');
+      const mostrar = () => { if (d.mapa.imagen) { if (d.mapa.imagenUrl) URL.revokeObjectURL(d.mapa.imagenUrl); d.mapa.imagenUrl = URL.createObjectURL(d.mapa.imagen); vista.innerHTML = `<img src="${esc(d.mapa.imagenUrl)}" alt="">`; } };
+      mostrar();
+      det.querySelector('#as-img-elegir').addEventListener('click', async () => {
+        const f = await TAB.elegirImagen();
+        if (!f) return;
+        d.mapa.imagen = f;
+        mostrar();
+        det.querySelector('#as-img-elegir').textContent = 'Cambiar imagen';
+      });
+    }
+
     // -- paso 3: reglas
     function paso3(el) {
       el.innerHTML = `
@@ -230,7 +297,11 @@
         const c = est.conectados[u];
         return `<label class="fila-dlg amigo-check ${d.invitar.has(u) ? 'sel' : ''}">${TAB.avatarImg(p)}<div class="fila-dlg-nom">${esc(p.nombre || p.usuario || '')}<small>${c ? 'Conectado' : 'Desconectado'}</small></div><input type="checkbox" data-u="${esc(u)}" ${d.invitar.has(u) ? 'checked' : ''}></label>`;
       }).join('') : '<div class="vacio">Aún no tienes amigos añadidos. Cuando crees la campaña tendrás un código para pasárselo a quien quieras.</div>';
-      const mapa = d.mapa.tipo === 'catalogo' ? 'Escena del catálogo' : `En blanco, ${d.mapa.ancho} x ${d.mapa.alto}`;
+      const mapa = {
+        catalogo: 'Escena del catálogo', creador: `Mapa del creador: ${d.mapa.archivo.replace(/\.json$/i, '')}`,
+        mundo: `Mundo generado (${(MUNDOS.find((x) => x[0] === d.mapa.mundo) || [, ''])[1].toLowerCase()}, semilla ${d.mapa.semilla}, ${d.mapa.tam} casillas)`,
+        imagen: `Imagen propia: ${d.mapa.imagen ? d.mapa.imagen.name : ''}`,
+      }[d.mapa.tipo] || `En blanco, ${d.mapa.ancho} x ${d.mapa.alto}`;
       el.innerHTML = `
         <div class="as-cols">
           <div class="as-col ancha"><span class="etiqueta">Invita ahora a tus amigos (opcional)</span><div class="lista-dlg alta">${filas}</div></div>
@@ -256,10 +327,16 @@
     async function crear() {
       if (creando) return;
       creando = true; botones();
+      // el mapa de un archivo o de una imagen se prepara antes de crear nada, para no dejar una campaña a medias
+      let local = null;
+      if (d.mapa.tipo === 'creador') {
+        local = await window.tab.mapas.leer(d.mapa.archivo);
+        if (!local) { creando = false; botones(); return TAB.aviso('No se ha podido leer ese mapa.', 'error'); }
+      }
       const datos = {
         descripcion: d.descripcion.trim(), portada: d.portada,
         reglas: { modo: d.reglas.modo, nivel: d.reglas.nivel },
-        mapa: { tipo: d.mapa.tipo, fondo: d.mapa.tipo === 'catalogo' ? d.mapa.fondo : '', ancho: d.mapa.ancho, alto: d.mapa.alto },
+        mapa: { tipo: d.mapa.tipo === 'catalogo' || d.mapa.tipo === 'mundo' ? d.mapa.tipo : 'blanco', fondo: d.mapa.tipo === 'catalogo' ? d.mapa.fondo : '', ancho: d.mapa.ancho, alto: d.mapa.alto },
       };
       let { data, error } = await sb.rpc('tab_crear_campana_v2', { p_nombre: d.nombre.trim(), p_datos: datos });
       let aviso = '';
@@ -269,6 +346,10 @@
         aviso = ' La base de datos aún no guarda portada, reglas ni mapa elegido (falta aplicar la migración 003).';
       }
       if (error) { creando = false; botones(); return TAB.aviso(TAB.textoError(error), 'error'); }
+      // mapa inicial que la función de la base de datos no sabe hacer: se guarda en la primera escena
+      if (['creador', 'mundo', 'imagen'].includes(d.mapa.tipo)) {
+        try { await ponerMapaInicial(data.id, local); } catch (e) { aviso += ' No se ha podido guardar el mapa inicial: ' + (e.message || e) + ' Podrás cambiarlo desde "Preparar mapas".'; }
+      }
       let fallos = 0;
       for (const u of d.invitar) {
         const r = await sb.rpc('tab_invitar', { p_campana: data.id, p_usuario: u });
@@ -279,6 +360,32 @@
       TAB.ir('campanas');
       TAB.acc.abrirCampana(data.id);
       TAB.aviso(`Campaña creada. Código para entrar: ${data.codigo}.${d.invitar.size ? ` Invitaciones enviadas: ${d.invitar.size - fallos}.` : ''}${aviso}`, aviso || fallos ? 'info' : 'ok', 7000);
+    }
+
+    // Escribe el mapa elegido en la primera escena de la campaña recién creada (tab_guardar_escena).
+    async function ponerMapaInicial(campana, local) {
+      const { data: esc, error } = await sb.from('tab_escenas').select('id').eq('campana', campana).order('orden', { ascending: true }).limit(1);
+      if (error || !esc || !esc.length) throw new Error('no hay escena');
+      let escena;
+      if (d.mapa.tipo === 'mundo') {
+        const n = d.mapa.tam;
+        escena = { v: 2, ancho: n, alto: n, casilla_m: 1.5, fichas: {}, generar: { semilla: d.mapa.semilla, tipo: d.mapa.mundo, tam: n } };
+      } else if (d.mapa.tipo === 'imagen') {
+        const ref = await TAB.subirImagen(d.mapa.imagen, campana);
+        escena = { v: 2, ancho: 24, alto: 16, casilla_m: 1.5, fichas: {}, fondo: ref };
+      } else {
+        escena = local.datos;
+        const cambios = {};
+        for (const im of local.imagenes) {
+          try {
+            const bytes = Uint8Array.from(atob(im.b64), (c) => c.charCodeAt(0));
+            cambios[im.ruta] = await TAB.subirImagen(new Blob([bytes]), campana);
+          } catch (e) { /* esa imagen se queda sin subir */ }
+        }
+        if (Object.keys(cambios).length) escena = JSON.parse(JSON.stringify(escena), (k, v) => (typeof v === 'string' && cambios[v] ? cambios[v] : v));
+      }
+      const r = await sb.rpc('tab_guardar_escena', { p_escena: esc[0].id, p_datos: escena });
+      if (r.error) throw new Error(TAB.textoError(r.error));
     }
 
     dibujar(false);

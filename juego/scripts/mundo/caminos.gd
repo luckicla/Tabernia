@@ -21,20 +21,28 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled, diffu
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 color : source_color = vec3(0.5, 0.41, 0.29);
 uniform float subida = 0.55;
+uniform float niebla_ini = 100000.0;
+uniform float niebla_fin = 200000.0;
+varying float dcam;
 void vertex() {
 	float d = length((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - INV_VIEW_MATRIX[3].xyz);
+	dcam = d;
 	VERTEX.y += clamp(d / 140.0, 0.0, 1.0) * subida;
 }
 void fragment() {
 	vec3 t = texture(tex, UV).rgb;
 	float v = 0.92 + 0.08 * sin(UV.y * 3.1 + UV.x * 2.3);
 	ALBEDO = t * color * v;
-	ALPHA = smoothstep(0.0, 0.85, COLOR.a);
+	ALPHA = smoothstep(0.0, 0.85, COLOR.a) * (1.0 - smoothstep(niebla_ini, niebla_fin, dcam));
 	ROUGHNESS = 0.95;
 }
 """
 
 var terreno: Object = null
+## Si es mayor que 0, los tramos de camino se ocultan más allá de esta distancia (casillas): mundos enormes.
+var distancia_max: float = 0.0
+## Rango de la niebla de distancia (casillas): los caminos se desvanecen en él. Ver Terreno.niebla_rango().
+var niebla := Vector2(100000.0, 200000.0)
 var caminos: Array = []
 var _shader: Shader
 var _materiales: Dictionary = {}
@@ -49,14 +57,24 @@ func construir(lista: Array, terreno_ref: Object) -> void:
 		_crear(i)
 
 
+func set_niebla(rango: Vector2) -> void:
+	niebla = rango
+	for id in _materiales:
+		var m = _materiales[id]
+		if m is ShaderMaterial:
+			m.set_shader_parameter("niebla_ini", niebla.x)
+			m.set_shader_parameter("niebla_fin", niebla.y)
+
+
 func actualizar_camino(indice: int) -> void:
 	## Reconstruye un camino tras editarlo (o tras modificar el terreno bajo él).
 	if indice < 0 or indice >= caminos.size():
 		return
-	var viejo := get_node_or_null("Camino%d" % indice)
-	if viejo:
-		remove_child(viejo)
-		viejo.queue_free()
+	for h in get_children():
+		var nombre := String(h.name)
+		if nombre == "Camino%d" % indice or nombre.begins_with("Camino%d_" % indice):
+			remove_child(h)
+			h.queue_free()
 	_crear(indice)
 
 
@@ -80,19 +98,29 @@ func _crear(i: int) -> void:
 	if pts.size() < 2:
 		return
 	var ancho := float(c.get("ancho", 2.0))
-	var anchos := PackedFloat32Array()
-	anchos.resize(pts.size())
-	anchos.fill(ancho)
 	var alt := Callable(self, "_alt_cb")
-	var malla := malla_cinta(pts, anchos, alt, ELEVACION, PASO, TILE_M)
-	if malla == null:
-		return
-	var mi := MeshInstance3D.new()
-	mi.name = "Camino%d" % i
-	mi.mesh = malla
-	mi.material_override = _material(str(c.get("mat", "")))
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	# los caminos largos se parten en tramos (con un punto en común) para poder ocultar los lejanos
+	var tramo := 24 if distancia_max > 0.0 else pts.size()
+	var i0 := 0
+	var parte := 0
+	while i0 < pts.size() - 1:
+		var i1 := mini(i0 + tramo, pts.size() - 1)
+		var sub := pts.slice(i0, i1 + 1)
+		var anchos := PackedFloat32Array()
+		anchos.resize(sub.size())
+		anchos.fill(ancho)
+		var malla := malla_cinta(sub, anchos, alt, ELEVACION, PASO, TILE_M)
+		if malla != null:
+			var mi := MeshInstance3D.new()
+			mi.name = "Camino%d" % i if parte == 0 else "Camino%d_%d" % [i, parte]
+			mi.mesh = malla
+			mi.material_override = _material(str(c.get("mat", "")))
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if distancia_max > 0.0:
+				mi.visibility_range_end = distancia_max
+			add_child(mi)
+		parte += 1
+		i0 = i1
 
 
 func _alt_cb(x: float, z: float) -> float:
@@ -113,6 +141,8 @@ func _material(id: String) -> Material:
 		_shader.code = SHADER_CAMINO
 	var m := ShaderMaterial.new()
 	m.shader = _shader
+	m.set_shader_parameter("niebla_ini", niebla.x)
+	m.set_shader_parameter("niebla_fin", niebla.y)
 	var tex := _textura(id)
 	if tex != null:
 		m.set_shader_parameter("tex", tex)

@@ -246,6 +246,62 @@ ipcMain.handle('juego:borrar_cache', async () => {
   return liberado;
 });
 
+// ---------------------------------------------------------------- mapas del creador (user://mapas del juego)
+// Godot guarda user:// en la carpeta de datos de usuario del proyecto "Tabernia".
+function carpetaMapas() {
+  const os = require('os');
+  let base;
+  if (process.platform === 'win32') base = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Godot', 'app_userdata', 'Tabernia');
+  else if (process.platform === 'darwin') base = path.join(os.homedir(), 'Library', 'Application Support', 'Godot', 'app_userdata', 'Tabernia');
+  else base = path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'godot', 'app_userdata', 'Tabernia');
+  return path.join(base, 'mapas');
+}
+const MAX_MAPA = 40 * 1048576;
+ipcMain.handle('mapas:listar', () => {
+  const dir = carpetaMapas();
+  const lista = [];
+  try {
+    for (const f of fs.readdirSync(dir)) {
+      if (!/\.json$/i.test(f)) continue;
+      const p = path.join(dir, f);
+      try {
+        const st = fs.statSync(p);
+        if (!st.isFile() || st.size > MAX_MAPA) continue;
+        const d = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (!d || typeof d !== 'object' || Array.isArray(d)) continue;
+        lista.push({ archivo: f, nombre: f.replace(/\.json$/i, ''), ancho: Number(d.ancho) || 0, alto: Number(d.alto) || 0, modificado: st.mtimeMs });
+      } catch (e) { /* archivo ilegible: se salta */ }
+    }
+  } catch (e) { /* no hay carpeta aún */ }
+  lista.sort((a, b) => b.modificado - a.modificado);
+  return { carpeta: dir, mapas: lista };
+});
+// Devuelve los datos del mapa y las imágenes locales que menciona (rutas absolutas), para subirlas a la campaña.
+ipcMain.handle('mapas:leer', (_e, archivo) => {
+  if (typeof archivo !== 'string' || archivo !== path.basename(archivo) || !/\.json$/i.test(archivo)) return null;
+  try {
+    const p = path.join(carpetaMapas(), archivo);
+    if (fs.statSync(p).size > MAX_MAPA) return null;
+    const datos = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const imagenes = [];
+    const vistas = new Set();
+    (function rec(v) {
+      if (typeof v === 'string') {
+        const r = v.replace(/^file:\/\//, '');
+        if (!vistas.has(v) && imagenes.length < 30 && /\.(png|jpe?g|webp)$/i.test(r) && path.isAbsolute(r)) {
+          vistas.add(v);
+          try {
+            const st = fs.statSync(r);
+            if (st.isFile() && st.size <= 12 * 1048576) imagenes.push({ ruta: v, b64: fs.readFileSync(r).toString('base64') });
+          } catch (e) { /* no existe */ }
+        }
+      } else if (Array.isArray(v)) v.forEach(rec);
+      else if (v && typeof v === 'object') Object.values(v).forEach(rec);
+    })(datos);
+    return { datos, imagenes };
+  } catch (e) { return null; }
+});
+
 // ---------------------------------------------------------------- varios
 ipcMain.handle('app:estado', () => ({ version: app.getVersion(), empaquetada: app.isPackaged, plataforma: process.platform }));
 ipcMain.handle('app:abrir', (_e, url) => {

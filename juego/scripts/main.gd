@@ -20,7 +20,13 @@ const Lanzador := preload("res://scripts/dados/lanzador.gd")
 const BarraVentanas := preload("res://scripts/ui/barra_ventanas.gd")
 const TarjetaStats := preload("res://scripts/ui/tarjeta_stats.gd")
 const PanelEnlaces := preload("res://scripts/ui/panel_enlaces.gd")
+const Camp := preload("res://scripts/creador_campana.gd")
+const Nube := preload("res://scripts/nube.gd")
+const Pestanas := preload("res://scripts/ui/pestanas_mapas.gd")
+const Generador := preload("res://scripts/mundo/generador.gd")
+const Dado := preload("res://scripts/dados/dado.gd")
 const MAPA_LOCAL := "user://mapas/mapa.json"
+const CARPETA_MINIATURAS := "user://miniaturas"
 ## Eventos que dependen de la escena que se está viendo: mientras el master prepara otra escena no se envían ni se aplican en su mesa.
 const EVENTOS_ESCENA := ["mover", "ficha", "quitar", "niebla", "marca", "borrar_marcas", "iniciativa", "mundo"]
 const TAM_CRIATURA := {"Diminuto": 1, "Pequeño": 1, "Mediano": 1, "Grande": 2, "Enorme": 3, "Gargantuesco": 4}
@@ -63,10 +69,20 @@ var _tarjeta
 var _enlaces
 var _capa_alta: CanvasLayer
 var _alta: Control
-var _pestanas: PanelContainer
-var _pestanas_caja: HBoxContainer
-var _avisos: VBoxContainer
+var _pest: PanelContainer          # tira de mapas del master (ventana compacta movible)
+var _pest_ed: PanelContainer       # la misma tira dentro del editor (el editor oculta el resto de la interfaz)
 var _boton_llevar: Button
+var _avisos: VBoxContainer
+var _miniaturas := {}              # id de escena -> Texture2D
+var _mini_ms := {}                 # id de escena -> última captura (ms)
+var _subidas := {}                 # ruta local -> referencia sb:// (no subir dos veces lo mismo)
+var _capa_creador: CanvasLayer     # progreso, avisos y pestañas cuando no hay interfaz de mesa (--creador)
+var _gen: RefCounted
+var _generando := false
+var _barra_gen: PanelContainer
+var _barra_gen_p: ProgressBar
+var _barra_gen_t: Label
+signal mundo_generado
 var _escenas: Array = []           # [{id, nombre, activa, preparada, orden}]
 var escena_activa_id := ""         # la que ven los jugadores
 var _datos_activa: Dictionary = {} # datos de la escena activa (misma referencia que `datos` cuando no se previsualiza)
@@ -113,9 +129,12 @@ func _ready() -> void:
 	if ["standee", "incrustado", "ambos"].has(estilo):
 		mesa.estilo_ficha = estilo
 	if creador:
-		_abrir_creador()
+		await _abrir_creador()
 		return
-	mesa.herramienta_cambiada.connect(func(h: String) -> void: if _barra_master: _barra_master.elegir(h))
+	mesa.herramienta_cambiada.connect(func(h: String) -> void:
+		if _barra_master:
+			_barra_master.elegir(h)
+		_cursor_mesa(h))
 	_crear_lanzador()
 	_crear_interfaz()
 	tr = TiempoReal.new()
@@ -227,6 +246,7 @@ func _cargar() -> void:
 		lanzador.color = _color_propio()
 	if Sesion.es_master():
 		await _refrescar_escenas()
+		_programar_miniatura(2.0)
 	if jugadores == 0:
 		_apuntar("[i]Aún no hay jugadores en esta campaña. Invítalos desde el launcher.[/i]")
 
@@ -286,12 +306,30 @@ func _poner_movimiento_libre(v: bool) -> void:
 
 
 func _aplicar_todo() -> void:
+	if Camp.necesita_generar(datos):
+		if _puede_generar():
+			_generar_mundo()
+		else:
+			_apuntar("[i]El master está preparando el mundo de esta escena.[/i]")
 	mesa.movimiento_libre = bool(datos.get("opciones", {}).get("movimiento_libre", true)) if typeof(datos.get("opciones")) == TYPE_DICTIONARY else true
-	var fondo: Texture2D = load(str(datos["fondo"])) if str(datos["fondo"]).begins_with("res://") else load(FONDO_TABERNA)
+	var ref := str(datos.get("fondo", FONDO_TABERNA))
+	var fondo: Texture2D = null
+	var por_nube := ref.begins_with("sb://") or ref.begins_with("file://")
+	if por_nube:
+		fondo = Nube.en_memoria(ref)
+	elif ref.begins_with("res://") and ResourceLoader.exists(ref):
+		fondo = load(ref)
+	else:
+		fondo = load(FONDO_TABERNA)
+	if creador and not por_nube:
+		fondo = null
 	var m: Dictionary = datos.get("mundo", {}) if typeof(datos.get("mundo")) == TYPE_DICTIONARY else {}
-	if not m.get("suelos", {}).is_empty() or bool(m.get("terreno", {}).get("activo", false)):
+	var con_mundo: bool = not m.get("suelos", {}).is_empty() or bool(m.get("terreno", {}).get("activo", false))
+	if con_mundo:
 		fondo = null
 	mesa.configurar(datos["ancho"], datos["alto"], fondo)
+	if por_nube and fondo == null and not con_mundo:
+		_fondo_nube(ref, datos)
 	_aplicar_mundo()
 	for id in datos["fichas"]:
 		_poner_ficha(id)
@@ -300,6 +338,17 @@ func _aplicar_todo() -> void:
 		mesa.poner_marca(dib)
 	_aplicar_niebla()
 	_aplicar_iniciativa()
+
+
+## Fondo de la escena guardado en la nube (sb://) o en el PC (file://): se descarga y se pone cuando llega.
+func _fondo_nube(ref: String, d: Dictionary) -> void:
+	var t: Texture2D = await Nube.textura(ref)
+	if t == null or not is_same(d, datos) or str(datos.get("fondo", "")) != ref or mesa == null:
+		return
+	var m: Dictionary = datos.get("mundo", {}) if typeof(datos.get("mundo")) == TYPE_DICTIONARY else {}
+	if not m.get("suelos", {}).is_empty() or bool(m.get("terreno", {}).get("activo", false)):
+		return
+	mesa.configurar(datos["ancho"], datos["alto"], t)
 
 
 func _poner_ficha(id: String) -> void:
@@ -311,7 +360,7 @@ func _poner_ficha_datos(id: String, f: Dictionary) -> void:
 	mesa.poner_ficha(id, f)
 	var img := str(f.get("imagen", ""))
 	var tex: Texture2D = null
-	if img.begins_with("http"):
+	if img.begins_with("http") or img.begins_with("sb://") or img.begins_with("file://"):
 		_cargar_imagen(id, img)
 		tex = load("res://arte/ui/ui_emblema.webp")
 	elif img.begins_with("res://") and ResourceLoader.exists(img):
@@ -335,7 +384,7 @@ func _cargar_figura(id: String, url: String) -> void:
 
 
 func _cargar_imagen(id: String, url: String) -> void:
-	var t := await Sesion.imagen(url)
+	var t: Texture2D = await Nube.textura(url) if not url.begins_with("http") else await Sesion.imagen(url)
 	if t and (datos["fichas"].has(id) or _fantasmas_puestos.has(id)):
 		_texturas[id] = t
 		mesa.textura_ficha(id, t)
@@ -350,6 +399,8 @@ func _aplicar_niebla() -> void:
 
 
 func _aplicar_iniciativa() -> void:
+	if _iniciativa == null:
+		return
 	var ini: Dictionary = datos["iniciativa"]
 	var nombres := {}
 	for id in datos["fichas"]:
@@ -391,26 +442,48 @@ func _abrir_editor() -> void:
 	editor.cambiado.connect(_al_cambiar_mundo)
 	editor.salir_pedido.connect(_cerrar_editor)
 	panel.cerrar_pedido.connect(_cerrar_editor)
-	editor.subir_imagen.connect(func(_r: String, _u: String) -> void: _apuntar("[i]Las imágenes propias se ven por ahora solo en tu PC; pronto se subirán a la nube.[/i]"))
+	editor.subir_imagen.connect(_al_subir_imagen)
+	editor.crear_interior.connect(_al_crear_interior)
+	editor.herramienta_cambiada.connect(_cursor_editor)
 	mesa.set_process_unhandled_input(false)
 	if _raiz_ui:
 		_raiz_ui.visible = false
 	if _capa_alta:
 		_capa_alta.visible = false
+	# El editor oculta la interfaz de la mesa: la tira de mapas tiene su copia dentro del editor.
+	if not _escenas.is_empty() and (Sesion.es_master() or creador) and _hay_escenas():
+		_pest_ed = _crear_tira()
+		_pest_ed.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_pest_ed.offset_left = 372.0
+		_pest_ed.offset_right = -12.0
+		_pest_ed.offset_top = 6.0
+		_editor_capa.add_child(_pest_ed)
+		_poner_pestanas()
 	Sonido.tocar("pergamino")
+
+
+## Quita el editor sin tocar el resto (para cambiar de mapa o para cerrarlo).
+func _desmontar_editor() -> void:
+	if not editor:
+		return
+	editor.cerrar()
+	editor.queue_free()
+	editor = null
+	if _editor_capa:
+		_editor_capa.queue_free()
+		_editor_capa = null
+	_pest_ed = null
+	Cursor.herramienta("")
 
 
 func _cerrar_editor() -> void:
 	if not editor:
 		return
 	if creador:
-		_guardar_local()
+		await _guardar()
 		get_tree().quit()
 		return
-	editor.cerrar()
-	editor.queue_free()
-	editor = null
-	_editor_capa.queue_free()
+	_desmontar_editor()
 	mesa.set_process_unhandled_input(true)
 	if _raiz_ui:
 		_raiz_ui.visible = true
@@ -422,10 +495,12 @@ func _cerrar_editor() -> void:
 
 func _al_cambiar_mundo(m: Dictionary) -> void:
 	datos["mundo"] = m
-	if creador:
+	if creador and not _creador_nube():
 		_guardar_local()
 		return
 	_cambiado()
+	if creador:
+		return
 	# A los jugadores se les manda como mucho cada 2 s.
 	var ahora := Time.get_ticks_msec() / 1000.0
 	if ahora - _mundo_envio > 2.0:
@@ -433,17 +508,50 @@ func _al_cambiar_mundo(m: Dictionary) -> void:
 		_enviar("mundo", {"mundo": m})
 
 
+## Imagen elegida en el editor: se sube a la nube (o queda como file:// sin sesión) y la referencia pasa al elemento.
+func _al_subir_imagen(ruta: String, uid: String) -> void:
+	var ref: String = str(_subidas.get(ruta, ""))
+	if ref == "":
+		ref = await Nube.subir_imagen(ruta, Nube.carpeta_campana())
+		if ref == "":
+			_avisar("No he podido subir la imagen. Se queda en este PC.")
+			return
+		_subidas[ruta] = ref
+	var lista: Array = datos.get("mundo", {}).get("imagenes", [])
+	for i in lista.size():
+		if str(lista[i].get("uid", "")) == uid:
+			lista[i]["url"] = ref
+			mundo.actualizar_parte("imagenes", i)
+			_al_cambiar_mundo(datos["mundo"])
+			return
+
+
+# ------------------------------------------------------------------ creador de mapas
+## --creador con sesión de master (o con --demo): trabaja con las escenas de la campaña. Sin sesión, mapa local.
+func _creador_nube() -> bool:
+	return creador and Sesion.valida and Sesion.es_master()
+
+
+func _hay_escenas() -> bool:
+	return _creador_nube() or not creador
+
+
 func _abrir_creador() -> void:
-	# Creador de mapas abierto desde el launcher: sin partida, guarda en el PC.
 	DisplayServer.window_set_title("Tabernia - Creador de mapas")
-	datos = _migrar({"ancho": 32, "alto": 24})
-	if FileAccess.file_exists(MAPA_LOCAL):
-		var j = JSON.parse_string(FileAccess.get_file_as_string(MAPA_LOCAL))
-		if typeof(j) == TYPE_DICTIONARY:
-			datos = _migrar(j)
-	mesa.configurar(datos["ancho"], datos["alto"], null)
-	_aplicar_mundo()
-	_abrir_editor()
+	_capa_creador = CanvasLayer.new()
+	_capa_creador.layer = 9
+	add_child(_capa_creador)
+	if _creador_nube():
+		await _abrir_creador_nube()
+	else:
+		datos = _migrar({"ancho": 32, "alto": 24})
+		if FileAccess.file_exists(MAPA_LOCAL):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(MAPA_LOCAL))
+			if typeof(j) == TYPE_DICTIONARY:
+				datos = _migrar(j)
+		mesa.configurar(datos["ancho"], datos["alto"], null)
+		_aplicar_mundo()
+		_abrir_editor()
 	Sonido.musica("tienda")
 	if OS.get_cmdline_user_args().has("--captura"):
 		for i in 60:
@@ -453,8 +561,67 @@ func _abrir_creador() -> void:
 			editor.alternar_vista()
 		for i in 60:
 			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png("/tmp/creador.png")
+		await _foto_creador("creador")
 		get_tree().quit()
+
+
+func _foto_creador(nombre: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("/tmp/%s.png" % nombre)
+
+
+## Lista las escenas de la campaña; si no hay ninguna crea "Mapa 1". Abre la activa (o la primera).
+func _abrir_creador_nube() -> void:
+	await _refrescar_escenas()
+	if _escenas.is_empty():
+		await Sesion.rpc_sb("tab_crear_escena", {"p_campana": str(Sesion.campana.get("id", "")), "p_nombre": "Mapa 1", "p_datos": Prep.escena_vacia(32, 24)})
+		await _refrescar_escenas()
+	var id := ""
+	for e in _escenas:
+		if bool(e.get("activa", false)):
+			id = str(e["id"])
+	if id == "" and not _escenas.is_empty():
+		id = str(_escenas[0]["id"])
+	if id == "":
+		datos = _migrar({"ancho": 32, "alto": 24})
+		_abrir_editor()
+		return
+	await _ir_escena_creador(id, true)
+
+
+## Pone la escena `id` como mapa de trabajo del creador: guarda la actual, carga la nueva, la genera si hace falta y reabre el editor.
+func _ir_escena_creador(id: String, primera := false) -> void:
+	if _cambiando_escena:
+		return
+	_cambiando_escena = true
+	if not primera:
+		await _guardar()
+		_desmontar_editor()
+	var f := await _leer_escena(id)
+	if f.is_empty():
+		_cambiando_escena = false
+		_abrir_editor()
+		return
+	datos = _migrar(f["datos"] if typeof(f.get("datos")) == TYPE_DICTIONARY else {})
+	Prep.asegurar(datos)
+	escena_id = id
+	if mesa:
+		_limpiar_mesa()
+	_aplicar_todo()
+	if Camp.necesita_generar(datos):
+		await mundo_generado
+	_abrir_editor()
+	_poner_pestanas()
+	_programar_miniatura(2.0)
+	Sonido.tocar("pergamino", 0.7)
+	_cambiando_escena = false
+
+
+func _leer_escena(id: String) -> Dictionary:
+	var r = await Sesion.leer("tab_escenas?id=eq.%s&select=id,nombre,datos" % id)
+	if typeof(r) == TYPE_ARRAY and (r as Array).size() > 0 and typeof(r[0]) == TYPE_DICTIONARY:
+		return r[0]
+	return {}
 
 
 func _guardar_local() -> void:
@@ -462,6 +629,139 @@ func _guardar_local() -> void:
 	var f := FileAccess.open(MAPA_LOCAL, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(datos))
+
+
+# ------------------------------------------------------------------ generación de mundos
+func _puede_generar() -> bool:
+	return Sesion.es_master() or creador
+
+
+## Genera el mundo pedido en datos["generar"] en un hilo, con una barra de progreso, y lo mete en datos["mundo"].
+func _generar_mundo() -> void:
+	if _generando:
+		return
+	var d := datos
+	var op := Camp.opciones_generar(d)
+	_generando = true
+	_mostrar_progreso(0.0, "Preparando el mundo...")
+	var g := Generador.new()
+	_gen = g
+	g.progreso.connect(func(fr: float, texto: String) -> void: _mostrar_progreso(fr, texto))
+	g.terminado.connect(func(res: Dictionary) -> void: _mundo_listo(d, op, res))
+	g.generar_async(int(op["semilla"]), op)
+
+
+func _mundo_listo(d: Dictionary, op: Dictionary, res: Dictionary) -> void:
+	_gen = null
+	_generando = false
+	_mostrar_progreso(-1.0, "")
+	if res.is_empty() or not res.has("terreno"):
+		_avisar("No se ha podido generar el mundo.")
+		d.erase("generar")
+		mundo_generado.emit()
+		return
+	var m: Dictionary = d["mundo"] if typeof(d.get("mundo")) == TYPE_DICTIONARY else {}
+	m["terreno"] = res["terreno"]
+	m["caminos"] = res.get("caminos", [])
+	m["bosque"] = res.get("bosque", {})
+	m["lugares"] = res.get("lugares", [])
+	if not m.has("ambiente"):
+		m["ambiente"] = {"hora": 15.0, "cielo": "", "niebla": 0.0, "interior": false}
+	d["mundo"] = m
+	d["ancho"] = int(op["ancho"])
+	d["alto"] = int(op["alto"])
+	Camp.quitar_generar(d)
+	if is_same(d, datos):
+		_aplicar_todo()
+		_cambiado()
+	elif is_same(d, _datos_activa):
+		_activa_sucia = true
+		_sucio = true
+	_avisar("Mundo «%s» generado." % str(res.get("nombre", "")))
+	mundo_generado.emit()
+
+
+## fraccion < 0 oculta la barra.
+func _mostrar_progreso(fraccion: float, texto: String) -> void:
+	if _barra_gen == null:
+		var capa := _capa_creador
+		if capa == null:
+			capa = CanvasLayer.new()
+			capa.layer = 9
+			add_child(capa)
+			_capa_creador = capa
+		_barra_gen = PanelContainer.new()
+		_barra_gen.theme = Estilo.tema
+		_barra_gen.add_theme_stylebox_override("panel", Estilo.caja_pergamino())
+		_barra_gen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		_barra_gen.add_child(v)
+		_barra_gen_t = Label.new()
+		_barra_gen_t.add_theme_color_override("font_color", Estilo.TINTA)
+		_barra_gen_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(_barra_gen_t)
+		_barra_gen_p = ProgressBar.new()
+		_barra_gen_p.custom_minimum_size = Vector2(380, 22)
+		_barra_gen_p.min_value = 0.0
+		_barra_gen_p.max_value = 100.0
+		v.add_child(_barra_gen_p)
+		capa.add_child(_barra_gen)
+		_barra_gen.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_barra_gen.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_barra_gen.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_barra_gen.visible = fraccion >= 0.0
+	if fraccion >= 0.0:
+		_barra_gen_p.value = fraccion * 100.0
+		_barra_gen_t.text = "Generando el mundo: %s" % texto
+
+
+## Aviso corto: en la crónica si hay mesa; en el creador, un rótulo que se apaga solo.
+func _avisar(t: String) -> void:
+	if _cronica:
+		_apuntar("[i]%s[/i]" % _esc(t))
+		return
+	if _capa_creador == null:
+		return
+	var l := Label.new()
+	l.text = t
+	l.theme = Estilo.tema
+	l.add_theme_font_size_override("font_size", 20)
+	_capa_creador.add_child(l)
+	Estilo.sombrear(l, true)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.position.y -= 60.0
+	var tw := create_tween()
+	tw.tween_interval(3.0)
+	tw.tween_property(l, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(l.queue_free)
+
+
+# ------------------------------------------------------------------ cursores
+func _cursor_mesa(h: String) -> void:
+	var c := h
+	if h in ["circulo", "cono", "linea", "cubo"]:
+		c = "plantilla"
+	elif h.begins_with("niebla"):
+		c = "niebla"
+	elif h == "seleccionar":
+		c = ""
+	Cursor.herramienta(c)
+
+
+func _cursor_editor(h: String) -> void:
+	var c := ""
+	match h:
+		"suelo", "muro", "habitacion", "hueco", "calle":
+			c = "muros"
+		"objeto", "imagen":
+			c = "objetos"
+		"luz":
+			c = "luz"
+		"interior":
+			c = "enlace"
+	Cursor.herramienta(c)
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -528,13 +828,28 @@ func _sonido_trazo(delta: float) -> void:
 func _guardar() -> void:
 	_sucio = false
 	_guardado = 0.0
+	if creador and not _creador_nube():
+		_guardar_local()
+		return
 	if not Sesion.es_master():
 		return
+	if Camp.en_nube():
+		await Camp.subir_locales(datos)   # imágenes del PC que aún no están en la nube
 	if escena_id != "":
 		await Sesion.rpc_sb("tab_guardar_escena", {"p_escena": escena_id, "p_datos": datos})
+		_programar_miniatura(15.0, true)
 	if _previa and _activa_sucia and escena_activa_id != "":
 		_activa_sucia = false
 		await Sesion.rpc_sb("tab_guardar_escena", {"p_escena": escena_activa_id, "p_datos": _datos_activa})
+
+
+func _exit_tree() -> void:
+	# Cachés estáticas con texturas: se sueltan antes de que el motor cierre el renderizador.
+	if _gen != null:
+		_gen.cancelar()
+	Dado.liberar_cache()
+	Ventana.liberar_piezas()
+	Nube._memoria.clear()
 
 
 func _notification(what: int) -> void:
@@ -776,6 +1091,7 @@ func _ordenar_iniciativa(orden: Array) -> void:
 # ------------------------------------------------------------------ acciones del master
 func _al_elegir_herramienta(h: String) -> void:
 	mesa.herramienta = h
+	_cursor_mesa(h)
 	# Elegir revelar o tapar activa la niebla si estaba apagada (empieza todo tapado).
 	if h.begins_with("niebla_") and not bool(datos["niebla"].get("activa", false)):
 		_al_accion("niebla_activar")
@@ -1030,6 +1346,13 @@ func _crear_lanzador() -> void:
 	lanzador.quien = str(Sesion.usuario.get("nombre", ""))
 	lanzador.material_actual = _material_dados()
 	mesa.add_child(lanzador)
+	# Ajustes del launcher (sección Juego): dado de 100 de una pieza y d6 de puntos.
+	var d100: Variant = _ajuste("d100_una_pieza", null)
+	if d100 != null:
+		lanzador.d100_una_pieza = bool(d100) if typeof(d100) == TYPE_BOOL else (str(d100).to_lower() in ["una", "1", "true"])
+	var d6p: Variant = _ajuste("d6_puntos", null)
+	if d6p != null:
+		lanzador.d6_puntos = bool(d6p)
 	lanzador.tirada_hecha.connect(_al_tirada_hecha)
 	lanzador.resultado.connect(_al_resultado)
 
@@ -1225,18 +1548,23 @@ func _crear_master_ui(raiz: Control) -> void:
 	ve.hacer_desplazable()
 	_vs["enlaces"] = ve
 
-	# Pestañas de escenas, bajo la barra del master.
-	_pestanas = PanelContainer.new()
-	_pestanas.add_theme_stylebox_override("panel", Estilo.caja_madera())
-	_pestanas_caja = HBoxContainer.new()
-	_pestanas_caja.add_theme_constant_override("separation", 4)
-	_pestanas.add_child(_pestanas_caja)
-	_alta.add_child(_pestanas)
-	_pestanas.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_pestanas.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_pestanas.position.y = 80
+	# Tira de mapas con miniaturas: ventana compacta movible bajo la barra del master (no tapa las barras de arriba).
+	_pest = _crear_tira()
+	var vp := Ventana.crear_barra("pestanas_mapas", _pest, Vector2(-2, 84))
+	_vs["pestanas"] = vp
+	vp.abrir()
 
-
+	_boton_llevar = Button.new()
+	_boton_llevar.text = "Llevar al grupo aquí"
+	_boton_llevar.focus_mode = Control.FOCUS_NONE
+	_boton_llevar.tooltip_text = "Los jugadores pasan a la escena que estás viendo"
+	_boton_llevar.visible = false
+	_boton_llevar.theme = Estilo.tema
+	_boton_llevar.pressed.connect(func() -> void: _al_activar_escena(escena_id))
+	_alta.add_child(_boton_llevar)
+	_boton_llevar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_boton_llevar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_boton_llevar.position.y = 196.0
 
 
 # ------------------------------------------------------------------ preparación (encuentros, momentos, imágenes)
@@ -1267,46 +1595,233 @@ func _refrescar_escenas() -> void:
 	var l = await Sesion.leer("tab_escenas?campana=eq.%s&select=id,nombre,activa,preparada,orden&order=orden.asc" % cid)
 	if typeof(l) == TYPE_ARRAY:
 		_escenas = l
-	_pintar_pestanas()
+	_poner_pestanas()
 	if _prep:
 		_prep.poner_escenas(_escenas, escena_id)
 	if _enlaces:
 		_enlaces.poner_escenas(_escenas, escena_id)
 
 
-func _pintar_pestanas() -> void:
-	if not _pestanas_caja:
-		return
-	for c in _pestanas_caja.get_children():
-		_pestanas_caja.remove_child(c)
-		c.queue_free()
-	var grupo := ButtonGroup.new()
+# ------------------------------------------------------------------ tira de mapas (pestañas con miniatura)
+func _crear_tira() -> PanelContainer:
+	var t: PanelContainer = Pestanas.new()
+	t.custom_minimum_size = Vector2(520, 0)
+	t.abrir.connect(_abrir_mapa)
+	t.reordenar.connect(func(ids: Array) -> void: _al_escenas_ordenadas(ids))
+	t.accion.connect(_pest_accion)
+	t.renombrada.connect(func(id: String, nombre: String) -> void: _al_escena_renombrada(id, nombre))
+	t.nueva.connect(_pest_nueva)
+	return t
+
+
+func _poner_pestanas() -> void:
+	var lista: Array = []
 	for e in _escenas:
-		var b := Button.new()
-		b.toggle_mode = true
-		b.button_group = grupo
-		b.focus_mode = Control.FOCUS_NONE
-		b.text = str(e.get("nombre", "?"))
-		b.add_theme_font_size_override("font_size", 16)
-		b.add_theme_constant_override("icon_max_width", 20)
-		var en_juego := bool(e.get("activa", false))
-		if en_juego:
-			b.icon = Catalogo.icono("grupo")
-			b.tooltip_text = "Escena en juego: la que ven los jugadores"
-		else:
-			b.tooltip_text = "Escena preparada: solo la ves tú. Pulsa para verla y editarla."
-		b.set_pressed_no_signal(str(e["id"]) == escena_id)
-		var id := str(e["id"])
-		b.pressed.connect(func() -> void: _al_previsualizar("" if id == escena_activa_id else id))
-		_pestanas_caja.add_child(b)
-	_boton_llevar = Button.new()
-	_boton_llevar.text = "Llevar al grupo aquí"
-	_boton_llevar.focus_mode = Control.FOCUS_NONE
-	_boton_llevar.tooltip_text = "Los jugadores pasan a esta escena"
-	_boton_llevar.visible = _previa
-	_boton_llevar.pressed.connect(func() -> void: _al_activar_escena(escena_id))
-	_pestanas_caja.add_child(_boton_llevar)
-	_pestanas.visible = _escenas.size() > 1 or _previa
+		var id := str(e.get("id", ""))
+		lista.append({"id": id, "nombre": str(e.get("nombre", "Mapa")), "activa": bool(e.get("activa", false)),
+			"preparada": bool(e.get("preparada", false)), "miniatura": _miniatura_de(id)})
+	for p in [_pest, _pest_ed]:
+		if p != null and is_instance_valid(p):
+			p.poner(lista)
+			p.elegir(escena_id)
+	if _boton_llevar:
+		_boton_llevar.visible = _previa
+
+
+## Doble clic en una pestaña: ese mapa pasa a ser el mapa de trabajo (para el master, sin que los jugadores lo vean).
+func _abrir_mapa(id: String) -> void:
+	if id == "" or id == escena_id or not (Sesion.es_master() or creador) or _cambiando_escena:
+		return
+	if creador:
+		await _ir_escena_creador(id)
+		return
+	var con_editor := editor != null
+	if con_editor:
+		_desmontar_editor()
+	await _al_previsualizar(id)
+	if con_editor:
+		_abrir_editor()
+
+
+func _pest_accion(id: String, nombre: String) -> void:
+	match nombre:
+		"duplicar":
+			await _al_escena_duplicada(id)
+		"activar":
+			if creador:
+				await Sesion.rpc_sb("tab_activar_escena", {"p_escena": id})
+				await _refrescar_escenas()
+				_avisar("«%s» es ahora la escena de los jugadores." % _nombre_escena(id))
+			else:
+				await _al_activar_escena(id)
+		"borrar":
+			await _al_escena_borrada(id)
+		_:
+			if nombre.begins_with("crear_interior:"):
+				await _crear_interior(id, nombre.substr(15), [])
+
+
+## Botón "+": mapa en blanco, desde plantilla o un mundo por generar. Se crea por RPC y se abre.
+func _pest_nueva(op: Dictionary) -> void:
+	var nombre := str(op.get("nombre", "")).strip_edges()
+	if nombre == "":
+		nombre = "Mapa %d" % (_escenas.size() + 1)
+	var d: Dictionary
+	match str(op.get("tipo", "blanco")):
+		"plantilla":
+			d = _escena_de_plantilla(str(op.get("plantilla", "taberna")))
+		"generado":
+			var tam := clampi(int(op.get("tam", 256)), 32, 2048)
+			d = Prep.escena_vacia(tam, tam)
+			d["generar"] = {"semilla": int(op.get("semilla", randi() % 100000)), "tipo": str(op.get("generado", "continente")), "tam": tam}
+		_:
+			d = Prep.escena_vacia(24, 16)
+	var fila = await Sesion.rpc_sb("tab_crear_escena", {"p_campana": str(Sesion.campana.get("id", "")), "p_nombre": nombre, "p_datos": d})
+	await _refrescar_escenas()
+	if typeof(fila) == TYPE_DICTIONARY and str((fila as Dictionary).get("id", "")) != "":
+		await _abrir_mapa(str(fila["id"]))
+
+
+# ------------------------------------------------------------------ plantillas e interiores
+## Datos "mundo" de una plantilla del editor (taberna, mazmorra, casa, cueva, torre...), sin abrir el editor.
+func _mundo_de_plantilla(nombre: String) -> Dictionary:
+	var ed := Editor.new()
+	ed.mundo = mundo
+	var m: Dictionary = ed._crear_plantilla(nombre)
+	ed.free()
+	return m
+
+
+## Escena completa con la plantilla dentro; el tamaño se ajusta a lo que ocupa.
+func _escena_de_plantilla(nombre: String) -> Dictionary:
+	var m := _mundo_de_plantilla(nombre)
+	var mx := 0.0
+	var my := 0.0
+	for w in m.get("muros", []):
+		for k in ["a", "b"]:
+			mx = maxf(mx, float(w[k][0]))
+			my = maxf(my, float(w[k][1]))
+	for k in m.get("suelos", {}):
+		var p := str(k).split(",")
+		if p.size() == 2:
+			mx = maxf(mx, float(p[0]) + 1.0)
+			my = maxf(my, float(p[1]) + 1.0)
+	var d := Prep.escena_vacia(maxi(24, int(ceil(mx)) + 3), maxi(16, int(ceil(my)) + 3))
+	d["mundo"] = m
+	return d
+
+
+## Casilla justo dentro de la primera puerta de la plantilla (donde nace el enlace de vuelta); si no hay, el centro.
+func _celda_puerta(d: Dictionary) -> Array:
+	var m: Dictionary = d.get("mundo", {})
+	var cx := float(d["ancho"]) * 0.5
+	var cy := float(d["alto"]) * 0.5
+	for h in m.get("huecos", []):
+		if str(h.get("tipo", "")) != "puerta":
+			continue
+		var w: Dictionary = (m["muros"] as Array)[int(h["muro"])]
+		var t := float(h.get("t", 0.5))
+		var px := lerpf(float(w["a"][0]), float(w["b"][0]), t)
+		var py := lerpf(float(w["a"][1]), float(w["b"][1]), t)
+		var dir := Vector2(cx - px, cy - py).normalized() * 0.7
+		return [int(floor(px + dir.x)), int(floor(py + dir.y))]
+	return [int(cx), int(cy)]
+
+
+## "Crear interior aquí": una escena nueva con la plantilla, un enlace de ida en `origen_id` (en `casillas`, o en el centro)
+## y otro de vuelta en la puerta del interior.
+func _al_crear_interior(casillas: Array, plantilla: String) -> void:
+	await _crear_interior(escena_id, plantilla, casillas)
+
+
+func _crear_interior(origen_id: String, plantilla: String, casillas: Array) -> void:
+	if not (Sesion.es_master() or creador) or origen_id == "":
+		return
+	if not _hay_escenas() or not Sesion.valida:
+		_avisar("Los interiores enlazados necesitan una campaña: abre el creador desde «Preparar mapas» de la campaña.")
+		return
+	var nom_plantilla := plantilla.capitalize()
+	for p in Pestanas.INTERIORES:
+		if str(p[0]) == plantilla:
+			nom_plantilla = str(p[1])
+	var d := _escena_de_plantilla(plantilla)
+	if (d.get("mundo", {}) as Dictionary).is_empty():
+		_avisar("No he podido crear el interior «%s»." % nom_plantilla)
+		return
+	var nom_origen := _nombre_escena(origen_id)
+	var nombre := "%s de %s" % [nom_plantilla, nom_origen]
+	d["enlaces"] = [{"id": Prep.nuevo_id("en"), "nombre": "Salir a %s" % nom_origen, "casillas": [_celda_puerta(d)], "escena_destino": origen_id, "aviso": ""}]
+	var fila = await Sesion.rpc_sb("tab_crear_escena", {"p_campana": str(Sesion.campana.get("id", "")), "p_nombre": nombre, "p_datos": d})
+	if typeof(fila) != TYPE_DICTIONARY or str((fila as Dictionary).get("id", "")) == "":
+		_avisar("No he podido crear el interior.")
+		return
+	var nuevo := str(fila["id"])
+	var origen: Dictionary = datos
+	if origen_id != escena_id:
+		var f := await _leer_escena(origen_id)
+		origen = f.get("datos", {}) if typeof(f.get("datos")) == TYPE_DICTIONARY else {}
+	var cas: Array = casillas
+	if cas.is_empty():
+		cas = [[int(origen.get("ancho", 24)) / 2, int(origen.get("alto", 16)) / 2]]
+	if typeof(origen.get("enlaces")) != TYPE_ARRAY:
+		origen["enlaces"] = []
+	(origen["enlaces"] as Array).append({"id": Prep.nuevo_id("en"), "nombre": "Entrar: %s" % nombre, "casillas": cas, "escena_destino": nuevo, "aviso": ""})
+	if origen_id == escena_id:
+		_cambiado()
+	else:
+		await Sesion.rpc_sb("tab_guardar_escena", {"p_escena": origen_id, "p_datos": origen})
+	await _refrescar_escenas()
+	if _enlaces:
+		_enlaces.vincular(datos, _escenas, escena_id)
+	_avisar("Interior «%s» creado y enlazado." % nombre)
+
+
+# ------------------------------------------------------------------ miniaturas de los mapas
+func _ruta_miniatura(id: String) -> String:
+	return "%s/%s_%s.png" % [CARPETA_MINIATURAS, str(Sesion.campana.get("id", "x")), id]
+
+
+func _miniatura_de(id: String) -> Texture2D:
+	if _miniaturas.has(id):
+		return _miniaturas[id]
+	var ruta := _ruta_miniatura(id)
+	if FileAccess.file_exists(ruta):
+		var img := Image.load_from_file(ruta)
+		if img != null and not img.is_empty():
+			_miniaturas[id] = ImageTexture.create_from_image(img)
+			return _miniaturas[id]
+	return null
+
+
+## Captura la mesa (sin la interfaz) dentro de `seg` segundos. Con `si_toca`, solo si hace más de 15 s de la última.
+func _programar_miniatura(seg: float, si_toca := false) -> void:
+	var id := escena_id
+	if id == "" or DisplayServer.get_name() == "headless":
+		return
+	if si_toca and Time.get_ticks_msec() - int(_mini_ms.get(id, -100000)) < 15000:
+		return
+	_mini_ms[id] = Time.get_ticks_msec()
+	await get_tree().create_timer(seg).timeout
+	if id != escena_id or _generando:
+		return
+	var ocultos: Array = []
+	for n in [_raiz_ui, _capa_alta, _editor_capa, _capa_creador]:
+		if n != null and is_instance_valid(n) and n.visible:
+			n.visible = false
+			ocultos.append(n)
+	await RenderingServer.frame_post_draw
+	var tex := Pestanas.capturar_miniatura(get_viewport())
+	for n in ocultos:
+		if is_instance_valid(n):
+			n.visible = true
+	if tex == null:
+		return
+	_miniaturas[id] = tex
+	DirAccess.make_dir_recursive_absolute(CARPETA_MINIATURAS)
+	tex.get_image().save_png(_ruta_miniatura(id))
+	for p in [_pest, _pest_ed]:
+		if p != null and is_instance_valid(p):
+			p.poner_miniatura(id, tex)
 
 
 func _al_escena_nueva(nombre: String) -> void:
@@ -1339,12 +1854,24 @@ func _al_escena_renombrada(id: String, nombre: String) -> void:
 	await _refrescar_escenas()
 
 
+func _id_activa() -> String:
+	if escena_activa_id != "":
+		return escena_activa_id
+	for e in _escenas:
+		if bool(e.get("activa", false)):
+			return str(e["id"])
+	return ""
+
+
 func _al_escena_borrada(id: String) -> void:
-	if id == escena_activa_id:
-		_apuntar("[color=#e07a6a]No se puede borrar la escena en juego.[/color]")
+	if id == _id_activa():
+		_avisar("No se puede borrar la escena en juego.")
 		return
 	if id == escena_id:
-		await _al_previsualizar("")
+		if creador:
+			await _ir_escena_creador(_id_activa())
+		else:
+			await _al_previsualizar("")
 	await Sesion.rpc_sb("tab_borrar_escena", {"p_escena": id})
 	await _refrescar_escenas()
 
@@ -1361,7 +1888,7 @@ func _al_previsualizar(id: String) -> void:
 	if id == "":
 		id = escena_activa_id
 	if id == "" or id == escena_id:
-		_pintar_pestanas()
+		_poner_pestanas()
 		return
 	_cambiando_escena = true
 	await _guardar()
@@ -1383,9 +1910,10 @@ func _al_previsualizar(id: String) -> void:
 	_aplicar_todo()
 	_vincular_escena()
 	Sonido.tocar("pergamino", 0.7)
-	_pintar_pestanas()
+	_poner_pestanas()
 	_prep.poner_escenas(_escenas, escena_id)
 	_enlaces.poner_escenas(_escenas, escena_id)
+	_programar_miniatura(1.5)
 	if _previa:
 		_apuntar("[i]Estás viendo «%s»: los jugadores no la ven hasta que los lleves allí.[/i]" % _esc(_nombre_escena(id)))
 	_cambiando_escena = false
@@ -1772,4 +2300,120 @@ func _captura() -> void:
 	await _llevar_grupo(datos["enlaces"][0])
 	await _esperar(40)
 	await _foto("9_escena_2")
+	await _captura_mapas()
 	get_tree().quit()
+
+
+func _ok(texto: String, cond: bool) -> void:
+	print("%s %s" % ["OK   " if cond else "FALLO", texto])
+
+
+## Pestañas de mapas, plantillas, interior, mundo generado y cielo nevado (demo, sin servidor).
+func _captura_mapas() -> void:
+	_barra_vent.alternar()
+	Ventana.cerrar_todas()
+	for k in ["pestanas", "barra_master", "barra_camara"]:
+		if _vs.has(k):
+			_vs[k].abrir()
+	var n0 := _escenas.size()
+	await _pest_nueva({"tipo": "plantilla", "plantilla": "taberna", "nombre": "Taberna nueva"})
+	_ok("plantilla: se crea y se abre", _escenas.size() == n0 + 1 and _nombre_escena(escena_id) == "Taberna nueva" and not (datos.get("mundo", {}).get("muros", []) as Array).is_empty())
+	var tab_id := escena_id
+	# antorchas en las paredes de la taberna
+	var objs: Array = datos["mundo"].get("objetos", [])
+	var pos := [[3.3, 6.0, 90.0], [3.3, 11.0, 90.0], [20.7, 5.0, -90.0], [20.7, 11.0, -90.0], [8.0, 3.3, 0.0], [15.0, 3.3, 0.0]]
+	for i in pos.size():
+		objs.append({"uid": "ant%d" % i, "modelo": "antorcha_pared", "pos": [pos[i][0], 1.7, pos[i][1]], "rot": pos[i][2], "esc": 1.0, "oculto": false})
+	datos["mundo"]["objetos"] = objs
+	mundo.actualizar_parte("objetos")
+	_raiz_ui.visible = false
+	_capa_alta.visible = false
+	mesa.modo_camara("libre")
+	mesa.mirar(Vector2i(12, 8))
+	await _esperar(90)
+	await _foto("10_taberna_antorchas")
+	_raiz_ui.visible = true
+	_capa_alta.visible = true
+	mesa.modo_camara("cenital")
+	# mundo generado pequeño con barra de progreso
+	await _pest_nueva({"tipo": "generado", "generado": "isla", "semilla": 7, "nombre": "Isla pequena", "tam": 128})
+	_ok("generado: escena creada", _nombre_escena(escena_id) == "Isla pequena")
+	await _esperar(6)
+	await _foto("11_progreso")
+	if _generando or Camp.necesita_generar(datos):
+		await mundo_generado
+	_ok("generado: terreno en los datos y sin 'generar'", bool(datos["mundo"].get("terreno", {}).get("activo", false)) and not datos.has("generar"))
+	_raiz_ui.visible = false
+	_capa_alta.visible = false
+	mesa.modo_camara("libre")
+	mesa.mirar(Vector2i(64, 64))
+	await _esperar(150)
+	await _foto("12_mundo_generado")
+	mesa.mirar(Vector2i(58, 70))
+	mesa.camara.zoom = 7.0
+	await _esperar(150)
+	await _foto("12b_bosque")
+	mesa.camara.zoom = 18.0
+	# cielo nevado sobre ese mundo
+	const Amb := preload("res://scripts/mundo/ambiente.gd")
+	Amb.volcar_preajuste(datos["mundo"]["ambiente"], "nevado")
+	mundo.actualizar_parte("ambiente")
+	mesa.modo_camara("cenital")
+	await _esperar(150)
+	await _foto("13_nevado")
+	_raiz_ui.visible = true
+	_capa_alta.visible = true
+	mesa.modo_camara("cenital")
+	await _esperar(10)
+	await _foto("14_pestanas")
+	# acciones del menú de la pestaña
+	var isla_id := escena_id
+	var n1 := _escenas.size()
+	await _pest_accion(tab_id, "duplicar")
+	_ok("duplicar: una escena más", _escenas.size() == n1 + 1)
+	await _al_escena_renombrada(tab_id, "Taberna renombrada")
+	_ok("renombrar", _nombre_escena(tab_id) == "Taberna renombrada")
+	var n2 := _escenas.size()
+	await _pest_accion(tab_id, "crear_interior:cueva")
+	_ok("interior: escena nueva", _escenas.size() == n2 + 1)
+	var enl: Array = (await _leer_escena(tab_id)).get("datos", {}).get("enlaces", [])
+	var nueva_id := str(_escenas[_escenas.size() - 1]["id"])
+	var ida := false
+	for e in (datos.get("enlaces", []) if tab_id == escena_id else enl):
+		if str(e.get("escena_destino", "")) == nueva_id:
+			ida = true
+	var f2 := await _leer_escena(nueva_id)
+	var vuelta := false
+	for e in f2.get("datos", {}).get("enlaces", []):
+		if str(e.get("escena_destino", "")) == tab_id:
+			vuelta = true
+	_ok("interior: enlace de ida", ida)
+	_ok("interior: enlace de vuelta", vuelta)
+	await _pest_accion(tab_id, "activar")
+	_ok("activar para el grupo", _id_activa() == tab_id or escena_activa_id == tab_id)
+	var n3 := _escenas.size()
+	await _pest_accion(isla_id, "borrar")
+	_ok("borrar", _escenas.size() == n3 - 1)
+	await _al_escenas_ordenadas(_escenas.map(func(e): return e["id"]))
+	await _refrescar_escenas()
+	await _foto("15_tras_acciones")
+	# el editor con las pestañas dentro
+	_abrir_editor()
+	await _esperar(40)
+	_ok("editor: copia de la tira de mapas", _pest_ed != null)
+	await _foto("16_editor_pestanas")
+	await _abrir_mapa(str(_escenas[0]["id"]))
+	await _esperar(20)
+	_ok("editor: doble clic cambia de mapa y mantiene el editor", editor != null and escena_id == str(_escenas[0]["id"]))
+	_desmontar_editor()
+	# barra de progreso: un archipiélago de 384 casillas en el hilo mientras la interfaz sigue viva
+	var d2 := Prep.escena_vacia(384, 384)
+	d2["generar"] = {"semilla": 3, "tipo": "archipielago", "tam": 384}
+	datos = _migrar(d2)
+	_aplicar_todo()
+	await _esperar(5)
+	_ok("generar: barra de progreso mientras corre el hilo", _generando and _barra_gen != null and _barra_gen.visible)
+	await _foto("11b_progreso")
+	if _generando:
+		await mundo_generado
+	_ok("generar: archipielago 384 listo", bool(datos["mundo"].get("terreno", {}).get("activo", false)))

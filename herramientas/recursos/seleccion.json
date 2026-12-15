@@ -1260,5 +1260,324 @@
    "carpeta": "qwantani_night_puresky",
    "hora": 23
   }
- ]
+ ],
+ "locales": {
+  "carpeta": "arte/generado/modelos",
+  "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+  "modelos": [
+   {
+    "id": "puerta_madera",
+    "nombre": "Puerta de madera",
+    "categoria": "arquitectura",
+    "archivo": "puerta_madera.glb"
+   },
+   {
+    "id": "puerta_mazmorra",
+    "nombre": "Puerta de mazmorra",
+    "categoria": "arquitectura",
+    "archivo": "puerta_mazmorra.glb"
+   },
+   {
+    "id": "ventana_piedra",
+    "nombre": "Ventana de piedra con vidriera",
+    "categoria": "arquitectura",
+    "archivo": "ventana_piedra.glb"
+   },
+   {
+    "id": "escalera_piedra",
+    "nombre": "Escalera de piedra",
+    "categoria": "arquitectura",
+    "archivo": "escalera_piedra.glb"
+   },
+   {
+    "id": "columna",
+    "nombre": "Columna",
+    "categoria": "arquitectura",
+    "archivo": "columna.glb"
+   },
+   {
+    "id": "antorcha_pared",
+    "nombre": "Antorcha de pared",
+    "categoria": "luces",
+    "archivo": "antorcha_pared.glb",
+    "luz": {
+     "offset": [
+      0,
+      0.88,
+      0.17
+     ],
+     "llamas": [
+      [
+       0,
+       0.88,
+       0.17
+      ]
+     ],
+     "color": "#ffa955",
+     "energia": 1.6,
+     "radio": 6.5
+    }
+   },
+   {
+    "id": "candelabro",
+    "nombre": "Candelabro de tres velas",
+    "categoria": "luces",
+    "archivo": "candelabro.glb",
+    "luz": {
+     "offset": [
+      0,
+      1.62,
+      0
+     ],
+     "llamas": [
+      [
+       -0.29,
+       1.47,
+       0
+      ],
+      [
+       0,
+       1.6,
+       0
+      ],
+      [
+       0.28,
+       1.53,
+       0
+      ]
+     ],
+     "color": "#ffc27a",
+     "energia": 1.0,
+     "radio": 5.0,
+     "tam": 0.4
+    }
+   },
+   {
+    "id": "brasero",
+    "nombre": "Brasero",
+    "categoria": "luces",
+    "archivo": "brasero.glb",
+    "luz": {
+     "offset": [
+      0,
+      0.62,
+      0
+     ],
+     "llamas": [
+      [
+       0,
+       0.56,
+       0
+      ]
+     ],
+     "color": "#ff8f40",
+     "energia": 1.8,
+     "radio": 7.0,
+     "tam": 1.6
+    }
+   },
+   {
+    "id": "hoguera",
+    "nombre": "Hoguera",
+    "categoria": "luces",
+    "archivo": "hoguera.glb",
+    "luz": {
+     "offset": [
+      0,
+      0.5,
+      0
+     ],
+     "llamas": [
+      [
+       0,
+       0.36,
+       0
+      ]
+     ],
+     "color": "#ff8a38",
+     "energia": 2.2,
+     "radio": 8.5,
+     "tam": 2.0
+    }
+   },
+   {
+    "id": "barra_taberna",
+    "nombre": "Barra de taberna",
+    "categoria": "taberna",
+    "archivo": "barra_taberna.glb"
+   },
+   {
+    "id": "barril_grifo",
+    "nombre": "Barril con grifo",
+    "categoria": "taberna",
+    "archivo": "barril_grifo.glb"
+   },
+   {
+    "id": "chimenea",
+    "nombre": "Chimenea",
+    "categoria": "taberna",
+    "archivo": "chimenea.glb",
+    "luz": {
+     "offset": [
+      0,
+      0.5,
+      0.1
+     ],
+     "llamas": [
+      [
+       0,
+       0.3,
+       0.1
+      ]
+     ],
+     "color": "#ff8f45",
+     "energia": 2.4,
+     "radio": 8.0,
+     "tam": 1.8
+    }
+   },
+   {
+    "id": "estanteria_libros",
+    "nombre": "Estantería de libros",
+    "categoria": "muebles",
+    "archivo": "estanteria_libros.glb"
+   },
+   {
+    "id": "cofre",
+    "nombre": "Cofre",
+    "categoria": "contenedores",
+    "archivo": "cofre.glb"
+   },
+   {
+    "id": "cofre_abierto",
+    "nombre": "Cofre abierto con oro",
+    "categoria": "contenedores",
+    "archivo": "cofre_abierto.glb"
+   },
+   {
+    "id": "altar",
+    "nombre": "Altar",
+    "categoria": "decoracion",
+    "archivo": "altar.glb"
+   },
+   {
+    "id": "trono",
+    "nombre": "Trono",
+    "categoria": "decoracion",
+    "archivo": "trono.glb"
+   },
+   {
+    "id": "estatua",
+    "nombre": "Estatua de caballero",
+    "categoria": "decoracion",
+    "archivo": "estatua.glb"
+   },
+   {
+    "id": "estandarte",
+    "nombre": "Estandarte",
+    "categoria": "decoracion",
+    "archivo": "estandarte.glb"
+   },
+   {
+    "id": "sarcofago",
+    "nombre": "Sarcófago",
+    "categoria": "decoracion",
+    "archivo": "sarcofago.glb"
+   },
+   {
+    "id": "jaula",
+    "nombre": "Jaula colgante",
+    "categoria": "decoracion",
+    "archivo": "jaula.glb"
+   },
+   {
+    "id": "yunque",
+    "nombre": "Yunque y forja",
+    "categoria": "herramientas",
+    "archivo": "yunque.glb"
+   },
+   {
+    "id": "mesa_alquimia",
+    "nombre": "Mesa de alquimia",
+    "categoria": "herramientas",
+    "archivo": "mesa_alquimia.glb"
+   },
+   {
+    "id": "casa_aldea",
+    "nombre": "Casa de aldea",
+    "categoria": "exterior",
+    "archivo": "casa_aldea.glb"
+   },
+   {
+    "id": "torre",
+    "nombre": "Torre de piedra",
+    "categoria": "exterior",
+    "archivo": "torre.glb"
+   },
+   {
+    "id": "muro_castillo",
+    "nombre": "Muro de castillo",
+    "categoria": "exterior",
+    "archivo": "muro_castillo.glb"
+   },
+   {
+    "id": "puente_piedra",
+    "nombre": "Puente de piedra",
+    "categoria": "exterior",
+    "archivo": "puente_piedra.glb"
+   },
+   {
+    "id": "pozo",
+    "nombre": "Pozo",
+    "categoria": "exterior",
+    "archivo": "pozo.glb"
+   },
+   {
+    "id": "carreta",
+    "nombre": "Carreta",
+    "categoria": "exterior",
+    "archivo": "carreta.glb"
+   },
+   {
+    "id": "tienda_campana",
+    "nombre": "Tienda de campaña",
+    "categoria": "exterior",
+    "archivo": "tienda_campana.glb"
+   }
+  ],
+  "sistema": [
+   {
+    "id": "peana",
+    "nombre": "Peana de ficha",
+    "archivo": "peana.glb"
+   },
+   {
+    "id": "bandeja_dados",
+    "nombre": "Bandeja de dados",
+    "archivo": "bandeja_dados.glb"
+   }
+  ],
+  "dados": {
+   "carpeta": "dados",
+   "tipos": [
+    "moneda",
+    "d3",
+    "d4",
+    "d6",
+    "d6puntos",
+    "d8",
+    "d10",
+    "d100",
+    "d12",
+    "d20",
+    "d100esfera"
+   ],
+   "materiales": [
+    "hueso",
+    "resina",
+    "laton",
+    "madera"
+   ]
+  }
+ }
 }

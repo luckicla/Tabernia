@@ -1,0 +1,801 @@
+extends Node3D
+## Vegetación (árboles y rocas) en streaming por chunks de 32 casillas, con MultiMesh por chunk:
+##  - cerca (radio de árboles): los modelos reales de la categoría "naturaleza" de Recursos, con visibility_range;
+##  - media distancia (radio de impostores): quads con billboard sobre un atlas capturado al vuelo en un SubViewport
+##    (una vez por tipo de árbol); un solo MultiMesh por chunk con un shader propio;
+##  - lejos: nada.
+## La densidad y los radios dependen de la calidad (0 baja, 1 media, 2 alta).
+## Los árboles de un chunk se generan en un hilo de fondo a partir de la semilla (formato "v":2, sin lista de árboles:
+## mundos enormes) o se leen de la lista guardada (formato "v":1, mundos pequeños de antes).
+## Uso: var v = VEG.new(); padre.add_child(v); v.iniciar(bosque, terreno, calidad, {"caminos": [...], "lugares": [...]})
+
+signal listo   ## impostores capturados (o descartados) y streaming en marcha
+
+const ESC_M := 0.6667   ## modelos en metros -> casillas (1 casilla = 1,5 m)
+const TAM := 32
+const PALABRAS_ARBOL := ["tree", "arbol", "árbol", "pine", "pino", "spruce", "fir", "birch", "oak", "abeto", "roble", "conifer", "poplar", "willow", "maple", "beech"]
+const PALABRAS_ROCA := ["rock", "roca", "boulder", "stone", "piedra", "cliff", "stump", "trunk", "tronco", "toc"]
+## Esto no es un árbol en pie (se cuenta como roca/decoración aunque lleve "tree" en el nombre).
+const NO_ARBOL := ["stump", "trunk", "tronco", "toc", "log"]
+## Por calidad: radio de árboles reales, radio de impostores (casillas) y fracción de densidad que se conserva.
+const R_ARBOL := [60.0, 100.0, 150.0]
+const R_IMP := [110.0, 210.0, 360.0]
+const DENSIDAD_CAL := [0.5, 0.78, 1.0]
+const CELDA_IMP := 128
+const RADIOS_LUGAR := {"city": 6.5, "town": 4.5, "castle": 4.5}
+
+const SHADER_IMPOSTOR := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_prepass_alpha;
+uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec2 celdas = vec2(1.0, 1.0);
+uniform float ini = 0.0;
+uniform float fin = 1000.0;
+varying vec4 cd;
+varying float dist;
+void vertex() {
+	cd = INSTANCE_CUSTOM;
+	vec3 centro = MODEL_MATRIX[3].xyz;
+	float esc = length(MODEL_MATRIX[0].xyz);
+	vec3 a = INV_VIEW_MATRIX[0].xyz;
+	a.y = 0.0;
+	a = normalize(a);
+	float lado = cd.z * esc;
+	vec3 pos = centro + a * VERTEX.x * lado + vec3(0.0, 1.0, 0.0) * VERTEX.y * lado;
+	dist = length(pos - INV_VIEW_MATRIX[3].xyz);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(pos, 1.0);
+}
+void fragment() {
+	vec2 uv = (cd.xy + UV) / celdas;
+	vec4 c = texture(atlas, uv);
+	// aparece poco a poco al alejarse de los árboles reales y desaparece al llegar al radio máximo
+	float alfa_in = smoothstep(ini * 0.88, ini, dist);
+	float alfa_out = 1.0 - smoothstep(fin * 0.8, fin, dist);
+	float cota = fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453);
+	if (c.a < 0.5 || cota > alfa_in * alfa_out) {
+		discard;
+	}
+	ALBEDO = c.rgb;
+}
+"""
+
+## Un chunk de vegetación.
+class VCh:
+	var clave := Vector2i.ZERO
+	var nodo: Node3D = null
+	var cerca: bool = false      ## ya tiene los modelos reales
+	var hecho: bool = false      ## ya tiene algo construido
+	var version: int = 0
+	var d: float = 0.0
+
+var terreno: Object = null
+var calidad: int = 1 : set = set_calidad
+var bosque: Dictionary = {}
+var max_chunks_frame: int = 2
+var max_hilos: int = 0
+## Contadores para pruebas.
+var instancias_cerca: int = 0
+var instancias_impostor: int = 0
+var total_construidos: int = 0
+var ms_process_max: float = 0.0
+var _ms_acum: float = 0.0
+var _n_proc: int = 0
+
+var _ids: Array = [[], []]            # [árboles, rocas]
+var _partes: Dictionary = {}          # id -> [{"malla","xf"}]
+var _imp: Dictionary = {}             # id -> {"col","fila","lado","y0"}
+var _tex_atlas: ImageTexture = null
+var _mat_imp: ShaderMaterial = null
+var _chunks: Dictionary = {}
+var _pend: Dictionary = {}
+var _en_vuelo: Dictionary = {}
+var _listos: Array = []
+var _mutex := Mutex.new()
+var _job_id: int = 0
+var _ver_ctr: int = 1
+var _v1: Dictionary = {}              # Vector2i -> PackedFloat32Array (formato v1)
+var _sellos: Dictionary = {}          # Vector2i -> PackedFloat32Array de [ax,az,bx,bz,r,...]
+var _ruido: FastNoiseLite = null
+var _ancho: int = 128
+var _alto: int = 128
+var _semilla: int = 1
+var _umbral: float = 0.5
+var _linea: float = 20.0
+var _paso: float = 2.0
+var _activo: bool = false     ## streaming en marcha (tras capturar los impostores)
+var _valido: bool = false     ## hay modelos y datos de bosque
+var _t_rev: float = 99.0
+var _cam := Vector3.ZERO
+var _cam_rev := Vector3(1e9, 0, 1e9)
+var _sucios: Array = []
+var _dt: float = 0.016
+
+
+func iniciar(bosque_: Dictionary, terreno_: Object, calidad_: int = 1, extras: Dictionary = {}) -> void:
+	bosque = bosque_
+	terreno = terreno_
+	calidad = clampi(calidad_, 0, 2)
+	if bosque.is_empty() or terreno == null:
+		return
+	_ancho = int(bosque.get("ancho", terreno.ancho))
+	_alto = int(bosque.get("alto", terreno.alto))
+	_semilla = int(bosque.get("semilla", 1))
+	_umbral = float(bosque.get("umbral", 0.5))
+	_linea = float(bosque.get("linea", 20.0))
+	_paso = float(bosque.get("paso", 2.0))
+	_ruido = FastNoiseLite.new()
+	_ruido.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_ruido.seed = _semilla + 99
+	_ruido.frequency = 1.0
+	_ruido.fractal_type = FastNoiseLite.FRACTAL_FBM
+	_ruido.fractal_octaves = 4
+	if not _cargar_modelos():
+		return
+	if int(bosque.get("v", 1)) == 1:
+		_indexar_v1()
+	else:
+		_indexar_sellos(extras)
+	if terreno.has_signal("zona_cambiada"):
+		terreno.zona_cambiada.connect(_al_cambiar_zona)
+	_valido = true
+	await _capturar_impostores()
+	_activo = true
+	listo.emit()
+
+
+func set_calidad(c: int) -> void:
+	calidad = clampi(c, 0, 2)
+	_t_rev = 99.0
+	if _mat_imp != null:
+		_mat_imp.set_shader_parameter("ini", R_ARBOL[calidad])
+		_mat_imp.set_shader_parameter("fin", R_IMP[calidad])
+	# los chunks ya hechos se rehacen con la densidad nueva
+	for k in _chunks:
+		(_chunks[k] as VCh).hecho = false
+		(_chunks[k] as VCh).cerca = false
+
+
+func stats() -> Dictionary:
+	return {"chunks": _chunks.size(), "pendientes": _pend.size(), "en_vuelo": _en_vuelo.size(),
+		"cerca": instancias_cerca, "impostores": instancias_impostor, "tipos": _ids[0].size(), "construidos": total_construidos,
+		"con_impostor": _imp.size()}
+
+
+## Hay modelos de naturaleza y datos de bosque (si no, este nodo no hace nada).
+func disponible() -> bool:
+	return _valido
+
+
+## Los impostores ya están capturados y el streaming funciona.
+func activo() -> bool:
+	return _activo
+
+
+func esta_listo() -> bool:
+	if not _valido:
+		return true
+	return _activo and _pend.is_empty() and _en_vuelo.is_empty() and _listos.is_empty()
+
+
+# ----------------------------------------------------------------------------------------------
+# Modelos y datos
+# ----------------------------------------------------------------------------------------------
+
+static func _recursos() -> Node:
+	var arbol := Engine.get_main_loop() as SceneTree
+	return arbol.root.get_node_or_null("Recursos") if arbol else null
+
+
+static func clasificar(lista: Array, palabras: Array) -> Array:
+	var r: Array = []
+	for e in lista:
+		var txt := (str(e.get("id", "")) + " " + str(e.get("nombre", ""))).to_lower()
+		for p in palabras:
+			if txt.contains(p):
+				r.append(str(e.get("id", "")))
+				break
+	return r
+
+
+static func _recoger_partes(n: Node, xf: Transform3D, partes: Array) -> void:
+	var local := xf
+	if n is Node3D:
+		local = xf * (n as Node3D).transform
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and partes.size() < 8:
+		partes.append({"malla": (n as MeshInstance3D).mesh, "xf": local})
+	for h in n.get_children():
+		_recoger_partes(h, local, partes)
+
+
+func _cargar_modelos() -> bool:
+	var rec := _recursos()
+	if rec == null or not rec.has_method("modelos") or not rec.has_method("modelo"):
+		return false
+	var lista = rec.call("modelos", "naturaleza")
+	if not (lista is Array) or lista.is_empty():
+		return false
+	var arboles: Array = []
+	for id in clasificar(lista, PALABRAS_ARBOL):
+		var malo := false
+		for np in NO_ARBOL:
+			if str(id).to_lower().contains(np):
+				malo = true
+		if not malo:
+			arboles.append(id)
+	var ids := [arboles, clasificar(lista, PALABRAS_ROCA)]
+	for t in 2:
+		var filtrados: Array = []
+		for id in ids[t]:
+			var escena = rec.call("modelo", id)
+			if escena is PackedScene:
+				var inst := (escena as PackedScene).instantiate()
+				var partes: Array = []
+				_recoger_partes(inst, Transform3D.IDENTITY, partes)
+				inst.free()
+				if not partes.is_empty():
+					_partes[id] = partes
+					filtrados.append(id)
+		ids[t] = filtrados
+	_ids = ids
+	return not (_ids[0].is_empty() and _ids[1].is_empty())
+
+
+func _indexar_v1() -> void:
+	var datos := Marshalls.base64_to_raw(str(bosque.get("datos", ""))).to_float32_array()
+	for i in range(0, datos.size() - 5, 6):
+		var clave := Vector2i(int(datos[i] / TAM), int(datos[i + 1] / TAM))
+		if not _v1.has(clave):
+			_v1[clave] = PackedFloat32Array()
+		(_v1[clave] as PackedFloat32Array).append_array(datos.slice(i, i + 6))
+
+
+func _sello(ax: float, az: float, bx: float, bz: float, r: float) -> void:
+	var x0 := floori((minf(ax, bx) - r) / TAM)
+	var x1 := floori((maxf(ax, bx) + r) / TAM)
+	var z0 := floori((minf(az, bz) - r) / TAM)
+	var z1 := floori((maxf(az, bz) + r) / TAM)
+	for cz in range(z0, z1 + 1):
+		for cx in range(x0, x1 + 1):
+			var k := Vector2i(cx, cz)
+			if not _sellos.has(k):
+				_sellos[k] = PackedFloat32Array()
+			(_sellos[k] as PackedFloat32Array).append_array(PackedFloat32Array([ax, az, bx, bz, r]))
+
+
+## Zonas donde no crecen árboles: lugares, caminos y ríos (segmentos con radio) por chunk.
+func _indexar_sellos(extras: Dictionary) -> void:
+	for p in extras.get("lugares", []):
+		var r := float(RADIOS_LUGAR.get(str(p.get("tipo", "")), 2.5))
+		var x := float(p["pos"][0])
+		var z := float(p["pos"][1])
+		_sello(x, z, x, z, r)
+	for c in extras.get("caminos", []):
+		var ps: Array = c.get("puntos", [])
+		var r := float(c.get("ancho", 2.0)) * 0.5 + 1.0
+		for i in ps.size() - 1:
+			_sello(float(ps[i][0]), float(ps[i][1]), float(ps[i + 1][0]), float(ps[i + 1][1]), r)
+	if terreno != null:
+		for rio in terreno.rios:
+			var ps: Array = rio.get("puntos", [])
+			var ws: Array = rio.get("anchos", [])
+			for i in ps.size() - 1:
+				var wi := float(ws[i]) if i < ws.size() else 2.0
+				_sello(float(ps[i][0]), float(ps[i][1]), float(ps[i + 1][0]), float(ps[i + 1][1]), wi * 0.5 + 1.3)
+
+
+func _hume(x: float, z: float) -> float:
+	var sx := float(_ancho) / float(_alto)
+	return 0.5 + 0.5 * _ruido.get_noise_2d(x / _ancho * 4.0 * sx + 7.0, z / _alto * 4.0 + 7.0)
+
+
+func _pend_en(x: float, z: float) -> float:
+	var gx: float = terreno.altura_en(x + 1.0, z) - terreno.altura_en(x - 1.0, z)
+	var gz: float = terreno.altura_en(x, z + 1.0) - terreno.altura_en(x, z - 1.0)
+	return sqrt(gx * gx + gz * gz) * 0.5
+
+
+static func _dist_seg(px: float, pz: float, ax: float, az: float, bx: float, bz: float) -> float:
+	var vx := bx - ax
+	var vz := bz - az
+	var l2 := vx * vx + vz * vz
+	var t := 0.0
+	if l2 > 0.0001:
+		t = clampf(((px - ax) * vx + (pz - az) * vz) / l2, 0.0, 1.0)
+	var dx := px - (ax + vx * t)
+	var dz := pz - (az + vz * t)
+	return sqrt(dx * dx + dz * dz)
+
+
+# ----------------------------------------------------------------------------------------------
+# Impostores: una captura por tipo de árbol, hecha una vez en un SubViewport
+# ----------------------------------------------------------------------------------------------
+
+func _capturar_impostores() -> void:
+	if DisplayServer.get_name() == "headless" or _ids[0].is_empty():
+		return
+	var ids: Array = _ids[0]
+	var n := ids.size()
+	var cols := ceili(sqrt(float(n)))
+	var filas := ceili(float(n) / cols)
+	var atlas := Image.create(cols * CELDA_IMP, filas * CELDA_IMP, true, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	var rec := _recursos()
+	var vistas: Array = []
+	for i in n:
+		var id: String = ids[i]
+		var partes: Array = _partes[id]
+		var mn := Vector3(1e9, 1e9, 1e9)
+		var mx := Vector3(-1e9, -1e9, -1e9)
+		for p in partes:
+			var bb := (p["xf"] as Transform3D) * (p["malla"] as Mesh).get_aabb()
+			mn = mn.min(bb.position)
+			mx = mx.max(bb.end)
+		var alto_m := mx.y - mn.y
+		var ext := maxf(maxf(absf(mn.x), absf(mx.x)), maxf(absf(mn.z), absf(mx.z)))
+		var lado := maxf(alto_m, 2.0 * ext) * 1.08
+		if lado <= 0.001:
+			continue
+		var sv := SubViewport.new()
+		sv.size = Vector2i(CELDA_IMP, CELDA_IMP)
+		sv.transparent_bg = true
+		sv.own_world_3d = true
+		sv.msaa_3d = Viewport.MSAA_4X
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(sv)
+		var env := Environment.new()
+		env.background_mode = Environment.BG_CLEAR_COLOR
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.78, 0.84, 0.95)
+		env.ambient_light_energy = 0.75
+		var we := WorldEnvironment.new()
+		we.environment = env
+		sv.add_child(we)
+		var sol := DirectionalLight3D.new()
+		sol.rotation_degrees = Vector3(-42, -35, 0)
+		sol.light_energy = 1.1
+		sol.light_color = Color(1.0, 0.96, 0.88)
+		sv.add_child(sol)
+		var escena = rec.call("modelo", id)
+		var modelo := (escena as PackedScene).instantiate()
+		sv.add_child(modelo)
+		var cam := Camera3D.new()
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		cam.size = lado
+		cam.near = 0.05
+		cam.far = lado * 40.0
+		sv.add_child(cam)
+		var cy := mn.y + lado * 0.5
+		cam.position = Vector3(0, cy, lado * 10.0)
+		cam.look_at(Vector3(0, cy, 0))
+		vistas.append({"sv": sv, "i": i, "id": id, "lado": lado, "y0": mn.y})
+	for _f in 3:
+		await RenderingServer.frame_post_draw
+	for v in vistas:
+		var img: Image = (v["sv"] as SubViewport).get_texture().get_image()
+		if img != null and not img.is_empty():
+			img.convert(Image.FORMAT_RGBA8)
+			var i: int = v["i"]
+			atlas.blit_rect(img, Rect2i(0, 0, CELDA_IMP, CELDA_IMP), Vector2i((i % cols) * CELDA_IMP, (i / cols) * CELDA_IMP))
+			_imp[v["id"]] = {"col": i % cols, "fila": i / cols, "lado": float(v["lado"]) * ESC_M, "y0": float(v["y0"])}
+		(v["sv"] as SubViewport).queue_free()
+	if _imp.is_empty():
+		return
+	atlas.generate_mipmaps()
+	_tex_atlas = ImageTexture.create_from_image(atlas)
+	var sh := Shader.new()
+	sh.code = SHADER_IMPOSTOR
+	_mat_imp = ShaderMaterial.new()
+	_mat_imp.shader = sh
+	_mat_imp.set_shader_parameter("atlas", _tex_atlas)
+	_mat_imp.set_shader_parameter("celdas", Vector2(cols, filas))
+	_mat_imp.set_shader_parameter("ini", R_ARBOL[calidad])
+	_mat_imp.set_shader_parameter("fin", R_IMP[calidad])
+
+
+## Guarda el atlas de impostores en un PNG (para revisarlo a ojo).
+func guardar_atlas(ruta: String) -> void:
+	if _tex_atlas != null:
+		_tex_atlas.get_image().save_png(ruta)
+
+
+# ----------------------------------------------------------------------------------------------
+# Streaming
+# ----------------------------------------------------------------------------------------------
+
+func _pos_carga() -> Vector3:
+	if terreno != null and terreno.has_method("_pos_carga"):
+		return terreno.call("_pos_carga")
+	return Vector3.ZERO
+
+
+func _hilos_max() -> int:
+	return max_hilos if max_hilos > 0 else clampi(OS.get_processor_count() - 1, 1, 2)
+
+
+func _dist_chunk(cx: int, cz: int, p: Vector3) -> float:
+	var x0 := float(cx * TAM)
+	var z0 := float(cz * TAM)
+	var dx := maxf(maxf(x0 - p.x, p.x - (x0 + TAM)), 0.0)
+	var dz := maxf(maxf(z0 - p.z, p.z - (z0 + TAM)), 0.0)
+	return sqrt(dx * dx + dz * dz)
+
+
+func _al_cambiar_zona(r: Rect2i) -> void:
+	for cz in range(maxi(0, floori(r.position.y / float(TAM))), floori((r.end.y) / float(TAM)) + 1):
+		for cx in range(maxi(0, floori(r.position.x / float(TAM))), floori((r.end.x) / float(TAM)) + 1):
+			var k := Vector2i(cx, cz)
+			if _chunks.has(k) and not _sucios.has(k):
+				_sucios.append(k)
+
+
+func _revisar(cam: Vector3) -> void:
+	_t_rev = 0.0
+	_cam_rev = cam
+	var r_imp: float = R_IMP[calidad]
+	var r_cerca: float = R_ARBOL[calidad] + 16.0
+	var nx := ceili(float(_ancho) / TAM)
+	var nz := ceili(float(_alto) / TAM)
+	var cx0 := maxi(0, floori((cam.x - r_imp) / TAM))
+	var cx1 := mini(nx - 1, floori((cam.x + r_imp) / TAM))
+	var cz0 := maxi(0, floori((cam.z - r_imp) / TAM))
+	var cz1 := mini(nz - 1, floori((cam.z + r_imp) / TAM))
+	for cz in range(cz0, cz1 + 1):
+		for cx in range(cx0, cx1 + 1):
+			var k := Vector2i(cx, cz)
+			if _chunks.has(k):
+				continue
+			if _dist_chunk(cx, cz, cam) <= r_imp:
+				var v := VCh.new()
+				v.clave = k
+				v.version = _ver_ctr
+				_ver_ctr += 1
+				_chunks[k] = v
+	var quitar: Array = []
+	for k in _chunks:
+		var v: VCh = _chunks[k]
+		v.d = _dist_chunk(k.x, k.y, cam)
+		if v.d > r_imp + TAM:
+			quitar.append(k)
+			continue
+		if not v.hecho or (not v.cerca and v.d <= r_cerca):
+			_pend[k] = true
+	for k in quitar:
+		var v: VCh = _chunks[k]
+		_chunks.erase(k)
+		_pend.erase(k)
+		_liberar(v)
+	for k in _sucios:
+		var v: VCh = _chunks.get(k)
+		if v != null:
+			v.version += 1000000
+			v.hecho = false
+			_pend[k] = true
+	_sucios.clear()
+
+
+func _liberar(v: VCh) -> void:
+	v.version = -1
+	if v.nodo != null:
+		_cuenta(v.nodo, -1)
+		v.nodo.queue_free()
+		v.nodo = null
+
+
+func _cuenta(nodo: Node, signo: int) -> void:
+	for h in nodo.get_children():
+		var mmi := h as MultiMeshInstance3D
+		if mmi == null or mmi.multimesh == null:
+			continue
+		if mmi.has_meta("imp"):
+			instancias_impostor += signo * mmi.multimesh.instance_count
+		else:
+			instancias_cerca += signo * mmi.multimesh.instance_count
+
+
+func _process(dt: float) -> void:
+	if not _activo or terreno == null or not is_inside_tree():
+		return
+	var t_ini := Time.get_ticks_usec()
+	_process_interno(dt)
+	var ms := (Time.get_ticks_usec() - t_ini) / 1000.0
+	ms_process_max = maxf(ms_process_max, ms)
+	_ms_acum += ms
+	_n_proc += 1
+
+
+func ms_process_medio() -> float:
+	return _ms_acum / maxf(_n_proc, 1)
+
+
+func reiniciar_medidas() -> void:
+	ms_process_max = 0.0
+	_ms_acum = 0.0
+	_n_proc = 0
+
+
+func _process_interno(dt: float) -> void:
+	var cam: Vector3 = _pos_carga()
+	_cam = cam
+	_dt = dt
+	_t_rev += dt
+	if _t_rev > 0.5 or (cam - _cam_rev).length() > 12.0:
+		_revisar(cam)
+	var maxh := maxi(_hilos_max() * 2, 3)
+	while _en_vuelo.size() < maxh and not _pend.is_empty():
+		var mejor := Vector2i.ZERO
+		var md := 1e30
+		var hay := false
+		for k in _pend:
+			if _en_vuelo.has(k):
+				continue
+			var v: VCh = _chunks.get(k)
+			if v == null:
+				continue
+			if v.d < md:
+				md = v.d
+				mejor = k
+				hay = true
+		if not hay:
+			break
+		_pend.erase(mejor)
+		var vc: VCh = _chunks[mejor]
+		_job_id += 1
+		var job := {"id": _job_id, "clave": mejor, "version": vc.version,
+			"cerca": vc.d <= R_ARBOL[calidad] + 16.0, "res": null, "cal": calidad}
+		_en_vuelo[mejor] = job
+		job["tarea"] = WorkerThreadPool.add_task(_trabajo.bind(job), false, "vegetacion_chunk")
+	_recoger()
+
+
+func _exit_tree() -> void:
+	for k in _en_vuelo:
+		var job: Dictionary = _en_vuelo[k]
+		if job.has("tarea"):
+			WorkerThreadPool.wait_for_task_completion(job["tarea"])
+	_en_vuelo.clear()
+
+
+## Construye de golpe todo lo que toca alrededor de la cámara (sin hilos). Bloquea: pruebas y capturas.
+func cargar_ahora() -> void:
+	if not _activo:
+		return
+	for k in _en_vuelo:
+		var j: Dictionary = _en_vuelo[k]
+		if j.has("tarea"):
+			WorkerThreadPool.wait_for_task_completion(j["tarea"])
+	_en_vuelo.clear()
+	_cam = _pos_carga()
+	_revisar(_cam)
+	_recoger(true)
+	var claves := _pend.keys()
+	_pend.clear()
+	for k in claves:
+		var vc: VCh = _chunks.get(k)
+		if vc == null:
+			continue
+		var job := {"id": 0, "clave": k, "version": vc.version, "cerca": vc.d <= R_ARBOL[calidad] + 16.0, "res": null, "cal": calidad}
+		_trabajo(job)
+	_recoger(true)
+
+
+func _recoger(todo: bool = false) -> void:
+	var t0 := Time.get_ticks_usec()
+	var aplicados := 0
+	var factor := clampi(int(_dt / 0.033) + 1, 1, 6)
+	while true:
+		_mutex.lock()
+		var job: Variant = null
+		if not _listos.is_empty():
+			job = _listos.pop_front()
+		_mutex.unlock()
+		if job == null:
+			break
+		if job.has("tarea"):
+			WorkerThreadPool.wait_for_task_completion(job["tarea"])
+		var k: Vector2i = job["clave"]
+		var ej: Variant = _en_vuelo.get(k)
+		if ej != null and int(ej["id"]) == int(job["id"]):
+			_en_vuelo.erase(k)
+		var v: VCh = _chunks.get(k)
+		if v != null and v.version == job["version"] and int(job["cal"]) == calidad:
+			_aplicar(v, job)
+			aplicados += 1
+		elif v != null:
+			_pend[k] = true
+		if not todo and (aplicados >= max_chunks_frame * factor or Time.get_ticks_usec() - t0 > 3000 * factor):
+			break
+
+
+func _aplicar(v: VCh, job: Dictionary) -> void:
+	var res: Dictionary = job["res"]
+	if v.nodo != null:
+		_cuenta(v.nodo, -1)
+		v.nodo.queue_free()
+	var nodo := Node3D.new()
+	nodo.name = "V_%d_%d" % [v.clave.x, v.clave.y]
+	add_child(nodo)
+	v.nodo = nodo
+	var sombra := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if calidad >= 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var near: Dictionary = res["near"]
+	for id in near:
+		var bufs: Array = near[id]
+		var partes: Array = _partes[id]
+		for j in bufs.size():
+			var buf: PackedFloat32Array = bufs[j]
+			if buf.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = partes[j]["malla"]
+			mm.instance_count = buf.size() / 12
+			mm.buffer = buf
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			mi.visibility_range_end = R_ARBOL[calidad] + 26.0
+			mi.cast_shadow = sombra
+			nodo.add_child(mi)
+	var imp: PackedFloat32Array = res["imp"]
+	if not imp.is_empty() and _mat_imp != null:
+		var mmi := MultiMesh.new()
+		mmi.transform_format = MultiMesh.TRANSFORM_3D
+		mmi.use_custom_data = true
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1, 1)
+		quad.center_offset = Vector3(0, 0.5, 0)
+		quad.material = _mat_imp
+		mmi.mesh = quad
+		mmi.instance_count = imp.size() / 16
+		mmi.buffer = imp
+		var mi2 := MultiMeshInstance3D.new()
+		mi2.multimesh = mmi
+		mi2.visibility_range_begin = maxf(R_ARBOL[calidad] - 40.0, 0.0)
+		mi2.visibility_range_end = R_IMP[calidad] + 30.0
+		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi2.set_meta("imp", true)
+		nodo.add_child(mi2)
+	_cuenta(nodo, 1)
+	v.hecho = true
+	v.cerca = bool(job["cerca"])
+	total_construidos += 1
+
+
+# ----------------------------------------------------------------------------------------------
+# Trabajo en hilo: items del chunk -> búferes de MultiMesh
+# ----------------------------------------------------------------------------------------------
+
+func _trabajo(job: Dictionary) -> void:
+	var k: Vector2i = job["clave"]
+	var items: PackedFloat32Array
+	if int(bosque.get("v", 1)) == 1:
+		items = _v1.get(k, PackedFloat32Array())
+	else:
+		items = _generar_items(k.x, k.y, int(job["cal"]))
+	job["res"] = _buffers(items, bool(job["cerca"]), k)
+	_mutex.lock()
+	_listos.append(job)
+	_mutex.unlock()
+
+
+## Árboles y rocas de un chunk, deterministas (semilla + chunk). [x, z, giro, escala, azar, tipo(0 árbol, 1 roca)]
+func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
+	var datos := PackedFloat32Array()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(cx, cz, _semilla))
+	var x0 := cx * TAM
+	var z0 := cz * TAM
+	var sellos: PackedFloat32Array = _sellos.get(Vector2i(cx, cz), PackedFloat32Array())
+	var paso := _paso
+	var fraccion: float = DENSIDAD_CAL[cal]
+	var n := int(ceil(TAM / paso))
+	var maxx := float(_ancho) - 1.5
+	var maxz := float(_alto) - 1.5
+	for gz in n:
+		for gx in n:
+			# todos los azares se sacan siempre, aceptemos o no el árbol: la densidad por calidad no cambia el reparto
+			var px := x0 + (gx + rng.randf()) * paso
+			var pz := z0 + (gz + rng.randf()) * paso
+			var u_acepta := rng.randf()
+			var u_giro := rng.randf()
+			var u_esc := rng.randf()
+			var u_tipo := rng.randf()
+			var u_cal := rng.randf()
+			if px >= x0 + TAM or pz >= z0 + TAM or px >= maxx or pz >= maxz or px < 1.5 or pz < 1.5:
+				continue
+			if u_cal > fraccion:
+				continue
+			var ya: float = terreno.altura_en(px, pz)
+			if ya < 0.9 or ya > _linea:
+				continue
+			var libre := true
+			for s in range(0, sellos.size(), 5):
+				if _dist_seg(px, pz, sellos[s], sellos[s + 1], sellos[s + 2], sellos[s + 3]) < sellos[s + 4]:
+					libre = false
+					break
+			if not libre or _pend_en(px, pz) > 0.6:
+				continue
+			var p := smoothstep(_umbral - 0.04, _umbral + 0.1, _hume(px, pz)) * (1.0 - smoothstep(_linea * 0.6, _linea, ya))
+			if u_acepta > p:
+				continue
+			datos.append_array(PackedFloat32Array([px, pz, u_giro * TAU, 0.75 + 0.6 * u_esc, u_tipo, 0.0]))
+	# rocas: algunas por chunk, más en pendientes y altura
+	var rocas := 1 + int(rng.randf() * 3.0 * fraccion)
+	for _i in rocas * 6:
+		if rocas <= 0:
+			break
+		var rx := x0 + rng.randf() * TAM
+		var rz := z0 + rng.randf() * TAM
+		var u1 := rng.randf()
+		var u2 := rng.randf()
+		var u3 := rng.randf()
+		if rx < 2.0 or rz < 2.0 or rx > _ancho - 2.0 or rz > _alto - 2.0:
+			continue
+		var ya2: float = terreno.altura_en(rx, rz)
+		if ya2 < 0.7:
+			continue
+		var libre2 := true
+		for s in range(0, sellos.size(), 5):
+			if _dist_seg(rx, rz, sellos[s], sellos[s + 1], sellos[s + 2], sellos[s + 3]) < sellos[s + 4]:
+				libre2 = false
+				break
+		if not libre2:
+			continue
+		if _pend_en(rx, rz) > 0.4 or ya2 > _linea * 0.9 or u1 < 0.06:
+			datos.append_array(PackedFloat32Array([rx, rz, u2 * TAU, 0.6 + u3, u1, 1.0]))
+			rocas -= 1
+	return datos
+
+
+func _buffers(items: PackedFloat32Array, cerca: bool, _k: Vector2i) -> Dictionary:
+	var por_id: Dictionary = {}
+	var imp := PackedFloat32Array()
+	var ids_arbol: Array = _ids[0]
+	var ids_roca: Array = _ids[1]
+	for i in range(0, items.size() - 5, 6):
+		var tipo := int(items[i + 5])
+		var lista: Array = ids_roca if tipo == 1 else ids_arbol
+		if lista.is_empty():
+			continue
+		var id: String = lista[mini(int(items[i + 4] * lista.size()), lista.size() - 1)]
+		var x := items[i]
+		var z := items[i + 1]
+		var esc := items[i + 3]
+		var y: float = terreno.altura_en(x, z) - 0.06
+		if cerca:
+			if not por_id.has(id):
+				por_id[id] = []
+			var base := Basis(Vector3.UP, items[i + 2]).scaled(Vector3.ONE * esc * ESC_M)
+			(por_id[id] as Array).append(Transform3D(base, Vector3(x, y, z)))
+		if tipo == 0 and _imp.has(id):
+			var d: Dictionary = _imp[id]
+			var yy: float = y + float(d["y0"]) * ESC_M * esc
+			imp.append_array(PackedFloat32Array([esc, 0, 0, x, 0, esc, 0, yy, 0, 0, esc, z,
+				float(d["col"]), float(d["fila"]), float(d["lado"]), 0.0]))
+	var near: Dictionary = {}
+	for id in por_id:
+		var xfs: Array = por_id[id]
+		var partes: Array = _partes[id]
+		var bufs: Array = []
+		for parte in partes:
+			var pxf: Transform3D = parte["xf"]
+			var buf := PackedFloat32Array()
+			buf.resize(xfs.size() * 12)
+			var o := 0
+			for t in xfs:
+				var m: Transform3D = (t as Transform3D) * pxf
+				var b := m.basis
+				buf[o] = b.x.x
+				buf[o + 1] = b.y.x
+				buf[o + 2] = b.z.x
+				buf[o + 3] = m.origin.x
+				buf[o + 4] = b.x.y
+				buf[o + 5] = b.y.y
+				buf[o + 6] = b.z.y
+				buf[o + 7] = m.origin.y
+				buf[o + 8] = b.x.z
+				buf[o + 9] = b.y.z
+				buf[o + 10] = b.z.z
+				buf[o + 11] = m.origin.z
+				o += 12
+			bufs.append(buf)
+		near[id] = bufs
+	return {"near": near, "imp": imp}

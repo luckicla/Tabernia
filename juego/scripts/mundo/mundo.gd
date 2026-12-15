@@ -6,6 +6,7 @@ extends Node3D
 
 signal objeto_pulsado(uid: String)
 
+const Nube := preload("res://scripts/nube.gd")
 const M2U := 1.0 / 1.5
 const U2M := 1.5
 const CAPA_PICK := 2
@@ -18,6 +19,7 @@ const VENTANA_ALTA := 2.1
 const ARCO_SEGMENTOS := 10
 const RUTA_TERRENO := "res://scripts/mundo/terreno.gd"
 const RUTA_CAMINOS := "res://scripts/mundo/caminos.gd"
+const GeneradorMundo := preload("res://scripts/mundo/generador.gd")
 
 const CATEGORIAS_MATERIALES := ["suelo", "muro", "camino", "terreno"]
 const MATERIALES_RESPALDO := {
@@ -67,10 +69,12 @@ var _mats: Dictionary = {}
 var _texturas: Dictionary = {}
 var _pendientes: Dictionary = {}
 var _parpadeos: Array = []
+var _mat_llama: StandardMaterial3D
 var _reloj: float = 0.0
 var _acum: float = 0.0
 var _terreno: Node3D = null
 var _caminos: Node3D = null
+var _bosque: Node3D = null
 var _id_hueco: Dictionary = {}
 var _n_uid: int = 0
 
@@ -100,7 +104,7 @@ func construir(m: Dictionary, p_ancho: int = -1, p_alto: int = -1) -> void:
 		ancho = p_ancho
 	if p_alto > 0:
 		alto = p_alto
-	for t in ["suelos", "muros", "objetos", "imagenes", "luces", "terreno", "caminos", "ambiente"]:
+	for t in ["suelos", "muros", "objetos", "imagenes", "luces", "terreno", "caminos", "bosque", "ambiente"]:
 		actualizar_parte(t)
 
 
@@ -111,8 +115,11 @@ func actualizar_parte(tipo: String, indice: int = -1) -> void:
 		"suelos": _construir_suelos()
 		"muros", "huecos": _construir_muros()
 		"objetos", "imagenes", "luces": _parte_lista(tipo, indice)
-		"terreno": _parte_terreno()
+		"terreno":
+			_parte_terreno()
+			_parte_bosque()
 		"caminos": _parte_caminos()
+		"bosque": _parte_bosque()
 		"ambiente": _aplicar_ambiente()
 
 
@@ -617,6 +624,8 @@ func crear_modelo(id: String) -> Node3D:
 		dentro.scale = Vector3.ONE * M2U
 		raiz.add_child(dentro)
 		dentro.add_child(inst)
+		if r != null and r.has_method("luz_modelo"):
+			_anadir_llama(dentro, r.call("luz_modelo", id) as Dictionary)
 		bb = Transform3D(Basis.from_scale(Vector3.ONE * M2U)) * _aabb_de(inst, Transform3D.IDENTITY)
 		if bb.size == Vector3.ZERO:
 			bb = AABB(Vector3(-0.25, 0, -0.25), Vector3(0.5, 0.5, 0.5))
@@ -637,6 +646,69 @@ func crear_modelo(id: String) -> Node3D:
 		bb = AABB(Vector3(-dim.x * 0.5, 0, -dim.z * 0.5), dim)
 	raiz.set_meta("aabb", bb)
 	return raiz
+
+
+## Llama de un modelo con luz del catálogo: OmniLight con parpadeo y chispas ligeras (CPUParticles3D).
+## `dentro` está en metros del modelo; datos: {offset, llamas, color, energia, radio, tam}.
+func _anadir_llama(dentro: Node3D, luz: Dictionary) -> void:
+	if luz.is_empty():
+		return
+	var l := OmniLight3D.new()
+	l.name = "LlamaLuz"
+	l.position = _v3(luz.get("offset"))
+	l.light_color = _col(luz.get("color"), Color("ffa955"))
+	l.light_energy = float(luz.get("energia", 1.5))
+	l.omni_range = maxf(float(luz.get("radio", 6.0)), 0.5)
+	l.omni_attenuation = 1.4
+	l.shadow_enabled = calidad_alta
+	dentro.add_child(l)
+	if _mat_llama == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		var gt := GradientTexture2D.new()
+		gt.gradient = g
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.5, 0.0)
+		gt.width = 32
+		gt.height = 32
+		_mat_llama = StandardMaterial3D.new()
+		_mat_llama.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_mat_llama.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mat_llama.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_mat_llama.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		_mat_llama.vertex_color_use_as_albedo = true
+		_mat_llama.albedo_texture = gt
+		_mat_llama.disable_receive_shadows = true
+	var tam := float(luz.get("tam", 1.0))
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.12, 0.16) * tam
+	quad.material = _mat_llama
+	var rampa := Gradient.new()
+	rampa.set_color(0, Color(1.0, 0.85, 0.45, 0.9))
+	rampa.add_point(0.5, Color(1.0, 0.45, 0.12, 0.6))
+	rampa.set_color(2, Color(0.5, 0.1, 0.02, 0.0))
+	for p in (luz.get("llamas", [luz.get("offset", [0, 0, 0])]) as Array):
+		var pa := CPUParticles3D.new()
+		pa.name = "LlamaFuego"
+		pa.position = _v3(p)
+		pa.amount = 7
+		pa.lifetime = 0.8
+		pa.local_coords = true
+		pa.mesh = quad
+		pa.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		pa.emission_sphere_radius = 0.035 * tam
+		pa.direction = Vector3.UP
+		pa.spread = 12.0
+		pa.gravity = Vector3(0, 0.25, 0)
+		pa.initial_velocity_min = 0.08 * tam
+		pa.initial_velocity_max = 0.2 * tam
+		pa.scale_amount_min = 0.7
+		pa.scale_amount_max = 1.2
+		pa.color_ramp = rampa
+		pa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		dentro.add_child(pa)
 
 
 func _parte_lista(tipo: String, indice: int) -> void:
@@ -688,6 +760,10 @@ func _nodo_objeto(d: Dictionary, i: int) -> Node3D:
 	n.rotation_degrees.y = float(d.get("rot", 0.0))
 	n.scale = Vector3.ONE * float(d.get("esc", 1.0))
 	n.visible = editando or not bool(d.get("oculto", false))
+	var llama := n.find_child("LlamaLuz", true, false) as OmniLight3D
+	if llama != null:
+		_parpadeos.append({"luz": llama, "base": llama.light_energy, "fase": randf() * TAU})
+		set_process(true)
 	var bb: AABB = n.get_meta("aabb")
 	n.add_child(_cuerpo("objetos", str(d["uid"]), i, bb.get_center(), bb.size))
 	if not bool(d.get("oculto", false)):
@@ -789,13 +865,17 @@ func _process(dt: float) -> void:
 	if _acum < 0.033:
 		return
 	_acum = 0.0
+	var hay_muertas := false
 	for e: Dictionary in _parpadeos:
 		var l: OmniLight3D = e["luz"]
 		if not is_instance_valid(l):
+			hay_muertas = true
 			continue
 		var f: float = e["fase"]
 		var v := 1.0 + 0.09 * sin(_reloj * 9.0 + f) + 0.06 * sin(_reloj * 23.3 + f * 2.1) + 0.04 * sin(_reloj * 3.1 + f * 0.7)
 		l.light_energy = float(e["base"]) * v
+	if hay_muertas:
+		_parpadeos = _parpadeos.filter(func(e: Dictionary) -> bool: return is_instance_valid(e["luz"]))
 
 
 ## Nodo vivo de un elemento (objetos, imagenes, luces) por uid, o null.
@@ -826,10 +906,12 @@ func textura(url: String) -> Texture2D:
 	if _texturas.has(url):
 		return _texturas[url]
 	var t: Texture2D = null
-	if url.begins_with("res://"):
+	if url.begins_with("sb://"):
+		t = Nube.en_memoria(url)
+	elif url.begins_with("res://"):
 		t = load(url) as Texture2D
 	elif not url.begins_with("http"):
-		var im := Image.load_from_file(url)
+		var im := Image.load_from_file(url.trim_prefix("file://"))
 		if im != null:
 			im.generate_mipmaps()
 			t = ImageTexture.create_from_image(im)
@@ -838,10 +920,26 @@ func textura(url: String) -> Texture2D:
 	return t
 
 
+func _bajar_nube(url: String) -> void:
+	var tx: Texture2D = await Nube.textura(url)
+	if tx != null:
+		_texturas[url] = tx
+	for f: Callable in _pendientes.get(url, []):
+		f.call(tx)
+	_pendientes.erase(url)
+
+
 func pedir_textura(url: String, cb: Callable) -> void:
 	var t := textura(url)
 	if t != null:
 		cb.call(t)
+		return
+	if url.begins_with("sb://"):
+		if _pendientes.has(url):
+			(_pendientes[url] as Array).append(cb)
+			return
+		_pendientes[url] = [cb]
+		_bajar_nube(url)
 		return
 	if not url.begins_with("http"):
 		return
@@ -872,6 +970,7 @@ func _parte_terreno() -> void:
 		_n_extra.remove_child(_terreno)
 		_terreno.queue_free()
 		_terreno = null
+		_amb.set("terreno", null)
 	var t: Dictionary = datos.get("terreno", {})
 	if not bool(t.get("activo", false)) or not ResourceLoader.exists(RUTA_TERRENO):
 		return
@@ -881,7 +980,30 @@ func _parte_terreno() -> void:
 		if n is Node3D:
 			_terreno = n
 			_n_extra.add_child(_terreno)
+			# Ajustes.calidad pasa al radio de carga (la calidad forzada por --calidad=alta manda).
+			var cal := "alta" if calidad_alta else str(_ajuste_calidad())
+			_terreno.call("set_calidad", {"baja": 0, "media": 1, "alta": 2}.get(cal, 1))
 			_llamar(_terreno, "construir", [t, ancho, alto])
+	_amb.set("terreno", _terreno)
+
+
+## Vegetación de un mundo generado: datos["bosque"] (y datos["lugares"] para no plantar sobre aldeas). Sin terreno no hay nada.
+func _parte_bosque() -> void:
+	if _bosque != null:
+		_n_extra.remove_child(_bosque)
+		_bosque.queue_free()
+		_bosque = null
+	var b: Variant = datos.get("bosque", {})
+	if _terreno == null or typeof(b) != TYPE_DICTIONARY or (b as Dictionary).is_empty():
+		return
+	var cal: int = {"baja": 0, "media": 1, "alta": 2}.get("alta" if calidad_alta else _ajuste_calidad(), 1)
+	var extras := {"caminos": datos.get("caminos", []), "lugares": datos.get("lugares", [])}
+	_bosque = GeneradorMundo.construir_bosque(_n_extra, b, _terreno, cal, extras)
+
+
+func _ajuste_calidad() -> String:
+	var aj := get_node_or_null("/root/Ajustes")
+	return str(aj.get("calidad")) if aj != null else "media"
 
 
 func _parte_caminos() -> void:
@@ -898,7 +1020,13 @@ func _parte_caminos() -> void:
 		if n is Node3D:
 			_caminos = n
 			_n_extra.add_child(_caminos)
-			_llamar(_caminos, "construir", [c, _terreno])
+			if _terreno != null and _terreno.has_method("niebla_rango") and maxi(ancho, alto) > 400:
+				var rg: Vector2 = _terreno.call("niebla_rango")
+				_caminos.set("distancia_max", rg.y)
+				_llamar(_caminos, "construir", [c, _terreno])
+				_caminos.call("set_niebla", rg)
+			else:
+				_llamar(_caminos, "construir", [c, _terreno])
 
 
 # ------------------------------------------------------------------ ambiente y hora del día

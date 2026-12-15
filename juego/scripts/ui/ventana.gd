@@ -42,12 +42,12 @@ var recordar := true                ## false: no guarda posición ni tamaño (ve
 var _barra: PanelContainer
 var _etq_titulo: Label
 var _icono: TextureRect
-var _b_fijar: Button
-var _b_min: Button
-var _b_max: Button
+var _b_fijar: TextureButton
+var _b_min: TextureButton
+var _b_max: TextureButton
 var maximizada := false
 var _rect_previo := Rect2()
-var _b_cerrar: Button
+var _b_cerrar: TextureButton
 var _cuerpo: PanelContainer
 var _pie: PanelContainer
 var _desplazamiento: ScrollContainer
@@ -249,23 +249,21 @@ func _construir(icono_clave: String) -> void:
 	_etq_titulo.add_theme_constant_override("outline_size", 3)
 	fila.add_child(_etq_titulo)
 
-	_b_fijar = _boton_barra("")
-	_b_fijar.icon = Catalogo.icono("codigo")
-	_b_fijar.expand_icon = true
-	_b_fijar.add_theme_constant_override("icon_max_width", 18)
+	_b_fijar = _boton_barra("candado_abierto", "candado_abierto_hl")
+	_b_fijar.texture_pressed = _pieza("candado")
 	_b_fijar.toggle_mode = true
 	_b_fijar.tooltip_text = "Fijar la ventana (candado): no se puede mover"
 	_b_fijar.toggled.connect(_al_fijar)
 	fila.add_child(_b_fijar)
-	_b_min = _boton_barra("–")
+	_b_min = _boton_barra("minimizar", "minimizar_hl")
 	_b_min.tooltip_text = "Minimizar"
 	_b_min.pressed.connect(alternar_minimizada)
 	fila.add_child(_b_min)
-	_b_max = _boton_barra("□")
+	_b_max = _boton_barra("maximizar", "maximizar_hl")
 	_b_max.tooltip_text = "Maximizar"
 	_b_max.pressed.connect(alternar_maximizada)
 	fila.add_child(_b_max)
-	_b_cerrar = _boton_barra("×")
+	_b_cerrar = _boton_barra("cerrar", "cerrar_hl")
 	_b_cerrar.tooltip_text = "Cerrar (Esc)"
 	_b_cerrar.pressed.connect(cerrar)
 	fila.add_child(_b_cerrar)
@@ -369,29 +367,41 @@ func hacer_desplazable() -> void:
 	contenido.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
-func _boton_barra(texto: String) -> Button:
-	var b := Button.new()
-	b.text = texto
+const LADO_BOTON := 20  ## botones redondos de la barra de título (hoja botones_ventana.png)
+
+static var _piezas: Dictionary = {}
+
+
+## Suelta las texturas guardadas en estáticos antes de cerrar (si no, el motor avisa de recursos en uso al salir).
+static func liberar_piezas() -> void:
+	_piezas.clear()
+	_todas.clear()
+
+
+static func _pieza(nombre: String) -> Texture2D:
+	if not _piezas.has(nombre):
+		_piezas[nombre] = load("res://arte/ui/botones/%s.png" % nombre)
+	return _piezas[nombre]
+
+
+## Botón pequeño y redondo hecho con una pieza de la hoja (normal e iluminada).
+func _boton_barra(normal: String, iluminada: String) -> TextureButton:
+	var b := TextureButton.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(28, 28)
-	b.add_theme_font_override("font", Estilo.fuente_ui_negrita)
-	b.add_theme_font_size_override("font_size", 22)
-	b.add_theme_color_override("font_color", Estilo.PERGAMINO)
-	b.add_theme_color_override("font_hover_color", Estilo.TINTA)
-	b.add_theme_color_override("font_pressed_color", Estilo.PERGAMINO)
-	b.add_theme_color_override("font_hover_pressed_color", Estilo.PERGAMINO)
-	b.add_theme_color_override("icon_normal_color", Color.WHITE)
-	var base := Estilo.caja(Estilo.MADERA_CLARA, Estilo.LATON_OSCURO, 1, 3)
-	var hover := Estilo.caja(Estilo.LATON, Estilo.LATON_CLARO, 1, 3)
-	var pulsado := Estilo.caja(Estilo.VINO, Estilo.LATON, 1, 3)
-	for sb in [base, hover, pulsado]:
-		(sb as StyleBoxFlat).set_content_margin_all(2)
-	b.add_theme_stylebox_override("normal", base)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("pressed", pulsado)
-	b.add_theme_stylebox_override("hover_pressed", pulsado)
-	b.add_theme_stylebox_override("focus", base)
+	b.ignore_texture_size = true
+	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	b.custom_minimum_size = Vector2(LADO_BOTON, LADO_BOTON)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_poner_piezas(b, normal, iluminada)
 	return b
+
+
+func _poner_piezas(b: TextureButton, normal: String, iluminada: String) -> void:
+	b.texture_normal = _pieza(normal)
+	b.texture_hover = _pieza(iluminada)
+	b.texture_pressed = _pieza(iluminada)
+	b.texture_disabled = _pieza(normal)
 
 
 # ------------------------------------------------------------------ abrir y cerrar
@@ -499,14 +509,14 @@ func alternar_maximizada() -> void:
 		maximizada = true
 		position = Vector2.ZERO
 		size = pantalla
-		_b_max.text = "="
+		_poner_piezas(_b_max, "restaurar", "restaurar_hl")
 		_b_max.tooltip_text = "Restaurar tamaño"
 		traer_al_frente()
 	else:
 		maximizada = false
 		position = _rect_previo.position
 		size = _rect_previo.size
-		_b_max.text = "□"
+		_poner_piezas(_b_max, "maximizar", "maximizar_hl")
 		_b_max.tooltip_text = "Maximizar"
 		_encajar_en_pantalla(pantalla)
 	_b_min.disabled = maximizada
@@ -522,7 +532,7 @@ func _aplicar_minimizada() -> void:
 	else:
 		custom_minimum_size = tam_min
 		size.y = maxf(_alto_previo, tam_min.y)
-	_b_min.text = "+" if minimizada else "–"
+	_b_min.modulate = Color(1, 1, 1, 0.75) if minimizada else Color.WHITE
 	_b_min.tooltip_text = "Restaurar" if minimizada else "Minimizar"
 
 
@@ -615,7 +625,7 @@ func _aplicar_minimizada_inicial() -> void:
 	_pie.visible = false
 	custom_minimum_size.y = 0
 	size.y = 0
-	_b_min.text = "+"
+	_b_min.modulate = Color(1, 1, 1, 0.75)
 	_b_min.tooltip_text = "Restaurar"
 
 
@@ -748,6 +758,7 @@ class Asa extends Control:
 class Agarre extends Control:
 	var ventana: Ventana
 	var _activo := false
+	var _sobre := false
 	var _inicio := Vector2.ZERO
 	var _tam_inicial := Vector2.ZERO
 
@@ -773,9 +784,15 @@ class Agarre extends Control:
 			ventana.redimensionar_a(_tam_inicial + d)
 
 	func _draw() -> void:
-		# Tres rayas diagonales de latón (forma funcional, no arte).
-		var w := size.x
-		var h := size.y
-		for i in 3:
-			var o := 4.0 + float(i) * 4.0
-			draw_line(Vector2(w - 2.0, h - o), Vector2(w - o, h - 2.0), Estilo.LATON, 1.5)
+		# Asa de redimensionar: pieza de la hoja, iluminada al pasar el ratón.
+		var t := Ventana._pieza("asa_hl" if (_sobre or _activo) else "asa")
+		var l := minf(size.y, 20.0)
+		draw_texture_rect(t, Rect2(size.x - l - 2.0, size.y - l, l, l), false)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_MOUSE_ENTER:
+			_sobre = true
+			queue_redraw()
+		elif what == NOTIFICATION_MOUSE_EXIT:
+			_sobre = false
+			queue_redraw()

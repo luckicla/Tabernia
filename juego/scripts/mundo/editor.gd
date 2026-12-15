@@ -8,16 +8,22 @@ signal subir_imagen(ruta: String, uid: String)  ## el llamante sube el archivo y
 signal herramienta_cambiada(nombre: String)
 signal estado_cambiado()                         ## selección, vista, deshacer... para refrescar el panel
 signal salir_pedido()
+## "Crear interior aquí": casillas [[x,y],...] elegidas (o la de la selección) y la plantilla (taberna, mazmorra, casa, cueva o torre).
+## Quien escucha (main.gd) crea la escena nueva con esa plantilla y el enlace de ida y vuelta (datos["enlaces"]).
+signal crear_interior(casillas: Array, plantilla: String)
 
 const MundoScript := preload("res://scripts/mundo/mundo.gd")
+const AmbienteScript := preload("res://scripts/mundo/ambiente.gd")
 
-const HERRAMIENTAS := ["seleccionar", "suelo", "muro", "habitacion", "hueco", "objeto", "imagen", "luz", "calle"]
-const TECLAS := {KEY_V: "seleccionar", KEY_F: "suelo", KEY_M: "muro", KEY_H: "habitacion", KEY_P: "hueco", KEY_O: "objeto", KEY_I: "imagen", KEY_L: "luz", KEY_C: "calle"}
+const HERRAMIENTAS := ["seleccionar", "suelo", "muro", "habitacion", "hueco", "objeto", "imagen", "luz", "calle", "interior"]
+const TECLAS := {KEY_V: "seleccionar", KEY_F: "suelo", KEY_M: "muro", KEY_H: "habitacion", KEY_P: "hueco", KEY_O: "objeto", KEY_I: "imagen", KEY_L: "luz", KEY_C: "calle", KEY_N: "interior"}
 const COL_SEL := Color(0.98, 0.82, 0.42, 0.95)
 const COL_OK := Color(0.45, 0.9, 0.5, 0.55)
 const COL_MAL := Color(0.9, 0.3, 0.25, 0.55)
 const COL_ESBOZO := Color(1.0, 1.0, 1.0, 0.8)
 const MAX_DESHACER := 80
+const CLAVES_AMBIENTE := ["hora", "interior", "niebla", "cielo", "clima", "preajuste", "color_cielo", "color_horizonte", "color_sol", "color_ambiente",
+	"color_niebla", "nubes", "estrellas", "sol_energia", "ambiente_energia", "nieve_suelo", "relampagos", "ceniza"]
 
 const SHADER_REJILLA := """
 shader_type spatial;
@@ -76,6 +82,7 @@ var p_luz_parpadeo: bool = true
 var p_calle_mat: String = ""        ## material de la categoría "camino" ("" = el primero)
 var p_calle_ancho: float = 4.5      ## metros
 var p_calle_acera: bool = true
+var p_interior_plantilla: String = "taberna"
 
 # ---- selección
 var sel_tipo: String = ""
@@ -485,7 +492,7 @@ func _indice_de(tipo: String, uid: String) -> int:
 
 func get_prop(clave: String) -> Variant:
 	var d := sel_dict()
-	if clave in ["hora", "interior", "niebla", "cielo", "clima"]:
+	if CLAVES_AMBIENTE.has(clave):
 		return (datos["ambiente"] as Dictionary).get(clave)
 	if d.is_empty():
 		return null
@@ -496,8 +503,27 @@ func get_prop(clave: String) -> Variant:
 	return d.get(clave)
 
 
+## Copia un preajuste de cielo (ambiente.gd PREAJUSTES) en el ambiente de la escena.
+func aplicar_preajuste(id: String) -> void:
+	_antes("amb_preajuste")
+	var a := datos["ambiente"] as Dictionary
+	AmbienteScript.volcar_preajuste(a, id)
+	mundo.actualizar_parte("ambiente")
+	_emitir()
+	estado_cambiado.emit()
+
+
+## Borra los colores y valores personalizados del cielo: vuelve a depender solo de la hora.
+func restablecer_cielo() -> void:
+	_antes("amb_restablecer")
+	AmbienteScript.quitar_personalizado(datos["ambiente"] as Dictionary)
+	mundo.actualizar_parte("ambiente")
+	_emitir()
+	estado_cambiado.emit()
+
+
 func set_prop(clave: String, valor: Variant) -> void:
-	if clave in ["hora", "interior", "niebla", "cielo", "clima"]:
+	if CLAVES_AMBIENTE.has(clave):
 		_antes("amb_" + clave)
 		(datos["ambiente"] as Dictionary)[clave] = valor
 		mundo.actualizar_parte("ambiente")
@@ -956,6 +982,9 @@ func _izq_pulsado(ev: InputEventMouseButton) -> void:
 		"habitacion":
 			_arrastre_suelo = true
 			_c_ini = Vector2i(roundi(_esquina(_hover).x), roundi(_esquina(_hover).y))
+		"interior":
+			_arrastre_suelo = true
+			_c_ini = _celda(_hover)
 		"hueco":
 			var m := _muro_cercano(_hover, 0.7)
 			if not m.is_empty():
@@ -1018,6 +1047,10 @@ func _izq_soltado(_ev: InputEventMouseButton) -> void:
 					mundo.actualizar_parte("suelos")
 			_arrastre_suelo = false
 			_emitir()
+		"interior":
+			if _arrastre_suelo and _hover_ok:
+				crear_interior_aqui(_celdas_rect(_c_ini, _celda(_hover)))
+			_arrastre_suelo = false
 		"habitacion":
 			if _arrastre_suelo and _hover_ok:
 				var e := _esquina(_hover)
@@ -1537,6 +1570,12 @@ func _dibujar_herramienta() -> void:
 				_punta(Vector3(f.x, 0.08, f.y), 12.0 * _px_en(h), COL_OK)
 			else:
 				_punta(Vector3(e.x, 0.08, e.y), 12.0 * _px_en(h), COL_OK)
+		"interior":
+			var a3 := _celda(h)
+			if _arrastre_suelo:
+				_rect_suelo(float(mini(a3.x, _c_ini.x)), float(mini(a3.y, _c_ini.y)), float(maxi(a3.x, _c_ini.x) + 1), float(maxi(a3.y, _c_ini.y) + 1), COL_SEL)
+			else:
+				_rect_suelo(float(a3.x), float(a3.y), a3.x + 1.0, a3.y + 1.0, COL_SEL)
 		"habitacion":
 			var e2 := _esquina(h)
 			if _arrastre_suelo:
@@ -1622,6 +1661,25 @@ func _dibujar_seleccion() -> void:
 			if sel_tipo in ["objetos", "imagenes", "luces"]:
 				_linea(cg, cg + Vector3(L, 0, 0), Color(0.95, 0.8, 0.35), 3.0)
 				_punta(cg + Vector3(L, 0, 0), 16.0 * _px_en(c), Color(0.95, 0.8, 0.35))
+
+
+# ================================================================== interiores
+## Emite crear_interior con las casillas dadas; sin casillas usa la de lo seleccionado (objeto, luz, imagen) o la que mira el ratón.
+func crear_interior_aqui(casillas: Array = [], plantilla: String = "") -> void:
+	var cs: Array = []
+	for c: Variant in casillas:
+		cs.append([(c as Vector2i).x, (c as Vector2i).y] if c is Vector2i else [int((c as Array)[0]), int((c as Array)[1])])
+	if cs.is_empty():
+		var d := sel_dict()
+		if not d.is_empty() and d.has("pos"):
+			var p := _v3(d.get("pos"))
+			cs.append([floori(p.x), floori(p.z)])
+		elif _hover_ok:
+			var c2 := _celda(_hover)
+			cs.append([c2.x, c2.y])
+	if cs.is_empty():
+		return
+	crear_interior.emit(cs, plantilla if plantilla != "" else p_interior_plantilla)
 
 
 # ================================================================== plantillas
@@ -1767,6 +1825,41 @@ func _crear_plantilla(nombre: String) -> Dictionary:
 			_t_luz(m, 14.4, 1.4, 11.0, "#ff9a4a", 1.6, 6.0)
 			_t_luz(m, 20.5, 1.4, 8.0, "#ff9a4a", 1.6, 6.0)
 			m["ambiente"] = {"hora": 0.0, "cielo": "", "niebla": 0.1, "interior": true}
+		"cueva":
+			var roca := _mat_id("suelo", ["roca", "rock", "tierra", "dirt", "piedra", "stone"], "suelo_piedra")
+			var m_roca := _mat_id("muro", ["roca", "rock", "piedra", "stone"], "muro_piedra")
+			_t_suelo(m, 4, 5, 11, 12, roca)
+			_t_suelo(m, 11, 7, 15, 10, roca)
+			_t_suelo(m, 15, 4, 21, 11, roca)
+			_t_suelo(m, 8, 2, 12, 5, roca)
+			for s2: Array in [[4, 5, 8, 5], [8, 2, 12, 2], [12, 2, 12, 7], [11, 7, 15, 7], [15, 7, 15, 4], [15, 4, 21, 4], [21, 4, 21, 11], [15, 11, 21, 11], [15, 11, 15, 10], [11, 10, 15, 10], [11, 12, 11, 10], [4, 12, 11, 12], [4, 5, 4, 12], [8, 5, 8, 2]]:
+				_t_muro(m, s2[0], s2[1], s2[2], s2[3], m_roca)
+			_t_obj(m, "naturaleza", ["roca", "rock", "stone"], "roca", 6.0, 9.0)
+			_t_obj(m, "naturaleza", ["roca", "rock", "stone"], "roca", 18.5, 9.5, 40.0)
+			_t_obj(m, "decoracion", ["hueso", "bone", "skull", "calavera"], "huesos", 9.5, 4.0)
+			_t_obj(m, "contenedores", ["cofre", "chest"], "cofre", 20.0, 5.0, 180.0)
+			_t_luz(m, 6.0, 1.2, 8.0, "#ff9a4a", 1.4, 5.5)
+			_t_luz(m, 13.0, 1.2, 8.5, "#7fa0ff", 0.8, 4.5)
+			_t_luz(m, 18.0, 1.4, 7.0, "#ff9a4a", 1.4, 6.0)
+			m["ambiente"] = {"hora": 0.0, "cielo": "", "niebla": 0.18, "interior": true}
+		"torre":
+			var losa2 := _mat_id("suelo", ["piedra", "stone", "paving", "losa"], "suelo_piedra")
+			var m_p2 := _mat_id("muro", ["piedra", "stone", "rock"], "muro_piedra")
+			_t_suelo(m, 8, 4, 16, 12, losa2)
+			var t0 := _t_cuarto(m, 8, 4, 16, 12, m_p2)
+			_tp_hueco(m, t0 + 2, 12.0, "puerta", 1.4)
+			_tp_hueco(m, t0, 12.0, "ventana", 1.0)
+			_tp_hueco(m, t0 + 1, 8.0, "ventana", 1.0)
+			_tp_hueco(m, t0 + 3, 8.0, "ventana", 1.0)
+			_t_muro(m, 12, 4, 12, 8, m_p2)
+			_t_obj(m, "muebles", ["estanter", "shelf", "cabinet"], "estanteria", 15.4, 6.0, -90.0)
+			_t_obj(m, "muebles", ["mesa", "table"], "mesa", 10.0, 6.0)
+			_t_obj(m, "muebles", ["cama", "bed"], "cama", 10.0, 10.5)
+			_t_obj(m, "contenedores", ["cofre", "chest"], "cofre", 14.5, 11.0, 180.0)
+			_t_obj(m, "decoracion", ["columna", "pillar", "column"], "columna", 14.0, 8.0)
+			_t_luz(m, 10.0, 1.5, 6.0, "#ffd9a0", 1.6, 5.5)
+			_t_luz(m, 14.5, 1.5, 10.0, "#ff9a4a", 1.4, 5.5)
+			m["ambiente"] = {"hora": 22.0, "cielo": "", "niebla": 0.0, "interior": true}
 		"casa":
 			_t_suelo(m, 6, 4, 18, 12, madera)
 			var h := _t_cuarto(m, 6, 4, 18, 12, m_mad)

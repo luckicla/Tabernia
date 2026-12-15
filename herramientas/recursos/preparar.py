@@ -9,6 +9,8 @@ Uso:
   python3 preparar.py                 # todo
   python3 preparar.py --dev 2         # solo 2 de cada categoria (pruebas)
   python3 preparar.py --solo-catalogo # solo catalogo.json y LICENCIAS.md (sin descargar imagenes ni modelos)
+  python3 preparar.py --solo-locales  # solo los GLB propios de arte/generado/modelos (objetos, peana, bandeja y dados);
+                                      # sin red y sin borrar lo ya preparado: los mezcla en el catalogo existente
 
 Dependencias: Python 3 y Pillow. Nada mas (usa urllib).
 """
@@ -45,7 +47,7 @@ MAT_CATEGORIA = {
     "muro": {"tam_m": 2.0, "triplanar": False},
     "tejado": {"tam_m": 2.0, "triplanar": False},
 }
-ORDEN_CAT_MODELOS = ["muebles", "contenedores", "luces", "cocina", "decoracion", "armas", "herramientas", "naturaleza", "arquitectura"]
+ORDEN_CAT_MODELOS = ["muebles", "taberna", "contenedores", "luces", "cocina", "decoracion", "armas", "herramientas", "naturaleza", "arquitectura", "exterior"]
 ORDEN_CAT_MATERIALES = ["suelo", "muro", "tejado", "camino", "terreno"]
 LADO_MINIATURA = 128
 
@@ -404,6 +406,72 @@ def hacer_modelo(cache, salida: Path, m: dict, avisos: list):
     return f"modelos/{mid}/{mid}.gltf"
 
 
+
+# ---------------------------------------------------------------- modelos propios (ASTRA, arte/generado/modelos)
+def miniaturas_catalogo(carpeta: Path):
+    """Recorta las miniaturas de Catalogo.jpg (cuadricula de 6 columnas, orden de Medidas.csv)."""
+    jpg = carpeta / "Catalogo.jpg"
+    csv = carpeta / "Medidas.csv"
+    if not jpg.exists() or not csv.exists():
+        return {}
+    nombres = [l.split(";")[0][:-4] for l in csv.read_text(encoding="utf-8-sig").splitlines()[1:] if l.strip()]
+    im = Image.open(jpg).convert("RGB")
+    celda = im.width // 6
+    out = {}
+    for i, n in enumerate(nombres):
+        c, f = i % 6, i // 6
+        x0 = c * celda + (celda - int(celda * 0.86)) // 2
+        out[n] = im.crop((x0, f * celda + int(celda * 0.02), x0 + int(celda * 0.86), f * celda + int(celda * 0.88)))
+    return out
+
+
+def hacer_locales(sel: dict, salida: Path, cat: dict):
+    """Copia los GLB propios a recursos/modelos y recursos/dados y los anade al catalogo."""
+    loc = sel.get("locales")
+    if not loc:
+        return
+    carpeta = RAIZ / loc["carpeta"]
+    autor = loc.get("autor", "")
+    minis = miniaturas_catalogo(carpeta)
+    ids = {e["id"] for e in loc["modelos"]} | {e["id"] for e in loc.get("sistema", [])}
+    cat["modelos"] = [e for e in cat["modelos"] if e["id"] not in ids]
+    for grupo, categoria_fija in (("modelos", None), ("sistema", "sistema")):
+        for m in loc.get(grupo, []):
+            origen = carpeta / m["archivo"]
+            if not origen.exists():
+                log("AVISO local no encontrado:", origen)
+                continue
+            d = salida / "modelos" / m["id"]
+            if d.exists():
+                shutil.rmtree(d)
+            d.mkdir(parents=True)
+            shutil.copy(origen, d / f"{m['id']}.glb")
+            if m["id"] in minis:
+                destino = salida / "miniaturas" / f"{m['id']}.webp"
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                minis[m["id"]].resize((LADO_MINIATURA, LADO_MINIATURA), Image.LANCZOS).save(destino, "WEBP", quality=82, method=6)
+            ent = {"id": m["id"], "nombre": m["nombre"], "categoria": categoria_fija or m["categoria"], "autor": autor,
+                   "fuente": "arte/generado/modelos", "ruta": f"res://recursos/modelos/{m['id']}/{m['id']}.glb",
+                   "miniatura": f"res://recursos/miniaturas/{m['id']}.webp", "local": True}
+            if m.get("luz"):
+                ent["luz"] = m["luz"]
+            cat["modelos"].append(ent)
+    dd = loc.get("dados")
+    cat["dados"] = []
+    if dd:
+        destino = salida / "dados"
+        shutil.rmtree(destino, ignore_errors=True)
+        destino.mkdir(parents=True)
+        for tipo in dd["tipos"]:
+            for mat in dd["materiales"]:
+                origen = carpeta / dd["carpeta"] / f"{tipo}_{mat}.glb"
+                if not origen.exists():
+                    log("AVISO dado no encontrado:", origen)
+                    continue
+                shutil.copy(origen, destino / origen.name)
+                cat["dados"].append({"id": f"{tipo}_{mat}", "tipo": tipo, "material": mat, "ruta": f"res://recursos/dados/{origen.name}"})
+
+
 # ---------------------------------------------------------------- cielos
 def hacer_cielo(cache, salida: Path, c: dict):
     repo = c["repo"]
@@ -457,6 +525,7 @@ def main():
     ap.add_argument("--incluir", default="", help="con --dev: ids extra separados por comas que tambien se preparan")
     ap.add_argument("--hilos", type=int, default=8)
     ap.add_argument("--solo-catalogo", action="store_true", help="solo catalogo.json y LICENCIAS.md")
+    ap.add_argument("--solo-locales", action="store_true", help="solo los GLB propios (modelos, peana, bandeja, dados); mezcla con el catalogo existente, sin red")
     ap.add_argument("--version", default="", help="texto de version (por defecto la fecha)")
     a = ap.parse_args()
 
@@ -475,6 +544,18 @@ def main():
             if cuenta[c] <= a.dev or e["id"] in extra:
                 out.append(e)
         return out
+
+    if a.solo_locales:
+        salida.mkdir(parents=True, exist_ok=True)
+        fcat = salida / "catalogo.json"
+        cat = json.loads(fcat.read_text(encoding="utf-8")) if fcat.exists() else {"modelos": [], "materiales": [], "cielos": []}
+        hacer_locales(sel, salida, cat)
+        cat["categorias_modelos"] = [c for c in ORDEN_CAT_MODELOS if any(e["categoria"] == c for e in cat["modelos"])]
+        cat["version"] = a.version or cat.get("version") or datetime.date.today().strftime("%Y%m%d")
+        fcat.write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")
+        escribir_licencias(salida, cat)
+        log(f"Listo (solo locales): {len(cat['modelos'])} modelos, {len(cat.get('dados', []))} dados -> {salida}")
+        return
 
     modelos = recorte(sel["modelos"], "categoria")
     materiales = recorte(sel["materiales"], "categoria")
@@ -555,12 +636,13 @@ def main():
         ent["miniatura"] = f"res://recursos/miniaturas/cielo_{c['id']}.webp"
         cat["cielos"].append(ent)
 
+    hacer_locales(sel, salida, cat)
     version = a.version or datetime.date.today().strftime("%Y%m%d")
     catalogo = {
         "version": version,
         "categorias_modelos": [c for c in ORDEN_CAT_MODELOS if any(e["categoria"] == c for e in cat["modelos"])],
         "categorias_materiales": [c for c in ORDEN_CAT_MATERIALES if any(e["categoria"] == c for e in cat["materiales"])],
-        "modelos": cat["modelos"], "materiales": cat["materiales"], "cielos": cat["cielos"],
+        "modelos": cat["modelos"], "materiales": cat["materiales"], "cielos": cat["cielos"], "dados": cat.get("dados", []),
     }
     (salida / "catalogo.json").write_text(json.dumps(catalogo, ensure_ascii=False, indent=1), encoding="utf-8")
     escribir_licencias(salida, cat)

@@ -1,4 +1,5 @@
 extends Node
+const Nube := preload("res://scripts/nube.gd")
 ## Datos de la sesión que pasa el launcher (cuenta, campaña) y peticiones a Supabase.
 
 var valida := false
@@ -97,6 +98,9 @@ func rpc_sb(nombre: String, args: Dictionary) -> Variant:
 func imagen(direccion: String) -> Texture2D:
 	if direccion == "":
 		return null
+	if not direccion.begins_with("http"):
+		# "sb://" (Storage), "file://", "res://" o ruta local
+		return await Nube.textura(direccion)
 	var h := HTTPRequest.new()
 	h.timeout = 15.0
 	add_child(h)

@@ -2,6 +2,7 @@
  "version": "20261215",
  "categorias_modelos": [
   "muebles",
+  "taberna",
   "contenedores",
   "luces",
   "cocina",
@@ -9,7 +10,8 @@
   "armas",
   "herramientas",
   "naturaleza",
-  "arquitectura"
+  "arquitectura",
+  "exterior"
  ],
  "categorias_materiales": [
   "suelo",
@@ -1014,6 +1016,425 @@
    "estilo": "lowpoly",
    "ruta": "res://recursos/modelos/pino_pequeno/pino_pequeno.glb",
    "miniatura": "res://recursos/miniaturas/pino_pequeno.webp"
+  },
+  {
+   "id": "puerta_madera",
+   "nombre": "Puerta de madera",
+   "categoria": "arquitectura",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/puerta_madera/puerta_madera.glb",
+   "miniatura": "res://recursos/miniaturas/puerta_madera.webp",
+   "local": true
+  },
+  {
+   "id": "puerta_mazmorra",
+   "nombre": "Puerta de mazmorra",
+   "categoria": "arquitectura",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/puerta_mazmorra/puerta_mazmorra.glb",
+   "miniatura": "res://recursos/miniaturas/puerta_mazmorra.webp",
+   "local": true
+  },
+  {
+   "id": "ventana_piedra",
+   "nombre": "Ventana de piedra con vidriera",
+   "categoria": "arquitectura",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/ventana_piedra/ventana_piedra.glb",
+   "miniatura": "res://recursos/miniaturas/ventana_piedra.webp",
+   "local": true
+  },
+  {
+   "id": "escalera_piedra",
+   "nombre": "Escalera de piedra",
+   "categoria": "arquitectura",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/escalera_piedra/escalera_piedra.glb",
+   "miniatura": "res://recursos/miniaturas/escalera_piedra.webp",
+   "local": true
+  },
+  {
+   "id": "columna",
+   "nombre": "Columna",
+   "categoria": "arquitectura",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/columna/columna.glb",
+   "miniatura": "res://recursos/miniaturas/columna.webp",
+   "local": true
+  },
+  {
+   "id": "antorcha_pared",
+   "nombre": "Antorcha de pared",
+   "categoria": "luces",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/antorcha_pared/antorcha_pared.glb",
+   "miniatura": "res://recursos/miniaturas/antorcha_pared.webp",
+   "local": true,
+   "luz": {
+    "offset": [
+     0,
+     0.88,
+     0.17
+    ],
+    "llamas": [
+     [
+      0,
+      0.88,
+      0.17
+     ]
+    ],
+    "color": "#ffa955",
+    "energia": 1.6,
+    "radio": 6.5
+   }
+  },
+  {
+   "id": "candelabro",
+   "nombre": "Candelabro de tres velas",
+   "categoria": "luces",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/candelabro/candelabro.glb",
+   "miniatura": "res://recursos/miniaturas/candelabro.webp",
+   "local": true,
+   "luz": {
+    "offset": [
+     0,
+     1.62,
+     0
+    ],
+    "llamas": [
+     [
+      -0.29,
+      1.47,
+      0
+     ],
+     [
+      0,
+      1.6,
+      0
+     ],
+     [
+      0.28,
+      1.53,
+      0
+     ]
+    ],
+    "color": "#ffc27a",
+    "energia": 1.0,
+    "radio": 5.0,
+    "tam": 0.4
+   }
+  },
+  {
+   "id": "brasero",
+   "nombre": "Brasero",
+   "categoria": "luces",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/brasero/brasero.glb",
+   "miniatura": "res://recursos/miniaturas/brasero.webp",
+   "local": true,
+   "luz": {
+    "offset": [
+     0,
+     0.62,
+     0
+    ],
+    "llamas": [
+     [
+      0,
+      0.56,
+      0
+     ]
+    ],
+    "color": "#ff8f40",
+    "energia": 1.8,
+    "radio": 7.0,
+    "tam": 1.6
+   }
+  },
+  {
+   "id": "hoguera",
+   "nombre": "Hoguera",
+   "categoria": "luces",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/hoguera/hoguera.glb",
+   "miniatura": "res://recursos/miniaturas/hoguera.webp",
+   "local": true,
+   "luz": {
+    "offset": [
+     0,
+     0.5,
+     0
+    ],
+    "llamas": [
+     [
+      0,
+      0.36,
+      0
+     ]
+    ],
+    "color": "#ff8a38",
+    "energia": 2.2,
+    "radio": 8.5,
+    "tam": 2.0
+   }
+  },
+  {
+   "id": "barra_taberna",
+   "nombre": "Barra de taberna",
+   "categoria": "taberna",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/barra_taberna/barra_taberna.glb",
+   "miniatura": "res://recursos/miniaturas/barra_taberna.webp",
+   "local": true
+  },
+  {
+   "id": "barril_grifo",
+   "nombre": "Barril con grifo",
+   "categoria": "taberna",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/barril_grifo/barril_grifo.glb",
+   "miniatura": "res://recursos/miniaturas/barril_grifo.webp",
+   "local": true
+  },
+  {
+   "id": "chimenea",
+   "nombre": "Chimenea",
+   "categoria": "taberna",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/chimenea/chimenea.glb",
+   "miniatura": "res://recursos/miniaturas/chimenea.webp",
+   "local": true,
+   "luz": {
+    "offset": [
+     0,
+     0.5,
+     0.1
+    ],
+    "llamas": [
+     [
+      0,
+      0.3,
+      0.1
+     ]
+    ],
+    "color": "#ff8f45",
+    "energia": 2.4,
+    "radio": 8.0,
+    "tam": 1.8
+   }
+  },
+  {
+   "id": "estanteria_libros",
+   "nombre": "Estantería de libros",
+   "categoria": "muebles",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/estanteria_libros/estanteria_libros.glb",
+   "miniatura": "res://recursos/miniaturas/estanteria_libros.webp",
+   "local": true
+  },
+  {
+   "id": "cofre",
+   "nombre": "Cofre",
+   "categoria": "contenedores",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/cofre/cofre.glb",
+   "miniatura": "res://recursos/miniaturas/cofre.webp",
+   "local": true
+  },
+  {
+   "id": "cofre_abierto",
+   "nombre": "Cofre abierto con oro",
+   "categoria": "contenedores",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/cofre_abierto/cofre_abierto.glb",
+   "miniatura": "res://recursos/miniaturas/cofre_abierto.webp",
+   "local": true
+  },
+  {
+   "id": "altar",
+   "nombre": "Altar",
+   "categoria": "decoracion",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/altar/altar.glb",
+   "miniatura": "res://recursos/miniaturas/altar.webp",
+   "local": true
+  },
+  {
+   "id": "trono",
+   "nombre": "Trono",
+   "categoria": "decoracion",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/trono/trono.glb",
+   "miniatura": "res://recursos/miniaturas/trono.webp",
+   "local": true
+  },
+  {
+   "id": "estatua",
+   "nombre": "Estatua de caballero",
+   "categoria": "decoracion",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/estatua/estatua.glb",
+   "miniatura": "res://recursos/miniaturas/estatua.webp",
+   "local": true
+  },
+  {
+   "id": "estandarte",
+   "nombre": "Estandarte",
+   "categoria": "decoracion",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/estandarte/estandarte.glb",
+   "miniatura": "res://recursos/miniaturas/estandarte.webp",
+   "local": true
+  },
+  {
+   "id": "sarcofago",
+   "nombre": "Sarcófago",
+   "categoria": "decoracion",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/sarcofago/sarcofago.glb",
+   "miniatura": "res://recursos/miniaturas/sarcofago.webp",
+   "local": true
+  },
+  {
+   "id": "jaula",
+   "nombre": "Jaula colgante",
+   "categoria": "decoracion",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/jaula/jaula.glb",
+   "miniatura": "res://recursos/miniaturas/jaula.webp",
+   "local": true
+  },
+  {
+   "id": "yunque",
+   "nombre": "Yunque y forja",
+   "categoria": "herramientas",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/yunque/yunque.glb",
+   "miniatura": "res://recursos/miniaturas/yunque.webp",
+   "local": true
+  },
+  {
+   "id": "mesa_alquimia",
+   "nombre": "Mesa de alquimia",
+   "categoria": "herramientas",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/mesa_alquimia/mesa_alquimia.glb",
+   "miniatura": "res://recursos/miniaturas/mesa_alquimia.webp",
+   "local": true
+  },
+  {
+   "id": "casa_aldea",
+   "nombre": "Casa de aldea",
+   "categoria": "exterior",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/casa_aldea/casa_aldea.glb",
+   "miniatura": "res://recursos/miniaturas/casa_aldea.webp",
+   "local": true
+  },
+  {
+   "id": "torre",
+   "nombre": "Torre de piedra",
+   "categoria": "exterior",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/torre/torre.glb",
+   "miniatura": "res://recursos/miniaturas/torre.webp",
+   "local": true
+  },
+  {
+   "id": "muro_castillo",
+   "nombre": "Muro de castillo",
+   "categoria": "exterior",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/muro_castillo/muro_castillo.glb",
+   "miniatura": "res://recursos/miniaturas/muro_castillo.webp",
+   "local": true
+  },
+  {
+   "id": "puente_piedra",
+   "nombre": "Puente de piedra",
+   "categoria": "exterior",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/puente_piedra/puente_piedra.glb",
+   "miniatura": "res://recursos/miniaturas/puente_piedra.webp",
+   "local": true
+  },
+  {
+   "id": "pozo",
+   "nombre": "Pozo",
+   "categoria": "exterior",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/pozo/pozo.glb",
+   "miniatura": "res://recursos/miniaturas/pozo.webp",
+   "local": true
+  },
+  {
+   "id": "carreta",
+   "nombre": "Carreta",
+   "categoria": "exterior",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/carreta/carreta.glb",
+   "miniatura": "res://recursos/miniaturas/carreta.webp",
+   "local": true
+  },
+  {
+   "id": "tienda_campana",
+   "nombre": "Tienda de campaña",
+   "categoria": "exterior",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/tienda_campana/tienda_campana.glb",
+   "miniatura": "res://recursos/miniaturas/tienda_campana.webp",
+   "local": true
+  },
+  {
+   "id": "peana",
+   "nombre": "Peana de ficha",
+   "categoria": "sistema",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/peana/peana.glb",
+   "miniatura": "res://recursos/miniaturas/peana.webp",
+   "local": true
+  },
+  {
+   "id": "bandeja_dados",
+   "nombre": "Bandeja de dados",
+   "categoria": "sistema",
+   "autor": "Armen Grigoryan (FerenJoy), generados con ASTRA",
+   "fuente": "arte/generado/modelos",
+   "ruta": "res://recursos/modelos/bandeja_dados/bandeja_dados.glb",
+   "miniatura": "res://recursos/miniaturas/bandeja_dados.webp",
+   "local": true
   }
  ],
  "materiales": [
@@ -1834,6 +2255,272 @@
    "fuente": "https://polyhaven.com/a/qwantani_night_puresky",
    "ruta": "res://recursos/cielos/noche.hdr",
    "miniatura": "res://recursos/miniaturas/cielo_noche.webp"
+  }
+ ],
+ "dados": [
+  {
+   "id": "moneda_hueso",
+   "tipo": "moneda",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/moneda_hueso.glb"
+  },
+  {
+   "id": "moneda_resina",
+   "tipo": "moneda",
+   "material": "resina",
+   "ruta": "res://recursos/dados/moneda_resina.glb"
+  },
+  {
+   "id": "moneda_laton",
+   "tipo": "moneda",
+   "material": "laton",
+   "ruta": "res://recursos/dados/moneda_laton.glb"
+  },
+  {
+   "id": "moneda_madera",
+   "tipo": "moneda",
+   "material": "madera",
+   "ruta": "res://recursos/dados/moneda_madera.glb"
+  },
+  {
+   "id": "d3_hueso",
+   "tipo": "d3",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d3_hueso.glb"
+  },
+  {
+   "id": "d3_resina",
+   "tipo": "d3",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d3_resina.glb"
+  },
+  {
+   "id": "d3_laton",
+   "tipo": "d3",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d3_laton.glb"
+  },
+  {
+   "id": "d3_madera",
+   "tipo": "d3",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d3_madera.glb"
+  },
+  {
+   "id": "d4_hueso",
+   "tipo": "d4",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d4_hueso.glb"
+  },
+  {
+   "id": "d4_resina",
+   "tipo": "d4",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d4_resina.glb"
+  },
+  {
+   "id": "d4_laton",
+   "tipo": "d4",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d4_laton.glb"
+  },
+  {
+   "id": "d4_madera",
+   "tipo": "d4",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d4_madera.glb"
+  },
+  {
+   "id": "d6_hueso",
+   "tipo": "d6",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d6_hueso.glb"
+  },
+  {
+   "id": "d6_resina",
+   "tipo": "d6",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d6_resina.glb"
+  },
+  {
+   "id": "d6_laton",
+   "tipo": "d6",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d6_laton.glb"
+  },
+  {
+   "id": "d6_madera",
+   "tipo": "d6",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d6_madera.glb"
+  },
+  {
+   "id": "d6puntos_hueso",
+   "tipo": "d6puntos",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d6puntos_hueso.glb"
+  },
+  {
+   "id": "d6puntos_resina",
+   "tipo": "d6puntos",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d6puntos_resina.glb"
+  },
+  {
+   "id": "d6puntos_laton",
+   "tipo": "d6puntos",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d6puntos_laton.glb"
+  },
+  {
+   "id": "d6puntos_madera",
+   "tipo": "d6puntos",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d6puntos_madera.glb"
+  },
+  {
+   "id": "d8_hueso",
+   "tipo": "d8",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d8_hueso.glb"
+  },
+  {
+   "id": "d8_resina",
+   "tipo": "d8",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d8_resina.glb"
+  },
+  {
+   "id": "d8_laton",
+   "tipo": "d8",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d8_laton.glb"
+  },
+  {
+   "id": "d8_madera",
+   "tipo": "d8",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d8_madera.glb"
+  },
+  {
+   "id": "d10_hueso",
+   "tipo": "d10",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d10_hueso.glb"
+  },
+  {
+   "id": "d10_resina",
+   "tipo": "d10",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d10_resina.glb"
+  },
+  {
+   "id": "d10_laton",
+   "tipo": "d10",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d10_laton.glb"
+  },
+  {
+   "id": "d10_madera",
+   "tipo": "d10",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d10_madera.glb"
+  },
+  {
+   "id": "d100_hueso",
+   "tipo": "d100",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d100_hueso.glb"
+  },
+  {
+   "id": "d100_resina",
+   "tipo": "d100",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d100_resina.glb"
+  },
+  {
+   "id": "d100_laton",
+   "tipo": "d100",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d100_laton.glb"
+  },
+  {
+   "id": "d100_madera",
+   "tipo": "d100",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d100_madera.glb"
+  },
+  {
+   "id": "d12_hueso",
+   "tipo": "d12",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d12_hueso.glb"
+  },
+  {
+   "id": "d12_resina",
+   "tipo": "d12",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d12_resina.glb"
+  },
+  {
+   "id": "d12_laton",
+   "tipo": "d12",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d12_laton.glb"
+  },
+  {
+   "id": "d12_madera",
+   "tipo": "d12",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d12_madera.glb"
+  },
+  {
+   "id": "d20_hueso",
+   "tipo": "d20",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d20_hueso.glb"
+  },
+  {
+   "id": "d20_resina",
+   "tipo": "d20",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d20_resina.glb"
+  },
+  {
+   "id": "d20_laton",
+   "tipo": "d20",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d20_laton.glb"
+  },
+  {
+   "id": "d20_madera",
+   "tipo": "d20",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d20_madera.glb"
+  },
+  {
+   "id": "d100esfera_hueso",
+   "tipo": "d100esfera",
+   "material": "hueso",
+   "ruta": "res://recursos/dados/d100esfera_hueso.glb"
+  },
+  {
+   "id": "d100esfera_resina",
+   "tipo": "d100esfera",
+   "material": "resina",
+   "ruta": "res://recursos/dados/d100esfera_resina.glb"
+  },
+  {
+   "id": "d100esfera_laton",
+   "tipo": "d100esfera",
+   "material": "laton",
+   "ruta": "res://recursos/dados/d100esfera_laton.glb"
+  },
+  {
+   "id": "d100esfera_madera",
+   "tipo": "d100esfera",
+   "material": "madera",
+   "ruta": "res://recursos/dados/d100esfera_madera.glb"
   }
  ]
 }

@@ -21,11 +21,13 @@ const BYTES_CUERPO := 14
 const OFF_POS := 32.0
 const ESC_POS := 400.0
 const ALTURA_MANO := 2.8
-const CARAS_VALIDAS := [4, 6, 8, 10, 12, 20, 100]
+const CARAS_VALIDAS := [2, 3, 4, 6, 8, 10, 12, 20, 100]
 
 var quien: String = ""             ## nombre de quien tira desde la bandeja
 var color: Color = Color("e9c477") ## color de quien tira
 var material_actual: int = 0       ## 0 hueso, 1 resina, 2 latón, 3 madera
+var d100_una_pieza: bool = false  ## true: d100 de una pieza (zocchi de 100 caras) si hay paquete; false: decenas + unidades
+var d6_puntos: bool = false       ## true: los d6 son de puntos
 var escala_dados: float = 1.5
 var mostrar_bandeja: bool = true
 var bandeja: Control
@@ -77,7 +79,30 @@ class Tirada:
 	var sonados: int = 0
 
 
+## Ajustes del jugador (Ajustes.datos, secciones juego/graficos/dados): d100_una_pieza ("una"/"dos" o bool), d6_puntos.
+func leer_ajustes() -> void:
+	for sec in ["juego", "graficos", "dados"]:
+		var s: Variant = Ajustes.datos.get(sec)
+		if typeof(s) != TYPE_DICTIONARY:
+			continue
+		var sd: Dictionary = s
+		if sd.has("d100_una_pieza"):
+			var v: Variant = sd["d100_una_pieza"]
+			d100_una_pieza = (str(v).to_lower() in ["una", "1", "true"]) if typeof(v) != TYPE_BOOL else bool(v)
+		if sd.has("d6_puntos"):
+			d6_puntos = bool(sd["d6_puntos"])
+
+
+func _d100_una() -> bool:
+	return d100_una_pieza and Dado.hay_glb("d100esfera", material_actual)
+
+
+func _tipo_d6() -> String:
+	return "d6puntos" if d6_puntos and Dado.hay_glb("d6puntos", material_actual) else ""
+
+
 func _ready() -> void:
+	leer_ajustes()
 	_luz = DirectionalLight3D.new()
 	_luz.light_color = Color(1.0, 0.9, 0.74)
 	_luz.light_energy = 0.3
@@ -200,7 +225,7 @@ func _analizar(texto: String) -> Dictionary:
 		return {}
 	var cuerpos := 0
 	for tm in terminos:
-		cuerpos += int(tm["n"]) * (2 if tm["c"] == 100 else 1)
+		cuerpos += int(tm["n"]) * (2 if tm["c"] == 100 and not _d100_una() else 1)
 	if cuerpos > MAX_DADOS:
 		return {}
 	return {"terminos": terminos, "mod": mod, "cuerpos": cuerpos}
@@ -257,11 +282,13 @@ func tirar_formula(texto: String, tira: String, col: Variant = null) -> bool:
 	var especificaciones: Array = []
 	for tm in t.terminos:
 		for i in int(tm["n"]):
-			if tm["c"] == 100:
+			if tm["c"] == 100 and _d100_una():
+				especificaciones.append({"c": 100, "d": 0})
+			elif tm["c"] == 100:
 				especificaciones.append({"c": 10, "d": 1})
 				especificaciones.append({"c": 10, "d": 0})
 			else:
-				especificaciones.append({"c": tm["c"], "d": 0})
+				especificaciones.append({"c": tm["c"], "d": 0, "t": _tipo_d6() if tm["c"] == 6 else ""})
 	var c := _centro_camara()
 	var m := _medidas()
 	c.x = clampf(c.x, 3.0, maxf(3.0, m.x - 3.0))
@@ -291,10 +318,10 @@ func _a_color(c: Variant) -> Color:
 
 func _crear_dado(t: Tirada, esp: Dictionary, mat: int) -> Dado:
 	var d := Dado.new()
-	d.configurar(int(esp["c"]), int(esp["d"]) == 1, mat, false, escala_dados)
+	d.configurar(int(esp["c"]), int(esp["d"]) == 1, mat, false, escala_dados, str(esp.get("t", "")))
 	add_child(d)
 	t.dados.append(d)
-	t.cuerpos.append({"c": int(esp["c"]), "d": int(esp["d"]), "m": mat})
+	t.cuerpos.append({"c": int(esp["c"]), "d": int(esp["d"]), "m": mat, "t": str(esp.get("t", ""))})
 	d.body_entered.connect(_choque.bind(d, t))
 	return d
 
@@ -404,7 +431,10 @@ func _calcular_resultados(t: Tirada) -> Array:
 	var i := 0
 	for tm in t.terminos:
 		for k in int(tm["n"]):
-			if tm["c"] == 100:
+			if tm["c"] == 100 and int(t.cuerpos[i]["c"]) == 100:
+				res.append((t.dados[i] as Dado).valor_arriba())
+				i += 1
+			elif tm["c"] == 100:
 				var dec: Dado = t.dados[i]
 				var uni: Dado = t.dados[i + 1]
 				i += 2
@@ -574,7 +604,7 @@ func reproducir(datos: Dictionary) -> void:
 	_hacer_sitio(cuerpos.size())
 	for c in cuerpos:
 		var d := Dado.new()
-		d.configurar(int(c["c"]), int(c["d"]) == 1, int(c["m"]), true, escala_dados)
+		d.configurar(int(c["c"]), int(c["d"]) == 1, int(c["m"]), true, escala_dados, str(c.get("t", "")))
 		add_child(d)
 		t.dados.append(d)
 		t.cuerpos.append(c)
@@ -652,17 +682,20 @@ func coger(caras: int, material: int = -1) -> void:
 	if not CARAS_VALIDAS.has(caras) or not _mano.is_empty():
 		return
 	var mat := material_actual if material < 0 else material
-	_hacer_sitio(2 if caras == 100 else 1)
+	var una := caras == 100 and _d100_una()
+	_hacer_sitio(2 if caras == 100 and not una else 1)
 	var t := Tirada.new()
 	t.quien = quien
 	t.color = color
 	t.terminos = [{"s": 1, "c": caras, "n": 1}]
 	t.formula = "d%d" % caras
 	var esp: Array = []
-	if caras == 100:
+	if una:
+		esp = [{"c": 100, "d": 0}]
+	elif caras == 100:
 		esp = [{"c": 10, "d": 1}, {"c": 10, "d": 0}]
 	else:
-		esp = [{"c": caras, "d": 0}]
+		esp = [{"c": caras, "d": 0, "t": _tipo_d6() if caras == 6 else ""}]
 	_asegurar_suelo()
 	for e in esp:
 		var d := _crear_dado(t, e, mat)

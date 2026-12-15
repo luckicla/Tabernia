@@ -5,3 +5,7 @@ build/
 juego/.godot/
 *.import
 .DS_Store
+herramientas/recursos/trabajo/
+juego/recursos/*
+!juego/recursos/catalogo.json
+__pycache__/

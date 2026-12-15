@@ -1,0 +1,128 @@
+name: Recursos
+
+# Prepara los recursos 3D realistas (modelos, materiales PBR, cielos CC0), los exporta como recursos.pck
+# y publica la release recursos-v<fecha> con recursos.pck y recursos.json {version, url, tamano, sha256}.
+# Esa release NO se marca como "latest" (la "latest" es la del launcher: de ahí lee el autoactualizador, y si esta
+# fuese la latest se rompería la autoactualización). El launcher busca la más reciente por el prefijo del tag.
+# El paquete no va en el ejecutable del juego (export_presets.cfg excluye recursos/*): lo descarga el launcher aparte.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "herramientas/recursos/**"
+      - ".github/workflows/recursos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recursos
+  cancel-in-progress: false
+
+env:
+  GODOT: "4.4.1"
+
+jobs:
+  paquete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Pillow
+        run: python -m pip install --quiet pillow
+
+      # Misma caché y mismos pasos que juego.yml (comparten clave: no cambiar uno sin el otro)
+      - uses: actions/cache@v4
+        id: cache-godot
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}
+
+      - name: Descargar Godot y plantillas
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          base="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          curl -fsSL -o plantillas.tpz "$base/Godot_v${GODOT}-stable_export_templates.tpz"
+          unzip -q godot.zip && mv "Godot_v${GODOT}-stable_linux.x86_64" godot && chmod +x godot
+          rm godot.zip
+
+      - name: Instalar plantillas
+        run: |
+          dest="$HOME/.local/share/godot/export_templates/${GODOT}.stable"
+          mkdir -p "$dest"
+          cd ~/godot && unzip -qo plantillas.tpz -d tpl && cp -r tpl/templates/* "$dest/"
+
+      # Las descargas de los espejos (unos cientos de MB) se guardan entre ejecuciones
+      - uses: actions/cache@v4
+        with:
+          path: herramientas/recursos/trabajo
+          key: recursos-descargas-${{ hashFiles('herramientas/recursos/seleccion.json') }}
+          restore-keys: |
+            recursos-descargas-
+
+      - id: v
+        run: |
+          tag="recursos-v$(date -u +%Y%m%d%H%M)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#recursos-v}" >> "$GITHUB_OUTPUT"
+
+      - name: Preparar recursos (descargar, reducir texturas, catálogo)
+        run: python herramientas/recursos/preparar.py --version "${{ steps.v.outputs.version }}"
+
+      - name: Importar
+        run: |
+          # dos pasadas: la primera importa las texturas y la segunda las escenas que las usan
+          ~/godot/godot --headless --path juego --import 2>&1 | tail -n 5 || true
+          ~/godot/godot --headless --path juego --import 2>&1 | tee import.log || true
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Compile Error" import.log; then
+            echo "::error::Hay errores al importar"; exit 1
+          fi
+
+      - name: Exportar recursos.pck
+        run: |
+          mkdir -p build
+          ~/godot/godot --headless --path juego --export-pack "Recursos" ../build/recursos.pck 2>&1 | tail -n 20 || true
+          ls -la build
+          test -s build/recursos.pck
+          tam=$(stat -c %s build/recursos.pck)
+          if [ "$tam" -lt 1000000 ]; then echo "::error::recursos.pck es demasiado pequeño ($tam bytes)"; exit 1; fi
+          if [ "$tam" -ge 2000000000 ]; then echo "::error::recursos.pck pasa de 2 GB, no cabe en una release"; exit 1; fi
+
+      - name: Escribir recursos.json
+        run: |
+          sha=$(sha256sum build/recursos.pck | cut -d' ' -f1)
+          tam=$(stat -c %s build/recursos.pck)
+          python - <<EOF
+          import json
+          json.dump({
+              "version": "${{ steps.v.outputs.version }}",
+              "url": "https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/recursos.pck",
+              "tamano": $tam,
+              "sha256": "$sha",
+          }, open("build/recursos.json", "w"), indent=2)
+          EOF
+          cat build/recursos.json
+
+      - name: Publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          name: Tabernia (recursos 3D) ${{ steps.v.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          prerelease: false
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            build/recursos.pck
+            build/recursos.json
+          body: |
+            Paquete de recursos 3D (modelos, materiales y cielos CC0 de Poly Haven, ambientCG y Kenney).
+            No hace falta descargarlo: el launcher lo baja y lo actualiza solo. Licencias en `herramientas/recursos/` y dentro del paquete (`recursos/LICENCIAS.md`).

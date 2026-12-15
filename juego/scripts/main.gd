@@ -144,7 +144,6 @@ func _ready() -> void:
 	tr.conectar("mesa-" + str(Sesion.campana.get("id", "")))
 	_apuntar("[i]Te sientas a la mesa de %s.[/i]" % _esc(Sesion.campana.get("nombre", "")))
 	await _cargar()
-	Sonido.musica("hoguera")
 	_enviar("hola", {"quien": Sesion.usuario.get("nombre", "")})
 	if OS.get_cmdline_user_args().has("--captura"):
 		await _captura()
@@ -552,7 +551,6 @@ func _abrir_creador() -> void:
 		mesa.configurar(datos["ancho"], datos["alto"], null)
 		_aplicar_mundo()
 		_abrir_editor()
-	Sonido.musica("tienda")
 	if OS.get_cmdline_user_args().has("--captura"):
 		for i in 60:
 			await get_tree().process_frame
@@ -1036,7 +1034,6 @@ func _al_borrar(id: String) -> void:
 # ------------------------------------------------------------------ iniciativa
 func _enviar_iniciativa() -> void:
 	_aplicar_iniciativa()
-	Sonido.musica("batalla" if not datos["iniciativa"]["orden"].is_empty() else "hoguera")
 	_enviar("iniciativa", datos["iniciativa"])
 	_cambiado()
 
@@ -1219,7 +1216,6 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 		"iniciativa":
 			datos["iniciativa"] = d
 			_aplicar_iniciativa()
-			Sonido.musica("batalla" if not d.get("orden", []).is_empty() else "hoguera")
 		"camara":
 			mesa.modo_camara(str(d.get("modo", "cenital")))
 			mesa.mirar(Vector2i(int(d.get("x", 0)), int(d.get("y", 0))))
@@ -1256,7 +1252,7 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 		"sonido":
 			Sonido.tocar(str(d.get("grupo", "")))
 		"musica":
-			Sonido.musica(str(d.get("nombre", "")))
+			pass
 		"chat":
 			_apuntar("[b]%s:[/b] %s" % [_esc(d.get("quien", "")), _esc(d.get("texto", ""))])
 		"hola":
@@ -1959,7 +1955,6 @@ func _al_activar_escena(id: String) -> void:
 	_limpiar_mesa()
 	_aplicar_todo()
 	_vincular_escena()
-	Sonido.musica("batalla" if not datos["iniciativa"]["orden"].is_empty() else "hoguera")
 	Sonido.tocar("pergamino")
 	_apuntar("[color=#c9a56a]El grupo pasa a [b]%s[/b].[/color]" % _esc(_nombre_escena(id)))
 	await _refrescar_escenas()

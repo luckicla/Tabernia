@@ -30,7 +30,7 @@
     ['a[href], button, summary, select, label[for], input[type=checkbox], input[type=radio], input[type=range], input[type=button], input[type=submit], [role=button], [role=tab], [role=menuitem], [tabindex="0"]', 'enlace', 'pointer'],
     ['input:not([type]), input[type=text], input[type=search], input[type=password], input[type=email], input[type=url], input[type=number], textarea, [contenteditable=true], [contenteditable=""]', 'texto', 'text'],
     ['[draggable=true]', 'agarrar', 'grab'],
-    ['[class*="resiz"], [class*="redim"], textarea', 'diagonal_1', 'nwse-resize'],
+    ['[class*="resiz"], [class*="redim"]', 'diagonal_1', 'nwse-resize'],
     ['button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled=true], .des, .desactivado, [disabled]', 'no_disponible', 'not-allowed'],
   ];
 

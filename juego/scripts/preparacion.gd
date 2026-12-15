@@ -10,7 +10,7 @@ extends RefCounted
 
 const PISTAS := ["hoguera", "tienda", "bazar", "batalla", "batalla_jefe", "menu"]
 const ESTADOS := ["preparado", "activo", "terminado"]
-const TIPOS_ACCION := ["encuentro", "hora", "musica", "imagen", "niebla", "texto", "sonido"]
+const TIPOS_ACCION := ["encuentro", "hora", "imagen", "niebla", "texto", "sonido"]
 const PREFIJO_FANTASMA := "fantasma:"
 
 
@@ -238,8 +238,6 @@ static func terminar_encuentro(datos: Dictionary, enc_id: String) -> Array:
 		return []
 	e["estado"] = "terminado"
 	var eventos := _limpiar_iniciativa(datos, e["fichas"].keys())
-	if datos["iniciativa"]["orden"].is_empty():
-		eventos.append({"evento": "musica", "datos": {"nombre": "hoguera"}})
 	return eventos
 
 

@@ -30,32 +30,11 @@ func _ready() -> void:
 		add_child(p)
 		_voces.append(p)
 	get_tree().node_added.connect(_al_anadir)
-	for i in 2:
-		var m := AudioStreamPlayer.new()
-		m.volume_db = -80.0
-		add_child(m)
-		_musica.append(m)
 
 
-## Música con fundido cruzado: "hoguera", "tienda", "bazar", "batalla", "batalla_jefe", "menu" o "" para callar.
-func musica(nombre: String) -> void:
-	if nombre == _pista:
-		return
-	_pista = nombre
-	var vieja := _musica[_activa]
-	_activa = 1 - _activa
-	var nueva := _musica[_activa]
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(vieja, "volume_db", -80.0, 2.5)
-	if nombre != "" and ResourceLoader.exists("res://musica/%s.ogg" % nombre):
-		var st = load("res://musica/%s.ogg" % nombre)
-		if st is AudioStreamOggVorbis:
-			st.loop = true
-		nueva.stream = st
-		nueva.volume_db = -80.0
-		nueva.play()
-		tw.tween_property(nueva, "volume_db", linear_to_db(maxf(volumen_musica, 0.001)), 2.5)
-
+## Tabernia no tiene música: se deja la función vacía por compatibilidad con datos antiguos.
+func musica(_nombre: String) -> void:
+	pass
 
 func tocar(grupo: String, vol := 1.0) -> void:
 	var lista: Array = _sonidos.get(grupo, [])

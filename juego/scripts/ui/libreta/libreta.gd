@@ -71,6 +71,9 @@ var _lbl_paginas: Label
 var _lbl_estado: Label
 var _lbl_zoom: Label
 var _btn_herr := {}
+var _btn_formas: MenuButton
+var _btn_insertar: MenuButton
+var _barra_opc: Control
 var _muestras: Array = []
 var _ctl := {}
 var _capa: Control = null
@@ -144,27 +147,44 @@ func _construir() -> void:
 	var grupo := ButtonGroup.new()
 	var i := 0
 	for h in HERRAMIENTAS:
-		if i == 2 or i == 6 or i == 11:
+		if i == 2:
 			f1.add_child(_separador())
+		var forma := i >= 6 and i <= 14
+		if i == 6:
+			_btn_formas = _menu_herramientas("Formas", "Línea, flecha, rectángulo, círculo y hexágono", 6, 10)
+			f1.add_child(_btn_formas)
+		if i == 11:
+			_btn_insertar = _menu_herramientas("Insertar", "Casillas de mapa, sellos, fotos y relojes", 11, 14)
+			f1.add_child(_btn_insertar)
 		i += 1
 		var b := Button.new()
+		b.visible = not forma
 		b.text = str(h[1])
 		b.toggle_mode = true
 		b.button_group = grupo
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = str(h[2])
-		b.custom_minimum_size = Vector2(0, 30)
+		b.custom_minimum_size = Vector2(0, 28)
 		b.add_theme_font_size_override("font_size", 14)
 		if str(h[0]) == "pluma" and D.textura("pluma") != null:
-			b.icon = D.textura("pluma")
-			b.expand_icon = true
-			b.add_theme_constant_override("icon_max_width", 22)
+			var im: Image = D.textura("pluma").get_image()
+			if im != null:
+				if im.is_compressed():
+					im.decompress()
+				im.rotate_90(COUNTERCLOCKWISE)
+				im.resize(56, 14, Image.INTERPOLATE_LANCZOS)
+				b.icon = ImageTexture.create_from_image(im)
 		b.pressed.connect(opc.poner.bind("herramienta", str(h[0])))
 		f1.add_child(b)
 		_btn_herr[str(h[0])] = b
 	(_btn_herr["seleccionar"] as Button).button_pressed = true
+	f1.add_child(_separador())
+	f1.add_child(_boton("Deshacer", "Ctrl+Z", deshacer))
+	f1.add_child(_boton("Rehacer", "Ctrl+Y", rehacer))
+	f1.add_child(_boton("Buscar", "Buscar en toda la libreta (Ctrl+F)", _dialogo_buscar))
 
 	var b2 := _barra_madera()
+	_barra_opc = b2
 	col.add_child(b2)
 	var f2 := HFlowContainer.new()
 	f2.add_theme_constant_override("h_separation", 5)
@@ -260,12 +280,7 @@ func _construir() -> void:
 	fp.add_child(_boton("►", "Página siguiente (Av Pág)", func() -> void: pasar(1)))
 	fp.add_child(_separador())
 	fp.add_child(_boton("Nueva", "Añadir una página a esta sección", _dialogo_nueva_pagina))
-	fp.add_child(_boton("Índice", "Páginas de esta sección: reordenar, renombrar, mover", _dialogo_indice))
-	fp.add_child(_boton("Buscar", "Buscar en toda la libreta (Ctrl+F)", _dialogo_buscar))
-	fp.add_child(_boton("Favoritas", "Páginas marcadas como favoritas", _dialogo_favoritas))
 	fp.add_child(_separador())
-	fp.add_child(_boton("Deshacer", "Ctrl+Z", deshacer))
-	fp.add_child(_boton("Rehacer", "Ctrl+Y", rehacer))
 	fp.add_child(_separador())
 	fp.add_child(_boton("-", "Alejar (Ctrl + rueda)", func() -> void: zoom_en(Vector2.INF, 1.0 / 1.2)))
 	_lbl_zoom = _etq("100%")
@@ -279,7 +294,7 @@ func _construir() -> void:
 		_transformar()))
 	fp.add_child(_separador())
 	_menu_pagina = MenuButton.new()
-	_menu_pagina.text = "Página"
+	_menu_pagina.text = "Páginas"
 	_menu_pagina.flat = false
 	_menu_pagina.focus_mode = Control.FOCUS_NONE
 	_menu_pagina.add_theme_font_size_override("font_size", 14)
@@ -290,12 +305,29 @@ func _construir() -> void:
 	_lbl_estado.add_theme_color_override("font_color", Estilo.LATON_CLARO)
 	_lbl_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lbl_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_lbl_estado.custom_minimum_size.x = 160
+	_lbl_estado.custom_minimum_size.x = 110
 	fp.add_child(_lbl_estado)
 
 	_menu_tab = PopupMenu.new()
 	_menu_tab.id_pressed.connect(_al_menu_tab)
 	add_child(_menu_tab)
+
+
+func _menu_herramientas(titulo: String, tip: String, desde: int, hasta: int) -> MenuButton:
+	var mb := MenuButton.new()
+	mb.text = titulo
+	mb.flat = false
+	mb.set_meta("titulo", titulo)
+	mb.set_meta("rango", [desde, hasta])
+	mb.focus_mode = Control.FOCUS_NONE
+	mb.tooltip_text = tip
+	mb.custom_minimum_size = Vector2(0, 28)
+	mb.add_theme_font_size_override("font_size", 14)
+	var pm := mb.get_popup()
+	for j in range(desde, hasta + 1):
+		pm.add_item(str(HERRAMIENTAS[j][1]), j)
+	pm.id_pressed.connect(func(id: int) -> void: elegir_herramienta(str(HERRAMIENTAS[id][0])))
+	return mb
 
 
 func _poner_en(cont: Control, c: Control) -> Control:
@@ -318,9 +350,15 @@ func _visibilidad_opciones() -> void:
 		"sello": h == "sello",
 		"reloj": h == "reloj",
 	}
+	var alguno := false
 	for k in _grp:
+		var v: bool = bool(ver.get(k, true))
+		alguno = alguno or v
 		for c in _grp[k]:
-			(c as Control).visible = bool(ver.get(k, true))
+			(c as Control).visible = v
+	if _barra_opc != null:
+		_barra_opc.visible = alguno
+	_marcar_formas()
 
 
 func _barra_madera() -> PanelContainer:
@@ -474,12 +512,11 @@ func _libro_rects() -> Dictionary:
 	## La tapa abraza la doble pagina (con la pagina entera a la vista) y se centra; las pestanas cuelgan de su borde derecho.
 	var W := _libro.size.x
 	var H := _libro.size.y
-	var avail := Rect2(0, 0, maxf(120.0, W - 46.0), maxf(120.0, H - 20.0))
-	var pad := 24.0
+	var avail := Rect2(4, 4, maxf(120.0, W - 8.0 - 48.0), maxf(120.0, H - 8.0))
+	var pad := clampf(minf(avail.size.x, avail.size.y) * 0.05, 16.0, 34.0)
 	var s0 := maxf(0.2, minf((avail.size.x - pad * 2.0) / (D.PW * 2.0), (avail.size.y - pad * 2.0) / D.PH))
 	var tam := Vector2(D.PW * 2.0, D.PH) * s0
 	var pag := Rect2(avail.get_center() - tam * 0.5, tam)
-	pag.position.y = minf(pag.position.y, avail.get_center().y - tam.y * 0.5)
 	return {"cubierta": pag.grow(pad), "paginas": pag, "fit": s0}
 
 
@@ -492,8 +529,9 @@ func _recolocar() -> void:
 	var cl := (r["cubierta"] as Rect2).grow(-8.0)
 	_clip.position = cl.position
 	_clip.size = cl.size
-	_tabs.position = Vector2((r["cubierta"] as Rect2).end.x - 16.0, (r["cubierta"] as Rect2).position.y + 18.0)
-	_tabs.size = Vector2(60, (r["cubierta"] as Rect2).size.y - 36.0)
+	var cub: Rect2 = r["cubierta"]
+	_tabs.position = Vector2(cub.end.x - 4.0, maxf(0.0, cub.position.y + 10.0))
+	_tabs.size = Vector2(minf(50.0, _libro.size.x - cub.end.x + 4.0), minf(_libro.size.y - _tabs.position.y, cub.size.y - 20.0))
 	_tabs.queue_redraw()
 	_transformar()
 	_cubierta.queue_redraw()
@@ -521,8 +559,10 @@ func _transformar() -> void:
 	if _lbl_zoom != null:
 		_lbl_zoom.text = "%d%%" % int(round(_zoom * 100.0))
 	_t_res = 0.3
-	_cinta.position = Vector2(_clip.position.x + _pliego.position.x + (D.PW + 30.0) * s, _clip.position.y + minf(_pliego.position.y + D.PH * s, _clip.size.y - 6.0) - 8.0)
-	_cinta.size = Vector2(24, 52)
+	var rp: Rect2 = _libro_rects()["paginas"]
+	var cw := clampf(rp.size.y * 0.04, 16.0, 26.0)
+	_cinta.size = Vector2(cw, cw * 7.0)
+	_cinta.position = Vector2(rp.get_center().x + 6.0, rp.position.y - 20.0)
 	_cinta.visible = datos != null and datos.marcapaginas != ""
 	_cinta.queue_redraw()
 
@@ -584,13 +624,11 @@ func _dibujar_cubierta() -> void:
 		_cubierta.draw_rect(pag.grow(6.0), Color(0.1, 0.06, 0.03, 0.85))
 	if lomo != null:
 		_cubierta.draw_texture_rect(lomo, Rect2(pag.get_center().x - 16.0, r.position.y, 32.0, r.size.y), false)
-	# clip de latón en la esquina de la tapa (cierre)
-	var clip := D.textura("clip_laton")
-	if clip != null:
-		_cubierta.draw_texture_rect(clip, Rect2(r.end.x - 34.0, r.position.y + 6.0, 24.0, 40.0), false)
+	# una mancha de tinta que cae de la tapa a la mesa
 	var mancha := D.textura("mancha_tinta")
 	if mancha != null:
-		_cubierta.draw_texture_rect(mancha, Rect2(r.position.x + 18.0, r.end.y - 60.0, 56.0, 46.0), false)
+		var lado := clampf(r.size.y * 0.15, 56.0, 110.0)
+		_cubierta.draw_texture_rect_region(mancha, Rect2(r.position.x - lado * 0.45, r.end.y - lado * 0.7, lado, lado), Rect2(0, 0, 256, 256), Color(1, 1, 1, 0.85))
 
 
 func _dibujar_pliego() -> void:
@@ -978,6 +1016,23 @@ func _marcar_muestras() -> void:
 		cp.color = Color(opc.color)
 
 
+func _marcar_formas() -> void:
+	var h := opc.herramienta
+	for mb in [_btn_formas, _btn_insertar]:
+		if mb == null:
+			continue
+		var rango: Array = mb.get_meta("rango")
+		var nombre := ""
+		for j in range(int(rango[0]), int(rango[1]) + 1):
+			if str(HERRAMIENTAS[j][0]) == h:
+				nombre = str(HERRAMIENTAS[j][1])
+		mb.text = (str(mb.get_meta("titulo")) + ": " + nombre) if nombre != "" else str(mb.get_meta("titulo"))
+		if nombre != "":
+			mb.add_theme_stylebox_override("normal", (_btn_herr["seleccionar"] as Button).get_theme_stylebox("pressed"))
+		else:
+			mb.remove_theme_stylebox_override("normal")
+
+
 func elegir_herramienta(h: String) -> void:
 	if _btn_herr.has(h):
 		(_btn_herr[h] as Button).button_pressed = true
@@ -1266,6 +1321,9 @@ func _rellenar_menu_pagina() -> void:
 	var p := _pagina_activa()
 	var propia := not p.is_empty() and _seccion != "__recibidas"
 	pm.add_item("Nueva página", 0)
+	pm.add_item("Índice de la sección (reordenar)...", 30)
+	pm.add_item("Páginas favoritas...", 31)
+	pm.add_separator()
 	pm.add_item("Renombrar página", 1)
 	pm.add_item("Duplicar página", 2)
 	pm.add_check_item("Favorita", 3)
@@ -1300,6 +1358,10 @@ func _rellenar_menu_pagina() -> void:
 func _al_menu_pagina(i: int) -> void:
 	var p := _pagina_activa()
 	match i:
+		30:
+			_dialogo_indice()
+		31:
+			_dialogo_favoritas()
 		0:
 			_dialogo_nueva_pagina()
 		1:

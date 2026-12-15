@@ -38,7 +38,19 @@ func _ready() -> void:
 	_lib.iniciar()
 	_v.tam_defecto = Vector2(1240, 740)
 	_v.pos_defecto = Vector2(20, 10)
+	for a2 in OS.get_cmdline_user_args():
+		if a2.begins_with("--tam="):
+			var xy := a2.trim_prefix("--tam=").split("x")
+			_v.tam_defecto = Vector2(float(xy[0]), float(xy[1]))
 	_v.abrir()
+	if "--solo-vista" in OS.get_cmdline_user_args():
+		await _esperar(6)
+		for ts in [Vector2(1240, 740), Vector2(900, 600), Vector2(760, 480)]:
+			_v.size = ts
+			await _esperar(8)
+			_captura("tam_%dx%d" % [int(ts.x), int(ts.y)])
+		get_tree().quit()
+		return
 	if "--captura" in OS.get_cmdline_user_args():
 		_correr.call_deferred()
 

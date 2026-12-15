@@ -4,11 +4,11 @@
     "nombre": "Trasgo",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1184,
+    "triangulos": 2452,
     "medidas_m": {
-      "x": 0.64183,
+      "x": 0.65365,
       "y": 1.0,
-      "z": 0.328558
+      "z": 0.360189
     },
     "animaciones": [
       "reposo",
@@ -27,11 +27,11 @@
     "nombre": "Trasgo",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1184,
+    "triangulos": 2452,
     "medidas_m": {
-      "x": 0.64183,
+      "x": 0.65365,
       "y": 1.0,
-      "z": 0.328558
+      "z": 0.360189
     },
     "animaciones": [
       "reposo",
@@ -50,11 +50,11 @@
     "nombre": "Kobold",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1400,
+    "triangulos": 2472,
     "medidas_m": {
-      "x": 0.504738,
+      "x": 0.531671,
       "y": 1.0,
-      "z": 0.77782
+      "z": 0.80836
     },
     "animaciones": [
       "reposo",
@@ -73,11 +73,11 @@
     "nombre": "Kobold",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1400,
+    "triangulos": 2472,
     "medidas_m": {
-      "x": 0.504738,
+      "x": 0.531671,
       "y": 1.0,
-      "z": 0.77782
+      "z": 0.80836
     },
     "animaciones": [
       "reposo",
@@ -96,11 +96,11 @@
     "nombre": "Bandido humano",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1416,
+    "triangulos": 2492,
     "medidas_m": {
-      "x": 1.083894,
+      "x": 1.102479,
       "y": 1.8,
-      "z": 0.71766
+      "z": 0.718304
     },
     "animaciones": [
       "reposo",
@@ -119,11 +119,11 @@
     "nombre": "Bandido humano",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1416,
+    "triangulos": 2492,
     "medidas_m": {
-      "x": 1.083894,
+      "x": 1.102479,
       "y": 1.8,
-      "z": 0.71766
+      "z": 0.718304
     },
     "animaciones": [
       "reposo",
@@ -142,9 +142,9 @@
     "nombre": "Cultista encapuchado",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1502,
+    "triangulos": 2642,
     "medidas_m": {
-      "x": 0.962834,
+      "x": 1.001209,
       "y": 1.8,
       "z": 0.68411
     },
@@ -165,9 +165,9 @@
     "nombre": "Cultista encapuchado",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1502,
+    "triangulos": 2642,
     "medidas_m": {
-      "x": 0.962834,
+      "x": 1.001209,
       "y": 1.8,
       "z": 0.68411
     },
@@ -188,11 +188,11 @@
     "nombre": "Caballero",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1356,
+    "triangulos": 2244,
     "medidas_m": {
-      "x": 1.189254,
+      "x": 1.180983,
       "y": 1.8,
-      "z": 0.757046
+      "z": 0.734913
     },
     "animaciones": [
       "reposo",
@@ -211,11 +211,11 @@
     "nombre": "Caballero",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1356,
+    "triangulos": 2244,
     "medidas_m": {
-      "x": 1.189254,
+      "x": 1.180983,
       "y": 1.8,
-      "z": 0.757046
+      "z": 0.734913
     },
     "animaciones": [
       "reposo",
@@ -234,11 +234,11 @@
     "nombre": "Arquero élfico",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1316,
+    "triangulos": 2616,
     "medidas_m": {
-      "x": 0.998999,
+      "x": 1.030915,
       "y": 1.8,
-      "z": 0.843948
+      "z": 0.826793
     },
     "animaciones": [
       "reposo",
@@ -257,11 +257,11 @@
     "nombre": "Arquero élfico",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1316,
+    "triangulos": 2616,
     "medidas_m": {
-      "x": 0.998999,
+      "x": 1.030915,
       "y": 1.8,
-      "z": 0.843948
+      "z": 0.826793
     },
     "animaciones": [
       "reposo",
@@ -280,9 +280,9 @@
     "nombre": "Mago",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1606,
+    "triangulos": 2906,
     "medidas_m": {
-      "x": 0.859855,
+      "x": 0.894125,
       "y": 1.8,
       "z": 0.610941
     },
@@ -303,9 +303,9 @@
     "nombre": "Mago",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1606,
+    "triangulos": 2906,
     "medidas_m": {
-      "x": 0.859855,
+      "x": 0.894125,
       "y": 1.8,
       "z": 0.610941
     },
@@ -326,11 +326,11 @@
     "nombre": "Clérigo",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1900,
+    "triangulos": 2976,
     "medidas_m": {
-      "x": 1.284286,
+      "x": 1.287193,
       "y": 1.8,
-      "z": 0.821312
+      "z": 0.804616
     },
     "animaciones": [
       "reposo",
@@ -349,11 +349,11 @@
     "nombre": "Clérigo",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1900,
+    "triangulos": 2976,
     "medidas_m": {
-      "x": 1.284286,
+      "x": 1.287193,
       "y": 1.8,
-      "z": 0.821312
+      "z": 0.804616
     },
     "animaciones": [
       "reposo",
@@ -372,11 +372,11 @@
     "nombre": "Esqueleto guerrero",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1528,
+    "triangulos": 1496,
     "medidas_m": {
-      "x": 1.313385,
+      "x": 1.316377,
       "y": 1.8,
-      "z": 0.691912
+      "z": 0.677928
     },
     "animaciones": [
       "reposo",
@@ -395,11 +395,11 @@
     "nombre": "Esqueleto guerrero",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1528,
+    "triangulos": 1496,
     "medidas_m": {
-      "x": 1.313385,
+      "x": 1.316377,
       "y": 1.8,
-      "z": 0.691912
+      "z": 0.677928
     },
     "animaciones": [
       "reposo",
@@ -418,11 +418,11 @@
     "nombre": "Esqueleto arquero",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1476,
+    "triangulos": 1444,
     "medidas_m": {
-      "x": 1.016943,
+      "x": 1.049557,
       "y": 1.8,
-      "z": 0.813139
+      "z": 0.796704
     },
     "animaciones": [
       "reposo",
@@ -441,11 +441,11 @@
     "nombre": "Esqueleto arquero",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1476,
+    "triangulos": 1444,
     "medidas_m": {
-      "x": 1.016943,
+      "x": 1.049557,
       "y": 1.8,
-      "z": 0.813139
+      "z": 0.796704
     },
     "animaciones": [
       "reposo",
@@ -464,11 +464,11 @@
     "nombre": "Zombi",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1042,
+    "triangulos": 1762,
     "medidas_m": {
-      "x": 1.016943,
+      "x": 1.049557,
       "y": 1.8,
-      "z": 0.609476
+      "z": 0.62938
     },
     "animaciones": [
       "reposo",
@@ -487,11 +487,11 @@
     "nombre": "Zombi",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1042,
+    "triangulos": 1762,
     "medidas_m": {
-      "x": 1.016943,
+      "x": 1.049557,
       "y": 1.8,
-      "z": 0.609476
+      "z": 0.62938
     },
     "animaciones": [
       "reposo",
@@ -510,11 +510,11 @@
     "nombre": "Necrófago",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1250,
+    "triangulos": 2130,
     "medidas_m": {
-      "x": 0.998999,
+      "x": 1.030915,
       "y": 1.8,
-      "z": 0.679986
+      "z": 0.682581
     },
     "animaciones": [
       "reposo",
@@ -533,11 +533,11 @@
     "nombre": "Necrófago",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1250,
+    "triangulos": 2130,
     "medidas_m": {
-      "x": 0.998999,
+      "x": 1.030915,
       "y": 1.8,
-      "z": 0.679986
+      "z": 0.682581
     },
     "animaciones": [
       "reposo",
@@ -556,11 +556,11 @@
     "nombre": "Orco guerrero",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1772,
+    "triangulos": 5228,
     "medidas_m": {
-      "x": 1.496291,
+      "x": 1.742001,
       "y": 1.8,
-      "z": 0.789123
+      "z": 0.783787
     },
     "animaciones": [
       "reposo",
@@ -579,11 +579,11 @@
     "nombre": "Orco guerrero",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1772,
+    "triangulos": 5228,
     "medidas_m": {
-      "x": 1.496291,
+      "x": 1.742001,
       "y": 1.8,
-      "z": 0.789123
+      "z": 0.783787
     },
     "animaciones": [
       "reposo",
@@ -602,11 +602,11 @@
     "nombre": "Gnoll",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1516,
+    "triangulos": 2556,
     "medidas_m": {
-      "x": 0.908529,
+      "x": 0.957007,
       "y": 1.8,
-      "z": 0.606419
+      "z": 0.677527
     },
     "animaciones": [
       "reposo",
@@ -625,11 +625,11 @@
     "nombre": "Gnoll",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1516,
+    "triangulos": 2556,
     "medidas_m": {
-      "x": 0.908529,
+      "x": 0.957007,
       "y": 1.8,
-      "z": 0.606419
+      "z": 0.677527
     },
     "animaciones": [
       "reposo",
@@ -648,11 +648,11 @@
     "nombre": "Hombre lagarto",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1400,
+    "triangulos": 2472,
     "medidas_m": {
-      "x": 0.908529,
+      "x": 0.957007,
       "y": 1.8,
-      "z": 1.307681
+      "z": 1.363548
     },
     "animaciones": [
       "reposo",
@@ -671,11 +671,11 @@
     "nombre": "Hombre lagarto",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1400,
+    "triangulos": 2472,
     "medidas_m": {
-      "x": 0.908529,
+      "x": 0.957007,
       "y": 1.8,
-      "z": 1.307681
+      "z": 1.363548
     },
     "animaciones": [
       "reposo",
@@ -694,10 +694,10 @@
     "nombre": "Lobo",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1622,
+    "triangulos": 1774,
     "medidas_m": {
-      "x": 0.582692,
-      "y": 1.021715,
+      "x": 0.579404,
+      "y": 1.017038,
       "z": 1.8
     },
     "animaciones": [
@@ -717,10 +717,10 @@
     "nombre": "Lobo",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1622,
+    "triangulos": 1774,
     "medidas_m": {
-      "x": 0.582692,
-      "y": 1.021715,
+      "x": 0.579404,
+      "y": 1.017038,
       "z": 1.8
     },
     "animaciones": [
@@ -740,10 +740,10 @@
     "nombre": "Huargo",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1802,
+    "triangulos": 1954,
     "medidas_m": {
-      "x": 0.947644,
-      "y": 1.896987,
+      "x": 0.94173,
+      "y": 1.885148,
       "z": 3.0
     },
     "animaciones": [
@@ -763,10 +763,10 @@
     "nombre": "Huargo",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1802,
+    "triangulos": 1954,
     "medidas_m": {
-      "x": 0.947644,
-      "y": 1.896987,
+      "x": 0.94173,
+      "y": 1.885148,
       "z": 3.0
     },
     "animaciones": [
@@ -786,10 +786,10 @@
     "nombre": "Oso",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1702,
+    "triangulos": 1694,
     "medidas_m": {
-      "x": 1.255255,
-      "y": 2.333218,
+      "x": 1.244899,
+      "y": 2.313968,
       "z": 3.0
     },
     "animaciones": [
@@ -809,10 +809,10 @@
     "nombre": "Oso",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1702,
+    "triangulos": 1694,
     "medidas_m": {
-      "x": 1.255255,
-      "y": 2.333218,
+      "x": 1.244899,
+      "y": 2.313968,
       "z": 3.0
     },
     "animaciones": [
@@ -832,10 +832,10 @@
     "nombre": "Jabalí gigante",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1538,
+    "triangulos": 1530,
     "medidas_m": {
-      "x": 1.2437,
-      "y": 2.489629,
+      "x": 1.233533,
+      "y": 2.469277,
       "z": 3.0
     },
     "animaciones": [
@@ -855,10 +855,10 @@
     "nombre": "Jabalí gigante",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1538,
+    "triangulos": 1530,
     "medidas_m": {
-      "x": 1.2437,
-      "y": 2.489629,
+      "x": 1.233533,
+      "y": 2.469277,
       "z": 3.0
     },
     "animaciones": [
@@ -924,10 +924,10 @@
     "nombre": "Rata gigante",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1842,
+    "triangulos": 1794,
     "medidas_m": {
-      "x": 0.291289,
-      "y": 0.525385,
+      "x": 0.289809,
+      "y": 0.522716,
       "z": 1.0
     },
     "animaciones": [
@@ -947,10 +947,10 @@
     "nombre": "Rata gigante",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1842,
+    "triangulos": 1794,
     "medidas_m": {
-      "x": 0.291289,
-      "y": 0.525385,
+      "x": 0.289809,
+      "y": 0.522716,
       "z": 1.0
     },
     "animaciones": [
@@ -970,7 +970,7 @@
     "nombre": "Murciélago gigante",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1222,
+    "triangulos": 1250,
     "medidas_m": {
       "x": 3.0,
       "y": 1.357761,
@@ -995,7 +995,7 @@
     "nombre": "Murciélago gigante",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1222,
+    "triangulos": 1250,
     "medidas_m": {
       "x": 3.0,
       "y": 1.357761,
@@ -1020,11 +1020,11 @@
     "nombre": "Ogro",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1256,
+    "triangulos": 2524,
     "medidas_m": {
-      "x": 2.003563,
+      "x": 2.041391,
       "y": 3.0,
-      "z": 1.217684
+      "z": 1.247971
     },
     "animaciones": [
       "reposo",
@@ -1043,11 +1043,11 @@
     "nombre": "Ogro",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1256,
+    "triangulos": 2524,
     "medidas_m": {
-      "x": 2.003563,
+      "x": 2.041391,
       "y": 3.0,
-      "z": 1.217684
+      "z": 1.247971
     },
     "animaciones": [
       "reposo",
@@ -1066,11 +1066,11 @@
     "nombre": "Trol",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1240,
+    "triangulos": 2508,
     "medidas_m": {
-      "x": 1.853908,
+      "x": 1.898046,
       "y": 3.0,
-      "z": 1.228256
+      "z": 1.228352
     },
     "animaciones": [
       "reposo",
@@ -1089,11 +1089,11 @@
     "nombre": "Trol",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1240,
+    "triangulos": 2508,
     "medidas_m": {
-      "x": 1.853908,
+      "x": 1.898046,
       "y": 3.0,
-      "z": 1.228256
+      "z": 1.228352
     },
     "animaciones": [
       "reposo",
@@ -1112,11 +1112,11 @@
     "nombre": "Osgo",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1684,
+    "triangulos": 2724,
     "medidas_m": {
-      "x": 1.235186,
+      "x": 1.253901,
       "y": 1.8,
-      "z": 0.814682
+      "z": 0.880787
     },
     "animaciones": [
       "reposo",
@@ -1135,11 +1135,11 @@
     "nombre": "Osgo",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1684,
+    "triangulos": 2724,
     "medidas_m": {
-      "x": 1.235186,
+      "x": 1.253901,
       "y": 1.8,
-      "z": 0.814682
+      "z": 0.880787
     },
     "animaciones": [
       "reposo",
@@ -1158,11 +1158,11 @@
     "nombre": "Minotauro",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1696,
+    "triangulos": 2696,
     "medidas_m": {
-      "x": 2.072922,
+      "x": 2.093566,
       "y": 3.0,
-      "z": 1.30415
+      "z": 1.405099
     },
     "animaciones": [
       "reposo",
@@ -1181,11 +1181,11 @@
     "nombre": "Minotauro",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1696,
+    "triangulos": 2696,
     "medidas_m": {
-      "x": 2.072922,
+      "x": 2.093566,
       "y": 3.0,
-      "z": 1.30415
+      "z": 1.405099
     },
     "animaciones": [
       "reposo",
@@ -1204,11 +1204,11 @@
     "nombre": "Mantícora",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 2852,
+    "triangulos": 3004,
     "medidas_m": {
       "x": 3.0,
       "y": 1.543785,
-      "z": 2.068551
+      "z": 2.080305
     },
     "animaciones": [
       "reposo",
@@ -1229,11 +1229,11 @@
     "nombre": "Mantícora",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 2852,
+    "triangulos": 3004,
     "medidas_m": {
       "x": 3.0,
       "y": 1.543785,
-      "z": 2.068551
+      "z": 2.080305
     },
     "animaciones": [
       "reposo",
@@ -1254,11 +1254,11 @@
     "nombre": "Grifo",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 2714,
+    "triangulos": 2850,
     "medidas_m": {
       "x": 3.0,
       "y": 1.259039,
-      "z": 1.548411
+      "z": 1.530005
     },
     "animaciones": [
       "reposo",
@@ -1279,11 +1279,11 @@
     "nombre": "Grifo",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 2714,
+    "triangulos": 2850,
     "medidas_m": {
       "x": 3.0,
       "y": 1.259039,
-      "z": 1.548411
+      "z": 1.530005
     },
     "animaciones": [
       "reposo",
@@ -1304,11 +1304,11 @@
     "nombre": "Hipogrifo",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 2562,
+    "triangulos": 2698,
     "medidas_m": {
       "x": 3.0,
       "y": 1.259039,
-      "z": 1.548411
+      "z": 1.530005
     },
     "animaciones": [
       "reposo",
@@ -1329,11 +1329,11 @@
     "nombre": "Hipogrifo",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 2562,
+    "triangulos": 2698,
     "medidas_m": {
       "x": 3.0,
       "y": 1.259039,
-      "z": 1.548411
+      "z": 1.530005
     },
     "animaciones": [
       "reposo",
@@ -1354,10 +1354,10 @@
     "nombre": "Basilisco",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 2902,
+    "triangulos": 2894,
     "medidas_m": {
-      "x": 0.52596,
-      "y": 1.052863,
+      "x": 0.52328,
+      "y": 1.047498,
       "z": 1.8
     },
     "animaciones": [
@@ -1377,10 +1377,10 @@
     "nombre": "Basilisco",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 2902,
+    "triangulos": 2894,
     "medidas_m": {
-      "x": 0.52596,
-      "y": 1.052863,
+      "x": 0.52328,
+      "y": 1.047498,
       "z": 1.8
     },
     "animaciones": [
@@ -1448,9 +1448,9 @@
     "variante": 1,
     "triangulos": 690,
     "medidas_m": {
-      "x": 2.899784,
+      "x": 2.920197,
       "y": 3.0,
-      "z": 1.279077
+      "z": 1.240352
     },
     "animaciones": [
       "reposo",
@@ -1471,9 +1471,9 @@
     "variante": 2,
     "triangulos": 690,
     "medidas_m": {
-      "x": 2.899784,
+      "x": 2.920197,
       "y": 3.0,
-      "z": 1.279077
+      "z": 1.240352
     },
     "animaciones": [
       "reposo",
@@ -1540,7 +1540,7 @@
     "variante": 1,
     "triangulos": 2054,
     "medidas_m": {
-      "x": 2.496358,
+      "x": 2.509831,
       "y": 3.0,
       "z": 1.161929
     },
@@ -1563,7 +1563,7 @@
     "variante": 2,
     "triangulos": 2054,
     "medidas_m": {
-      "x": 2.496358,
+      "x": 2.509831,
       "y": 3.0,
       "z": 1.161929
     },
@@ -1586,9 +1586,9 @@
     "variante": 1,
     "triangulos": 990,
     "medidas_m": {
-      "x": 2.666746,
+      "x": 2.586607,
       "y": 3.0,
-      "z": 1.243591
+      "z": 1.227295
     },
     "animaciones": [
       "reposo",
@@ -1609,9 +1609,9 @@
     "variante": 2,
     "triangulos": 990,
     "medidas_m": {
-      "x": 2.666746,
+      "x": 2.586607,
       "y": 3.0,
-      "z": 1.243591
+      "z": 1.227295
     },
     "animaciones": [
       "reposo",
@@ -1630,11 +1630,11 @@
     "nombre": "Espectro",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 996,
+    "triangulos": 1920,
     "medidas_m": {
-      "x": 1.018052,
+      "x": 1.048639,
       "y": 1.8,
-      "z": 0.814161
+      "z": 0.796141
     },
     "animaciones": [
       "reposo",
@@ -1655,11 +1655,11 @@
     "nombre": "Espectro",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 996,
+    "triangulos": 1920,
     "medidas_m": {
-      "x": 1.018052,
+      "x": 1.048639,
       "y": 1.8,
-      "z": 0.814161
+      "z": 0.796141
     },
     "animaciones": [
       "reposo",
@@ -1680,11 +1680,11 @@
     "nombre": "Vampiro",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1196,
+    "triangulos": 2076,
     "medidas_m": {
-      "x": 0.998999,
+      "x": 1.030915,
       "y": 1.8,
-      "z": 0.71766
+      "z": 0.718304
     },
     "animaciones": [
       "reposo",
@@ -1703,11 +1703,11 @@
     "nombre": "Vampiro",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1196,
+    "triangulos": 2076,
     "medidas_m": {
-      "x": 0.998999,
+      "x": 1.030915,
       "y": 1.8,
-      "z": 0.71766
+      "z": 0.718304
     },
     "animaciones": [
       "reposo",
@@ -1726,9 +1726,9 @@
     "nombre": "Liche",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1662,
+    "triangulos": 2742,
     "medidas_m": {
-      "x": 0.962834,
+      "x": 1.001209,
       "y": 1.8,
       "z": 0.68411
     },
@@ -1749,9 +1749,9 @@
     "nombre": "Liche",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1662,
+    "triangulos": 2742,
     "medidas_m": {
-      "x": 0.962834,
+      "x": 1.001209,
       "y": 1.8,
       "z": 0.68411
     },
@@ -1776,7 +1776,7 @@
     "medidas_m": {
       "x": 3.0,
       "y": 2.375701,
-      "z": 1.616331
+      "z": 1.619901
     },
     "animaciones": [
       "reposo",
@@ -1801,7 +1801,7 @@
     "medidas_m": {
       "x": 3.0,
       "y": 2.375701,
-      "z": 1.616331
+      "z": 1.619901
     },
     "animaciones": [
       "reposo",
@@ -1822,11 +1822,11 @@
     "nombre": "Gigante de las colinas",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1460,
+    "triangulos": 2536,
     "medidas_m": {
-      "x": 4.069114,
+      "x": 4.13253,
       "y": 6.0,
-      "z": 2.47304
+      "z": 2.641778
     },
     "animaciones": [
       "reposo",
@@ -1845,11 +1845,11 @@
     "nombre": "Gigante de las colinas",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1460,
+    "triangulos": 2536,
     "medidas_m": {
-      "x": 4.069114,
+      "x": 4.13253,
       "y": 6.0,
-      "z": 2.47304
+      "z": 2.641778
     },
     "animaciones": [
       "reposo",
@@ -1868,11 +1868,11 @@
     "nombre": "Gigante de escarcha",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 1652,
+    "triangulos": 2728,
     "medidas_m": {
-      "x": 4.045837,
+      "x": 4.190331,
       "y": 6.0,
-      "z": 2.173617
+      "z": 2.530551
     },
     "animaciones": [
       "reposo",
@@ -1891,11 +1891,11 @@
     "nombre": "Gigante de escarcha",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 1652,
+    "triangulos": 2728,
     "medidas_m": {
-      "x": 4.045837,
+      "x": 4.190331,
       "y": 6.0,
-      "z": 2.173617
+      "z": 2.530551
     },
     "animaciones": [
       "reposo",
@@ -1914,10 +1914,10 @@
     "nombre": "Hidra de cinco cabezas",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 6114,
+    "triangulos": 6074,
     "medidas_m": {
-      "x": 4.579945,
-      "y": 3.85469,
+      "x": 4.567341,
+      "y": 3.844082,
       "z": 6.0
     },
     "animaciones": [
@@ -1937,10 +1937,10 @@
     "nombre": "Hidra de cinco cabezas",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 6114,
+    "triangulos": 6074,
     "medidas_m": {
-      "x": 4.579945,
-      "y": 3.85469,
+      "x": 4.567341,
+      "y": 3.844082,
       "z": 6.0
     },
     "animaciones": [
@@ -1960,10 +1960,10 @@
     "nombre": "Dragón rojo joven",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 3592,
+    "triangulos": 3584,
     "medidas_m": {
-      "x": 3.057367,
-      "y": 1.625239,
+      "x": 3.045303,
+      "y": 1.618826,
       "z": 3.0
     },
     "animaciones": [
@@ -1985,10 +1985,10 @@
     "nombre": "Dragón rojo joven",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 3592,
+    "triangulos": 3584,
     "medidas_m": {
-      "x": 3.057367,
-      "y": 1.625239,
+      "x": 3.045303,
+      "y": 1.618826,
       "z": 3.0
     },
     "animaciones": [
@@ -2010,10 +2010,10 @@
     "nombre": "Dragón verde joven",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 3592,
+    "triangulos": 3584,
     "medidas_m": {
-      "x": 3.057367,
-      "y": 1.625239,
+      "x": 3.045303,
+      "y": 1.618826,
       "z": 3.0
     },
     "animaciones": [
@@ -2035,10 +2035,10 @@
     "nombre": "Dragón verde joven",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 3592,
+    "triangulos": 3584,
     "medidas_m": {
-      "x": 3.057367,
-      "y": 1.625239,
+      "x": 3.045303,
+      "y": 1.618826,
       "z": 3.0
     },
     "animaciones": [
@@ -2060,10 +2060,10 @@
     "nombre": "Dragón rojo anciano",
     "categoria": "Criaturas",
     "variante": 1,
-    "triangulos": 20166,
+    "triangulos": 20158,
     "medidas_m": {
-      "x": 15.047133,
-      "y": 7.998773,
+      "x": 14.995538,
+      "y": 7.971346,
       "z": 17.0
     },
     "animaciones": [
@@ -2088,10 +2088,10 @@
     "nombre": "Dragón rojo anciano",
     "categoria": "Criaturas",
     "variante": 2,
-    "triangulos": 20166,
+    "triangulos": 20158,
     "medidas_m": {
-      "x": 15.047133,
-      "y": 7.998773,
+      "x": 14.995538,
+      "y": 7.971346,
       "z": 17.0
     },
     "animaciones": [

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tabernia</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co https://api.github.com">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body data-anim="on">
@@ -29,6 +29,7 @@
       <button class="nav-btn" data-vista="inicio"><i class="ico" style="--c:0;--f:0"></i><span>Inicio</span></button>
       <button class="nav-btn" data-vista="campanas"><i class="ico" style="--c:1;--f:0"></i><span>Campañas</span></button>
       <button class="nav-btn" data-vista="creador"><i class="ico" style="--c:2;--f:3"></i><span>Creador de mapas</span></button>
+      <button class="nav-btn" data-vista="criaturas"><i class="ico" style="--c:0;--f:3"></i><span>Criaturas</span></button>
       <button class="nav-btn" data-vista="ajustes"><i class="ico" style="--c:3;--f:0"></i><span>Ajustes</span></button>
     </nav>
     <div class="relleno"></div>
@@ -135,6 +136,9 @@
       </div>
     </section>
 
+    <!-- Creador de criaturas -->
+    <section id="vista-criaturas" class="vista oculto"></section>
+
     <!-- Ajustes -->
     <section id="vista-ajustes" class="vista oculto">
       <div class="ajustes">
@@ -176,8 +180,12 @@
 <script src="cursores.js"></script>
 <script src="ajustes.js"></script>
 <script src="menus.js"></script>
+<script src="geografia.js"></script>
+<script src="reglas5e.js"></script>
+<script src="vendor/three-visor.js"></script>
 <script src="asistente.js"></script>
 <script src="editar.js"></script>
+<script src="criaturas.js"></script>
 <script src="amigos.js"></script>
 <script src="app.js"></script>
 </body>

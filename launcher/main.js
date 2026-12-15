@@ -257,32 +257,60 @@ function carpetaMapas() {
   return path.join(base, 'mapas');
 }
 const MAX_MAPA = 40 * 1048576;
+// Restaura los valores por defecto que el juego quita al compactar un mapa (opt:1).
+function expandirMapa(d) {
+  if (d && d.opt) {
+    delete d.opt;
+    const objs = d.mundo && Array.isArray(d.mundo.objetos) ? d.mundo.objetos : [];
+    for (const o of objs) {
+      if (!o || typeof o !== 'object') continue;
+      if (o.rot === undefined) o.rot = 0;
+      if (o.esc === undefined) o.esc = 1;
+      if (o.oculto === undefined) o.oculto = false;
+    }
+  }
+  return d;
+}
+// Biblioteca de mapas del creador: biblioteca.json es el índice; cada mapa es <id>.json.
+function indiceBiblioteca(dir) {
+  try {
+    const i = JSON.parse(fs.readFileSync(path.join(dir, 'biblioteca.json'), 'utf8'));
+    return i && i.mapas && typeof i.mapas === 'object' ? i.mapas : {};
+  } catch (e) { return {}; }
+}
 ipcMain.handle('mapas:listar', () => {
   const dir = carpetaMapas();
   const lista = [];
+  const indice = indiceBiblioteca(dir);
   try {
     for (const f of fs.readdirSync(dir)) {
-      if (!/\.json$/i.test(f)) continue;
+      if (!/\.json$/i.test(f) || /^biblioteca\.json$/i.test(f)) continue;
       const p = path.join(dir, f);
       try {
         const st = fs.statSync(p);
         if (!st.isFile() || st.size > MAX_MAPA) continue;
         const d = JSON.parse(fs.readFileSync(p, 'utf8'));
         if (!d || typeof d !== 'object' || Array.isArray(d)) continue;
-        lista.push({ archivo: f, nombre: f.replace(/\.json$/i, ''), ancho: Number(d.ancho) || 0, alto: Number(d.alto) || 0, modificado: st.mtimeMs });
+        const id = f.replace(/\.json$/i, '');
+        const meta = indice[id] || {};
+        lista.push({
+          archivo: f, nombre: String(meta.nombre || id),
+          ancho: Number(d.ancho) || Number(meta.ancho) || 0, alto: Number(d.alto) || Number(meta.alto) || 0,
+          favorito: !!meta.favorito, modificado: st.mtimeMs,
+        });
       } catch (e) { /* archivo ilegible: se salta */ }
     }
   } catch (e) { /* no hay carpeta aún */ }
-  lista.sort((a, b) => b.modificado - a.modificado);
+  lista.sort((a, b) => (b.favorito - a.favorito) || (b.modificado - a.modificado));
   return { carpeta: dir, mapas: lista };
 });
 // Devuelve los datos del mapa y las imágenes locales que menciona (rutas absolutas), para subirlas a la campaña.
 ipcMain.handle('mapas:leer', (_e, archivo) => {
-  if (typeof archivo !== 'string' || archivo !== path.basename(archivo) || !/\.json$/i.test(archivo)) return null;
+  if (typeof archivo !== 'string' || archivo !== path.basename(archivo) || !/\.json$/i.test(archivo) || /^biblioteca\.json$/i.test(archivo)) return null;
   try {
     const p = path.join(carpetaMapas(), archivo);
     if (fs.statSync(p).size > MAX_MAPA) return null;
-    const datos = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const datos = expandirMapa(JSON.parse(fs.readFileSync(p, 'utf8')));
     const imagenes = [];
     const vistas = new Set();
     (function rec(v) {

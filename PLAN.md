@@ -377,3 +377,145 @@ Fuente: `arte/generado/modelos/` (30 objetos, `peana.glb`, `bandeja_dados.glb`, 
   - un dragón MUY grande animado (reposo y más);
   - muchos objetos (camas, mesas, lámparas con su luz…) con muchas más texturas.
   Prompt dado en el chat.
+
+### Pedido del 15 dic, 05:22 (también 0.5.0)
+- P10 Gizmos GENERALES e iguales en todo (creador y partida): un solo archivo `scripts/comun/gizmo.gd`.
+  - API: `var g = Gizmo.new()`, `g.poner_objetivos(nodos: Array[Node3D])`, `g.modo = "mover"|"rotar"|"escalar"`, `g.encaje = 1.0` (0 = libre; Alt lo desactiva al vuelo), `g.espacio_local := false`.
+  - Señales: `arrastrando(nodos)` y `terminado(nodos, antes: Array[Transform3D])` (para deshacer y sincronizar).
+  - Teclas: G, R, E y Esc para soltar.
+- P11 TODO ESTÁNDAR: el mapa del creador es exactamente el mismo formato que una escena de campaña (`datos` v2 con `mundo`, etc.). Guardar en el creador, importarlo en una campaña y abrirlo en partida debe dar lo mismo, sin romper nada (prueba de ida y vuelta automática que compare los diccionarios).
+- P12 Navegador de mapas: ventana para buscar mapas propios (user://mapas), guardados en una carpeta elegida o importados, con vista previa (miniatura y detalles) y búsqueda.
+  - Exportar e importar mapas como archivo `.tabmapa`: ZIP con mapa.json, miniatura.png y las imágenes locales que use.
+  - Es la MISMA ventana (componente común `scripts/ui/navegador.gd`) que el catálogo de objetos 3D, también con vista previa: miniatura grande y vista 3D girable del objeto seleccionado.
+
+### Pedido del 15 dic, 05:30 (también 0.5.0)
+- P13 Ajustes > Información técnica:
+  - superposición opcional con FPS, tiempo de fotograma, memoria, llamadas de dibujo, triángulos, chunks cargados y luces activas;
+  - red: latencia con Supabase y el canal, mensajes por segundo, reconexiones y estado;
+  - versión de juego, paquete y launcher.
+  En la mesa y en el creador.
+- P14 Optimización al guardar o exportar un mapa ("como un comprimido, sin perder calidad"):
+  - datos compactos: alturas u16+zstd, dispersión empaquetada, objetos repetidos deduplicados por referencia, imágenes en WebP sin pérdida visible y un .tabmapa comprimido;
+  - un "horneado" en tiempo de carga: lo estático se agrupa por material (MultiMesh o mallas combinadas por chunk) y se generan LOD y colisiones simplificadas;
+  - PERO los objetos siguen siendo entradas separadas en los datos, así que en partida se pueden seleccionar y mover (al tocar uno, se saca de su grupo);
+  - el mapa optimizado se vuelve a abrir en el editor sin pérdida: los datos fuente son los de siempre y lo horneado es solo caché reconstruible;
+  - informe al guardar: tamaño antes y después, y objetos agrupados.
+- P15 Biblioteca de mapas: guardar, organizar (carpetas o etiquetas, favoritos), duplicar, renombrar, borrar y editar después. Es el navegador de mapas de P12 y está conectada con:
+  - el creador (abrir y guardar);
+  - el asistente de campaña del launcher (mapa del creador = biblioteca);
+  - la partida (el master importa un mapa de su biblioteca como escena nueva);
+  - exportar e importar .tabmapa.
+
+### REQUISITO DE RENDIMIENTO (15 dic, 05:32), PRIORIDAD MÁXIMA
+Debe ir a 30 FPS mínimo en un Intel N95 (iGPU) con 4 GB de RAM, en partida y en el creador. Lo detallado está en CLAUDE.md. Hace falta:
+- preajuste "Muy baja" y detección automática del equipo;
+- escala 3D (render scale) en Ajustes;
+- carga de recursos bajo demanda;
+- presupuestos de memoria;
+- prueba de rendimiento que simule ese perfil (calidad mínima, escala 0,6) sin pasar de 33 ms de fotograma en la CPU por el código del juego.
+
+## API creador 0.5.0 (P8, P10-P15; agente del creador)
+
+Archivos: `scripts/mundo/editor.gd`, `scripts/ui/editor_panel.gd` (gestor: barra superior + ventanas `ed_*` + barra inferior filtrada; `EditorPanel.new()`, `vincular(ed)`, señales `cerrar_pedido` y `abrir_mapa(datos, nombre)`, `abrir_ventana(id)`, `ventana(id)`), `scripts/ui/creador/*` (v_objetos, v_props, v_capas, v_terreno, v_mundo [ambiente|fondo2d|luces], v_ajustes, v_mapas, v_clasico = herramientas, extras, terraformar, poblado, ajustes_creador, base), `scripts/comun/*` (gizmo, info_tecnica, optimizar_mapa, horneado, biblioteca_mapas), `scripts/ui/navegador.gd`. Prueba: `escenas/prueba_creador.tscn` (comprobaciones; con `-- --captura` y xvfb guarda /tmp/cr_*.png).
+
+### Lo que debe hacer el integrador (main.gd / mundo.gd)
+- main.gd: conectar `editor.tamano_cambiado`, `editor.subir_archivo(ruta, que)` (que = "cielo"|"fondo2d"; subir y cambiar la referencia), `editor.mensaje`, y `panel.abrir_mapa(datos, nombre)` (cargar el mapa de la biblioteca en el editor).
+- mundo.gd debe leer claves nuevas: objetos `rotx`, `rotz`, `esc3:[x,y,z]`, `bloq`, `ed_oculto`; luces `padre`, `off`, `tipo` (puntual|foco|ambiental), `sombras`; `datos["lagos"]`, `datos["zonas_niebla"]`, `datos["dispersion"]`, `datos["fondo2d"]`, ambiente `cielo_imagen/cielo_rot/cielo_energia/particulas`, `datos["horneado"]` (cache).
+- Instanciar `ExtrasMundo` (`scripts/ui/creador/extras.gd`): `construir(mundo, datos["mundo"], false)` para lagos, niebla, dispersion (MultiMesh por chunk + visibility_range) y colisiones correctas; y `Horneado` (`scripts/comun/horneado.gd`) con `OptimizarMapa.asegurar_cache`.
+- Bug de mundo.gd: `_colision_objeto` descarta objetos con y absoluta > 0.9 (colinas sin colision); Extras lo resuelve con altura relativa al terreno.
+- Pedido a terreno.gd: hacer publica `refrescar_zona(x0,z0,x1,z1,parcial,agua)` (hoy se llama la privada `_refrescar_zona`).
+- Pendiente del creador: luces foco/ambiental en extras (`reconstruir_luces`), ventana Generador y ventana Propiedades de lagos/zonas probadas en pantalla.
+
+### Rendimiento (requisito N95 / 4 GB)
+Miniaturas del catalogo = texturas precocinadas de Recursos (sin SubViewport por objeto). El Navegador tiene UN SubViewport con `UPDATE_DISABLED`: solo se redibuja al cambiar (giro automatico 6 s a 15 fps, arrastre, rueda) y solo para el item elegido. La ventana Capas se refresca con retardo (0.25 s) solo si es visible. Info tecnica, colisiones, wireframe: apagados por defecto.
+
+### Formato en disco de la biblioteca (para el launcher)
+Raiz `user://mapas` (`BibliotecaMapas.raiz`): `<id>.json` (escena completa v2 = lo que guarda `Camp.guardar_mapa_local`), `<id>.png` (miniatura), `biblioteca.json` = `{"v":1,"carpetas":[],"mapas":{id:{nombre,carpeta,etiquetas,favorito,creado,modificado,ancho,alto,objetos,origen}}}`, `imagenes/<id>/<archivo>`. `.tabmapa` = ZIP con `mapa.json` (compactado, imagenes locales como `tabmapa:imagenes/N.ext`), `meta.json`, `miniatura.png`, `imagenes/N.ext`. API estatica: `listar, carpetas, leer, guardar, renombrar, poner_favorito, poner_carpeta, poner_etiquetas, duplicar, borrar, exportar, importar`.
+
+### Componentes comunes
+- `Gizmo` (`comun/gizmo.gd`): `poner_objetivos(Array[Node3D])`, `modo`, `encaje`, `espacio_local`, señales `arrastrando(nodos)`, `terminado(nodos, antes)`; teclas G/R/E/Esc; `auto_entrada=false` si el dueño reenvia eventos.
+- `InfoTecnica` (`comun/info_tecnica.gd`): PanelContainer oculto por defecto; `alternar()`, `texto()`, `fuente_chunks`, `fuente_red`.
+- `OptimizarMapa`: `compactar/expandir/hornear/asegurar_cache/informe`; datos originales intactos, cache reconstruible por hash; `Horneado.sacar(uid)` al tocar un objeto.
+- `Navegador` (`ui/navegador.gd`): `poner_items`, `poner_botones`, señales `elegido/activado/accion`, `construir_3d`.
+- Ajustes del creador: `AjustesCreador.v/poner` (user://creador_ajustes.json, señal `AjustesCreador.avisador.cambiado`); ventana `v_ajustes.gd` con subpestañas (Cuadricula, Gizmo, Camara, Vista, Rendimiento, Guardado, Catalogo, Atajos). Si el agente de Ajustes quiere una pestaña "Creador", puede instanciar `v_ajustes.gd` y llamar `vincular(null)`.
+
+### Creador 0.5.0: adiciones (generador, luces, clima)
+- Ventana Generador (`v_mundo.gd` modo "generador"): semilla con dado, tipo y tamaño, vista previa 2D con `Generador.vista_previa` (ya existe), boton generar con progreso; aplica con `editor.aplicar_generado(res)` (terreno, caminos, bosque, lugares; se puede deshacer) y `cambiar_tamano`.
+- Luces `tipo` foco/ambiental: las crea `ExtrasMundo.luz_especial(d)` como hija del nodo de luz de mundo.gd (que se apaga con `light_cull_mask = 0`). mundo.gd, para la partida, debe hacer lo mismo (SpotLight3D con `incl`, `angulo`; Omni suave para ambiental).
+- Lluvia y nieve en el creador: ambiente.gd las apaga con `editando`; el creador dibuja las suyas (`ExtrasMundo.poner_clima/seguir_clima`, 350-1400 particulas segun `rend_calidad`). Si se quiere unificar, pedir a ambiente.gd un parametro para permitirlas en edicion.
+- Con terreno creado, el fondo 2D queda tapado por el terreno (es lo esperado).
+- Ventanas nuevas: `ed_plant` (plantillas y edicion), `ed_gen`. Herramientas queda como barra pura (props, ambiente y catalogo ocultos en ella).
+
+## API mundos 0.5.0: geografía coherente (E8) y vista previa (P7)
+
+### geografia.gd (`scripts/mundo/geografia.gd`, `class_name Geografia`, RefCounted)
+- Geografía portable en una malla macro de 128 celdas en el lado largo: relieve por tipo (continente, isla, valle, montanoso, archipielago), nivel del mar por cuantil, cordilleras continuas, mesetas, playas, hidrología (priority-flood), ríos que nacen en las montañas y bajan siempre al mar, lugares (llanura junto a río o costa) y caminos (A* con coste de pendiente, río y reutilización). `calcular(con_vias)` y después `y`, `rio_m`, `lugares`, `vias`, `alt_en()`, `pend_en()`, `a_mundo()`.
+- `generador.gd` interpola esa malla (cúbica) a la resolución completa y añade detalle fino, valle de río, aplanado de aldeas, nivelado de caminos y puentes. `camino["puentes"] = [{a:[x,z], b:[x,z], ya, yb, ancho}]`; `caminos.gd` pone el tablero a la altura recta entre orillas y, si existe `puente_piedra` en Recursos, lo instancia estirado al tramo.
+- `Generador.vista_previa(semilla, opciones, tam_px=256) -> Image`: mapa 2D con relieve sombreado, agua, bosques, aldeas y caminos (0,5 s a 256 px en GDScript).
+
+### Misma geografía en el launcher (garantía)
+`launcher/renderer/geografia.js` es una traducción línea a línea de `geografia.gd`: mismo hash entero, mismo PRNG (mulberry32), mismo ruido de valor con los mismos desfases, mismo orden de pasadas, montón binario con desempate por inserción y doble precisión. Se comprueba con `node herramientas/mundo/comparar.js` (vuelca la geografía de Godot con `herramientas/mundo/geo_test.gd --volcar` y la compara con la de JS): en 5 casos (continente 512, archipielago 1024, montanoso 256, isla 128, valle 2048) la altura difiere como mucho 5e-13 y lugares, ríos, caminos y umbral de bosque son idénticos. Lo único que difiere es el detalle fino del juego (ruido de detalle, valle y aplanado), que no cambia la geografía general. Al tocar `geografia.gd` hay que tocar `geografia.js` y pasar `comparar.js`.
+- Asistente del launcher: al elegir mundo generado se ve el mapa 2D (canvas 224 px, ~130 ms) con semilla, dado, tipo y tamaño; se regenera con un retardo de 60 ms. La vista es ligera y sin dependencias.
+
+### Colisiones (N95) y calidad
+- `terreno.gd`: `objetivo` (Node3D o posición que sigue la carga y la colisión; el integrador debe fijarlo al jugador o a la ficha), `colision_activa`, `radio_colision` (40 / 72 / 96 m según calidad), `colision_stats()`. Un `StaticBody3D` con `HeightMapShape3D` (33x33) por trozo de 32 casillas, solo en el radio, 3 trozos por llamada cada 0,25 s.
+- `vegetacion.gd`: `colision_activa`, `radio_colision` (14 / 26 / 30 m), `colision_stats()`. Cilindros para árboles y esferas para rocas en un único cuerpo de `PhysicsServer3D`, reconstruido al moverse el objetivo.
+- Calidad baja: `RADIO_METROS` 240 / 800 / 1500, LOD mínimo 1, árboles con impostor desde muy cerca (`R_ARBOL` 36 / 100 / 150, `R_IMP` 90 / 210 / 360), densidad 0,35 / 0,78 / 1.
+- Árboles solo con pendiente <= 0,42, altitud >= 1,5 y bajo el límite arbolado; nada dentro del agua ni del cauce.
+- Prueba: `escenas/prueba_geografia.tscn` (`--tipo --tam --semilla --calidad --salida --caminar --sin-capturas --recursos`): capturas cenital y de suelo, informe de pendientes y ríos, y con `--caminar` un cuerpo en tercera persona que recorre un camino y el bosque sin atravesar troncos ni flotar.
+
+### Cifras medidas (perfil mínimo, `--calidad=baja`, mundo 2048, xvfb por software, 2 núcleos, 640x360)
+29,2 FPS de media (antes 20,4), memoria máxima 133 MB (antes 161), terreno 3,2 MB, 122 trozos, 23 llamadas de dibujo, unos 10k triángulos. Generación de 2048 en 1,6 s (antes unos 5 s; 1024 pasó de 10,7 s a menos de 1 s). Hay un error intermitente `Bad address index` en `altura_en` en alguna ejecución de 2048 (condición de carrera entre hilos de vegetación y terreno, no diagnosticada del todo); se añadieron guardas de NaN y de límites.
+
+## API criaturas (P4; creador en el launcher)
+
+- Pestaña "Criaturas" del launcher (`renderer/criaturas.js`, `renderer/reglas5e.js`): formulario D&D 2024 (nombre, tipo, tamaño, alineamiento, CA, PG con fórmula de dados, velocidades, características, salvaciones, habilidades, resistencias, inmunidades, sentidos, idiomas, VD con PX y bonificador de competencia calculados, rasgos, acciones, acciones adicionales, reacciones y acciones legendarias con tirada de ataque y daño por tipo) y validación contra las reglas. Visor 3D (three.js r160 empaquetado en `renderer/vendor/three-visor.js`, sin CDN) con rotar, zoom y animaciones del GLB.
+- Reconstruir el visor: `launcher/scripts/visor3d.entry.js` (instrucciones de esbuild en la cabecera) genera `vendor/three-visor.js` como IIFE y expone `window.TabThree.crearVisor(contenedor)`. Hace falta porque la CSP prohíbe importmaps y CDN.
+- Formato: el `datos` guardado es idéntico al de `Bestiario.criatura()` más `modelo`, `imagen`, `escala` y, en cada acción, `ataque` y `vel`. `aBestiario()` / `desdeBestiario()` en `criaturas.js` convierten.
+- Tabla `tab_criaturas` (`supabase/006_criaturas.sql`, NO aplicada): id, autor, campana (opcional), nombre, datos jsonb, version, modelo, imagen, archivos text[], fechas. RLS: lee el autor o un miembro de la campaña (`tab_es_miembro`); inserta, edita y borra solo el autor. Archivos en Storage `tab_imagenes` bajo `criaturas/<uid>/` (límite 25 MB, `model/gltf-binary`).
+- Cómo las carga el juego: consultar `tab_criaturas` (propias más las de la campaña), usar `datos`, resolver `modelo` / `imagen` (`sb://tab_imagenes/...`) con URL firmada o `Nube.textura`, cargar el GLB con `GLTFDocument` en tiempo de ejecución.
+- `juego/datos/enemigos_prehechos.json`: 30 enemigos del bestiario con `modelo` ("" mientras no haya GLB), `modelo_futuro` (`criatura_<id>`, comprobar con `Recursos.tiene_modelo`), `imagen`, `escala`, `origen`. Copia en `launcher/renderer/datos/`. Se regenera con `herramientas/bestiario/prehechos.py`.
+
+## API paquete ChatGPT (criaturas, objetos, materiales, cielos y fondos; lo hizo el agente de recursos, 15 dic)
+
+Fuente: `arte/generado/chatgpt/` (modelos y texturas de Armen). `python3 -I herramientas/recursos/preparar.py --solo-locales` (sin red, unos 5 min) lo prepara en `juego/recursos/` y lo mezcla en `catalogo.json`; el modo normal también (`seleccion.json`, bloque `chatgpt`). Los 350 GLB comparten casi todas las texturas (normal y ORM idénticos en 348), así que preparar.py los reescribe SIN texturas incrustadas y saca las texturas una sola vez a `modelos_cg/tex/` (comprimidas en VRAM al importar). Cada modelo tiene dos GLB: `modelos_cg/<id>.glb` (1024, el dragón anciano a 2048) y `<id>_512.glb` (512, para calidad baja). Los `.glb.import` llevan `meshes/generate_lods=true`.
+- Objetos: ids `cama_sencilla_v1` y `cama_sencilla_v2` (dos variantes de color). Categorías (merge con las existentes): dormitorio, taberna (comedor), cocina, luces, estudio_magia, templo, mazmorra, tesoro, armas, exterior, naturaleza, arquitectura. Un nombre repetido entre categorías se desambigua (`arco_arquitectura_v1`). Luces: `Recursos.luz_modelo(id)` da `{offset, llamas, color, energia, radio, tam}` sacado del nodo "luz" del GLB; mundo.gd ya pone la llama y la luz solas.
+- Materiales nuevos (106, ids `tablones_de_madera_oscura_v1`, `ladrillo_viejo_v1`...): suelo, muro, tejado, camino, terreno y la categoría NUEVA `especial` (agua, oro, cuero, lino, lava con emisión...). `.tres` PBR en 1024 y `_512`; suelo, camino y terreno en triplanar de mundo. Dos ids repetidos entre categorías llevan prefijo (`tejado_paja_v1`). Los mapas de altura no se usan.
+- Cielos: `Recursos.cielo(id)` y `Recursos.cielos()` con 12 panoramas de 2048x1024 (`atardecer_naranja`, `noche_estrellada_con_luna`, `tormenta`...); cada entrada trae `hora`. El ambiente (`ambiente.gd`) podría listarlos junto a los HDRI.
+- Fondos de escena: `Recursos.fondos() -> Array[Dictionary]` ({id, nombre, miniatura, ruta}) y `Recursos.fondo(id) -> Texture2D` (2048; 1024 con `Recursos.calidad_alta = false`). Son 12 cenitales (taberna, bosque, cueva, mazmorra, templo...). Falta enlazarlos en el selector de fondo de la escena (P5): ui/editor y creador.
+- Criaturas (46, 92 GLB): `Recursos.criaturas()` ({id, nombre, tamano_dnd, medidas_m, animaciones, variantes, voladora, miniatura}), `Recursos.criatura(id)`, `Recursos.modelo_criatura(id, variante)`. En `modelos("criaturas")` salen las dos variantes (`trasgo_v1`, `trasgo_v2`).
+- Bestiario: `juego/datos/criaturas_modelos.json` (154 ids del bestiario SRD -> {modelo, variante, exacto}) y `Recursos.criatura_de_bestiario("goblin-warrior")`. Integrador (main.gd / "Añadir a la mesa"): si devuelve algo, crear la ficha con un `Criatura3D` en vez del standee.
+- `scripts/comun/criatura3d.gd` (`extends Node3D`, `const Criatura3D := preload(...)`): `poner(id, variante) -> bool`, `animar("atacar"|"atacar_2"|"recibir_golpe"|"morir"|"rugir"|"aliento_fuego"|"aterrizar"|"reposo"|"andar"|"correr"|"volar"|"planear")`, `atacar()`, `mover(velocidad)` (reposo/andar/correr), `en_vuelo`, `estado(pg_relativo 0..1)` (baja: recibir_golpe; 0: morir y queda tumbada; sube desde 0: se levanta), `tiene_animacion(n)`, `tam_casillas` (Pequeño y Mediano 1, Grande 2, Enorme 3, Gargantuesco 4), señales `accion_terminada(nombre)` y `murio`. Sin animar si está a más de `distancia_anim` (45; 22 en baja) o fuera de pantalla; sombras fuera en calidad baja. La escala es el tamaño real (1 unidad = 1,5 m) limitado a entre el 50 % y el 95 % de las casillas.
+- Pendiente para otros (no tocado): poner `Viewport.mesh_lod_threshold` más alto en calidad baja (LOD de malla más agresivo); que ajustes ponga `Recursos.calidad_alta = false` en "Muy baja" ANTES de cargar modelos (los GLB y materiales ya cargados no se cambian); ofrecer los fondos y cielos nuevos en los selectores.
+- Prueba: `escenas/prueba_paquete.tscn` (`-- --captura --calidad=baja|alta --fotogramas=N`; con `--headless` mide la CPU del código sin rasterizar). Capturas en `/tmp/paq_*.png`.
+
+## API libreta (agente de la libreta; "DE LO MAS IMPORTANTE" segun Armen)
+
+Archivos: `juego/scripts/ui/libreta/` (`libreta.gd` = el cuaderno y su barra, `pagina_vista.gd` = una pagina con sus herramientas, `libreta_dibujo.gd` = dibujo y geometria, `libreta_datos.gd` = modelo, copia local y sincronizacion, `libreta_plantillas.gd`, `libreta_historial.gd`, `libreta_opciones.gd`, `libreta_lienzo.gd`, `libreta_pestanas.gd`, `prueba_libreta.gd`), `supabase/007_libreta.sql` (SIN aplicar), prueba `escenas/prueba_libreta.tscn` (`-- --captura` con xvfb: comprobaciones OK/FALLO y capturas `/tmp/lib_*.png`).
+
+### Lo que debe hacer main.gd (todo lo demas esta dentro)
+```
+var v_libreta := Libreta.en_ventana(raiz_ui)   # Ventana "libreta" (icono "libreta"); la barra de ventanas la lista sola
+var libreta: Libreta = v_libreta.contenido
+libreta.iniciar()                              # toma campana, usuario y rol de Sesion; o iniciar(campana, usuario, es_master, nombre)
+libreta.nota_recibida.connect(func(titulo, de): ...)   # aviso: el master te paso una nota (toast o linea de crónica)
+# boton o tecla (p. ej. N): v_libreta.alternar()
+```
+- Opcional: `libreta.miembros = [{id, nombre, rol}]` antes de `iniciar()` (si no, los pide con `tab_libreta_miembros`). `libreta.guardar_ahora()` al cerrar la partida (ya se guarda sola cada 3 s al cambiar, al cerrar la ventana y al salir). `libreta.pasar_nota(titulo, texto, ids_jugadores)` (solo master) por si hay un boton "pasar nota" en otra parte. `libreta.ir_a_pagina(id)`, `libreta.elegir_herramienta("pluma")`, `await libreta.exportar_pagina_a(ruta_png)`.
+- Atajos con la libreta enfocada: Ctrl+Z/Y deshacer y rehacer, Ctrl+F buscar, Ctrl+V pegar imagen, Ctrl+S guardar, Re Pag/Av Pag pasar pagina, V/H/T/P/L/G herramientas, Supr borra, Ctrl+D duplica, Ctrl+rueda zoom, rueda desplaza, boton central arrastra. Solo actuan si el foco esta dentro de la libreta (no pisan los atajos de la mesa).
+- La libreta no toca la mesa ni la red salvo `Sesion.rpc_sb` y `Nube.subir_imagen`. En `--demo` o sin sesion todo funciona en local.
+
+### Datos (`tab_notas`, migracion 007)
+- Una fila = una pagina: `libreta` ('personal' | 'master'), `seccion` (id de seccion), `orden`, `tipo_pagina` (lisa, rayada, cuadricula, hexagonos, puntos, mapa; 'meta' = la fila con las secciones y el marcapaginas de esa libreta, id determinista), `datos` jsonb, `compartida_con uuid[]` (el uuid nulo `00000000-0000-0000-0000-000000000000` = todos los miembros), `borrada` (borrado suave para que se propague), `actualizado` (lo pone el servidor). Trigger: `actualizado = now()`, `privada` derivada, autor y campana inmutables.
+- RLS: lees lo tuyo y lo compartido contigo (siendo miembro); no hay clausula de master: el master NO lee lo privado de los jugadores. Funciones: `tab_guardar_nota(p_nota jsonb)` (upsert de una pagina propia), `tab_libreta_cambios(p_campana, p_desde)` (mis filas nuevas + todo lo compartido conmigo), `tab_libreta_miembros(p_campana)`.
+- `datos` (version 1): `bloques` [{id,x,y,w,t,tam,c,e: normal|titulo|subtitulo|lista|numerada,b,i}], `trazos` [{id,t: pluma|lapiz,c,g,o,p:[x,y,ancho,...]}], `formas` [{id,t: linea|flecha|rect|circulo|hex,a,b,c,g,o,r}], `casillas` {"x,y": "#color"} (rejilla cuadrada o de hexagonos segun el papel), `sellos` [{id,k: clave del Catalogo,x,y,s}], `imagenes` [{id,ref: sb:// o user://,x,y,w,h,rot}], `relojes` [{id,x,y,r,n,v,c}], `tablas` [{id,x,y,w,h,cols,rows,cab}], `etiquetas`, `fav`, `aviso`. Coordenadas logicas de pagina 500x680. El texto tiene formato por bloque (negrita, cursiva, tamano, color, titulo, lista), no por palabra.
+- Copia local `user://libreta/<campana>_<usuario>_<libreta>.json` (+ `.bak`, fotos en `user://libreta/img/`). Guardado cada 3 s si hay cambios; sincroniza cada 8 s si hay cambios pendientes y cada 30 s para bajar lo nuevo. Sin conexion no se pierde nada: las paginas quedan con `sucia` y suben al volver. Conflicto: gana lo mas reciente (hora local de edicion contra `actualizado`).
+- Compartir: menu Pagina > Compartir con jugadores (solo lectura para ellos). El master "pasa una nota": crea una pagina en su libreta Master (seccion "Notas pasadas") compartida con los elegidos y con `aviso`; al jugador le llega a la seccion virtual "Recibidas" (pestana con contador), con banda de aviso y boton "Copiar a mi libreta".
+
+### Rendimiento (N95 / 4 GB)
+- Cada pagina visible (solo 2) es UNA textura de un SubViewport (500x680 a 1x, 1,5x o 2x segun el zoom) que se actualiza por ciclos: lo nuevo se anade sobre lo que hay y solo deshacer, goma, mover o texto repintan todo. Los trazos en curso, la seleccion y la goma se pintan en una capa ligera. Sin un nodo por elemento (solo existe un TextEdit mientras se edita un bloque). Paginas no visibles: no existen. Medido: repintado completo de 300 trazos de 60 puntos = 15-20 ms de CPU en este equipo.
+- Cerrada la ventana no hay coste: SubViewport en UPDATE_DISABLED y solo un temporizador de 1 s.
+
+### Arte (Armen) y rejillas
+- Texturas opcionales en `juego/arte/libreta/` (PNG, se detectan solas; tras copiarlas hay que importar): `tapa_cuero`, `tapa_cuero_master`, `lomo`, `pagina_lisa`, `pagina_rayada`, `pagina_cuadricula`, `pagina_hexagonos`, `pagina_puntos`, `pagina_mapa`, `doble_pagina_fondo`, `cinta_marcapaginas`, `pestanas` (forma de pestana, se tine con el color de la seccion), `clip_laton` (clip de las fotos y cierre de la tapa), `mancha_tinta`, `pluma` (icono de la herramienta). Hasta entonces: papel liso con grano de ruido y solo las lineas funcionales por codigo.
+- Las casillas de la cuadricula (17x22 de 28 px, origen 12,14) y de los hexagonos (14x22, radio 18) estan fijas en `libreta_dibujo.gd`. Si una textura `pagina_*` ya trae sus propias lineas, el codigo NO las dibuja encima (salvo `arte/libreta/rejilla.json` con `{"siempre_lineas": true}`); entonces el relleno de casillas solo encaja si la rejilla del arte coincide con esas medidas. Lo mas seguro: generar los papeles de cuadricula, hexagonos y puntos SIN rejilla (solo el papel) o ajustar las constantes.

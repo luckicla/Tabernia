@@ -20,6 +20,8 @@ const ARCO_SEGMENTOS := 10
 const RUTA_TERRENO := "res://scripts/mundo/terreno.gd"
 const RUTA_CAMINOS := "res://scripts/mundo/caminos.gd"
 const GeneradorMundo := preload("res://scripts/mundo/generador.gd")
+const ExtrasMundo := preload("res://scripts/ui/creador/extras.gd")
+const OBJETOS_HORNEAR_MIN := 12     ## con menos objetos no merece la pena agrupar
 
 const CATEGORIAS_MATERIALES := ["suelo", "muro", "camino", "terreno"]
 const MATERIALES_RESPALDO := {
@@ -72,6 +74,9 @@ var _parpadeos: Array = []
 var _mat_llama: StandardMaterial3D
 var _reloj: float = 0.0
 var _acum: float = 0.0
+var _extras: Node3D = null          ## lagos, zonas de niebla, dispersión, colisiones correctas y luces foco/ambiental (solo fuera del editor)
+var _horneado: Node3D = null        ## objetos estáticos agrupados en MultiMesh por chunk (solo fuera del editor)
+var _cielo_cache: Dictionary = {}
 var _terreno: Node3D = null
 var _caminos: Node3D = null
 var _bosque: Node3D = null
@@ -104,8 +109,10 @@ func construir(m: Dictionary, p_ancho: int = -1, p_alto: int = -1) -> void:
 		ancho = p_ancho
 	if p_alto > 0:
 		alto = p_alto
-	for t in ["suelos", "muros", "objetos", "imagenes", "luces", "terreno", "caminos", "bosque", "ambiente"]:
+	# El terreno va antes que los objetos: sus colisiones dependen de la altura del suelo. "terreno" ya construye el bosque.
+	for t in ["suelos", "muros", "terreno", "caminos", "objetos", "imagenes", "luces", "ambiente"]:
 		actualizar_parte(t)
+	_construir_extras()
 
 
 ## tipo: suelos, muros (y huecos), objetos, imagenes, luces, terreno, caminos, ambiente.
@@ -114,13 +121,43 @@ func actualizar_parte(tipo: String, indice: int = -1) -> void:
 	match tipo:
 		"suelos": _construir_suelos()
 		"muros", "huecos": _construir_muros()
-		"objetos", "imagenes", "luces": _parte_lista(tipo, indice)
+		"objetos", "imagenes", "luces":
+			_parte_lista(tipo, indice)
+			if tipo == "luces" and _extras != null:
+				_extras.call("reconstruir_luces")   # focos y luces ambientales cuelgan de estos nodos
 		"terreno":
 			_parte_terreno()
 			_parte_bosque()
 		"caminos": _parte_caminos()
 		"bosque": _parte_bosque()
 		"ambiente": _aplicar_ambiente()
+
+
+## Fuera del editor (que tiene los suyos): lagos, niebla, dispersión, luces foco y ambientales y el horneado de objetos repetidos.
+func _construir_extras() -> void:
+	if _extras != null:
+		remove_child(_extras)
+		_extras.queue_free()
+		_extras = null
+	if _horneado != null:
+		remove_child(_horneado)
+		_horneado.queue_free()
+		_horneado = null
+	if editando or datos.is_empty():
+		return
+	_extras = ExtrasMundo.new()
+	add_child(_extras)
+	_extras.construir(self, datos, false)
+	var objs: Array = datos.get("objetos", [])
+	if objs.size() >= OBJETOS_HORNEAR_MIN:
+		_horneado = Horneado.new()
+		add_child(_horneado)
+		(_horneado as Horneado).construir(self, datos)
+
+
+## Un objeto se elige o se mueve (gizmo del master): sale de su grupo horneado y vuelve a ser un nodo propio. true si estaba agrupado.
+func sacar_del_horneado(uid: String) -> bool:
+	return _horneado != null and (_horneado as Horneado).sacar(uid)
 
 
 func altura_en(x: float, z: float) -> float:
@@ -347,8 +384,10 @@ func _colision_objeto(id: String, n: Node3D, bb: AABB) -> void:
 		cat = str((r.call("datos_modelo", id) as Dictionary).get("categoria", ""))
 	if cat in ["luces", "armas", "herramientas"]:
 		return
-	var esc := n.scale.x
-	if bb.size.y * esc < 0.12 or n.position.y + bb.position.y * esc > 0.9:
+	var esc := maxf(n.scale.y, 0.01)
+	# La altura cuenta desde el suelo de debajo (terreno y caminos): una colina a 40 m no deja sin colisión lo que hay encima.
+	var suelo_y := altura_en(n.position.x, n.position.z) if _terreno != null else 0.0
+	if bb.size.y * esc < 0.12 or n.position.y - suelo_y + bb.position.y * esc > 0.9:
 		return
 	var s := bb.size
 	var f := 0.3 if cat == "naturaleza" else 0.92
@@ -757,8 +796,7 @@ func _crear_item(tipo: String, i: int, padre: Node3D, mapa: Dictionary) -> void:
 func _nodo_objeto(d: Dictionary, i: int) -> Node3D:
 	var n := crear_modelo(str(d.get("modelo", "caja")))
 	n.position = _v3(d.get("pos"))
-	n.rotation_degrees.y = float(d.get("rot", 0.0))
-	n.scale = Vector3.ONE * float(d.get("esc", 1.0))
+	_transformar_objeto(n, d)
 	n.visible = editando or not bool(d.get("oculto", false))
 	var llama := n.find_child("LlamaLuz", true, false) as OmniLight3D
 	if llama != null:
@@ -769,6 +807,12 @@ func _nodo_objeto(d: Dictionary, i: int) -> Node3D:
 	if not bool(d.get("oculto", false)):
 		_colision_objeto(str(d.get("modelo", "")), n, bb)
 	return n
+
+
+## Giro en los tres ejes (rot = Y, rotx, rotz) y escala por eje (esc3) sobre la escala general (esc).
+func _transformar_objeto(n: Node3D, d: Dictionary) -> void:
+	n.rotation_degrees = Vector3(float(d.get("rotx", 0.0)), float(d.get("rot", 0.0)), float(d.get("rotz", 0.0)))
+	n.scale = _v3(d.get("esc3"), Vector3.ONE) * float(d.get("esc", 1.0))
 
 
 func _nodo_imagen(d: Dictionary, i: int) -> Node3D:
@@ -894,10 +938,10 @@ func refrescar_item(tipo: String, indice: int) -> void:
 		actualizar_parte(tipo, indice)
 		return
 	n.position = _v3(d.get("pos"), n.position)
-	if tipo != "luces":
+	if tipo != "luces" and tipo != "objetos":
 		n.rotation_degrees.y = float(d.get("rot", 0.0))
 	if tipo == "objetos":
-		n.scale = Vector3.ONE * float(d.get("esc", 1.0))
+		_transformar_objeto(n, d)
 		n.visible = editando or not bool(d.get("oculto", false))
 
 
@@ -1040,3 +1084,48 @@ func _aplicar_ambiente() -> void:
 	_we.environment = entorno
 	_amb.set("calidad_forzada", "alta" if calidad_alta else "")
 	_amb.call("aplicar", datos.get("ambiente", {}), editando)
+	_cielo_imagen()
+
+
+## Cielo propio: una imagen panorámica (equirrectangular o HDRI) del master en ambiente["cielo_imagen"] (ruta local, file:// o sb://).
+func _cielo_imagen() -> void:
+	var a: Variant = datos.get("ambiente", {})
+	if typeof(a) != TYPE_DICTIONARY:
+		return
+	var ref := str((a as Dictionary).get("cielo_imagen", ""))
+	if ref == "":
+		return
+	var tex: Texture2D = _cielo_cache.get(ref)
+	if tex == null:
+		if ref.begins_with("sb://"):
+			tex = Nube.en_memoria(ref)
+			if tex == null:
+				_bajar_cielo(ref)
+				return
+		else:
+			var im := Image.new()
+			if im.load(ref.trim_prefix("file://")) != OK:
+				return
+			if im.get_width() > 4096:
+				im.resize(4096, maxi(im.get_height() * 4096 / im.get_width(), 2), Image.INTERPOLATE_BILINEAR)
+			if im.get_format() in [Image.FORMAT_RGBE9995, Image.FORMAT_RGBF, Image.FORMAT_RGBAF]:
+				im.convert(Image.FORMAT_RGBAH)
+			elif im.get_format() != Image.FORMAT_RGBA8:
+				im.convert(Image.FORMAT_RGBA8)
+			tex = ImageTexture.create_from_image(im)
+		_cielo_cache[ref] = tex
+	var sm := PanoramaSkyMaterial.new()
+	sm.panorama = tex
+	sm.energy_multiplier = float((a as Dictionary).get("cielo_energia", 1.0))
+	var sky := Sky.new()
+	sky.sky_material = sm
+	entorno.background_mode = Environment.BG_SKY
+	entorno.sky = sky
+	entorno.sky_rotation = Vector3(0, deg_to_rad(float((a as Dictionary).get("cielo_rot", 0.0))), 0)
+
+
+func _bajar_cielo(ref: String) -> void:
+	var t: Texture2D = await Nube.textura(ref)
+	if t != null and is_inside_tree():
+		_cielo_cache[ref] = t
+		_cielo_imagen()

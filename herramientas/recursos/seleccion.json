@@ -1579,5 +1579,136 @@
     "madera"
    ]
   }
+ },
+ "chatgpt": {
+  "nota": "Paquete de ChatGPT de Armen (15 dic): objetos y criaturas GLB, materiales PBR, cielos panoramicos y fondos cenitales. Todo local, sin red. Los GLB comparten texturas (normal y ORM casi iguales en todos), asi que preparar.py las saca a modelos_cg/tex/ una sola vez.",
+  "carpeta_modelos": "arte/generado/chatgpt/modelos",
+  "carpeta_texturas": "arte/generado/chatgpt/texturas",
+  "autor": "Armen Grigoryan (FerenJoy), generados con ChatGPT",
+  "categorias_objetos": {
+   "dormitorio": "dormitorio",
+   "comedor_y_taberna": "taberna",
+   "cocina": "cocina",
+   "luces": "luces",
+   "estudio_y_magia": "estudio_magia",
+   "templo": "templo",
+   "mazmorra": "mazmorra",
+   "tesoro": "tesoro",
+   "armas_y_armaduras": "armas",
+   "exterior_y_aldea": "exterior",
+   "naturaleza": "naturaleza",
+   "arquitectura_modular": "arquitectura"
+  },
+  "categorias_materiales": {
+   "Suelos interiores": "suelo",
+   "Muros": "muro",
+   "Tejados": "tejado",
+   "Caminos y calles": "camino",
+   "Terreno": "terreno",
+   "Especiales": "especial"
+  },
+  "lado_textura_modelo": 1024,
+  "lado_textura_modelo_bajo": 512,
+  "lado_textura_dragon": 2048,
+  "horas_cielo": {
+   "manana_con_nubes": 9,
+   "mediodia_despejado": 12,
+   "atardecer_naranja": 18.5,
+   "crepusculo_morado": 20,
+   "noche_estrellada_con_luna": 23,
+   "noche_con_aurora": 23,
+   "nublado_gris": 13,
+   "niebla_densa": 10,
+   "tormenta": 15,
+   "nevando": 12,
+   "cielo_infernal_rojo_con_humo": 17,
+   "cielo_magico_arcano": 21
+  },
+  "luces": {
+   "farol_de_pared": {
+    "color": "#ffc27a",
+    "energia": 1.2,
+    "radio": 6.0,
+    "tam": 0.5
+   },
+   "farol_de_pie": {
+    "color": "#ffc27a",
+    "energia": 1.3,
+    "radio": 6.5,
+    "tam": 0.5
+   },
+   "linterna_de_calle": {
+    "color": "#ffc27a",
+    "energia": 1.3,
+    "radio": 7.0,
+    "tam": 0.5
+   },
+   "farola": {
+    "color": "#ffc27a",
+    "energia": 1.3,
+    "radio": 7.0,
+    "tam": 0.5
+   },
+   "lampara_de_aceite_de_mesa": {
+    "color": "#ffb866",
+    "energia": 0.8,
+    "radio": 4.0,
+    "tam": 0.3
+   },
+   "lampara_de_arana_con_velas": {
+    "color": "#ffc27a",
+    "energia": 1.4,
+    "radio": 6.0,
+    "tam": 0.5
+   },
+   "vela": {
+    "color": "#ffc27a",
+    "energia": 0.6,
+    "radio": 3.0,
+    "tam": 0.25
+   },
+   "candelabro": {
+    "color": "#ffc27a",
+    "energia": 1.0,
+    "radio": 5.0,
+    "tam": 0.4
+   },
+   "antorcha_de_suelo": {
+    "color": "#ffa955",
+    "energia": 1.6,
+    "radio": 6.5,
+    "tam": 0.8
+   },
+   "brasero": {
+    "color": "#ff8f40",
+    "energia": 1.8,
+    "radio": 7.0,
+    "tam": 1.6
+   },
+   "hoguera": {
+    "color": "#ff8a38",
+    "energia": 2.2,
+    "radio": 8.5,
+    "tam": 2.0
+   },
+   "cristal_magico_en_pedestal": {
+    "color": "#9a7bff",
+    "energia": 1.2,
+    "radio": 5.0,
+    "tam": 0.5
+   },
+   "caldero_magico": {
+    "color": "#7dff9a",
+    "energia": 1.0,
+    "radio": 4.0,
+    "tam": 0.6
+   },
+   "_defecto": {
+    "color": "#ffb866",
+    "energia": 1.2,
+    "radio": 5.0,
+    "tam": 0.5
+   }
+  }
  }
 }

@@ -28,6 +28,10 @@ Todo lo que ha pedido, para tenerlo en cuenta en las fases siguientes:
 
 Capturas de ejemplo de todas las pantallas (estilo taberna, 15 artboards): https://claude.ai/artifact/RHbzLXqQf3km5qPWWGXZJP
 
+## REQUISITO DE RENDIMIENTO (no olvidar nunca)
+
+Tabernia tiene que ir en PCs MUY modestos: un **Intel N95 (gráfica integrada UHD) con 4 GB de RAM** debe moverlo a **30 FPS como mínimo**, en partida y en el creador, también en mundos grandes. Cada función nueva se diseña y se prueba pensando en eso: preajuste "Muy baja" (escala 3D 0,6-0,75, sin sombras, sin glow, distancia de vista corta, texturas de 512, pocas luces por objeto, partículas mínimas), detección automática del equipo al primer arranque (RAM, GPU) para elegir el preajuste, carga solo de lo que usa la escena y memoria del juego por debajo de unos 1,2 GB.
+
 ## 3. Decisiones tomadas
 
 | Tema | Decisión |
@@ -43,7 +47,7 @@ Capturas de ejemplo de todas las pantallas (estilo taberna, 15 artboards): https
 
 ## 4. Estado actual (fin de la segunda sesión, 15 dic 2026)
 
-Publicado: launcher 0.3.0 y juego 0.4.0; paquete de recursos 3D `recursos-v202612150339` (726 MB, con los modelos y dados de ASTRA de arte/generado/modelos); migraciones 001-005 aplicadas (005: Storage tab_imagenes). Cursores (4 esquemas + 32 especiales) y botones de ventana antiguos ya puestos; falta la segunda hoja de interfaz (botones grandes, barras de título, pestañas, marcos) y las criaturas 3D de ASTRA (prompt dado).
+Publicado: launcher 0.4.0 y juego 0.5.0 (15 dic). Migraciones 001-007 (006 criaturas, 007 libreta). Paquete de recursos con Poly Haven, ambientCG, ASTRA (arte/generado/modelos) y ChatGPT (arte/generado/chatgpt: 92 criaturas animadas, 258 objetos, 106 materiales, 12 cielos, 12 fondos), unos 1,2 GB. Pendiente: texturas de la libreta (prompt dado), segunda hoja de interfaz, interfaz del master con prueba automática, hoja de personaje 2024, reglas opcionales, importar hojas. Ver PLAN.md, Fase 0.5.0 y APIs.
 **Lee PLAN.md**: tiene la arquitectura, las APIs de cada pieza, los datos de escena v2 (`mundo`, `encuentros`, `preparado`, `enlaces`, `opciones`) y las fases pendientes.
 
 Juego (juego/):

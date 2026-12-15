@@ -9,7 +9,8 @@ Uso:
   python3 preparar.py                 # todo
   python3 preparar.py --dev 2         # solo 2 de cada categoria (pruebas)
   python3 preparar.py --solo-catalogo # solo catalogo.json y LICENCIAS.md (sin descargar imagenes ni modelos)
-  python3 preparar.py --solo-locales  # solo los GLB propios de arte/generado/modelos (objetos, peana, bandeja y dados);
+  python3 preparar.py --solo-locales  # solo lo propio: los GLB de arte/generado/modelos (objetos, peana, bandeja y dados) y el
+                                      # paquete de ChatGPT de arte/generado/chatgpt (objetos, criaturas, materiales, cielos y fondos);
                                       # sin red y sin borrar lo ya preparado: los mezcla en el catalogo existente
 
 Dependencias: Python 3 y Pillow. Nada mas (usa urllib).
@@ -22,6 +23,7 @@ import io
 import json
 import re
 import shutil
+import struct
 import sys
 import time
 import urllib.parse
@@ -44,11 +46,13 @@ MAT_CATEGORIA = {
     "suelo": {"tam_m": 2.0, "triplanar": True},
     "camino": {"tam_m": 2.0, "triplanar": True},
     "terreno": {"tam_m": 4.0, "triplanar": True},
+    "especial": {"tam_m": 2.0, "triplanar": False},
     "muro": {"tam_m": 2.0, "triplanar": False},
     "tejado": {"tam_m": 2.0, "triplanar": False},
 }
-ORDEN_CAT_MODELOS = ["muebles", "taberna", "contenedores", "luces", "cocina", "decoracion", "armas", "herramientas", "naturaleza", "arquitectura", "exterior"]
-ORDEN_CAT_MATERIALES = ["suelo", "muro", "tejado", "camino", "terreno"]
+ORDEN_CAT_MODELOS = ["muebles", "dormitorio", "taberna", "contenedores", "luces", "cocina", "decoracion", "estudio_magia", "templo", "mazmorra", "tesoro",
+                     "armas", "herramientas", "naturaleza", "arquitectura", "exterior", "criaturas"]
+ORDEN_CAT_MATERIALES = ["suelo", "muro", "tejado", "camino", "terreno", "especial"]
 LADO_MINIATURA = 128
 
 
@@ -486,6 +490,343 @@ def hacer_cielo(cache, salida: Path, c: dict):
         PLANTILLA_IMPORT.format(ruta=f"recursos/cielos/{c['id']}.hdr", modo=2, normal=0, mips="true"), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- paquete de ChatGPT (objetos, criaturas, materiales, cielos, fondos)
+FUENTE_CG = "arte/generado/chatgpt"
+
+
+def leer_glb(p: Path):
+    b = p.read_bytes()
+    n = struct.unpack("<I", b[12:16])[0]
+    g = json.loads(b[20:20 + n])
+    resto = b[20 + n:]
+    longitud = struct.unpack("<I", resto[0:4])[0]
+    return g, resto[8:8 + longitud]
+
+
+def escribir_glb(g: dict, binario: bytes, destino: Path):
+    g["buffers"] = [{"byteLength": len(binario)}]
+    js = json.dumps(g, separators=(",", ":")).encode("utf-8")
+    js += b" " * ((4 - len(js) % 4) % 4)
+    binario += b"\0" * ((4 - len(binario) % 4) % 4)
+    total = 12 + 8 + len(js) + 8 + len(binario)
+    destino.write_bytes(struct.pack("<III", 0x46546C67, 2, total) + struct.pack("<II", len(js), 0x4E4F534A) + js
+                        + struct.pack("<II", len(binario), 0x004E4942) + binario)
+
+
+def glb_sin_texturas(g: dict, binario: bytes, uris: dict):
+    """Quita las imagenes incrustadas (uris: indice de imagen -> uri relativa) y reempaqueta el binario sin ellas."""
+    usadas = {im["bufferView"] for im in g.get("images", []) if "bufferView" in im}
+    nuevo_idx, trozos, pos = {}, [], 0
+    vistas = []
+    for i, bv in enumerate(g.get("bufferViews", [])):
+        if i in usadas:
+            continue
+        datos = binario[bv.get("byteOffset", 0): bv.get("byteOffset", 0) + bv["byteLength"]]
+        pad = (4 - pos % 4) % 4
+        trozos.append(b"\0" * pad)
+        pos += pad
+        nb = dict(bv)
+        nb["buffer"] = 0
+        nb["byteOffset"] = pos
+        vistas.append(nb)
+        nuevo_idx[i] = len(vistas) - 1
+        trozos.append(datos)
+        pos += len(datos)
+    g["bufferViews"] = vistas
+    for a in g.get("accessors", []):
+        if "bufferView" in a:
+            a["bufferView"] = nuevo_idx[a["bufferView"]]
+        sp = a.get("sparse")
+        if sp:
+            sp["indices"]["bufferView"] = nuevo_idx[sp["indices"]["bufferView"]]
+            sp["values"]["bufferView"] = nuevo_idx[sp["values"]["bufferView"]]
+    for i, im in enumerate(g.get("images", [])):
+        im.pop("bufferView", None)
+        im["uri"] = uris[i]
+    return b"".join(trozos)
+
+
+def imagen_incrustada(g, binario, i):
+    bv = g["bufferViews"][g["images"][i]["bufferView"]]
+    return binario[bv.get("byteOffset", 0): bv.get("byteOffset", 0) + bv["byteLength"]]
+
+
+def textura_comun(datos: bytes, lado: int, sufijo: str, destino: Path, salida: Path, normal: bool, hechas: set):
+    """Guarda una textura compartida (nombre por hash) a como mucho `lado` px. Devuelve el nombre de archivo."""
+    h = hashlib.sha1(datos).hexdigest()[:10]
+    im = Image.open(io.BytesIO(datos))
+    jpg = im.format == "JPEG"
+    nombre = f"{h}{sufijo}.{'jpg' if jpg else 'png'}"
+    if nombre in hechas:
+        return nombre
+    hechas.add(nombre)
+    ruta = destino / nombre
+    if max(im.size) <= lado:
+        ruta.write_bytes(datos)
+    else:
+        im.load()
+        red = reducir(im.convert("RGB"), lado)
+        if jpg:
+            guardar_jpg(red, ruta, 92)
+        else:
+            guardar_png(red, ruta)
+    escribir_import(ruta, salida, normal=normal)
+    return nombre
+
+
+PLANTILLA_IMPORT_GLB = """[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+
+[deps]
+
+source_file="res://{ruta}"
+
+[params]
+
+nodes/root_type=""
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=true
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+_subresources={}
+gltf/naming_version=1
+gltf/embedded_image_handling=1
+"""
+
+
+def luz_de(nombre_base: str, pos, luces: dict):
+    cfg = luces.get(nombre_base) or luces["_defecto"]
+    off = [round(float(x), 3) for x in pos]
+    return {"offset": off, "llamas": [off], "color": cfg["color"], "energia": cfg["energia"], "radio": cfg["radio"], "tam": cfg["tam"]}
+
+
+def hacer_modelos_cg(cfg: dict, salida: Path, cat: dict, avisos: list):
+    base = RAIZ / cfg["carpeta_modelos"]
+    lista = json.loads((base / "modelos.json").read_text(encoding="utf-8"))
+    d = salida / "modelos_cg"
+    shutil.rmtree(d, ignore_errors=True)
+    tex = d / "tex"
+    tex.mkdir(parents=True)
+    (salida / "miniaturas").mkdir(parents=True, exist_ok=True)
+    cat["modelos"] = [e for e in cat["modelos"] if e.get("fuente") != FUENTE_CG]
+    ids_previos = {e["id"] for e in cat["modelos"]}
+    autor = cfg["autor"]
+    hechas = set()
+    cuenta = {"objetos": 0, "criaturas": 0}
+    criaturas = {}
+    vistos = {Path(m["archivo"]).stem for m in lista[:0]}
+    for m in lista:
+        origen = base / m["archivo"]
+        stem = origen.stem
+        nombre_extra = ""
+        if stem in vistos:  # mismo nombre en dos categorias (arco de armas y arco de arquitectura)
+            b, v = stem.rsplit("_v", 1)
+            stem = f"{b}_{m['archivo'].split('/')[1]}_v{v}"
+            nombre_extra = f" ({m['categoria'].lower()})"
+        vistos.add(stem)
+        if stem in ids_previos:
+            avisos.append(f"id repetido {stem}: se omite")
+            continue
+        es_criatura = m["archivo"].startswith("criaturas/")
+        g, binario = leer_glb(origen)
+        dragon = stem.startswith("dragon_rojo_anciano")
+        lado_alta = cfg["lado_textura_dragon"] if dragon else cfg["lado_textura_modelo"]
+        lado_baja = cfg["lado_textura_modelo_bajo"]
+        normales = set()
+        for mat in g.get("materials", []):
+            nt = mat.get("normalTexture")
+            if nt is not None:
+                normales.add(g["textures"][nt["index"]]["source"])
+        # el indice de imagen de un textures[] puede no coincidir: se resuelve por texture -> source
+        for ruta_bajo, lado, suf in ((False, lado_alta, ""), (True, lado_baja, "_512")):
+            uris = {}
+            for i in range(len(g.get("images", []))):
+                datos = imagen_incrustada(g, binario, i)
+                nombre = textura_comun(datos, lado, "_512" if ruta_bajo else "", tex, salida, i in normales, hechas)
+                uris[i] = "tex/" + nombre
+            g2 = json.loads(json.dumps(g))
+            bin2 = glb_sin_texturas(g2, binario, uris)
+            destino = d / f"{stem}{suf}.glb"
+            escribir_glb(g2, bin2, destino)
+            ruta = "recursos/" + destino.relative_to(salida).as_posix()
+            Path(str(destino) + ".import").write_text(PLANTILLA_IMPORT_GLB.replace("{ruta}", ruta), encoding="utf-8")
+        cat_dir = m["archivo"].split("/")[1] if not es_criatura else "criaturas"
+        categoria = "criaturas" if es_criatura else cfg["categorias_objetos"][cat_dir]
+        nombre = m["nombre"] + nombre_extra + ("" if m["variante"] == 1 else f" (variante {m['variante']})")
+        prev = base / "previews" / (m["preview"].split("/")[-1].rsplit(".", 1)[0] + ".webp")
+        mini = salida / "miniaturas" / f"{stem}.webp"
+        if prev.exists():
+            im = Image.open(prev).convert("RGBA")
+            if im.size != (LADO_MINIATURA, LADO_MINIATURA):
+                im = im.resize((LADO_MINIATURA, LADO_MINIATURA), Image.LANCZOS)
+            im.save(mini, "WEBP", quality=82, method=6)
+        ent = {"id": stem, "nombre": nombre, "categoria": categoria, "autor": autor, "fuente": FUENTE_CG,
+               "ruta": f"res://recursos/modelos_cg/{stem}.glb", "ruta_bajo": f"res://recursos/modelos_cg/{stem}_512.glb",
+               "miniatura": f"res://recursos/miniaturas/{stem}.webp", "local": True, "variante": m["variante"],
+               "triangulos": m.get("triangulos", 0)}
+        if m.get("luz") and not es_criatura:
+            ent["luz"] = luz_de(stem.rsplit("_v", 1)[0], m["luz"], cfg["luces"])
+        if es_criatura:
+            cid = stem.rsplit("_v", 1)[0]
+            ent["criatura"] = cid
+            ent["animaciones"] = m["animaciones"]
+            ent["tamano_dnd"] = m["tamano_dnd"]
+            ent["medidas_m"] = m["medidas_m"]
+            c = criaturas.setdefault(cid, {"id": cid, "nombre": m["nombre"], "tamano_dnd": m["tamano_dnd"], "medidas_m": m["medidas_m"],
+                                           "animaciones": m["animaciones"], "variantes": {}, "voladora": "volar" in m["animaciones"]})
+            c["variantes"][str(m["variante"])] = stem
+            cuenta["criaturas"] += 1
+        else:
+            cuenta["objetos"] += 1
+        cat["modelos"].append(ent)
+    cat["criaturas"] = [criaturas[k] for k in sorted(criaturas)]
+    return cuenta
+
+
+def hacer_materiales_cg(cfg: dict, salida: Path, cat: dict):
+    base = RAIZ / cfg["carpeta_texturas"]
+    lista = json.loads((base / "texturas.json").read_text(encoding="utf-8"))
+    cat["materiales"] = [e for e in cat["materiales"] if e.get("fuente") != FUENTE_CG]
+    previos = {e["id"] for e in cat["materiales"]}
+    n = 0
+    for t in lista:
+        categoria = cfg["categorias_materiales"].get(t["categoria"])
+        if not categoria:
+            continue
+        a = t["archivos"]
+
+        def src(k):
+            return base / a[k].rsplit(".", 1)[0]
+
+        carpeta = Path(a["color"]).parent
+        mid = carpeta.name
+        if mid in previos:  # mismo nombre en dos categorias (paja de suelo y de tejado, barro de camino y de terreno)
+            mid = f"{categoria}_{mid}"
+        previos.add(mid)
+        d = salida / "materiales" / mid
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True)
+        c = MAT_CATEGORIA[categoria]
+        esc = 1.0 / c["tam_m"]
+        tiene_emi = "emision" in a
+        for lado, suf in ((1024, ""), (512, "_512")):
+            def abrir_w(k):
+                return abrir(Path(str(src(k)) + ".webp"))
+            guardar_jpg(reducir(abrir_w("color").convert("RGB"), lado), d / f"albedo{suf}.jpg", 95)
+            guardar_png(reducir(abrir_w("normal").convert("RGB"), lado), d / f"normal{suf}.png")
+            guardar_png(reducir(abrir_w("orm").convert("RGB"), lado), d / f"orm{suf}.png")
+            escribir_import(d / f"albedo{suf}.jpg", salida)
+            escribir_import(d / f"normal{suf}.png", salida, normal=True)
+            escribir_import(d / f"orm{suf}.png", salida)
+            emi = ""
+            ext = 3
+            ext_txt = ""
+            if tiene_emi:
+                guardar_jpg(reducir(abrir_w("emision").convert("RGB"), lado), d / f"emision{suf}.jpg", 92)
+                escribir_import(d / f"emision{suf}.jpg", salida)
+                ext = 4
+                ext_txt = f'[ext_resource type="Texture2D" path="res://recursos/materiales/{mid}/emision{suf}.jpg" id="4"]\n'
+                emi = 'emission_enabled = true\nemission = Color(1, 1, 1, 1)\nemission_energy_multiplier = 1.5\nemission_texture = ExtResource("4")\n'
+            txt = PLANTILLA_TRES.format(id=mid, albedo=f"albedo{suf}.jpg", normal=f"normal{suf}.png", orm=f"orm{suf}.png",
+                                        e=f"{esc:g}", tri="true" if c["triplanar"] else "false")
+            txt = txt.replace("load_steps=4", f"load_steps={ext + 1}").replace("\n[resource]", "\n" + ext_txt + "\n[resource]" if ext_txt else "\n[resource]")
+            if emi:
+                txt = txt.rstrip("\n") + "\n" + emi
+            (d / f"{mid}{suf}.tres").write_text(txt, encoding="utf-8")
+        prev = base / (t["preview"].rsplit(".", 1)[0] + ".webp")
+        mini = salida / "miniaturas" / f"{mid}.webp"
+        if prev.exists():
+            Image.open(prev).convert("RGBA").resize((LADO_MINIATURA, LADO_MINIATURA), Image.LANCZOS).save(mini, "WEBP", quality=82, method=6)
+        nombre = t["nombre"] + ("" if t["variante"] == 1 else f" (variante {t['variante']})")
+        cat["materiales"].append({
+            "id": mid, "nombre": nombre, "categoria": categoria, "autor": cfg["autor"], "fuente": FUENTE_CG,
+            "triplanar": c["triplanar"], "tam_m": c["tam_m"], "escala_uv": esc,
+            "ruta": f"res://recursos/materiales/{mid}/{mid}.tres", "ruta_bajo": f"res://recursos/materiales/{mid}/{mid}_512.tres",
+            "miniatura": f"res://recursos/miniaturas/{mid}.webp"})
+        n += 1
+    return n
+
+
+PLANTILLA_IMPORT_PANO = PLANTILLA_IMPORT.replace("compress/high_quality=false", "compress/high_quality=true")
+
+
+def hacer_cielos_fondos_cg(cfg: dict, salida: Path, cat: dict):
+    base = RAIZ / cfg["carpeta_texturas"]
+    lista = json.loads((base / "texturas.json").read_text(encoding="utf-8"))
+    cat["cielos"] = [e for e in cat["cielos"] if e.get("fuente") != FUENTE_CG]
+    cat["fondos"] = []
+    shutil.rmtree(salida / "cielos_cg", ignore_errors=True)
+    shutil.rmtree(salida / "fondos", ignore_errors=True)
+    for sub in ("cielos_cg", "fondos", "miniaturas"):
+        (salida / sub).mkdir(parents=True, exist_ok=True)
+    nc = nf = 0
+    for t in lista:
+        if t["categoria"] not in ("cielos", "fondos"):
+            continue
+        stem = Path(t["archivos"][0]).stem
+        origen = base / t["categoria"] / f"{stem}.webp"
+        im = abrir(origen).convert("RGB")
+        prev = base / (t["preview"].rsplit(".", 1)[0] + ".webp")
+        if t["categoria"] == "cielos":
+            red = im.resize((2048, 1024), Image.LANCZOS) if im.width != 2048 else im
+            ruta = salida / "cielos_cg" / f"{stem}.webp"
+            red.save(ruta, "WEBP", quality=92, method=6)
+            Path(str(ruta) + ".import").write_text(PLANTILLA_IMPORT_PANO.format(
+                ruta=f"recursos/cielos_cg/{stem}.webp", modo=2, normal=0, mips="true"), encoding="utf-8")
+            mini = salida / "miniaturas" / f"cielo_{stem}.webp"
+            if prev.exists():
+                Image.open(prev).convert("RGBA").resize((LADO_MINIATURA, LADO_MINIATURA), Image.LANCZOS).save(mini, "WEBP", quality=82, method=6)
+            cat["cielos"].append({"id": stem, "nombre": t["nombre"], "hora": cfg["horas_cielo"].get(stem, 12), "autor": cfg["autor"],
+                                  "fuente": FUENTE_CG, "ruta": f"res://recursos/cielos_cg/{stem}.webp",
+                                  "miniatura": f"res://recursos/miniaturas/cielo_{stem}.webp", "tipo": "panorama"})
+            nc += 1
+        else:
+            ent = {"id": stem, "nombre": t["nombre"], "autor": cfg["autor"], "fuente": FUENTE_CG,
+                   "miniatura": f"res://recursos/miniaturas/fondo_{stem}.webp"}
+            for suf, lado in (("", 2048), ("_1024", 1024)):
+                ruta = salida / "fondos" / f"{stem}{suf}.webp"
+                reducir(im, lado).save(ruta, "WEBP", quality=90, method=6)
+                Path(str(ruta) + ".import").write_text(PLANTILLA_IMPORT.format(
+                    ruta=f"recursos/fondos/{stem}{suf}.webp", modo=2, normal=0, mips="true"), encoding="utf-8")
+            ent["ruta"] = f"res://recursos/fondos/{stem}.webp"
+            ent["ruta_bajo"] = f"res://recursos/fondos/{stem}_1024.webp"
+            if prev.exists():
+                Image.open(prev).convert("RGBA").resize((LADO_MINIATURA, LADO_MINIATURA), Image.LANCZOS).save(
+                    salida / "miniaturas" / f"fondo_{stem}.webp", "WEBP", quality=82, method=6)
+            cat["fondos"].append(ent)
+            nf += 1
+    return nc, nf
+
+
+def hacer_chatgpt(sel: dict, salida: Path, cat: dict, avisos: list):
+    cfg = sel.get("chatgpt")
+    if not cfg or not (RAIZ / cfg["carpeta_modelos"] / "modelos.json").exists():
+        log("AVISO: no hay paquete de ChatGPT en", cfg and cfg["carpeta_modelos"])
+        return
+    cat.setdefault("cielos", [])
+    cat.setdefault("materiales", [])
+    cat.setdefault("modelos", [])
+    t0 = time.time()
+    r = hacer_modelos_cg(cfg, salida, cat, avisos)
+    nm = hacer_materiales_cg(cfg, salida, cat)
+    nc, nf = hacer_cielos_fondos_cg(cfg, salida, cat)
+    log(f"ChatGPT: {r['objetos']} objetos, {r['criaturas']} criaturas, {nm} materiales, {nc} cielos, {nf} fondos ({time.time() - t0:.0f} s)")
+
+
 # ---------------------------------------------------------------- licencias
 def escribir_licencias(salida: Path, cat):
     L = ["# Licencias de los recursos 3D", "",
@@ -496,6 +837,7 @@ def escribir_licencias(salida: Path, cat):
          "- ambientCG: https://ambientcg.com (CC0, https://docs.ambientcg.com/license/)",
          "- Kenney: https://kenney.nl (CC0, https://creativecommons.org/publicdomain/zero/1.0/)", "",
          "Las texturas se han reducido de tamano y empaquetado (ORM) para el juego; los modelos no se han tocado salvo las rutas de las texturas.", ""]
+    L.insert(3, "Excepcion: los objetos, criaturas, materiales, cielos y fondos de la fuente arte/generado/chatgpt (y arte/generado/modelos) los ha generado Armen Grigoryan (FerenJoy) con ChatGPT y ASTRA y son propios del juego.")
     for titulo, clave in (("Modelos", "modelos"), ("Materiales", "materiales"), ("Cielos", "cielos")):
         L += [f"## {titulo}", "", "| id | nombre | autor | origen |", "|---|---|---|---|"]
         for e in cat[clave]:
@@ -550,7 +892,9 @@ def main():
         fcat = salida / "catalogo.json"
         cat = json.loads(fcat.read_text(encoding="utf-8")) if fcat.exists() else {"modelos": [], "materiales": [], "cielos": []}
         hacer_locales(sel, salida, cat)
+        hacer_chatgpt(sel, salida, cat, [])
         cat["categorias_modelos"] = [c for c in ORDEN_CAT_MODELOS if any(e["categoria"] == c for e in cat["modelos"])]
+        cat["categorias_materiales"] = [c for c in ORDEN_CAT_MATERIALES if any(e["categoria"] == c for e in cat["materiales"])]
         cat["version"] = a.version or cat.get("version") or datetime.date.today().strftime("%Y%m%d")
         fcat.write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")
         escribir_licencias(salida, cat)
@@ -564,7 +908,7 @@ def main():
 
     salida.mkdir(parents=True, exist_ok=True)
     if not a.solo_catalogo:
-        for sub in ("modelos", "materiales", "cielos", "miniaturas"):
+        for sub in ("modelos", "materiales", "cielos", "miniaturas", "modelos_cg", "cielos_cg", "fondos"):
             shutil.rmtree(salida / sub, ignore_errors=True)
 
     cat = {"modelos": [], "materiales": [], "cielos": []}
@@ -637,12 +981,14 @@ def main():
         cat["cielos"].append(ent)
 
     hacer_locales(sel, salida, cat)
+    hacer_chatgpt(sel, salida, cat, avisos)
     version = a.version or datetime.date.today().strftime("%Y%m%d")
     catalogo = {
         "version": version,
         "categorias_modelos": [c for c in ORDEN_CAT_MODELOS if any(e["categoria"] == c for e in cat["modelos"])],
         "categorias_materiales": [c for c in ORDEN_CAT_MATERIALES if any(e["categoria"] == c for e in cat["materiales"])],
         "modelos": cat["modelos"], "materiales": cat["materiales"], "cielos": cat["cielos"], "dados": cat.get("dados", []),
+        "fondos": cat.get("fondos", []), "criaturas": cat.get("criaturas", []),
     }
     (salida / "catalogo.json").write_text(json.dumps(catalogo, ensure_ascii=False, indent=1), encoding="utf-8")
     escribir_licencias(salida, cat)

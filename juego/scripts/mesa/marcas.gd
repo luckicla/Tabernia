@@ -20,6 +20,8 @@ void fragment() {
 const Y: float = 0.045
 
 var casilla_m: float = 1.5
+var unidad: String = "casillas"   ## "casillas", "metros" o "pies": lo que se escribe en la regla
+var ping_duracion: float = 1.5
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 var _shader_ping: Shader = Shader.new()
 var _datos: Array[Dictionary] = []
@@ -90,7 +92,10 @@ func mostrar_regla(a: Vector2, b: Vector2) -> void:
 	_regla.add_child(m)
 	var cas: float = a.distance_to(b)
 	var l := Label3D.new()
-	l.text = "%.1f casillas  /  %.1f m" % [cas, cas * casilla_m]
+	match unidad:
+		"metros": l.text = "%.1f m" % (cas * casilla_m)
+		"pies": l.text = "%.0f pies" % (cas * casilla_m / 0.3048)
+		_: l.text = "%.1f casillas  /  %.1f m" % [cas, cas * casilla_m]
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.shaded = false
@@ -131,7 +136,7 @@ func ping(p: Vector2, color: Color) -> void:
 	m.material_override = mat
 	add_child(m)
 	var tw: Tween = create_tween()
-	tw.tween_property(mat, "shader_parameter/t", 1.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "shader_parameter/t", 1.0, maxf(ping_duracion * 0.5, 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(m.queue_free)
 
 

@@ -22,6 +22,10 @@ const OFF_POS := 32.0
 const ESC_POS := 400.0
 const ALTURA_MANO := 2.8
 const CARAS_VALIDAS := [2, 3, 4, 6, 8, 10, 12, 20, 100]
+const V_MAX := 15.0               ## límite de velocidad lineal (casillas por segundo) y angular de un dado
+const W_MAX := 34.0
+const TICKS_FISICA := 60         ## pasos de física por segundo (más subpasos: los dados no atraviesan ni tiemblan)
+const MAX_REINTENTOS := 6
 
 var quien: String = ""             ## nombre de quien tira desde la bandeja
 var color: Color = Color("e9c477") ## color de quien tira
@@ -29,6 +33,10 @@ var material_actual: int = 0       ## 0 hueso, 1 resina, 2 latón, 3 madera
 var d100_una_pieza: bool = false  ## true: d100 de una pieza (zocchi de 100 caras) si hay paquete; false: decenas + unidades
 var d6_puntos: bool = false       ## true: los d6 son de puntos
 var escala_dados: float = 1.5
+var base_y: float = 0.0             ## altura del suelo de los dados: el terreno bajo lo que mira la cámara
+var velocidad_sim: float = 1.0      ## ajuste "velocidad de animación" de los dados (solo cambia el tiempo de espera del resultado)
+var tiempo_resultado: float = 3.8   ## cuánto se queda el número grande en pantalla (0 = no se muestra)
+var ver_resultado_grande: bool = true
 var mostrar_bandeja: bool = true
 var bandeja: Control
 
@@ -70,6 +78,7 @@ class Tirada:
 	var q_prev: Array = []
 	var eventos: Array = []
 	var reintentos := 0
+	var salidas := 0
 	var resultados: Array = []
 	var total := 0
 	var datos := {}
@@ -81,7 +90,15 @@ class Tirada:
 
 ## Ajustes del jugador (Ajustes.datos, secciones juego/graficos/dados): d100_una_pieza ("una"/"dos" o bool), d6_puntos.
 func leer_ajustes() -> void:
+	var u: Variant = Ajustes.valor("dados", "d100_una_pieza", null)
+	if u != null:
+		d100_una_pieza = bool(u) if typeof(u) == TYPE_BOOL else (str(u).to_lower() in ["una", "1", "true"])
+	var p6: Variant = Ajustes.valor("dados", "d6_puntos", null)
+	if p6 != null:
+		d6_puntos = bool(p6)
 	for sec in ["juego", "graficos", "dados"]:
+		if Ajustes.propios.has("dados") and sec == "dados":
+			break
 		var s: Variant = Ajustes.datos.get(sec)
 		if typeof(s) != TYPE_DICTIONARY:
 			continue
@@ -91,6 +108,18 @@ func leer_ajustes() -> void:
 			d100_una_pieza = (str(v).to_lower() in ["una", "1", "true"]) if typeof(v) != TYPE_BOOL else bool(v)
 		if sd.has("d6_puntos"):
 			d6_puntos = bool(sd["d6_puntos"])
+
+
+## Ajustes propios del juego (ventana Ajustes > Dados): se leen al arrancar y cada vez que cambian.
+func aplicar_ajustes() -> void:
+	leer_ajustes()
+	var mat: Variant = Ajustes.valor("dados", "material", null)
+	if mat != null:
+		material_actual = clampi(int(mat), 0, 3)
+	escala_dados = float(Ajustes.valor("dados", "tamano", 1.5))
+	ver_resultado_grande = bool(Ajustes.valor("dados", "resultado_grande", true))
+	tiempo_resultado = float(Ajustes.valor("dados", "tiempo_resultado", 3.8))
+	velocidad_sim = float(Ajustes.valor("dados", "velocidad", 1.0))
 
 
 func _d100_una() -> bool:
@@ -103,6 +132,8 @@ func _tipo_d6() -> String:
 
 func _ready() -> void:
 	leer_ajustes()
+	if Engine.physics_ticks_per_second < TICKS_FISICA:
+		Engine.physics_ticks_per_second = TICKS_FISICA
 	_luz = DirectionalLight3D.new()
 	_luz.light_color = Color(1.0, 0.9, 0.74)
 	_luz.light_energy = 0.3
@@ -158,8 +189,20 @@ func _centro_camara() -> Vector3:
 	return Vector3(m.x * 0.5, 0.0, m.y * 0.5)
 
 
+## Altura del suelo de los dados: la del terreno bajo el punto que mira la cámara (así no quedan enterrados en mapas con relieve).
+func _actualizar_base() -> void:
+	var p := get_parent()
+	var c := _centro_camara()
+	base_y = 0.0
+	if p and p.has_method("_altura"):
+		base_y = float(p.call("_altura", c.x, c.z))
+	if _suelo != null:
+		_suelo.position.y = base_y
+
+
 func _asegurar_suelo() -> void:
 	var m := _medidas()
+	_actualizar_base()
 	if m == _tam_suelo and _suelo != null:
 		return
 	_tam_suelo = m
@@ -188,6 +231,7 @@ func _asegurar_suelo() -> void:
 		c.position = pz[0]
 		_suelo.add_child(c)
 	add_child(_suelo)
+	_suelo.position.y = base_y
 
 
 # ------------------------------------------------------------------ fórmula
@@ -290,6 +334,7 @@ func tirar_formula(texto: String, tira: String, col: Variant = null) -> bool:
 			else:
 				especificaciones.append({"c": tm["c"], "d": 0, "t": _tipo_d6() if tm["c"] == 6 else ""})
 	var c := _centro_camara()
+	c.y = base_y
 	var m := _medidas()
 	c.x = clampf(c.x, 3.0, maxf(3.0, m.x - 3.0))
 	c.z = clampf(c.z, 3.0, maxf(3.0, m.y - 3.0))
@@ -351,6 +396,7 @@ func _choque(otro: Node, d: Dado, t: Tirada) -> void:
 
 # ------------------------------------------------------------------ simulación
 func _physics_process(delta: float) -> void:
+	var m := _medidas()
 	for t in _tiradas.duplicate():
 		var tr: Tirada = t
 		if tr.fase != "sim":
@@ -361,7 +407,19 @@ func _physics_process(delta: float) -> void:
 		for d in tr.dados:
 			var dd: Dado = d
 			dd.tiempo_sonido = maxf(0.0, dd.tiempo_sonido - delta)
-			if not (dd.sleeping or (dd.linear_velocity.length() < 0.12 and dd.angular_velocity.length() < 0.5)):
+			# límite de velocidad: ningún dado sale disparado
+			if dd.linear_velocity.length() > V_MAX:
+				dd.linear_velocity = dd.linear_velocity.normalized() * V_MAX
+			if dd.angular_velocity.length() > W_MAX:
+				dd.angular_velocity = dd.angular_velocity.normalized() * W_MAX
+			# fuera de la bandeja (atravesó techo, suelo o pared): vuelve a tirarse desde arriba
+			var p := dd.global_position - Vector3(0.0, base_y, 0.0)
+			if p.y < -1.2 or p.y > 12.0 or p.x < -0.6 or p.x > m.x + 0.6 or p.z < -0.6 or p.z > m.y + 0.6 or not p.is_finite():
+				_retirar(dd, true)
+				tr.salidas += 1
+				quietos = false
+				continue
+			if not (dd.sleeping or (dd.linear_velocity.length() < 0.06 and dd.angular_velocity.length() < 0.35)):
 				quietos = false
 		while tr.acum >= 1.0 / HZ:
 			tr.acum -= 1.0 / HZ
@@ -369,20 +427,36 @@ func _physics_process(delta: float) -> void:
 		for d in tr.dados:
 			(d as Dado).velocidad_previa = (d as Dado).linear_velocity.length()
 		tr.quieto = tr.quieto + delta if quietos else 0.0
-		if tr.quieto > 0.45 or tr.tiempo > 8.0:
-			# ladeado o montado sobre otro: un empujón y a seguir (máximo 2 veces)
+		if tr.quieto > 0.5 or tr.tiempo > 9.0:
+			# de canto, ladeado o montado sobre otro: se empuja y, si sigue mal, se vuelve a tirar (la cara solo se lee con el dado plano y quieto)
 			var torcidos: Array = []
 			for d in tr.dados:
 				if (d as Dado).planitud() < 0.985:
 					torcidos.append(d)
-			if not torcidos.is_empty() and tr.reintentos < 2 and tr.tiempo < 7.0:
+			if not torcidos.is_empty() and tr.reintentos < MAX_REINTENTOS and tr.tiempo < 13.0:
 				tr.reintentos += 1
 				tr.quieto = 0.0
 				for d in torcidos:
-					(d as Dado).apply_central_impulse(Vector3(randf_range(-0.2, 0.2), 0.45, randf_range(-0.2, 0.2)))
-					(d as Dado).apply_torque_impulse(Vector3(randf_range(-0.12, 0.12), 0.0, randf_range(-0.12, 0.12)))
-			else:
+					_retirar(d, tr.reintentos >= 3)
+			elif tr.quieto > 0.5 or tr.tiempo > 13.0:
 				_terminar_sim(tr)
+
+
+## Un dado mal caído: empujón (o, con `desde_arriba`, se coloca otra vez sobre la bandeja y vuelve a caer).
+func _retirar(d: Dado, desde_arriba: bool) -> void:
+	d.sleeping = false
+	if desde_arriba:
+		var c := _centro_camara()
+		var m := _medidas()
+		c.x = clampf(c.x, 3.0, maxf(3.0, m.x - 3.0))
+		c.z = clampf(c.z, 3.0, maxf(3.0, m.y - 3.0))
+		d.global_position = Vector3(c.x + randf_range(-1.5, 1.5), base_y + 4.0 + randf() * 1.5, c.z + randf_range(-1.5, 1.5))
+		d.global_transform.basis = Basis(Quaternion(Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized(), randf() * TAU))
+		d.linear_velocity = Vector3(randf_range(-2, 2), -1.0, randf_range(-2, 2))
+		d.angular_velocity = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 8.0
+	else:
+		d.apply_central_impulse(Vector3(randf_range(-0.25, 0.25), 0.55, randf_range(-0.25, 0.25)))
+		d.apply_torque_impulse(Vector3(randf_range(-0.15, 0.15), randf_range(-0.05, 0.05), randf_range(-0.15, 0.15)))
 
 
 func _grabar(t: Tirada) -> void:
@@ -459,7 +533,7 @@ func _calcular_total(t: Tirada) -> int:
 # ------------------------------------------------------------------ resultado
 func _terminada(t: Tirada) -> void:
 	t.fase = "espera"
-	t.espera = 3.8
+	t.espera = maxf(tiempo_resultado, 0.8)
 	for d in t.dados:
 		_brillar(d)
 	var natural := ""
@@ -534,6 +608,8 @@ func _etiqueta_aviso(tam: int) -> Label:
 
 
 func _mostrar_aviso(t: Tirada, natural: String) -> void:
+	if not ver_resultado_grande:
+		return
 	var col := Color("f0cf7d")
 	if natural == "20":
 		col = Color("7fe08a")
@@ -705,10 +781,10 @@ func coger(caras: int, material: int = -1) -> void:
 		d.collision_mask = 0
 		_mano.append(d)
 	var c := _centro_camara()
-	_mano_pos = Vector3(c.x, ALTURA_MANO, c.z)
+	_mano_pos = Vector3(c.x, base_y + ALTURA_MANO, c.z)
 	_mano_obj = _mano_pos
-	if _suelo_en(get_viewport().get_mouse_position(), ALTURA_MANO) != null:
-		_mano_obj = _suelo_en(get_viewport().get_mouse_position(), ALTURA_MANO)
+	if _suelo_en(get_viewport().get_mouse_position(), base_y + ALTURA_MANO) != null:
+		_mano_obj = _suelo_en(get_viewport().get_mouse_position(), base_y + ALTURA_MANO)
 		_mano_pos = _mano_obj
 	_mano_hist.clear()
 	_mano_ang = Vector3.ZERO
@@ -729,10 +805,10 @@ func _procesar_mano(delta: float) -> void:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_key_pressed(KEY_ESCAPE):
 			_cancelar_mano()
 			return
-		var p: Variant = _suelo_en(get_viewport().get_mouse_position(), ALTURA_MANO)
+		var p: Variant = _suelo_en(get_viewport().get_mouse_position(), base_y + ALTURA_MANO)
 		if p != null:
 			var m := _medidas()
-			_mano_obj = Vector3(clampf(p.x, 0.8, m.x - 0.8), ALTURA_MANO, clampf(p.z, 0.8, m.y - 0.8))
+			_mano_obj = Vector3(clampf(p.x, 0.8, m.x - 0.8), base_y + ALTURA_MANO, clampf(p.z, 0.8, m.y - 0.8))
 	var antes := _mano_pos
 	_mano_pos = _mano_pos.lerp(_mano_obj, 1.0 - exp(-22.0 * delta))
 	var vel := (_mano_pos - antes) / maxf(delta, 0.0001)

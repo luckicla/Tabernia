@@ -14,6 +14,9 @@ var _cuerpo: VBoxContainer
 var _cab: Button
 var _mat_i: int = 0
 var _mat_boton: Button
+var _botones: Dictionary = {}              # caras -> Button
+static var _cache: Dictionary = {}         # "caras_material" -> Texture2D (miniaturas renderizadas una vez)
+var _generando := false
 var _tween: Tween
 
 
@@ -58,7 +61,12 @@ func _ready() -> void:
 	for c in TIPOS:
 		var b := Button.new()
 		b.text = "d%d" % c
-		b.custom_minimum_size = Vector2(52, 44)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.add_theme_constant_override("icon_max_width", 46)
+		b.custom_minimum_size = Vector2(56, 56)
+		_botones[c] = b
 		b.focus_mode = Control.FOCUS_NONE
 		b.set_meta("sin_sonido", true)
 		b.add_theme_font_override("font", Estilo.fuente_titulo)
@@ -80,6 +88,7 @@ func _ready() -> void:
 		campo.release_focus())
 	_cuerpo.add_child(campo)
 	_actualizar()
+	_poner_miniaturas.call_deferred()
 
 
 ## Dentro de una Ventana: sin cabecera propia (la ventana ya tiene título) y con texto oscuro sobre el pergamino.
@@ -97,6 +106,88 @@ func _siguiente_material() -> void:
 	_mat_i = (_mat_i + 1) % Dado.MATERIALES.size()
 	material_elegido.emit(_mat_i)
 	_actualizar()
+	_poner_miniaturas()
+
+
+## Pone en cada botón la imagen del dado 3D (renderizada una vez por material y guardada); mientras tanto queda el texto.
+func _poner_miniaturas() -> void:
+	if _generando or not is_inside_tree():
+		return
+	_generando = true
+	var mat := _mat_i
+	for c in TIPOS:
+		var clave := "%d_%d" % [c, mat]
+		if not _cache.has(clave):
+			var t: Texture2D = await _renderizar(c, mat)
+			if t != null:
+				_cache[clave] = t
+		var b: Button = _botones.get(c)
+		if b != null and _cache.has(clave) and mat == _mat_i:
+			b.icon = _cache[clave]
+			b.text = ""
+			b.add_theme_font_size_override("font_size", 1)
+	_generando = false
+	if mat != _mat_i:
+		_poner_miniaturas()
+
+
+## Imagen de un dado de `caras` en el material `mat`: un SubViewport propio con el modelo 3D, una luz y una cámara ortogonal.
+func _renderizar(caras: int, mat: int) -> Texture2D:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(96, 96)
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.72, 0.68, 0.62)
+	env.ambient_light_energy = 0.8
+	var we := WorldEnvironment.new()
+	we.environment = env
+	vp.add_child(we)
+	var luz := DirectionalLight3D.new()
+	luz.light_energy = 1.1
+	luz.rotation_degrees = Vector3(-50, -30, 0)
+	vp.add_child(luz)
+	var d := Dado.new()
+	var decenas := false
+	var c_real := caras
+	if caras == 100 and not Dado.hay_glb("d100esfera", mat):
+		c_real = 10
+		decenas = true
+	d.configurar(c_real, decenas, mat, true, 1.0, "")
+	vp.add_child(d)
+	d.rotation_degrees = Vector3(28.0, 35.0, 8.0)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.near = 0.05
+	cam.far = 80.0
+	vp.add_child(cam)
+	await get_tree().process_frame
+	var caja := AABB()
+	var primero := true
+	for n in d.find_children("*", "VisualInstance3D", true, false):
+		var vi := n as VisualInstance3D
+		if vi is Label3D or vi is Light3D:
+			continue
+		var a: AABB = (vi.global_transform * vi.get_aabb())
+		caja = a if primero else caja.merge(a)
+		primero = false
+	var centro := caja.get_center() if not primero else d.global_position
+	var lado := maxf(maxf(caja.size.x, caja.size.y), caja.size.z) if not primero else 1.5
+	cam.size = maxf(lado * 1.35, 0.1)
+	cam.global_position = centro + Vector3(0.0, 0.0, 6.0)
+	cam.look_at(centro)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img == null or img.is_empty():
+		return null
+	return ImageTexture.create_from_image(img)
 
 
 func alternar() -> void:

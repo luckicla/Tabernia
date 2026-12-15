@@ -26,6 +26,13 @@ var camara: Camera3D = Camera3D.new()
 var altura_fn: Callable = Callable()
 var dist_tercera: float = 3.0
 var capturado: bool = false
+## Ajustes de la cámara (ventana Ajustes > Cámara).
+var vel_factor: float = 1.0
+var sens_factor: float = 1.0
+var invertir_y: bool = false
+var suavizado: float = 1.0
+var fov_tercera: float = 62.0
+var zoom_max_fijo: float = 0.0    ## 0 = según el tamaño del mapa
 
 var _obj_act: Vector3 = Vector3.ZERO
 var _yaw_act: float = 0.0
@@ -135,7 +142,7 @@ func poner_modo(m: String, inmediato: bool = false) -> void:
 func encuadrar(ancho: int, alto: int) -> void:
 	limites = Rect2(0.0, 0.0, float(ancho), float(alto))
 	objetivo = Vector3(ancho * 0.5, 0.0, alto * 0.5)
-	zoom_max = maxf(float(maxi(ancho, alto)) * 1.4, 8.0)
+	zoom_max = maxf(float(maxi(ancho, alto)) * 1.4, 8.0) if zoom_max_fijo <= 0.0 else zoom_max_fijo
 	zoom = clampf(float(alto) + 3.0, zoom_min, zoom_max)
 	_obj_act = objetivo
 	_zoom_act = zoom
@@ -171,7 +178,7 @@ func _dist_objetivo() -> float:
 func _fov_objetivo() -> float:
 	match modo:
 		"cenital": return _fov_equivalente()
-		"tercera": return 62.0
+		"tercera": return fov_tercera
 		"primera": return 75.0
 	return 45.0
 
@@ -215,7 +222,7 @@ func _process(delta: float) -> void:
 	_limitar()
 	if _trans > 0.0:
 		_trans = maxf(_trans - delta, 0.0)
-	var vel_t: float = 9.0 if _trans > 0.0 else 14.0
+	var vel_t: float = (9.0 if _trans > 0.0 else 14.0) / maxf(suavizado, 0.2)
 	var k: float = 1.0 - exp(-vel_t * delta)
 	var k_obj: float = k
 	var k_mirar: float = k
@@ -247,7 +254,17 @@ func _capturar(si: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if si else Input.MOUSE_MODE_VISIBLE
 
 
+## true si el ratón está sobre un elemento de la interfaz que lo recoge (la rueda y los clics no son del mapa).
+func _sobre_ui() -> bool:
+	if not is_inside_tree():
+		return false
+	var h := get_viewport().gui_get_hovered_control()
+	return h != null and h.mouse_filter != Control.MOUSE_FILTER_IGNORE and h.is_visible_in_tree()
+
+
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and _sobre_ui():
+		return
 	if ev is InputEventKey:
 		var k := ev as InputEventKey
 		if caminando() and k.pressed and not k.echo:
@@ -282,13 +299,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 		var m := ev as InputEventMouseMotion
 		if caminando():
 			if capturado:
-				_yaw_dest -= m.relative.x * 0.0028
+				_yaw_dest -= m.relative.x * 0.0028 * sens_factor
 				var lo: float = deg_to_rad(-80.0) if modo == "primera" else deg_to_rad(-12.0)
 				var hi: float = deg_to_rad(80.0) if modo == "primera" else deg_to_rad(72.0)
-				_pitch_dest = clampf(_pitch_dest + m.relative.y * 0.0028, lo, hi)
+				_pitch_dest = clampf(_pitch_dest + m.relative.y * 0.0028 * sens_factor * (-1.0 if invertir_y else 1.0), lo, hi)
 		elif _rotando and _orbital():
-			_yaw_dest -= m.relative.x * 0.006
-			_pitch_dest = clampf(_pitch_dest + m.relative.y * 0.006, deg_to_rad(20.0), deg_to_rad(85.0))
+			_yaw_dest -= m.relative.x * 0.006 * sens_factor
+			_pitch_dest = clampf(_pitch_dest + m.relative.y * 0.006 * sens_factor * (-1.0 if invertir_y else 1.0), deg_to_rad(20.0), deg_to_rad(85.0))
 		elif _paneando:
 			var a: Variant = punto_suelo(m.position - m.relative)
 			var c: Variant = punto_suelo(m.position)
@@ -323,7 +340,7 @@ func _teclado(delta: float) -> void:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): d.y += 1.0
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): d.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): d.x += 1.0
-	var vel := zoom * 0.9 * (2.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	var vel := zoom * 0.9 * vel_factor * (2.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
 	if d != Vector2.ZERO:
 		var yaw := _yaw_act if _orbital() else 0.0
 		var v := Vector2(d.x, d.y).normalized().rotated(-yaw) * vel * delta

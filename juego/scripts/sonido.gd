@@ -30,11 +30,52 @@ func _ready() -> void:
 		add_child(p)
 		_voces.append(p)
 	get_tree().node_added.connect(_al_anadir)
+	for i in 2:
+		var m := AudioStreamPlayer.new()
+		m.volume_db = -80.0
+		add_child(m)
+		_musica.append(m)
 
 
-## Tabernia no tiene música: se deja la función vacía por compatibilidad con datos antiguos.
-func musica(_nombre: String) -> void:
-	pass
+## Pistas de ambiente disponibles (las de Vesperial en res://musica).
+const PISTAS := ["hoguera", "tienda", "bazar", "batalla", "batalla_jefe", "menu"]
+
+
+## Música de ambiente con fundido cruzado: una de PISTAS o "" / "silencio" para callar. Solo la usan los mapas.
+func musica(nombre: String) -> void:
+	if nombre == "silencio":
+		nombre = ""
+	if nombre == _pista:
+		return
+	_pista = nombre
+	var vieja := _musica[_activa]
+	_activa = 1 - _activa
+	var nueva := _musica[_activa]
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(vieja, "volume_db", -80.0, 2.0)
+	if nombre != "" and ResourceLoader.exists("res://musica/%s.ogg" % nombre):
+		var st = load("res://musica/%s.ogg" % nombre)
+		if st is AudioStreamOggVorbis:
+			st.loop = true
+		nueva.stream = st
+		nueva.volume_db = -80.0
+		nueva.play()
+		tw.tween_property(nueva, "volume_db", _db_musica(), 2.0)
+
+
+func pista_actual() -> String:
+	return _pista
+
+
+func _db_musica() -> float:
+	return linear_to_db(maxf(volumen_musica, 0.001)) if volumen_musica > 0.0 else -80.0
+
+
+## Tras cambiar volumen_musica en los ajustes: se oye al momento.
+func aplicar_volumen_musica() -> void:
+	var p := _musica[_activa]
+	if p.playing:
+		p.volume_db = _db_musica()
 
 func tocar(grupo: String, vol := 1.0) -> void:
 	var lista: Array = _sonidos.get(grupo, [])

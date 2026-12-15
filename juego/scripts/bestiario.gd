@@ -42,6 +42,18 @@ static func _cargar() -> void:
 		_por_id[str(c["id"])] = c
 
 
+## Añade (o reemplaza) una criatura creada por un usuario (tab_criaturas). Lleva "origen": "propia" y, si tiene modelo, "modelo"/"escala".
+static func registrar(c: Dictionary) -> void:
+	_cargar()
+	var id := str(c.get("id", ""))
+	if id == "":
+		return
+	if _por_id.has(id):
+		_lista.erase(_por_id[id])
+	_lista.append(c)
+	_por_id[id] = c
+
+
 ## Minúsculas y sin tildes, para buscar "dragon" y encontrar "Dragón".
 static func normalizar(t: String) -> String:
 	var r := t.to_lower()

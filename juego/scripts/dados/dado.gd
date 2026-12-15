@@ -532,13 +532,13 @@ func _configurar_glb(escala: float) -> void:
 func _fisica_comun() -> void:
 	if not visual:
 		var pm := PhysicsMaterial.new()
-		pm.bounce = 0.32
-		pm.friction = 0.7
+		pm.bounce = 0.24
+		pm.friction = 0.8
 		physics_material_override = pm
 		mass = 0.12
 		gravity_scale = 14.0
-		linear_damp = 0.25
-		angular_damp = 0.9
+		linear_damp = 0.35
+		angular_damp = 1.3
 		continuous_cd = true
 		can_sleep = true
 		contact_monitor = true

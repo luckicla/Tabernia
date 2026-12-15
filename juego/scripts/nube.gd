@@ -210,6 +210,19 @@ static func url_firmada(ref: String, segundos := 3600) -> String:
 	return s if s.begins_with("http") else Sesion.url + "/storage/v1" + s
 
 
+## Bytes de cualquier archivo de la nube (modelos GLB...), con la caché en disco. Vacío si falla.
+static func bytes(ref: String) -> PackedByteArray:
+	if ref.begins_with("file://") or FileAccess.file_exists(ref):
+		return FileAccess.get_file_as_bytes(ref.trim_prefix("file://"))
+	var b := _leer_cache(ref)
+	if not b.is_empty():
+		return b
+	b = await _descargar(ref)
+	if not b.is_empty():
+		_guardar_cache(ref, b)
+	return b
+
+
 # ------------------------------------------------------------------ interno
 static func _descargar(ref: String) -> PackedByteArray:
 	var ruta := ruta_de(ref)

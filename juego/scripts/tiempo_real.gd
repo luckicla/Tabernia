@@ -13,6 +13,17 @@ var _reintento := 0.0
 var _unido := false
 var _pedido := false
 var _cola: Array = []
+## Medidas para Ajustes > Información técnica.
+var latencia_ms: float = -1.0           ## ida y vuelta con el canal (latido de Phoenix), -1 si aún no se midió
+var recibidos: int = 0
+var enviados: int = 0
+var reconexiones: int = 0
+var msg_por_s: float = 0.0
+var _ref_medida := ""
+var _t_medida := 0
+var _cont_s := 0
+var _t_s := 0.0
+var medir_cada: float = 0.0             ## > 0: mide la latencia cada tantos segundos
 
 
 func conectar(canal: String) -> void:
@@ -31,7 +42,17 @@ func _abrir() -> void:
 	_ws.connect_to_url(dir)
 
 
+## Manda un latido y mide cuánto tarda la respuesta del servidor.
+func medir_latencia() -> void:
+	if not _unido:
+		return
+	_ref_medida = _siguiente()
+	_t_medida = Time.get_ticks_usec()
+	_ws.send_text(JSON.stringify({"topic": "phoenix", "event": "heartbeat", "payload": {}, "ref": _ref_medida}))
+
+
 func enviar(evento: String, datos: Dictionary) -> void:
+	enviados += 1
 	var msg := {"topic": _tema, "event": "broadcast", "payload": {"type": "broadcast", "event": evento, "payload": datos}, "ref": _siguiente()}
 	if _unido:
 		_ws.send_text(JSON.stringify(msg))
@@ -52,6 +73,13 @@ func _process(delta: float) -> void:
 	if _tema == "":
 		return
 	_ws.poll()
+	_t_s += delta
+	if _t_s >= 1.0:
+		msg_por_s = float(_cont_s) / _t_s
+		_cont_s = 0
+		_t_s = 0.0
+		if medir_cada > 0.0 and fmod(Time.get_ticks_msec() / 1000.0, medir_cada) < 1.0:
+			medir_latencia()
 	var st := _ws.get_ready_state()
 	if st == WebSocketPeer.STATE_OPEN:
 		if not _pedido:
@@ -78,6 +106,7 @@ func _process(delta: float) -> void:
 		_reintento += delta
 		if _reintento > 3.0:
 			_reintento = 0.0
+			reconexiones += 1
 			_abrir()
 
 
@@ -86,6 +115,10 @@ func _leer(texto: String) -> void:
 	if typeof(m) != TYPE_DICTIONARY:
 		return
 	var ev := str(m.get("event", ""))
+	_cont_s += 1
+	if ev == "phx_reply" and _ref_medida != "" and str(m.get("ref", "")) == _ref_medida:
+		latencia_ms = float(Time.get_ticks_usec() - _t_medida) / 1000.0
+		_ref_medida = ""
 	if ev == "phx_reply" and str(m.get("topic", "")) == _tema and not _unido:
 		var p: Dictionary = m.get("payload", {})
 		if str(p.get("status", "")) == "ok":
@@ -95,6 +128,7 @@ func _leer(texto: String) -> void:
 				_ws.send_text(JSON.stringify(c))
 			_cola.clear()
 	elif ev == "broadcast":
+		recibidos += 1
 		var p: Dictionary = m.get("payload", {})
 		var datos = p.get("payload", {})
 		if typeof(datos) == TYPE_DICTIONARY:

@@ -100,11 +100,16 @@ static func mapas_locales() -> Array:
 	var d := DirAccess.open(CARPETA_LOCAL)
 	if d == null:
 		return res
+	# La biblioteca de mapas (BibliotecaMapas) guarda <id>.json y un índice biblioteca.json con los nombres.
+	var nombres := {}
+	for m: Variant in BibliotecaMapas.listar():
+		nombres[str((m as Dictionary).get("id", ""))] = str((m as Dictionary).get("nombre", ""))
 	for f in d.get_files():
-		if f.get_extension().to_lower() != "json":
+		if f.get_extension().to_lower() != "json" or f == "biblioteca.json":
 			continue
 		var ruta := CARPETA_LOCAL + "/" + f
-		res.append({"nombre": f.get_basename(), "ruta": ruta, "modificado": FileAccess.get_modified_time(ruta)})
+		var id := f.get_basename()
+		res.append({"nombre": str(nombres.get(id, id)) if str(nombres.get(id, "")) != "" else id, "ruta": ruta, "modificado": FileAccess.get_modified_time(ruta), "id": id})
 	res.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["modificado"] > b["modificado"])
 	return res
 

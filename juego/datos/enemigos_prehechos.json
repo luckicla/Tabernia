@@ -1,0 +1,1886 @@
+{
+ "version": 1,
+ "fuente": "SRD 5.2 (CC BY 4.0), traducido por Tabernia",
+ "nota": "Modelo: Recursos.tiene_modelo(modelo_futuro) cuando exista la criatura 3D; si no, ficha con imagen o standee.",
+ "enemigos": [
+  {
+   "id": "kobold-warrior",
+   "nombre": "Kobold guerrero",
+   "nombre_en": "Kobold Warrior",
+   "es": true,
+   "tamano": "Pequeño",
+   "tipo": "Dragón",
+   "tipo_clave": "dragon",
+   "alineamiento": "Neutral",
+   "ca": 14,
+   "pg": 7,
+   "dados_pg": "3d6 - 3",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 7,
+    "des": 15,
+    "con": 9,
+    "int": 8,
+    "sab": 7,
+    "car": 8
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 8",
+   "idiomas": "Común, Dracónico",
+   "vd": "1/8",
+   "vd_num": 0.125,
+   "px": 25,
+   "bon_comp": 2,
+   "equipo": "Dagas (3)",
+   "rasgos": [
+    {
+     "nombre": "Táctica de manada",
+     "desc": "El kobold tiene ventaja en una tirada de ataque contra una criatura si al menos un aliado del kobold está a 5 pies o menos de ella y no tiene la condición de incapacitado."
+    },
+    {
+     "nombre": "Sensibilidad a la luz solar",
+     "desc": "Mientras está bajo la luz del sol, el kobold tiene desventaja en las pruebas de característica y las tiradas de ataque."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Daga",
+     "desc": "Ataque cuerpo a cuerpo o a distancia: +4, alcance 5 pies o distancia 20/60 pies. Impacto: 4 (1d4 + 2) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_kobold_warrior",
+   "imagen": "",
+   "escala": 0.8,
+   "origen": "prehecho"
+  },
+  {
+   "id": "goblin-warrior",
+   "nombre": "Trasgo guerrero",
+   "nombre_en": "Goblin Warrior",
+   "es": true,
+   "tamano": "Pequeño",
+   "tipo": "Feérico",
+   "tipo_clave": "fey",
+   "alineamiento": "Caótico neutral",
+   "ca": 15,
+   "pg": 10,
+   "dados_pg": "3d6",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 8,
+    "des": 15,
+    "con": 10,
+    "int": 10,
+    "sab": 8,
+    "car": 8
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Sigilo": 6
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 9",
+   "idiomas": "Común, Goblin",
+   "vd": "1/4",
+   "vd_num": 0.25,
+   "px": 50,
+   "bon_comp": 2,
+   "equipo": "Armadura de cuero, Cimitarra, Escudo, Arco corto",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Cimitarra",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 5 (1d6 + 2) de daño cortante, más 2 (1d4) de daño cortante si la tirada de ataque tenía ventaja."
+    },
+    {
+     "nombre": "Arco corto",
+     "desc": "Ataque a distancia: +4, distancia 80/320 pies. Impacto: 5 (1d6 + 2) de daño perforante, más 2 (1d4) de daño perforante si la tirada de ataque tenía ventaja."
+    }
+   ],
+   "acciones_adicionales": [
+    {
+     "nombre": "Escape ágil",
+     "desc": "El trasgo realiza la acción de Destrabarse o Esconderse."
+    }
+   ],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_goblin_warrior",
+   "imagen": "",
+   "escala": 0.8,
+   "origen": "prehecho"
+  },
+  {
+   "id": "goblin-boss",
+   "nombre": "Jefe trasgo",
+   "nombre_en": "Goblin Boss",
+   "es": true,
+   "tamano": "Pequeño",
+   "tipo": "Feérico",
+   "tipo_clave": "fey",
+   "alineamiento": "Caótico neutral",
+   "ca": 17,
+   "pg": 21,
+   "dados_pg": "6d6",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 10,
+    "des": 15,
+    "con": 10,
+    "int": 10,
+    "sab": 8,
+    "car": 10
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Sigilo": 6
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 9",
+   "idiomas": "Común, Goblin",
+   "vd": "1",
+   "vd_num": 1,
+   "px": 200,
+   "bon_comp": 2,
+   "equipo": "Camisa de mallas, Cimitarra, Escudo, Arco corto",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El trasgo hace dos ataques, usando Cimitarra o Arco corto en cualquier combinación."
+    },
+    {
+     "nombre": "Cimitarra",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 5 (1d6 + 2) de daño cortante, más 2 (1d4) de daño cortante si la tirada de ataque tenía ventaja."
+    },
+    {
+     "nombre": "Arco corto",
+     "desc": "Ataque a distancia: +4, distancia 80/320 pies. Impacto: 5 (1d6 + 2) de daño perforante, más 2 (1d4) de daño perforante si la tirada de ataque tenía ventaja."
+    }
+   ],
+   "acciones_adicionales": [
+    {
+     "nombre": "Escape ágil",
+     "desc": "El trasgo realiza la acción de Destrabarse o Esconderse."
+    }
+   ],
+   "reacciones": [
+    {
+     "nombre": "Redirigir ataque",
+     "desc": "Desencadenante: una criatura que el trasgo puede ver hace una tirada de ataque contra él. Respuesta: el trasgo elige a un aliado Pequeño o Mediano a 5 pies o menos de él. El trasgo y ese aliado intercambian sus posiciones, y el aliado pasa a ser el objetivo del ataque."
+    }
+   ],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_goblin_boss",
+   "imagen": "",
+   "escala": 0.8,
+   "origen": "prehecho"
+  },
+  {
+   "id": "rat",
+   "nombre": "Rata",
+   "nombre_en": "Rat",
+   "es": true,
+   "tamano": "Diminuto",
+   "tipo": "Bestia",
+   "tipo_clave": "beast",
+   "alineamiento": "Sin alineamiento",
+   "ca": 10,
+   "pg": 1,
+   "dados_pg": "1d4 - 1",
+   "velocidad": "20 pies, trepar 20 pies",
+   "car": {
+    "fue": 2,
+    "des": 11,
+    "con": 9,
+    "int": 2,
+    "sab": 10,
+    "car": 4
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 2
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 30 pies, Percepción pasiva 12",
+   "idiomas": "Ninguno",
+   "vd": "0",
+   "vd_num": 0,
+   "px": 10,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Ágil",
+     "desc": "La rata no provoca un ataque de oportunidad cuando sale del alcance de un enemigo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +2, alcance 5 pies. Impacto: 1 de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_rat",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "giant-rat",
+   "nombre": "Rata gigante",
+   "nombre_en": "Giant Rat",
+   "es": true,
+   "tamano": "Pequeño",
+   "tipo": "Bestia",
+   "tipo_clave": "beast",
+   "alineamiento": "Sin alineamiento",
+   "ca": 13,
+   "pg": 7,
+   "dados_pg": "2d6",
+   "velocidad": "30 pies, trepar 30 pies",
+   "car": {
+    "fue": 7,
+    "des": 16,
+    "con": 11,
+    "int": 2,
+    "sab": 10,
+    "car": 4
+   },
+   "salvaciones": {
+    "des": 5
+   },
+   "habilidades": {
+    "Percepción": 2
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 12",
+   "idiomas": "Ninguno",
+   "vd": "1/8",
+   "vd_num": 0.125,
+   "px": 25,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Táctica de manada",
+     "desc": "La rata tiene ventaja en una tirada de ataque contra una criatura si al menos un aliado de la rata está a 5 pies o menos de ella y no tiene la condición de incapacitado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 5 (1d4 + 3) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_giant_rat",
+   "imagen": "",
+   "escala": 0.8,
+   "origen": "prehecho"
+  },
+  {
+   "id": "skeleton",
+   "nombre": "Esqueleto",
+   "nombre_en": "Skeleton",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "No muerto",
+   "tipo_clave": "undead",
+   "alineamiento": "Legal malvado",
+   "ca": 14,
+   "pg": 13,
+   "dados_pg": "2d8 + 4",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 10,
+    "des": 16,
+    "con": 15,
+    "int": 6,
+    "sab": 8,
+    "car": 5
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [
+    "contundente"
+   ],
+   "inmunidades": [
+    "veneno"
+   ],
+   "inmunidades_estado": [
+    "agotamiento",
+    "envenenado"
+   ],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 9",
+   "idiomas": "Entiende Común más uno idioma adicional pero no puede hablar",
+   "vd": "1/4",
+   "vd_num": 0.25,
+   "px": 50,
+   "bon_comp": 2,
+   "equipo": "Arco corto, Espada corta",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Espada corta",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 6 (1d6 + 3) de daño perforante."
+    },
+    {
+     "nombre": "Arco corto",
+     "desc": "Ataque a distancia: +5, distancia 80/320 pies. Impacto: 6 (1d6 + 3) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_skeleton",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "zombie",
+   "nombre": "Zombi",
+   "nombre_en": "Zombie",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "No muerto",
+   "tipo_clave": "undead",
+   "alineamiento": "Neutral malvado",
+   "ca": 8,
+   "pg": 15,
+   "dados_pg": "2d8 + 6",
+   "velocidad": "20 pies",
+   "car": {
+    "fue": 13,
+    "des": 6,
+    "con": 16,
+    "int": 3,
+    "sab": 6,
+    "car": 5
+   },
+   "salvaciones": {
+    "sab": 0
+   },
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [
+    "veneno"
+   ],
+   "inmunidades_estado": [
+    "agotamiento",
+    "envenenado"
+   ],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 8",
+   "idiomas": "Entiende Común más uno idioma adicional pero no puede hablar",
+   "vd": "1/4",
+   "vd_num": 0.25,
+   "px": 50,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Fortaleza de no muerto",
+     "desc": "Si el daño reduce al zombi a 0 puntos de golpe, hace una salvación de Constitución (CD 5 más el daño sufrido), salvo que el daño sea radiante o proceda de un golpe crítico. Si tiene éxito en la salvación, el zombi queda en 1 punto de golpe."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Golpetazo",
+     "desc": "Ataque cuerpo a cuerpo: +3, alcance 5 pies. Impacto: 5 (1d8 + 1) de daño contundente."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_zombie",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "wolf",
+   "nombre": "Lobo",
+   "nombre_en": "Wolf",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "Bestia",
+   "tipo_clave": "beast",
+   "alineamiento": "Sin alineamiento",
+   "ca": 12,
+   "pg": 11,
+   "dados_pg": "2d8 + 2",
+   "velocidad": "40 pies",
+   "car": {
+    "fue": 14,
+    "des": 15,
+    "con": 12,
+    "int": 3,
+    "sab": 12,
+    "car": 6
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 5,
+    "Sigilo": 4
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 15",
+   "idiomas": "Ninguno",
+   "vd": "1/4",
+   "vd_num": 0.25,
+   "px": 50,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Táctica de manada",
+     "desc": "El lobo tiene ventaja en las tiradas de ataque contra una criatura si al menos un aliado del lobo está a 5 pies o menos de ella y no tiene la condición de incapacitado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 5 (1d6 + 2) de daño perforante. Si el objetivo es una criatura Mediana o más pequeña, tiene la condición de derribado."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_wolf",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "bandit",
+   "nombre": "Bandido",
+   "nombre_en": "Bandit",
+   "es": true,
+   "tamano": "Mediano o Pequeño",
+   "tipo": "Humanoide",
+   "tipo_clave": "humanoid",
+   "alineamiento": "Neutral",
+   "ca": 12,
+   "pg": 11,
+   "dados_pg": "2d8 + 2",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 11,
+    "des": 12,
+    "con": 12,
+    "int": 10,
+    "sab": 10,
+    "car": 10
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "Percepción pasiva 10",
+   "idiomas": "Común, Jerga de ladrones",
+   "vd": "1/8",
+   "vd_num": 0.125,
+   "px": 25,
+   "bon_comp": 2,
+   "equipo": "Armadura de cuero, Ballesta ligera, Cimitarra",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Cimitarra",
+     "desc": "Ataque cuerpo a cuerpo: +3, alcance 5 pies. Impacto: 4 (1d6 + 1) de daño cortante."
+    },
+    {
+     "nombre": "Ballesta ligera",
+     "desc": "Ataque a distancia: +3, distancia 80/320 pies. Impacto: 5 (1d8 + 1) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_bandit",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "cultist",
+   "nombre": "Cultista",
+   "nombre_en": "Cultist",
+   "es": true,
+   "tamano": "Mediano o Pequeño",
+   "tipo": "Humanoide",
+   "tipo_clave": "humanoid",
+   "alineamiento": "Neutral",
+   "ca": 12,
+   "pg": 9,
+   "dados_pg": "2d8",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 11,
+    "des": 12,
+    "con": 10,
+    "int": 10,
+    "sab": 11,
+    "car": 10
+   },
+   "salvaciones": {
+    "sab": 2
+   },
+   "habilidades": {
+    "Engaño": 2,
+    "Religión": 2
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "Percepción pasiva 10",
+   "idiomas": "Común",
+   "vd": "1/8",
+   "vd_num": 0.125,
+   "px": 25,
+   "bon_comp": 2,
+   "equipo": "Armadura de cuero, Hoz",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Hoz ritual",
+     "desc": "Ataque cuerpo a cuerpo: +3, alcance 5 pies. Impacto: 3 (1d4 + 1) de daño cortante más 1 de daño necrótico."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_cultist",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "guard",
+   "nombre": "Guardia",
+   "nombre_en": "Guard",
+   "es": true,
+   "tamano": "Mediano o Pequeño",
+   "tipo": "Humanoide",
+   "tipo_clave": "humanoid",
+   "alineamiento": "Neutral",
+   "ca": 16,
+   "pg": 11,
+   "dados_pg": "2d8 + 2",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 13,
+    "des": 12,
+    "con": 12,
+    "int": 10,
+    "sab": 11,
+    "car": 10
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 2
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "Percepción pasiva 12",
+   "idiomas": "Común",
+   "vd": "1/8",
+   "vd_num": 0.125,
+   "px": 25,
+   "bon_comp": 2,
+   "equipo": "Camisa de mallas, Escudo, Lanza",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Lanza",
+     "desc": "Ataque cuerpo a cuerpo o a distancia: +3, alcance 5 pies o distancia 20/60 pies. Impacto: 4 (1d6 + 1) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_guard",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "hobgoblin-warrior",
+   "nombre": "Hobgoblin guerrero",
+   "nombre_en": "Hobgoblin Warrior",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "Feérico",
+   "tipo_clave": "fey",
+   "alineamiento": "Legal malvado",
+   "ca": 18,
+   "pg": 11,
+   "dados_pg": "2d8 + 2",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 13,
+    "des": 12,
+    "con": 12,
+    "int": 10,
+    "sab": 10,
+    "car": 9
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 10",
+   "idiomas": "Común, Goblin",
+   "vd": "1/2",
+   "vd_num": 0.5,
+   "px": 100,
+   "bon_comp": 2,
+   "equipo": "Semiplacas, Arco largo, Espada larga, Escudo",
+   "rasgos": [
+    {
+     "nombre": "Táctica de manada",
+     "desc": "El hobgoblin tiene ventaja en una tirada de ataque contra una criatura si al menos un aliado del hobgoblin está a 5 pies o menos de ella y no tiene la condición de incapacitado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Espada larga",
+     "desc": "Ataque cuerpo a cuerpo: +3, alcance 5 pies. Impacto: 12 (2d10 + 1) de daño cortante."
+    },
+    {
+     "nombre": "Arco largo",
+     "desc": "Ataque a distancia: +3, distancia 150/600 pies. Impacto: 5 (1d8 + 1) de daño perforante más 7 (3d4) de daño de veneno."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_hobgoblin_warrior",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "bugbear-warrior",
+   "nombre": "Osgo guerrero",
+   "nombre_en": "Bugbear Warrior",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "Feérico",
+   "tipo_clave": "fey",
+   "alineamiento": "Caótico malvado",
+   "ca": 14,
+   "pg": 33,
+   "dados_pg": "6d8 + 6",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 15,
+    "des": 14,
+    "con": 13,
+    "int": 8,
+    "sab": 11,
+    "car": 9
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Sigilo": 6,
+    "Supervivencia": 2
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 10",
+   "idiomas": "Común, Goblin",
+   "vd": "1",
+   "vd_num": 1,
+   "px": 200,
+   "bon_comp": 2,
+   "equipo": "Armadura de pieles, Martillos ligeros (3)",
+   "rasgos": [
+    {
+     "nombre": "Secuestrar",
+     "desc": "El osgo no gasta movimiento adicional para mover a una criatura que tiene agarrada."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Agarrar",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 10 pies. Impacto: 9 (2d6 + 2) de daño contundente. Si el objetivo es una criatura Mediana o más pequeña, tiene la condición de agarrado (CD de escape 12)."
+    },
+    {
+     "nombre": "Martillo ligero",
+     "desc": "Ataque cuerpo a cuerpo o a distancia: +4 (con ventaja si el osgo tiene agarrado al objetivo), alcance 10 pies o distancia 20/60 pies. Impacto: 9 (3d4 + 2) de daño contundente."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_bugbear_warrior",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "gnoll-warrior",
+   "nombre": "Gnoll guerrero",
+   "nombre_en": "Gnoll Warrior",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "Infernal",
+   "tipo_clave": "fiend",
+   "alineamiento": "Caótico malvado",
+   "ca": 15,
+   "pg": 27,
+   "dados_pg": "6d8",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 14,
+    "des": 12,
+    "con": 11,
+    "int": 6,
+    "sab": 10,
+    "car": 7
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 10",
+   "idiomas": "Gnoll",
+   "vd": "1/2",
+   "vd_num": 0.5,
+   "px": 100,
+   "bon_comp": 2,
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Desgarrar",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 5 (1d6 + 2) de daño perforante."
+    },
+    {
+     "nombre": "Arco de hueso",
+     "desc": "Ataque a distancia: +3, distancia 150/600 pies. Impacto: 6 (1d10 + 1) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [
+    {
+     "nombre": "Arrebato (1/día)",
+     "desc": "Inmediatamente después de infligir daño a una criatura que ya esté malherida, el gnoll se mueve hasta la mitad de su Velocidad y hace un ataque de Desgarrar."
+    }
+   ],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_gnoll_warrior",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "dire-wolf",
+   "nombre": "Lobo terrible",
+   "nombre_en": "Dire Wolf",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Bestia",
+   "tipo_clave": "beast",
+   "alineamiento": "Sin alineamiento",
+   "ca": 14,
+   "pg": 22,
+   "dados_pg": "3d10 + 6",
+   "velocidad": "50 pies",
+   "car": {
+    "fue": 17,
+    "des": 15,
+    "con": 15,
+    "int": 3,
+    "sab": 12,
+    "car": 7
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 5,
+    "Sigilo": 4
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 15",
+   "idiomas": "Ninguno",
+   "vd": "1",
+   "vd_num": 1,
+   "px": 200,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Táctica de manada",
+     "desc": "El lobo tiene ventaja en una tirada de ataque contra una criatura si al menos un aliado del lobo está a 5 pies o menos de ella y no tiene la condición de incapacitado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 8 (1d10 + 3) de daño perforante. Si el objetivo es una criatura Grande o más pequeña, tiene la condición de derribado."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_dire_wolf",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "giant-spider",
+   "nombre": "Araña gigante",
+   "nombre_en": "Giant Spider",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Bestia",
+   "tipo_clave": "beast",
+   "alineamiento": "Sin alineamiento",
+   "ca": 14,
+   "pg": 26,
+   "dados_pg": "4d10 + 4",
+   "velocidad": "30 pies, trepar 30 pies",
+   "car": {
+    "fue": 14,
+    "des": 16,
+    "con": 12,
+    "int": 2,
+    "sab": 11,
+    "car": 4
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 4,
+    "Sigilo": 7
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 14",
+   "idiomas": "Ninguno",
+   "vd": "1",
+   "vd_num": 1,
+   "px": 200,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Trepar como araña",
+     "desc": "La araña puede trepar por superficies difíciles, incluso por los techos, sin necesidad de hacer una prueba de característica."
+    },
+    {
+     "nombre": "Caminar por telarañas",
+     "desc": "La araña ignora las restricciones de movimiento causadas por telarañas y conoce la ubicación de cualquier otra criatura en contacto con la misma telaraña."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 7 (1d8 + 3) de daño perforante más 7 (2d6) de daño de veneno."
+    },
+    {
+     "nombre": "Telaraña (Recarga 5-6)",
+     "desc": "Salvación de Destreza: CD 13, una criatura que la araña pueda ver a 60 pies o menos. Fallo: El objetivo tiene la condición de apresado hasta que la telaraña sea destruida (CA 10; PG 5; vulnerabilidad al daño de fuego; inmunidad al daño de veneno y psíquico)."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_giant_spider",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "ghoul",
+   "nombre": "Necrófago",
+   "nombre_en": "Ghoul",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "No muerto",
+   "tipo_clave": "undead",
+   "alineamiento": "Caótico malvado",
+   "ca": 12,
+   "pg": 22,
+   "dados_pg": "5d8",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 13,
+    "des": 15,
+    "con": 10,
+    "int": 7,
+    "sab": 10,
+    "car": 6
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [
+    "veneno"
+   ],
+   "inmunidades_estado": [
+    "encantado",
+    "agotamiento",
+    "envenenado"
+   ],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 10",
+   "idiomas": "Común",
+   "vd": "1",
+   "vd_num": 1,
+   "px": 200,
+   "bon_comp": 2,
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El necrófago hace dos ataques de Mordisco."
+    },
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 5 (1d6 + 2) de daño perforante más 3 (1d6) de daño necrótico."
+    },
+    {
+     "nombre": "Garra",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 4 (1d4 + 2) de daño cortante. Si el objetivo es una criatura que no es un no muerto ni un elfo, queda sujeto al efecto siguiente. Salvación de Constitución: CD 10. Fallo: El objetivo tiene la condición de paralizado hasta el final de su próximo turno."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_ghoul",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "bandit-captain",
+   "nombre": "Capitán bandido",
+   "nombre_en": "Bandit Captain",
+   "es": true,
+   "tamano": "Mediano o Pequeño",
+   "tipo": "Humanoide",
+   "tipo_clave": "humanoid",
+   "alineamiento": "Neutral",
+   "ca": 15,
+   "pg": 52,
+   "dados_pg": "8d8 + 16",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 15,
+    "des": 16,
+    "con": 14,
+    "int": 14,
+    "sab": 11,
+    "car": 14
+   },
+   "salvaciones": {
+    "fue": 4,
+    "des": 5,
+    "sab": 2
+   },
+   "habilidades": {
+    "Atletismo": 4,
+    "Engaño": 4
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "Percepción pasiva 10",
+   "idiomas": "Común, Jerga de ladrones",
+   "vd": "2",
+   "vd_num": 2,
+   "px": 450,
+   "bon_comp": 2,
+   "equipo": "Pistola, Cimitarra, Armadura de cuero tachonado",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El bandido hace dos ataques, usando Cimitarra y Pistola en cualquier combinación."
+    },
+    {
+     "nombre": "Cimitarra",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 6 (1d6 + 3) de daño cortante."
+    },
+    {
+     "nombre": "Pistola",
+     "desc": "Ataque a distancia: +5, distancia 30/90 pies. Impacto: 8 (1d10 + 3) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [
+    {
+     "nombre": "Parada",
+     "desc": "Desencadenante: el bandido es alcanzado por una tirada de ataque cuerpo a cuerpo mientras empuña un arma. Respuesta: el bandido suma 2 a su CA contra ese ataque, lo que puede hacer que falle."
+    }
+   ],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_bandit_captain",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "brown-bear",
+   "nombre": "Oso pardo",
+   "nombre_en": "Brown Bear",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Bestia",
+   "tipo_clave": "beast",
+   "alineamiento": "Sin alineamiento",
+   "ca": 11,
+   "pg": 22,
+   "dados_pg": "3d10 + 6",
+   "velocidad": "40 pies, trepar 30 pies",
+   "car": {
+    "fue": 17,
+    "des": 12,
+    "con": 15,
+    "int": 2,
+    "sab": 13,
+    "car": 7
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 3
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 13",
+   "idiomas": "Ninguno",
+   "vd": "1",
+   "vd_num": 1,
+   "px": 200,
+   "bon_comp": 2,
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El oso hace un ataque de Mordisco y un ataque de Garra."
+    },
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 7 (1d8 + 3) de daño perforante."
+    },
+    {
+     "nombre": "Garra",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 5 (1d4 + 3) de daño cortante. Si el objetivo es una criatura Grande o más pequeña, tiene la condición de derribado."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_brown_bear",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "mimic",
+   "nombre": "Mímico",
+   "nombre_en": "Mimic",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "Monstruosidad",
+   "tipo_clave": "monstrosity",
+   "alineamiento": "Neutral",
+   "ca": 12,
+   "pg": 58,
+   "dados_pg": "9d8 + 18",
+   "velocidad": "20 pies",
+   "car": {
+    "fue": 17,
+    "des": 12,
+    "con": 15,
+    "int": 5,
+    "sab": 13,
+    "car": 8
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Sigilo": 5
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [
+    "ácido"
+   ],
+   "inmunidades_estado": [
+    "derribado"
+   ],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 11",
+   "idiomas": "Ninguno",
+   "vd": "2",
+   "vd_num": 2,
+   "px": 450,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Adhesivo (solo en forma de objeto)",
+     "desc": "El mímico se adhiere a cualquier cosa que lo toque. Una criatura Enorme o más pequeña adherida al mímico tiene la condición de agarrado (CD de escape 13). Las pruebas de característica para escapar de esta presa tienen desventaja."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +5 (con ventaja si el mímico tiene agarrado al objetivo), alcance 5 pies. Impacto: 7 (1d8 + 3) de daño perforante (o 12 (2d8 + 3) de daño perforante si el mímico tiene agarrado al objetivo) más 4 (1d8) de daño de ácido."
+    },
+    {
+     "nombre": "Seudópodo",
+     "desc": "Ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 7 (1d8 + 3) de daño contundente más 4 (1d8) de daño de ácido. Si el objetivo es una criatura Grande o más pequeña, tiene la condición de agarrado (CD de escape 13). Las pruebas de característica para escapar de esta presa tienen desventaja."
+    }
+   ],
+   "acciones_adicionales": [
+    {
+     "nombre": "Cambiar de forma",
+     "desc": "El mímico cambia de forma para parecerse a un objeto Mediano o Pequeño conservando sus estadísticas de juego, o vuelve a su verdadera forma amorfa. El equipo que lleve puesto o transporte no se transforma."
+    }
+   ],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_mimic",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "ogre",
+   "nombre": "Ogro",
+   "nombre_en": "Ogre",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Gigante",
+   "tipo_clave": "giant",
+   "alineamiento": "Caótico malvado",
+   "ca": 11,
+   "pg": 68,
+   "dados_pg": "8d10 + 24",
+   "velocidad": "40 pies",
+   "car": {
+    "fue": 19,
+    "des": 8,
+    "con": 16,
+    "int": 5,
+    "sab": 7,
+    "car": 7
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 8",
+   "idiomas": "Común, Gigante",
+   "vd": "2",
+   "vd_num": 2,
+   "px": 450,
+   "bon_comp": 2,
+   "equipo": "Gran garrote, Jabalinas (3)",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Gran garrote",
+     "desc": "Ataque cuerpo a cuerpo: +6, alcance 5 pies. Impacto: 13 (2d8 + 4) de daño contundente."
+    },
+    {
+     "nombre": "Jabalina",
+     "desc": "Ataque cuerpo a cuerpo o a distancia: +6, alcance 5 pies o distancia 30/120 pies. Impacto: 11 (2d6 + 4) de daño perforante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_ogre",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "owlbear",
+   "nombre": "Oso lechuza",
+   "nombre_en": "Owlbear",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Monstruosidad",
+   "tipo_clave": "monstrosity",
+   "alineamiento": "Sin alineamiento",
+   "ca": 13,
+   "pg": 59,
+   "dados_pg": "7d10 + 21",
+   "velocidad": "40 pies, trepar 40 pies",
+   "car": {
+    "fue": 20,
+    "des": 12,
+    "con": 17,
+    "int": 3,
+    "sab": 12,
+    "car": 7
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 5
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 15",
+   "idiomas": "Ninguno",
+   "vd": "3",
+   "vd_num": 3,
+   "px": 700,
+   "bon_comp": 2,
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El oso lechuza hace dos ataques de Desgarrar."
+    },
+    {
+     "nombre": "Desgarrar",
+     "desc": "Ataque cuerpo a cuerpo: +7, alcance 5 pies. Impacto: 14 (2d8 + 5) de daño cortante."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_owlbear",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "wight",
+   "nombre": "Tumulario",
+   "nombre_en": "Wight",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "No muerto",
+   "tipo_clave": "undead",
+   "alineamiento": "Neutral malvado",
+   "ca": 14,
+   "pg": 82,
+   "dados_pg": "11d8 + 33",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 15,
+    "des": 14,
+    "con": 16,
+    "int": 10,
+    "sab": 13,
+    "car": 15
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 3,
+    "Sigilo": 4
+   },
+   "resistencias": [
+    "necrótico"
+   ],
+   "vulnerabilidades": [],
+   "inmunidades": [
+    "veneno"
+   ],
+   "inmunidades_estado": [
+    "agotamiento",
+    "envenenado"
+   ],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 13",
+   "idiomas": "Común más uno idioma adicional",
+   "vd": "3",
+   "vd_num": 3,
+   "px": 700,
+   "bon_comp": 2,
+   "equipo": "Armadura de cuero tachonado",
+   "rasgos": [
+    {
+     "nombre": "Sensibilidad a la luz solar",
+     "desc": "Mientras está bajo la luz del sol, el tumulario tiene desventaja en las pruebas de característica y las tiradas de ataque."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El tumulario hace dos ataques, usando Espada necrótica o Arco necrótico en cualquier combinación. Puede sustituir un ataque por un uso de Drenar vida."
+    },
+    {
+     "nombre": "Espada necrótica",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 6 (1d8 + 2) de daño cortante más 4 (1d8) de daño necrótico."
+    },
+    {
+     "nombre": "Arco necrótico",
+     "desc": "Ataque a distancia: +4, distancia 150/600 pies. Impacto: 6 (1d8 + 2) de daño perforante más 4 (1d8) de daño necrótico."
+    },
+    {
+     "nombre": "Drenar vida",
+     "desc": "Salvación de Constitución: CD 13, una criatura a 5 pies o menos. Fallo: 6 (1d8 + 2) de daño necrótico, y el máximo de puntos de golpe del objetivo disminuye en una cantidad igual al daño sufrido. Un humanoide muerto por este ataque se alza 24 horas después como un zombi bajo el control del tumulario, salvo que el humanoide sea devuelto a la vida o su cuerpo sea destruido. El tumulario no puede tener más de doce zombis bajo su control a la vez."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_wight",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "gelatinous-cube",
+   "nombre": "Cubo gelatinoso",
+   "nombre_en": "Gelatinous Cube",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Cieno",
+   "tipo_clave": "ooze",
+   "alineamiento": "Sin alineamiento",
+   "ca": 6,
+   "pg": 63,
+   "dados_pg": "6d10 + 30",
+   "velocidad": "15 pies",
+   "car": {
+    "fue": 14,
+    "des": 3,
+    "con": 20,
+    "int": 1,
+    "sab": 6,
+    "car": 1
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [
+    "ácido"
+   ],
+   "inmunidades_estado": [
+    "cegado",
+    "encantado",
+    "ensordecido",
+    "agotamiento",
+    "asustado",
+    "derribado"
+   ],
+   "sentidos": "vista ciega 60 pies, Percepción pasiva 8",
+   "idiomas": "Ninguno",
+   "vd": "2",
+   "vd_num": 2,
+   "px": 450,
+   "bon_comp": 2,
+   "rasgos": [
+    {
+     "nombre": "Cubo de cieno",
+     "desc": "El cubo llena todo su espacio y es transparente. Otras criaturas pueden entrar en ese espacio, pero la que lo haga queda sujeta al Engullir del cubo y tiene desventaja en la salvación. Las criaturas dentro del cubo tienen cobertura total, y el cubo puede contener a una criatura Grande o hasta cuatro criaturas Medianas o Pequeñas en su interior a la vez. Como acción, una criatura a 5 pies o menos del cubo puede sacar del cubo a una criatura o un objeto superando una prueba de Fuerza (Atletismo) CD 12, y quien tira sufre 10 (3d6) de daño de ácido."
+    },
+    {
+     "nombre": "Transparente",
+     "desc": "Aunque el cubo esté a plena vista, una criatura debe superar una prueba de Sabiduría (Percepción) CD 15 para advertirlo si no lo ha visto moverse o actuar."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Seudópodo",
+     "desc": "Ataque cuerpo a cuerpo: +4, alcance 5 pies. Impacto: 12 (3d6 + 2) de daño de ácido."
+    },
+    {
+     "nombre": "Engullir",
+     "desc": "El cubo se mueve hasta su Velocidad sin provocar ataques de oportunidad. El cubo puede moverse por los espacios de criaturas Grandes o más pequeñas si tiene sitio en su interior para contenerlas (véase el rasgo Cubo de cieno). Salvación de Destreza: CD 12, cada criatura en cuyo espacio entre el cubo por primera vez durante este movimiento. Fallo: 10 (3d6) de daño de ácido, y el objetivo queda engullido. Un objetivo engullido se asfixia, no puede lanzar conjuros con componente verbal, tiene la condición de apresado y sufre 10 (3d6) de daño de ácido al comienzo de cada turno del cubo. Cuando el cubo se mueve, el objetivo engullido se mueve con él. Un objetivo engullido puede intentar escapar usando una acción para hacer una prueba de Fuerza (Atletismo) CD 12. Si tiene éxito, el objetivo escapa y entra en el espacio desocupado más cercano. Éxito: la mitad del daño, y el objetivo se mueve a un espacio desocupado a 5 pies o menos del cubo. Si no hay un espacio desocupado, el objetivo falla la salvación."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_gelatinous_cube",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "mage",
+   "nombre": "Mago",
+   "nombre_en": "Mage",
+   "es": true,
+   "tamano": "Mediano o Pequeño",
+   "tipo": "Humanoide",
+   "tipo_clave": "humanoid",
+   "alineamiento": "Neutral",
+   "ca": 15,
+   "pg": 81,
+   "dados_pg": "18d8",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 9,
+    "des": 14,
+    "con": 11,
+    "int": 17,
+    "sab": 12,
+    "car": 11
+   },
+   "salvaciones": {
+    "int": 6,
+    "sab": 4
+   },
+   "habilidades": {
+    "Arcanos": 6,
+    "Historia": 6,
+    "Percepción": 4
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "Percepción pasiva 14",
+   "idiomas": "Común más tres idiomas adicionales",
+   "vd": "6",
+   "vd_num": 6,
+   "px": 2300,
+   "bon_comp": 3,
+   "equipo": "Varita",
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El mago hace tres ataques de Estallido arcano."
+    },
+    {
+     "nombre": "Estallido arcano",
+     "desc": "Ataque cuerpo a cuerpo o a distancia: +6, alcance 5 pies o distancia 120 pies. Impacto: 16 (3d8 + 3) de daño de fuerza."
+    },
+    {
+     "nombre": "Lanzamiento de conjuros",
+     "desc": "El mago lanza uno de los siguientes conjuros, usando Inteligencia como aptitud mágica (CD de salvación de conjuros 14):\nA voluntad: Detectar magia, Luz, Armadura de mago (ya incluido en la CA), Mano de mago, Prestidigitación.\n2/día cada uno: Bola de fuego, Invisibilidad.\n1/día cada uno: Cono de frío, Volar."
+    }
+   ],
+   "acciones_adicionales": [
+    {
+     "nombre": "Paso brumoso (3/día)",
+     "desc": "El mago lanza Paso brumoso, usando la misma aptitud mágica que Lanzamiento de conjuros."
+    }
+   ],
+   "reacciones": [
+    {
+     "nombre": "Magia protectora (3/día)",
+     "desc": "El mago lanza Contraconjuro o Escudo en respuesta al desencadenante del conjuro, usando la misma aptitud mágica que Lanzamiento de conjuros."
+    }
+   ],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_mage",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "harpy",
+   "nombre": "Arpía",
+   "nombre_en": "Harpy",
+   "es": true,
+   "tamano": "Mediano",
+   "tipo": "Monstruosidad",
+   "tipo_clave": "monstrosity",
+   "alineamiento": "Caótico malvado",
+   "ca": 11,
+   "pg": 38,
+   "dados_pg": "7d8 + 7",
+   "velocidad": "20 pies, volar 40 pies",
+   "car": {
+    "fue": 12,
+    "des": 13,
+    "con": 12,
+    "int": 7,
+    "sab": 10,
+    "car": 13
+   },
+   "salvaciones": {},
+   "habilidades": {},
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "Percepción pasiva 10",
+   "idiomas": "Común",
+   "vd": "1",
+   "vd_num": 1,
+   "px": 200,
+   "bon_comp": 2,
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Garra",
+     "desc": "Ataque cuerpo a cuerpo: +3, alcance 5 pies. Impacto: 6 (2d4 + 1) de daño cortante."
+    },
+    {
+     "nombre": "Canto seductor",
+     "desc": "La arpía canta una melodía mágica que dura hasta que termina la concentración de la arpía en ella. Salvación de Sabiduría: CD 11, cada humanoide y gigante en una emanación de 300 pies que parte de la arpía cuando empieza el canto. Fallo: El objetivo tiene la condición de encantado hasta que el canto termine y repite la salvación al final de cada uno de sus turnos. Mientras esté encantado, el objetivo tiene la condición de incapacitado e ignora el Canto seductor de otras arpías. Si el objetivo está a más de 5 pies de la arpía, en su turno se mueve hacia ella por la ruta más directa, intentando acercarse a 5 pies o menos. No evita los ataques de oportunidad; sin embargo, antes de entrar en terreno dañino (como lava o un foso) y siempre que sufra daño de una fuente que no sea la arpía, el objetivo repite la salvación. Éxito: El objetivo es inmune al Canto seductor de esta arpía durante 24 horas."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_harpy",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "troll",
+   "nombre": "Trol",
+   "nombre_en": "Troll",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Gigante",
+   "tipo_clave": "giant",
+   "alineamiento": "Caótico malvado",
+   "ca": 15,
+   "pg": 94,
+   "dados_pg": "9d10 + 45",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 18,
+    "des": 13,
+    "con": 20,
+    "int": 7,
+    "sab": 9,
+    "car": 7
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 5
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 15",
+   "idiomas": "Gigante",
+   "vd": "5",
+   "vd_num": 5,
+   "px": 1800,
+   "bon_comp": 3,
+   "rasgos": [
+    {
+     "nombre": "Extremidades repugnantes (4/día)",
+     "desc": "Si el trol termina un turno malherido y sufrió 15 o más de daño cortante durante ese turno, una de sus extremidades se corta, cae en el espacio del trol y se convierte en un Miembro de trol. El miembro actúa inmediatamente después del turno del trol. El trol tiene 1 nivel de agotamiento por cada extremidad que le falte, y le crecen extremidades nuevas la próxima vez que recupera puntos de golpe."
+    },
+    {
+     "nombre": "Regeneración",
+     "desc": "El trol recupera 15 puntos de golpe al comienzo de cada uno de sus turnos. Si el trol sufre daño de ácido o de fuego, este rasgo no funciona en el siguiente turno del trol. El trol solo muere si empieza su turno con 0 puntos de golpe y no se regenera."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El trol hace tres ataques de Desgarrar."
+    },
+    {
+     "nombre": "Desgarrar",
+     "desc": "Ataque cuerpo a cuerpo: +7, alcance 10 pies. Impacto: 11 (2d6 + 4) de daño cortante."
+    }
+   ],
+   "acciones_adicionales": [
+    {
+     "nombre": "Carga",
+     "desc": "El trol se mueve hasta la mitad de su Velocidad en línea recta hacia un enemigo que pueda ver."
+    }
+   ],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_troll",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "wyvern",
+   "nombre": "Guiverno",
+   "nombre_en": "Wyvern",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Dragón",
+   "tipo_clave": "dragon",
+   "alineamiento": "Sin alineamiento",
+   "ca": 14,
+   "pg": 127,
+   "dados_pg": "15d10 + 45",
+   "velocidad": "30 pies, volar 80 pies",
+   "car": {
+    "fue": 19,
+    "des": 10,
+    "con": 16,
+    "int": 5,
+    "sab": 12,
+    "car": 6
+   },
+   "salvaciones": {},
+   "habilidades": {
+    "Percepción": 4
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 120 pies, Percepción pasiva 14",
+   "idiomas": "Ninguno",
+   "vd": "6",
+   "vd_num": 6,
+   "px": 2300,
+   "bon_comp": 3,
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El guiverno hace un ataque de Mordisco y un ataque de Aguijón."
+    },
+    {
+     "nombre": "Mordisco",
+     "desc": "Ataque cuerpo a cuerpo: +7, alcance 5 pies. Impacto: 13 (2d8 + 4) de daño perforante."
+    },
+    {
+     "nombre": "Aguijón",
+     "desc": "Ataque cuerpo a cuerpo: +7, alcance 10 pies. Impacto: 11 (2d6 + 4) de daño perforante más 24 (7d6) de daño de veneno, y el objetivo tiene la condición de envenenado hasta el comienzo del próximo turno del guiverno."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_wyvern",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  },
+  {
+   "id": "vampire-spawn",
+   "nombre": "Vástago vampírico",
+   "nombre_en": "Vampire Spawn",
+   "es": true,
+   "tamano": "Mediano o Pequeño",
+   "tipo": "No muerto",
+   "tipo_clave": "undead",
+   "alineamiento": "Neutral malvado",
+   "ca": 16,
+   "pg": 90,
+   "dados_pg": "12d8 + 36",
+   "velocidad": "30 pies",
+   "car": {
+    "fue": 16,
+    "des": 16,
+    "con": 16,
+    "int": 11,
+    "sab": 10,
+    "car": 12
+   },
+   "salvaciones": {
+    "des": 6,
+    "sab": 3
+   },
+   "habilidades": {
+    "Percepción": 3,
+    "Sigilo": 6
+   },
+   "resistencias": [
+    "necrótico"
+   ],
+   "vulnerabilidades": [],
+   "inmunidades": [],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 60 pies, Percepción pasiva 13",
+   "idiomas": "Común más uno idioma adicional",
+   "vd": "5",
+   "vd_num": 5,
+   "px": 1800,
+   "bon_comp": 3,
+   "rasgos": [
+    {
+     "nombre": "Trepar como araña",
+     "desc": "El vampiro puede trepar por superficies difíciles, incluso por los techos, sin necesidad de hacer una prueba de característica."
+    },
+    {
+     "nombre": "Debilidades del vampiro",
+     "desc": "El vampiro tiene estas debilidades:"
+    },
+    {
+     "nombre": "Prohibición",
+     "desc": "El vampiro no puede entrar en una residencia sin la invitación de un ocupante."
+    },
+    {
+     "nombre": "Agua corriente",
+     "desc": "El vampiro sufre 20 de daño de ácido si termina su turno en agua corriente."
+    },
+    {
+     "nombre": "Estaca en el corazón",
+     "desc": "El vampiro es destruido si se le clava en el corazón un arma que inflija daño perforante mientras tiene la condición de incapacitado."
+    },
+    {
+     "nombre": "Luz solar",
+     "desc": "El vampiro sufre 20 de daño radiante si empieza su turno bajo la luz del sol. Mientras está bajo la luz del sol, tiene desventaja en las tiradas de ataque y las pruebas de característica."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El vampiro hace dos ataques de Garra y usa Mordisco."
+    },
+    {
+     "nombre": "Garra",
+     "desc": "Ataque cuerpo a cuerpo: +6, alcance 5 pies. Impacto: 8 (2d4 + 3) de daño cortante. Si el objetivo es una criatura Mediana o más pequeña, tiene la condición de agarrado (CD de escape 13) por una de las dos garras."
+    },
+    {
+     "nombre": "Mordisco",
+     "desc": "Salvación de Constitución: CD 14, una criatura a 5 pies o menos que esté dispuesta o que tenga la condición de agarrado, incapacitado o apresado. Fallo: 5 (1d4 + 3) de daño perforante más 10 (3d6) de daño necrótico. El máximo de puntos de golpe del objetivo disminuye en una cantidad igual al daño necrótico sufrido, y el vampiro recupera puntos de golpe por esa misma cantidad."
+    }
+   ],
+   "acciones_adicionales": [
+    {
+     "nombre": "Agilidad inmortal",
+     "desc": "El vampiro realiza la acción de Correr o Destrabarse."
+    }
+   ],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_vampire_spawn",
+   "imagen": "",
+   "escala": 1.0,
+   "origen": "prehecho"
+  },
+  {
+   "id": "young-red-dragon",
+   "nombre": "Dragón rojo joven",
+   "nombre_en": "Young Red Dragon",
+   "es": true,
+   "tamano": "Grande",
+   "tipo": "Dragón",
+   "tipo_clave": "dragon",
+   "alineamiento": "Caótico malvado",
+   "ca": 18,
+   "pg": 178,
+   "dados_pg": "17d10 + 85",
+   "velocidad": "40 pies, volar 80 pies, trepar 40 pies",
+   "car": {
+    "fue": 23,
+    "des": 10,
+    "con": 21,
+    "int": 14,
+    "sab": 11,
+    "car": 19
+   },
+   "salvaciones": {
+    "des": 4,
+    "sab": 4
+   },
+   "habilidades": {
+    "Percepción": 8,
+    "Sigilo": 4
+   },
+   "resistencias": [],
+   "vulnerabilidades": [],
+   "inmunidades": [
+    "fuego"
+   ],
+   "inmunidades_estado": [],
+   "sentidos": "visión en la oscuridad 120 pies, vista ciega 30 pies, Percepción pasiva 18",
+   "idiomas": "Común, Dracónico",
+   "vd": "10",
+   "vd_num": 10,
+   "px": 5900,
+   "bon_comp": 4,
+   "rasgos": [],
+   "acciones": [
+    {
+     "nombre": "Ataque múltiple",
+     "desc": "El dragón hace tres ataques de Desgarrar."
+    },
+    {
+     "nombre": "Desgarrar",
+     "desc": "Ataque cuerpo a cuerpo: +10, alcance 10 pies. Impacto: 13 (2d6 + 6) de daño cortante más 3 (1d6) de daño de fuego."
+    },
+    {
+     "nombre": "Aliento de fuego (Recarga 5-6)",
+     "desc": "Salvación de Destreza: CD 17, cada criatura en un cono de 30 pies. Fallo: 56 (16d6) de daño de fuego. Éxito: la mitad del daño."
+    }
+   ],
+   "acciones_adicionales": [],
+   "reacciones": [],
+   "acciones_legendarias": [],
+   "modelo": "",
+   "modelo_futuro": "criatura_young_red_dragon",
+   "imagen": "",
+   "escala": 1.6,
+   "origen": "prehecho"
+  }
+ ]
+}

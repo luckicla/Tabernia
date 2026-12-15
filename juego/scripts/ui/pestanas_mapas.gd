@@ -23,6 +23,8 @@ const TAB_ALTO := 90
 const MIN_ANCHO := 104
 const MIN_ALTO := 58
 
+signal cerrar_pedido
+
 var seleccionada: String = ""
 var _lista: Array = []
 var _scroll: ScrollContainer
@@ -170,6 +172,14 @@ func _ready() -> void:
 	_mas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_mas.pressed.connect(_abrir_menu_nuevo)
 	h.add_child(_mas)
+	var cerrar_b := Button.new()
+	cerrar_b.text = "x"
+	cerrar_b.tooltip_text = "Cerrar la tira de escenas (se reabre desde la barra de ventanas, abajo)"
+	cerrar_b.custom_minimum_size = Vector2(30, 30)
+	cerrar_b.focus_mode = Control.FOCUS_NONE
+	cerrar_b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	cerrar_b.pressed.connect(func() -> void: cerrar_pedido.emit())
+	h.add_child(cerrar_b)
 	_crear_menus()
 	_edicion = LineEdit.new()
 	_edicion.visible = false
@@ -369,6 +379,9 @@ func _al_entrar(t: Control, ev: InputEvent) -> void:
 			_scroll.scroll_horizontal -= 60
 		elif b.button_index == MOUSE_BUTTON_WHEEL_DOWN and b.pressed:
 			_scroll.scroll_horizontal += 60
+		if b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			accept_event()
+			get_viewport().set_input_as_handled()
 		return
 	var m := ev as InputEventMouseMotion
 	if m != null and _pulsado == tb and (m.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
@@ -426,6 +439,8 @@ func _gui_input(ev: InputEvent) -> void:
 			_scroll.scroll_horizontal -= 60
 		elif b.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_scroll.scroll_horizontal += 60
+	if b != null and b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+		accept_event()
 
 
 # ------------------------------------------------------------------ menú de una pestaña

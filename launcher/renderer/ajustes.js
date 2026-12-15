@@ -63,9 +63,10 @@
     },
     sonido(a) {
       const s = a.sonido;
-      return titulo('Sonido', 'Los clics de madera del launcher usan general y efectos. El ambiente lo usa el juego.')
+      return titulo('Sonido', 'Los clics de madera del launcher usan general y efectos. Música y ambiente los usa el juego.')
         + fila('Volumen general', '', rango('sonido', 'general', s.general, 0, 100, 5, '%'))
         + fila('Efectos', 'Clics, dados, fichas.', rango('sonido', 'efectos', s.efectos, 0, 100, 5, '%'))
+        + fila('Música', 'Música de ambiente de los mapas.', rango('sonido', 'musica', s.musica, 0, 100, 5, '%'))
         + fila('Ambiente', 'Sonido de fondo de la taberna y las escenas.', rango('sonido', 'ambiente', s.ambiente, 0, 100, 5, '%'))
         + pie('sonido');
     },

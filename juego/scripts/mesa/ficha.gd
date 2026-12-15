@@ -6,6 +6,8 @@ extends Node3D
 ##   "ambos": token con retrato + figura de pie
 ## La figura mide 1,2 casillas de alto (1,8 m con 1 casilla = 1,5 m). En cenital solo se ve el token.
 
+const Criatura3D := preload("res://scripts/comun/criatura3d.gd")
+const Nube := preload("res://scripts/nube.gd")
 const ALTURA_HUMANA: float = 1.2
 const ALTURA_OJOS: float = 1.12
 const GROSOR_BASE: float = 0.09
@@ -16,6 +18,8 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_test_disabled, cull_disabled;
 uniform float frac = 1.0;
 uniform float alfa = 1.0;
+uniform vec3 col_alto = vec3(0.32, 0.78, 0.27);
+uniform vec3 col_bajo = vec3(0.85, 0.14, 0.1);
 void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 }
@@ -24,7 +28,7 @@ void fragment() {
 	vec2 d = min(UV, 1.0 - UV);
 	bool borde = d.x < e.x * 0.5 || d.y < e.y;
 	float x = clamp((UV.x - e.x * 0.5) / (1.0 - e.x), 0.0, 1.0);
-	vec3 lleno = mix(vec3(0.85, 0.14, 0.1), vec3(0.32, 0.78, 0.27), frac);
+	vec3 lleno = mix(col_bajo, col_alto, frac);
 	vec3 vacio = vec3(0.24, 0.1, 0.08);
 	vec3 c = x < frac ? lleno : vacio;
 	if (x < frac && UV.y > 0.55) c *= 1.18;
@@ -48,7 +52,31 @@ var primera_persona: bool = false:   ## mi ficha vista desde sus propios ojos: s
 	set(v):
 		primera_persona = v
 		_distribuir()
-var altura_fn: Callable = Callable()   ## Callable(x, z) -> float (terreno)
+var altura_fn: Callable = Callable()   ## Callable(x, z, y_ref) -> float: altura de la superficie bajo la casilla (terreno, rocas, mesas...). y_ref = NAN: la del suelo
+## Aspecto de las etiquetas sobre la ficha (ajustes de la mesa).
+var escala_etiquetas: float = 1.0:
+	set(v):
+		escala_etiquetas = clampf(v, 0.4, 3.0)
+		_distribuir()
+var ver_nombre: bool = true:
+	set(v):
+		ver_nombre = v
+		_distribuir()
+var ver_barra: bool = true:
+	set(v):
+		ver_barra = v
+		_distribuir()
+var ver_estados: bool = true:
+	set(v):
+		ver_estados = v
+		_distribuir()
+var animar_movimiento: bool = true
+var contorno_hover: bool = true
+var alto_contraste: bool = false:
+	set(v):
+		alto_contraste = v
+		_estilo()
+var _estados_txt: Label3D = Label3D.new()
 
 var _base: MeshInstance3D = MeshInstance3D.new()
 var _aro: MeshInstance3D = MeshInstance3D.new()
@@ -79,6 +107,11 @@ var _ancho_fig: float = 0.9
 var _fig_visible: bool = true
 var _suave: bool = false
 var _dest: Vector3 = Vector3.ZERO
+var _criatura: Node3D = null         ## Criatura3D animada (paquete de recursos) en vez del standee; null = ficha normal
+var _crit_firma: String = ""
+var _pos_ant: Vector3 = Vector3.ZERO
+var _vel_crit: float = 0.0
+var _vivo_ant: float = 1.0
 
 
 func _init(p_id: String = "") -> void:
@@ -132,7 +165,7 @@ func _init(p_id: String = "") -> void:
 	_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_sprite)
 
-	for l: Label3D in [_nombre, _inicial]:
+	for l: Label3D in [_nombre, _inicial, _estados_txt]:
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true
 		l.shaded = false
@@ -142,10 +175,15 @@ func _init(p_id: String = "") -> void:
 		l.render_priority = 10
 		l.outline_render_priority = 9
 		add_child(l)
-	_nombre.font_size = 40
+	_nombre.font_size = 32
 	_nombre.fixed_size = true
-	_nombre.pixel_size = 0.0008
-	_nombre.outline_size = 18
+	_nombre.pixel_size = 0.0005
+	_nombre.outline_size = 12
+	_estados_txt.font_size = 24
+	_estados_txt.fixed_size = true
+	_estados_txt.pixel_size = 0.0005
+	_estados_txt.outline_size = 10
+	_estados_txt.modulate = Color(1.0, 0.82, 0.5)
 	_inicial.font_size = 96
 	_inicial.pixel_size = 0.006
 	_inicial.outline_size = 16
@@ -182,16 +220,24 @@ func aplicar(d: Dictionary, animar: bool) -> void:
 	_mat_aro.albedo_color = color
 	_mat_aro.emission = color
 	var pgm: float = _num("pg_max", 0.0)
-	_barra.visible = pgm > 0.0
+	_barra.visible = pgm > 0.0 and ver_barra
 	if pgm > 0.0:
 		_mat_barra.set_shader_parameter("frac", clampf(_num("pg", 0.0) / pgm, 0.0, 1.0))
 	if not _tex_propia:
 		_poner_generica()
+	_asegurar_criatura()
+	_ajustar_criatura()
 	_distribuir()
 	var nc := Vector2i(int(_num("x", casilla.x)), int(_num("y", casilla.y)))
-	if nc != casilla or not _colocada:
-		mover_a(nc, animar and _colocada)
+	var hh: float = _num("h", NAN) if datos.has("h") else NAN
+	if nc != casilla or not _colocada or (not is_nan(hh) and absf(hh - position.y) > 0.01 and not _suave):
+		mover_a(nc, animar and _colocada, hh)
+	var txt := ", ".join(PackedStringArray(datos.get("estados", []) if typeof(datos.get("estados", [])) == TYPE_ARRAY else []))
+	if txt != _estados_txt.text:
+		_estados_txt.text = txt
+		_distribuir()
 	_estilo()
+	_estado_criatura()
 
 
 ## Retrato (se recorta en círculo para el token).
@@ -214,6 +260,120 @@ func poner_textura(tex: Texture2D) -> void:
 func poner_figura(tex: Texture2D) -> void:
 	_tex_figura = tex
 	_distribuir()
+
+
+# ---------- criatura 3D animada ----------
+
+## datos["criatura3d"] = {"id": "trasgo", "v": 1}: la ficha muestra esa criatura animada en vez del standee. Sin paquete, queda el standee.
+func _asegurar_criatura() -> void:
+	var cd: Variant = datos.get("criatura3d")
+	var firma := ""
+	if typeof(cd) == TYPE_DICTIONARY:
+		if str((cd as Dictionary).get("modelo", "")) != "":
+			firma = "ext|%s|%s|%s" % [str(cd["modelo"]), str(cd.get("tam", "")), str(cd.get("escala", 1.0))]
+		elif str((cd as Dictionary).get("id", "")) != "":
+			firma = "%s|%d" % [str(cd["id"]), int((cd as Dictionary).get("v", 1))]
+	if firma == _crit_firma:
+		return
+	_crit_firma = firma
+	if _criatura != null:
+		_criatura.queue_free()
+		_criatura = null
+	if firma == "":
+		return
+	var c: Node3D = Criatura3D.new()
+	c.position = Vector3(0.0, GROSOR_BASE, 0.0)
+	add_child(c)
+	if firma.begins_with("ext|"):
+		_cargar_modelo_propio(c, cd, firma)
+	elif c.poner(str(cd["id"]), int(cd.get("v", 1))):
+		_adoptar_criatura(c)
+	else:
+		c.queue_free()
+		_crit_firma = ""
+
+
+func _adoptar_criatura(c: Node3D) -> void:
+	_criatura = c
+	_pos_ant = position
+	set_process(true)
+	_vivo_ant = _vida_relativa()
+	_ajustar_criatura()
+	_alto_fig = maxf(float(c.call("altura")), 0.3)
+	_distribuir()
+	_estado_criatura()
+
+
+## Modelo GLB subido por un usuario (tab_criaturas): se baja de la nube (o es un archivo local) y se carga en tiempo de ejecución.
+func _cargar_modelo_propio(c: Node3D, cd: Dictionary, firma: String) -> void:
+	var b: PackedByteArray = await Nube.bytes(str(cd["modelo"]))
+	if firma != _crit_firma or not is_instance_valid(c):
+		return
+	var nodo: Node3D = null
+	if not b.is_empty():
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_buffer(b, "", st) == OK:
+			nodo = doc.generate_scene(st) as Node3D
+	if nodo == null or not c.poner_modelo(nodo, str(cd.get("tam", "Mediano")), float(cd.get("escala", 1.0))):
+		c.queue_free()
+		_crit_firma = ""
+		return
+	_adoptar_criatura(c)
+
+
+## El tamaño de la ficha (casillas) manda sobre el del modelo: un trasgo "Grande" ocupa 2 casillas.
+func _ajustar_criatura() -> void:
+	if _criatura == null:
+		return
+	var n := maxi(1, roundi(tam))
+	if n != int(_criatura.get("tam_casillas")):
+		_criatura.call("ajustar_a", n)
+		_alto_fig = maxf(float(_criatura.call("altura")), 0.3)
+
+
+func _vida_relativa() -> float:
+	var pgm: float = _num("pg_max", 0.0)
+	return clampf(_num("pg", 0.0) / pgm, 0.0, 1.0) if pgm > 0.0 else 1.0
+
+
+func _estado_criatura() -> void:
+	if _criatura == null:
+		return
+	var v := _vida_relativa()
+	_criatura.estado(v)
+	_vivo_ant = v
+
+
+func tiene_criatura() -> bool:
+	return _criatura != null
+
+
+## Que la criatura ataque (el master lo pide desde su ventana). Devuelve false si no hay criatura o no se puede animar.
+func atacar() -> bool:
+	if _criatura == null:
+		return false
+	_criatura.atacar()
+	return true
+
+
+func animar_criatura(nombre: String) -> void:
+	if _criatura != null:
+		_criatura.animar(nombre)
+
+
+## Reposo, andar o correr según lo que se haya movido la ficha (se llama desde _process).
+func _animar_criatura(dt: float) -> void:
+	if dt <= 0.0:
+		return
+	var d := position - _pos_ant
+	_pos_ant = position
+	var v := Vector2(d.x, d.z).length() / dt
+	_vel_crit = lerpf(_vel_crit, v, clampf(dt * 8.0, 0.0, 1.0))
+	_criatura.mover(_vel_crit if _vel_crit > 0.12 else 0.0)
+	if v > 0.4:
+		var yaw := atan2(d.x, d.z)
+		_criatura.rotation.y = lerp_angle(_criatura.rotation.y, yaw, clampf(dt * 10.0, 0.0, 1.0))
 
 
 ## Con paquete de recursos la base es peana.glb (el anillo de color va alrededor); sin él, la base de siempre.
@@ -299,6 +459,10 @@ func _distribuir() -> void:
 	# qué se ve según el estilo
 	var ver_retrato: bool = plano or estilo_ficha != "standee"
 	var ver_fig: bool = not plano and not primera_persona and estilo_ficha != "incrustado"
+	if _criatura != null:
+		ver_retrato = false
+		ver_fig = false
+		_criatura.visible = not primera_persona
 	_ver_retrato = ver_retrato
 	_retrato.visible = ver_retrato and _peana == null
 	if _mat_peana_ret != null:
@@ -312,7 +476,9 @@ func _distribuir() -> void:
 	var tw: float = float(maxi(tex.get_width(), 1))
 	var th: float = float(maxi(tex.get_height(), 1))
 	var asp: float = tw / th
-	if _tex_figura != null:
+	if _criatura != null:
+		_ancho_fig = tam * 0.9
+	elif _tex_figura != null:
 		_alto_fig = minf(ALTURA_HUMANA * tam, tam * 1.1 / asp)
 	else:
 		_alto_fig = minf(ALTURA_HUMANA * tam, tam * 0.9 / asp)
@@ -321,15 +487,38 @@ func _distribuir() -> void:
 	_sprite.pixel_size = _alto_fig / th
 	_sprite.position = Vector3(0.0, GROSOR_BASE + 0.02 + _alto_fig * 0.5, 0.0)
 	# etiquetas
+	var e: float = escala_etiquetas
+	_nombre.visible = ver_nombre
+	_estados_txt.visible = ver_estados and _estados_txt.text != ""
+	_barra.visible = ver_barra and _num("pg_max", 0.0) > 0.0
+	_nombre.scale = Vector3.ONE * e
+	_estados_txt.scale = Vector3.ONE * e
 	if plano:
 		_barra.position = Vector3(0.0, 0.14, tam * 0.5 + 0.1)
-		_nombre.position = Vector3(0.0, 0.14, tam * 0.5 + 0.38)
+		_nombre.position = Vector3(0.0, 0.14, tam * 0.5 + 0.3 * e)
+		_estados_txt.position = Vector3(0.0, 0.14, tam * 0.5 + 0.55 * e)
 	else:
-		var tope: float = GROSOR_BASE + 0.02 + _alto_fig if ver_fig else 0.22
-		_barra.position = Vector3(0.0, tope + 0.12, 0.0)
-		_nombre.position = Vector3(0.0, tope + 0.36, 0.0)
-	(_barra.mesh as QuadMesh).size = Vector2(tam * 0.8 + 0.1, 0.13)
+		var tope: float = GROSOR_BASE + 0.02 + _alto_fig if (ver_fig or _criatura != null) else 0.22
+		_barra.position = Vector3(0.0, tope + 0.1, 0.0)
+		_nombre.position = Vector3(0.0, tope + 0.26 * e, 0.0)
+		_estados_txt.position = Vector3(0.0, tope + 0.5 * e, 0.0)
+	(_barra.mesh as QuadMesh).size = Vector2((tam * 0.6 + 0.1) * e, 0.09 * e)
 	_inicial.visible = false
+
+
+## Colores de la barra de vida para daltónicos: azul y naranja en vez de verde y rojo.
+func poner_daltonismo(modo: String) -> void:
+	var alto := Color(0.32, 0.78, 0.27)
+	var bajo := Color(0.85, 0.14, 0.1)
+	match modo:
+		"protanopia", "deuteranopia":
+			alto = Color(0.25, 0.55, 0.95)
+			bajo = Color(0.98, 0.62, 0.1)
+		"tritanopia":
+			alto = Color(0.15, 0.75, 0.75)
+			bajo = Color(0.9, 0.2, 0.55)
+	_mat_barra.set_shader_parameter("col_alto", Vector3(alto.r, alto.g, alto.b))
+	_mat_barra.set_shader_parameter("col_bajo", Vector3(bajo.r, bajo.g, bajo.b))
 
 
 func poner_plano(p: bool) -> void:
@@ -342,16 +531,17 @@ func orientar(yaw: float) -> void:
 	_pivote.rotation.y = yaw
 
 
-func _y_en(x: float, z: float) -> float:
+func _y_en(x: float, z: float, ref: float = NAN) -> float:
 	if altura_fn.is_valid():
-		return float(altura_fn.call(x, z))
+		return float(altura_fn.call(x, z, ref))
 	return 0.0
 
 
-func centro_de(c: Vector2i) -> Vector3:
+## Centro de la casilla c. `h` = altura ya conocida (guardada o elegida con el gizmo); sin ella se busca la superficie del suelo.
+func centro_de(c: Vector2i, h: float = NAN) -> Vector3:
 	var x: float = c.x + tam * 0.5
 	var z: float = c.y + tam * 0.5
-	return Vector3(x, _y_en(x, z), z)
+	return Vector3(x, h if not is_nan(h) else _y_en(x, z), z)
 
 
 func celda_de(p: Vector3) -> Vector2i:
@@ -363,11 +553,13 @@ func ojos() -> Vector3:
 
 
 func centro_picking() -> Vector3:
-	var h: float = 0.08 if (plano or not _fig_visible) else GROSOR_BASE + 0.02 + _alto_fig * 0.5
+	var h: float = 0.08 if ((plano or not _fig_visible) and _criatura == null) else GROSOR_BASE + 0.02 + _alto_fig * 0.5
 	return position + Vector3(0.0, h, 0.0)
 
 
 func radio_picking() -> float:
+	if _criatura != null:
+		return maxf(tam * 0.46, minf(_alto_fig, tam * 0.9) * 0.5)
 	if plano or not _fig_visible:
 		return tam * 0.46
 	return maxf(tam * 0.46, minf(_alto_fig, _ancho_fig) * 0.5)
@@ -375,16 +567,21 @@ func radio_picking() -> float:
 
 # ---------- movimiento ----------
 
-func mover_a(c: Vector2i, animar: bool = true) -> void:
+func mover_a(c: Vector2i, animar: bool = true, h: float = NAN) -> void:
 	casilla = c
 	casilla_vis = c
 	datos["x"] = c.x
 	datos["y"] = c.y
+	if is_nan(h):
+		datos.erase("h")
+	else:
+		datos["h"] = h
+	animar = animar and animar_movimiento
 	_colocada = true
 	_suave = false
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	var destino: Vector3 = centro_de(c)
+	var destino: Vector3 = centro_de(c, h)
 	if animar and is_inside_tree():
 		_tween = create_tween()
 		_tween.tween_property(self, "position", destino, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -396,7 +593,7 @@ func arrastrar_a(p: Vector3) -> void:
 	_suave = false
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	position = Vector3(p.x, _y_en(p.x, p.z), p.z)
+	position = Vector3(p.x, _y_en(p.x, p.z, p.y), p.z)
 
 
 ## Posición libre (andando): se fija tal cual, con la y que dé el llamante.
@@ -419,14 +616,15 @@ func ir_suave(p: Vector3) -> void:
 
 
 func _process(dt: float) -> void:
-	if not _suave:
-		set_process(false)
-		return
-	var k: float = 1.0 - exp(-12.0 * dt)
-	position = position.lerp(_dest, k)
-	if position.distance_to(_dest) < 0.004:
-		position = _dest
-		_suave = false
+	if _suave:
+		var k: float = 1.0 - exp(-12.0 * dt)
+		position = position.lerp(_dest, k)
+		if position.distance_to(_dest) < 0.004:
+			position = _dest
+			_suave = false
+	if _criatura != null:
+		_animar_criatura(dt)
+	elif not _suave:
 		set_process(false)
 
 
@@ -452,7 +650,9 @@ func resaltar(hover: bool, sel: bool) -> void:
 
 
 func _estilo() -> void:
-	var brillo: float = 1.0 if _sel else (0.6 if _hover else 0.0)
+	var brillo: float = 1.0 if _sel else (0.6 if (_hover and contorno_hover) else 0.0)
+	if alto_contraste and (_sel or _hover):
+		brillo = 1.6
 	_mat_aro.albedo_color = Color(color.r, color.g, color.b, _alfa).lerp(Color(1, 1, 1, _alfa), brillo * 0.3)
 	_mat_aro.emission_energy_multiplier = 0.45 + brillo * 1.1
 	_mat_ret.albedo_color = Color(1.0, 1.0, 1.0, _alfa)

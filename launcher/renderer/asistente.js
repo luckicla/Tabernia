@@ -232,23 +232,39 @@
 
     function pintarMundo(det) {
       det.innerHTML = `
-        <div class="en-mundo">
-          <label class="campo"><span class="etiqueta">Semilla</span>
-            <div class="semilla"><input type="number" id="as-semilla" min="1" max="999999999" value="${d.mapa.semilla}"><button class="btn-claro" id="as-dado" title="Semilla al azar" data-mudo="1">${TAB.ico('dado', 24)}</button></div>
-          </label>
-          <label class="campo"><span class="etiqueta">Tipo de mundo</span>
-            <select id="as-mundo">${MUNDOS.map(([v, n]) => `<option value="${v}" ${v === d.mapa.mundo ? 'selected' : ''}>${n}</option>`).join('')}</select>
-          </label>
-          <label class="campo"><span class="etiqueta">Tamaño</span>
-            <select id="as-tam">${TAMS.map(([v, n]) => `<option value="${v}" ${v === d.mapa.tam ? 'selected' : ''}>${n}</option>`).join('')}</select>
-          </label>
-          <div class="ayuda-blanco">La misma semilla y el mismo tipo dan siempre el mismo mundo. Se genera al abrir la campaña por primera vez; en el mapa podrás retocarlo todo.</div>
+        <div class="en-mundo con-vista">
+          <div class="mundo-ajustes">
+            <label class="campo"><span class="etiqueta">Semilla</span>
+              <div class="semilla"><input type="number" id="as-semilla" min="1" max="999999999" value="${d.mapa.semilla}"><button class="btn-claro" id="as-dado" title="Semilla al azar" data-mudo="1">${TAB.ico('dado', 24)}</button></div>
+            </label>
+            <label class="campo"><span class="etiqueta">Tipo de mundo</span>
+              <select id="as-mundo">${MUNDOS.map(([v, n]) => `<option value="${v}" ${v === d.mapa.mundo ? 'selected' : ''}>${n}</option>`).join('')}</select>
+            </label>
+            <label class="campo"><span class="etiqueta">Tamaño</span>
+              <select id="as-tam">${TAMS.map(([v, n]) => `<option value="${v}" ${v === d.mapa.tam ? 'selected' : ''}>${n}</option>`).join('')}</select>
+            </label>
+            <div class="ayuda-blanco">La misma semilla y el mismo tipo dan siempre el mismo mundo. La vista previa es la misma geografía (costa, cordilleras, ríos, aldeas y caminos) que generará el juego, sin el detalle fino del relieve. Se genera al abrir la campaña por primera vez; en el mapa podrás retocarlo todo.</div>
+          </div>
+          <div class="mundo-vista"><canvas id="as-vista" width="256" height="256" aria-label="Vista previa del mundo"></canvas><div class="mundo-vista-pie" id="as-vista-pie"></div></div>
         </div>`;
       const sem = det.querySelector('#as-semilla');
-      sem.addEventListener('input', () => { d.mapa.semilla = Math.max(1, Math.min(999999999, Math.floor(Number(sem.value) || 1))); });
-      det.querySelector('#as-dado').addEventListener('click', () => { TAB.sonar('boton'); d.mapa.semilla = Math.floor(Math.random() * 900000) + 100000; sem.value = d.mapa.semilla; });
-      det.querySelector('#as-mundo').addEventListener('change', (e) => { d.mapa.mundo = e.target.value; });
-      det.querySelector('#as-tam').addEventListener('change', (e) => { d.mapa.tam = Number(e.target.value); });
+      const cv = det.querySelector('#as-vista');
+      const pie = det.querySelector('#as-vista-pie');
+      let temporizador = 0;
+      const regenerar = () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => {
+          if (!cv.isConnected || !TAB.geografia) return;
+          const t0 = performance.now();
+          TAB.geografia.vistaPrevia(cv, d.mapa.semilla, { tipo: d.mapa.mundo, ancho: d.mapa.tam }, 256);
+          pie.textContent = `Semilla ${d.mapa.semilla} · ${Math.round(performance.now() - t0)} ms`;
+        }, 60);
+      };
+      sem.addEventListener('input', () => { d.mapa.semilla = Math.max(1, Math.min(999999999, Math.floor(Number(sem.value) || 1))); regenerar(); });
+      det.querySelector('#as-dado').addEventListener('click', () => { TAB.sonar('boton'); d.mapa.semilla = Math.floor(Math.random() * 900000) + 100000; sem.value = d.mapa.semilla; regenerar(); });
+      det.querySelector('#as-mundo').addEventListener('change', (e) => { d.mapa.mundo = e.target.value; regenerar(); });
+      det.querySelector('#as-tam').addEventListener('change', (e) => { d.mapa.tam = Number(e.target.value); regenerar(); });
+      regenerar();
     }
 
     function pintarImagen(det) {

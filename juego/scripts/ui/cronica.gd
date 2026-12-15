@@ -9,6 +9,12 @@ const DADOS := [4, 6, 8, 10, 12, 20, 100]  # el d20 lleva icono
 ## true cuando vive dentro de una Ventana (sin marco propio ni título).
 var en_ventana := false
 
+var tam_texto := 17
+var marcas_tiempo := false
+var ver_tiradas := true
+var ver_chat := true
+var ver_sistema := true
+var sonido_mensajes := true
 var _registro: RichTextLabel
 var _entrada: LineEdit
 
@@ -78,7 +84,31 @@ func _al_enviar(t: String) -> void:
 
 ## Añade una línea a la crónica (admite BBCode).
 func apuntar(bbcode: String) -> void:
+	var tipo := "sistema"
+	if bbcode.contains(" tira ") and bbcode.contains("[b]"):
+		tipo = "tirada"
+	elif bbcode.begins_with("[b]") and bbcode.contains(":[/b]"):
+		tipo = "chat"
+	if (tipo == "tirada" and not ver_tiradas) or (tipo == "chat" and not ver_chat) or (tipo == "sistema" and not ver_sistema):
+		return
+	if marcas_tiempo:
+		var t := Time.get_time_dict_from_system()
+		bbcode = "[color=#8c6d3c][%02d:%02d][/color] %s" % [t["hour"], t["minute"], bbcode]
 	_registro.append_text(bbcode + "\n")
+	if sonido_mensajes and tipo == "chat" and is_inside_tree():
+		Sonido.tocar("pergamino", 0.35)
+
+
+func aplicar_ajustes(d: Dictionary) -> void:
+	tam_texto = int(d.get("tam", 17))
+	marcas_tiempo = bool(d.get("marcas_tiempo", false))
+	ver_tiradas = bool(d.get("ver_tiradas", true))
+	ver_chat = bool(d.get("ver_chat", true))
+	ver_sistema = bool(d.get("ver_sistema", true))
+	sonido_mensajes = bool(d.get("sonido", true))
+	if _registro != null:
+		for k in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size"]:
+			_registro.add_theme_font_size_override(k, tam_texto)
 
 
 func limpiar() -> void:

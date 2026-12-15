@@ -258,6 +258,8 @@ func _demo(ruta: String, cuerpo = null, metodo: int = 0) -> Variant:
 			lista.append(_demo_fila(e, false))
 		lista.sort_custom(func(x, y): return int(x["orden"]) < int(y["orden"]))
 		return lista
+	if ruta.contains("tab_criaturas"):
+		return []
 	if ruta.contains("tab_miembros"):
 		return [{"usuario": "yo", "rol": "master"}, {"usuario": "j1", "rol": "jugador"}, {"usuario": "j2", "rol": "jugador"}, {"usuario": "j3", "rol": "jugador"}]
 	if ruta.contains("tab_perfiles"):

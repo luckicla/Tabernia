@@ -11,42 +11,82 @@ signal salir_pedido()
 ## "Crear interior aquí": casillas [[x,y],...] elegidas (o la de la selección) y la plantilla (taberna, mazmorra, casa, cueva o torre).
 ## Quien escucha (main.gd) crea la escena nueva con esa plantilla y el enlace de ida y vuelta (datos["enlaces"]).
 signal crear_interior(casillas: Array, plantilla: String)
+## El generador o el usuario cambió el tamaño del mapa (casillas): main.gd debe guardar datos["ancho"] y datos["alto"].
+signal tamano_cambiado(ancho: int, alto: int)
+## Se eligió una imagen del disco para el fondo 2D o el cielo: el llamante la sube y cambia datos[clave]["ref"].
+signal subir_archivo(ruta: String, que: String)
+## Aviso corto para el usuario (la interfaz lo muestra).
+signal mensaje(texto: String)
 
 const MundoScript := preload("res://scripts/mundo/mundo.gd")
+const Prep := preload("res://scripts/preparacion.gd")
 const AmbienteScript := preload("res://scripts/mundo/ambiente.gd")
+const ExtrasScript := preload("res://scripts/ui/creador/extras.gd")
+const Terra := preload("res://scripts/ui/creador/terraformar.gd")
+const Poblado := preload("res://scripts/ui/creador/poblado.gd")
+const TerrenoScript := preload("res://scripts/mundo/terreno.gd")
 
-const HERRAMIENTAS := ["seleccionar", "suelo", "muro", "habitacion", "hueco", "objeto", "imagen", "luz", "calle", "interior"]
-const TECLAS := {KEY_V: "seleccionar", KEY_F: "suelo", KEY_M: "muro", KEY_H: "habitacion", KEY_P: "hueco", KEY_O: "objeto", KEY_I: "imagen", KEY_L: "luz", KEY_C: "calle", KEY_N: "interior"}
+const HERRAMIENTAS := ["seleccionar", "suelo", "muro", "habitacion", "hueco", "objeto", "imagen", "luz", "calle", "interior",
+	"terreno", "lago", "rio", "vegetacion", "poblado", "cueva", "niebla_zona"]
+const TECLAS := {KEY_V: "seleccionar", KEY_F: "suelo", KEY_M: "muro", KEY_H: "habitacion", KEY_P: "hueco", KEY_O: "objeto", KEY_I: "imagen", KEY_L: "luz", KEY_C: "calle", KEY_N: "interior",
+	KEY_B: "terreno", KEY_K: "vegetacion", KEY_J: "rio"}
+const TIPOS_UID := ["objetos", "imagenes", "luces", "lagos", "zonas_niebla"]
+const COL_X := Color(0.95, 0.3, 0.25)
+const COL_Y := Color(0.4, 0.9, 0.4)
+const COL_Z := Color(0.3, 0.55, 0.95)
+const PALABRAS_LUZ := ["lampara", "lámpara", "lamp", "farol", "lantern", "vela", "candle", "antorcha", "torch", "brasero", "candelabro", "candelero", "candleholder", "chandelier", "candil", "chimenea", "hoguera"]
 const COL_SEL := Color(0.98, 0.82, 0.42, 0.95)
 const COL_OK := Color(0.45, 0.9, 0.5, 0.55)
 const COL_MAL := Color(0.9, 0.3, 0.25, 0.55)
 const COL_ESBOZO := Color(1.0, 1.0, 1.0, 0.8)
 const MAX_DESHACER := 80
 const CLAVES_AMBIENTE := ["hora", "interior", "niebla", "cielo", "clima", "preajuste", "color_cielo", "color_horizonte", "color_sol", "color_ambiente",
-	"color_niebla", "nubes", "estrellas", "sol_energia", "ambiente_energia", "nieve_suelo", "relampagos", "ceniza"]
+	"color_niebla", "nubes", "estrellas", "sol_energia", "ambiente_energia", "nieve_suelo", "relampagos", "ceniza", "particulas",
+	"cielo_imagen", "cielo_rot", "cielo_energia"]
 
 const SHADER_REJILLA := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
 uniform vec2 celdas = vec2(24.0, 16.0);
 uniform vec4 color : source_color = vec4(0.95, 0.88, 0.7, 0.4);
+uniform int hex = 0;
+uniform float subdiv = 5.0;
+float hex_dist(vec2 p) {
+	p = abs(p);
+	return max(dot(p, normalize(vec2(1.0, 1.7320508))), p.x);
+}
 void fragment() {
 	vec2 g = UV * celdas;
-	vec2 w = max(fwidth(g), vec2(0.0001));
-	vec2 f = abs(fract(g - 0.5) - 0.5) / w;
-	float l = 1.0 - clamp(min(f.x, f.y), 0.0, 1.0);
-	vec2 g5 = g / 5.0;
-	vec2 w5 = max(fwidth(g5), vec2(0.0001));
-	vec2 f5 = abs(fract(g5 - 0.5) - 0.5) / w5;
-	float l5 = 1.0 - clamp(min(f5.x, f5.y), 0.0, 1.0);
+	float l;
+	float l5;
+	if (hex == 1) {
+		vec2 r = vec2(1.0, 1.7320508);
+		vec2 h = r * 0.5;
+		vec2 a = mod(g, r) - h;
+		vec2 b = mod(g - h, r) - h;
+		vec2 gv = dot(a, a) < dot(b, b) ? a : b;
+		float d = 0.5 - hex_dist(gv);
+		float w = max(fwidth(d), 0.0001);
+		l = 1.0 - clamp(d / w, 0.0, 1.0);
+		l5 = 0.0;
+	} else {
+		vec2 w = max(fwidth(g), vec2(0.0001));
+		vec2 f = abs(fract(g - 0.5) - 0.5) / w;
+		l = 1.0 - clamp(min(f.x, f.y), 0.0, 1.0);
+		vec2 g5 = g / subdiv;
+		vec2 w5 = max(fwidth(g5), vec2(0.0001));
+		vec2 f5 = abs(fract(g5 - 0.5) - 0.5) / w5;
+		l5 = 1.0 - clamp(min(f5.x, f5.y), 0.0, 1.0);
+	}
 	ALBEDO = color.rgb;
-	ALPHA = max(l * color.a, l5 * 0.8);
+	ALPHA = max(l * color.a, l5 * min(color.a * 2.0, 0.9));
 }
 """
 
 # ---- estado público
 var mundo: MundoScript = null
-var datos: Dictionary = {}
+var datos: Dictionary = {}          ## el diccionario "mundo" de la escena (se edita en sitio)
+var escena: Dictionary = {}         ## la escena completa (datos v2) a la que pertenece `datos`; la fija main.gd al abrir
 var activo: bool = false
 var vista: String = "2d"
 var herramienta: String = "seleccionar"
@@ -83,6 +123,39 @@ var p_calle_mat: String = ""        ## material de la categoría "camino" ("" = 
 var p_calle_ancho: float = 4.5      ## metros
 var p_calle_acera: bool = true
 var p_interior_plantilla: String = "taberna"
+var p_calle_tipo: String = "calle"  ## "calle" (adoquín con aceras) o "camino" (tierra, sin aceras)
+# terreno
+var p_terr_modo: String = "subir"   ## subir, bajar, alisar, aplanar, ruido, erosion, terraza, acantilado, rampa, pintar
+var p_terr_radio: float = 5.0
+var p_terr_fuerza: float = 3.0
+var p_terr_capa: int = 1            ## 0 hierba, 1 tierra, 2 roca, 3 nieve, -1 borrar pintura
+var p_terr_paso: float = 1.5        ## altura del escalón (terraza)
+var p_terr_altura: float = 3.0      ## altura del acantilado (negativa baja)
+var p_terr_ancho: float = 4.0       ## ancho de la rampa y zona del acantilado
+# agua
+var p_rio_ancho: float = 3.0
+var p_rio_prof: float = 0.9
+var p_lago_radio: float = 6.0
+var p_lago_prof: float = 1.2
+var p_lago_color: String = "#1f5470"
+# vegetación y rocas
+var p_veg_modelos: Array = []
+var p_veg_radio: float = 6.0
+var p_veg_densidad: float = 0.25    ## instancias por casilla cuadrada
+var p_veg_esc_min: float = 0.8
+var p_veg_esc_max: float = 1.3
+var p_veg_rot: bool = true
+var p_veg_alinear: float = 0.0      ## 0 vertical, 1 alineado a la pendiente
+var p_veg_pend_max: float = 0.9
+var p_veg_borrar: bool = false
+var p_veg_col: bool = true
+# poblado, niebla, otros
+var p_pob_densidad: float = 0.8
+var p_niebla_color: String = "#d5dde6"
+var p_niebla_densidad: float = 0.5
+var p_niebla_alto: float = 3.0
+var mostrar_rejilla: bool = true
+var pegar_al_suelo: bool = true
 
 # ---- selección
 var sel_tipo: String = ""
@@ -128,6 +201,19 @@ var _muro_ult: Vector2 = Vector2.ZERO
 var _muro_ini_arrastre: bool = false
 var _gz: Dictionary = {}
 var _cambio_gz: bool = false
+var _pinta: bool = false
+var _a_ini: Vector2 = Vector2.ZERO
+var _ult_stamp: Vector2 = Vector2(-999, -999)
+var _rio_pts: Array = []
+var _terr_rect: Rect2i = Rect2i()
+var _ult_t_terr: int = 0
+var _rej_sucia: bool = true
+var _rej_clave: String = ""
+var _rejilla_t: MeshInstance3D = MeshInstance3D.new()
+var _c_ini3: Vector3 = Vector3.ZERO
+var _caja_ini: Vector2 = Vector2.ZERO
+var _caja_activa: bool = false
+var _caja_ctl: Control = null
 var _calle_pts: Array = []   # puntos de la calle que se está trazando (esquinas de media casilla)
 
 
@@ -172,10 +258,37 @@ func _init() -> void:
 	_overlay.extra_cull_margin = 4000.0
 	add_child(_overlay)
 
+	var mrt := StandardMaterial3D.new()
+	mrt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mrt.vertex_color_use_as_albedo = true
+	mrt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mrt.render_priority = 5
+	_rejilla_t.material_override = mrt
+	_rejilla_t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rejilla_t.extra_cull_margin = 4000.0
+	add_child(_rejilla_t)
+	gizmo_comun = Gizmo.new()
+	gizmo_comun.auto_entrada = false
+	gizmo_comun.arrastrando.connect(_gizmo_arrastrando)
+	gizmo_comun.terminado.connect(_gizmo_terminado)
+	add_child(gizmo_comun)
+	var capa_caja := CanvasLayer.new()
+	capa_caja.layer = 4
+	add_child(capa_caja)
+	_caja_ctl = Control.new()
+	_caja_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caja_ctl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_caja_ctl.draw.connect(func() -> void:
+		if _caja_activa:
+			var r := Rect2(_caja_ini, _mouse - _caja_ini).abs()
+			_caja_ctl.draw_rect(r, Color(0.98, 0.82, 0.42, 0.14))
+			_caja_ctl.draw_rect(r, Color(0.98, 0.82, 0.42, 0.9), false, 2.0))
+	capa_caja.add_child(_caja_ctl)
 	_mat_fant.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat_fant.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_mat_fant.albedo_color = COL_OK
 	_mat_fant.cull_mode = BaseMaterial3D.CULL_DISABLED
+	AjustesCreador.avisador.cambiado.connect(_al_ajuste)
 	set_process(false)
 	set_process_unhandled_input(false)
 	set_process_unhandled_key_input(false)
@@ -198,6 +311,7 @@ func abrir(m: Dictionary, nodo_mundo: Node3D = null, p_ancho: int = 24, p_alto: 
 		_inicializar_parametros()
 	mundo.editando = true
 	mundo.construir(datos, ancho, alto)
+	_post_construir()
 	_undo.clear()
 	_redo.clear()
 	_limpiar_sel()
@@ -215,11 +329,34 @@ func abrir(m: Dictionary, nodo_mundo: Node3D = null, p_ancho: int = 24, p_alto: 
 	_prev_cam = get_viewport().get_camera_3d()
 	_cam.current = true
 	_encuadrar()
+	vista = str(AjustesCreador.v("cam_vista_inicial"))
 	_poner_vista(vista)
+	aplicar_ajustes()
 	set_process(true)
 	set_process_unhandled_input(true)
 	set_process_unhandled_key_input(true)
 	estado_cambiado.emit()
+
+
+## La escena completa en formato estándar (datos v2 con "mundo"): lo que guarda la biblioteca de mapas y se importa a una campaña.
+## Es la escena que pasó main.gd; sin ella (pruebas sueltas) se arma una escena vacía con este mundo.
+func datos_escena() -> Dictionary:
+	if not escena.is_empty() and escena.get("mundo") is Dictionary and is_same(escena["mundo"], datos):
+		escena["ancho"] = ancho
+		escena["alto"] = alto
+		return escena
+	var e: Dictionary = Prep.escena_vacia(ancho, alto)
+	e["mundo"] = datos
+	return e
+
+
+## Miniatura de lo que se ve (Image) o null si no hay pantalla (modo headless).
+func miniatura() -> Image:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return null
+	var t := get_viewport().get_texture()
+	var im: Image = t.get_image() if t != null else null
+	return im if im != null and not im.is_empty() else null
 
 
 func cerrar() -> void:
@@ -240,11 +377,11 @@ func cerrar() -> void:
 
 func _normalizar() -> void:
 	if not datos.has("suelos"): datos["suelos"] = {}
-	for k: String in ["muros", "huecos", "objetos", "imagenes", "luces", "caminos"]:
+	for k: String in ["muros", "huecos", "objetos", "imagenes", "luces", "caminos", "lagos", "zonas_niebla", "dispersion"]:
 		if not datos.has(k): datos[k] = []
 	if not datos.has("ambiente"):
 		datos["ambiente"] = {"hora": 18.0, "cielo": "", "niebla": 0.0, "interior": false}
-	for k: String in ["objetos", "imagenes", "luces"]:
+	for k: String in ["objetos", "imagenes", "luces", "lagos", "zonas_niebla"]:
 		for d: Dictionary in datos[k]:
 			if not d.has("uid") or str(d["uid"]) == "":
 				d["uid"] = _uid(k.substr(0, 1))
@@ -278,6 +415,8 @@ func _poner_vista(v: String) -> void:
 	_cam.environment = _env2d if v == "2d" else null
 	_luz_ed.visible = v == "2d" or luz_editor
 	_aplicar_camara()
+	_aplicar_fondo2d()
+	_rej_sucia = true
 	estado_cambiado.emit()
 
 
@@ -301,7 +440,7 @@ func _aplicar_camara() -> void:
 	else:
 		_cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 		_cam.h_offset = 0.0
-		_cam.fov = 60.0
+		_cam.fov = float(AjustesCreador.v("cam_fov"))
 		var dir := Vector3(cos(_pitch) * sin(_yaw), sin(_pitch), cos(_pitch) * cos(_yaw))
 		_cam.position = _objetivo + dir * _dist
 		_cam.look_at(_objetivo, Vector3.UP)
@@ -329,13 +468,13 @@ func _punto_suelo(mp: Vector2, y: float = 0.0) -> Vector3:
 func _zoom(factor: float, mp: Vector2) -> void:
 	if vista == "2d":
 		var antes := _punto_suelo(mp)
-		_zoom2d = clampf(_zoom2d * factor, 3.0, 140.0)
+		_zoom2d = clampf(_zoom2d * factor, 3.0, maxf(float(AjustesCreador.v("cam_zoom_max")), 20.0))
 		_aplicar_camara()
 		var despues := _punto_suelo(mp)
 		if antes.is_finite() and despues.is_finite():
 			_objetivo += antes - despues
 	else:
-		_dist = clampf(_dist * factor, 2.0, 160.0)
+		_dist = clampf(_dist * factor, 2.0, maxf(float(AjustesCreador.v("cam_zoom_max")), 20.0))
 	_aplicar_camara()
 
 
@@ -360,11 +499,6 @@ func elegir_herramienta(h: String) -> void:
 	herramienta = h
 	_actualizar_fantasma()
 	herramienta_cambiada.emit(h)
-	estado_cambiado.emit()
-
-
-func elegir_gizmo(m: String) -> void:
-	gizmo = m
 	estado_cambiado.emit()
 
 
@@ -452,6 +586,7 @@ func _restaurar(s: Dictionary) -> void:
 	_ult_clave = ""
 	mundo.construir(datos, ancho, alto)
 	_limpiar_sel()
+	_post_construir()
 	_emitir()
 
 
@@ -461,16 +596,108 @@ func _emitir() -> void:
 
 
 # ================================================================== selección y propiedades
+var _sel_set: Dictionary = {}   ## uid -> tipo: selección múltiple (incluye la principal)
+var _sel_uid: String = ""
+var _portapapeles: Array = []
+var extras: Node = null
+var gizmo_comun: Gizmo = null
+var _en_gizmo_comun: bool = false
+
+
 func _limpiar_sel() -> void:
 	sel_tipo = ""
 	sel_i = -1
+	_sel_uid = ""
+	_sel_set.clear()
+	_actualizar_objetivos_gizmo()
 	estado_cambiado.emit()
 
 
 func seleccionar(tipo: String, i: int) -> void:
 	sel_tipo = tipo
 	sel_i = i
+	_sel_set.clear()
+	_sel_uid = ""
+	var d := sel_dict()
+	if tipo in TIPOS_UID and not d.is_empty():
+		_sel_uid = str(d.get("uid", ""))
+		_sel_set[_sel_uid] = tipo
+	_actualizar_objetivos_gizmo()
 	estado_cambiado.emit()
+
+
+## Ctrl o Mayús + clic: añade o quita de la selección.
+func alternar_en_seleccion(tipo: String, i: int) -> void:
+	if not (tipo in TIPOS_UID):
+		seleccionar(tipo, i)
+		return
+	var lista: Array = datos.get(tipo, [])
+	if i < 0 or i >= lista.size():
+		return
+	var uid := str((lista[i] as Dictionary).get("uid", ""))
+	if _sel_set.has(uid):
+		_sel_set.erase(uid)
+		if uid == _sel_uid:
+			_sel_uid = ""
+			sel_tipo = ""
+			sel_i = -1
+			for u: String in _sel_set:
+				_sel_uid = u
+				sel_tipo = str(_sel_set[u])
+				sel_i = _indice_de(sel_tipo, u)
+				break
+	else:
+		_sel_set[uid] = tipo
+		_sel_uid = uid
+		sel_tipo = tipo
+		sel_i = i
+	_actualizar_objetivos_gizmo()
+	estado_cambiado.emit()
+
+
+func seleccionar_lista(items: Array) -> void:
+	_sel_set.clear()
+	_sel_uid = ""
+	sel_tipo = ""
+	sel_i = -1
+	for it: Array in items:
+		var i := _indice_de(str(it[0]), str(it[1]))
+		if i < 0:
+			continue
+		_sel_set[str(it[1])] = str(it[0])
+		_sel_uid = str(it[1])
+		sel_tipo = str(it[0])
+		sel_i = i
+	_actualizar_objetivos_gizmo()
+	estado_cambiado.emit()
+
+
+func seleccionar_todo() -> void:
+	var items: Array = []
+	for t: String in ["objetos", "imagenes", "luces"]:
+		for d: Dictionary in datos.get(t, []):
+			if not bool(d.get("bloq", false)) and not bool(d.get("ed_oculto", false)):
+				items.append([t, str(d.get("uid", ""))])
+	seleccionar_lista(items)
+
+
+## [{"t": tipo, "i": indice, "d": diccionario}] de todo lo seleccionado (la principal la última).
+func seleccion() -> Array:
+	var r: Array = []
+	for uid: String in _sel_set:
+		var t := str(_sel_set[uid])
+		var i := _indice_de(t, uid)
+		if i >= 0:
+			r.append({"t": t, "i": i, "d": (datos[t] as Array)[i]})
+	if r.is_empty() and sel_tipo != "":
+		var d := sel_dict()
+		if not d.is_empty():
+			r.append({"t": sel_tipo, "i": sel_i, "d": d})
+	return r
+
+
+func num_seleccion() -> int:
+	return seleccion().size()
 
 
 func sel_dict() -> Dictionary:
@@ -490,6 +717,13 @@ func _indice_de(tipo: String, uid: String) -> int:
 	return -1
 
 
+func _reindexar_sel() -> void:
+	if _sel_uid != "" and sel_tipo in TIPOS_UID:
+		sel_i = _indice_de(sel_tipo, _sel_uid)
+		if sel_i < 0:
+			_limpiar_sel()
+
+
 func get_prop(clave: String) -> Variant:
 	var d := sel_dict()
 	if CLAVES_AMBIENTE.has(clave):
@@ -500,6 +734,11 @@ func get_prop(clave: String) -> Variant:
 		"y": return float((d.get("pos", [0, 0, 0]) as Array)[1])
 		"ancho": return float(d["tam"][0]) if sel_tipo == "imagenes" else float(d.get("ancho", 1.0))
 		"alto": return float(d["tam"][1]) if sel_tipo == "imagenes" else float(d.get("alto", 3.0))
+		"rotx", "rotz": return float(d.get(clave, 0.0))
+		"esc3x": return float((d.get("esc3", [1, 1, 1]) as Array)[0])
+		"esc3y": return float((d.get("esc3", [1, 1, 1]) as Array)[1])
+		"esc3z": return float((d.get("esc3", [1, 1, 1]) as Array)[2])
+		"px", "pz": return float((d.get("pos", [0, 0, 0]) as Array)[0 if clave == "px" else 2])
 	return d.get(clave)
 
 
@@ -508,7 +747,7 @@ func aplicar_preajuste(id: String) -> void:
 	_antes("amb_preajuste")
 	var a := datos["ambiente"] as Dictionary
 	AmbienteScript.volcar_preajuste(a, id)
-	mundo.actualizar_parte("ambiente")
+	_actualizar_ambiente()
 	_emitir()
 	estado_cambiado.emit()
 
@@ -517,7 +756,9 @@ func aplicar_preajuste(id: String) -> void:
 func restablecer_cielo() -> void:
 	_antes("amb_restablecer")
 	AmbienteScript.quitar_personalizado(datos["ambiente"] as Dictionary)
-	mundo.actualizar_parte("ambiente")
+	for k: String in ["cielo_imagen", "cielo_rot", "cielo_energia"]:
+		(datos["ambiente"] as Dictionary).erase(k)
+	_actualizar_ambiente()
 	_emitir()
 	estado_cambiado.emit()
 
@@ -526,90 +767,316 @@ func set_prop(clave: String, valor: Variant) -> void:
 	if CLAVES_AMBIENTE.has(clave):
 		_antes("amb_" + clave)
 		(datos["ambiente"] as Dictionary)[clave] = valor
-		mundo.actualizar_parte("ambiente")
+		_actualizar_ambiente()
 		_emitir()
 		return
-	var d := sel_dict()
-	if d.is_empty():
+	var objetivos := seleccion().filter(func(e: Dictionary) -> bool: return e["t"] == sel_tipo)
+	if objetivos.is_empty():
 		return
 	_antes(sel_tipo + str(sel_i) + clave)
+	for e: Dictionary in objetivos:
+		_poner_prop(str(e["t"]), int(e["i"]), e["d"], clave, valor)
+	_emitir()
+
+
+func _poner_prop(tipo: String, i: int, d: Dictionary, clave: String, valor: Variant) -> void:
 	var rapido := false
 	match clave:
 		"y":
 			var p: Array = d["pos"]
 			p[1] = float(valor)
-			rapido = sel_tipo != "luces"
+			rapido = tipo != "luces"
+		"px", "pz":
+			var p2: Array = d["pos"]
+			p2[0 if clave == "px" else 2] = float(valor)
+			rapido = tipo != "luces"
 		"ancho", "alto":
-			if sel_tipo == "imagenes":
+			if tipo == "imagenes":
 				var t: Array = d["tam"]
 				t[0 if clave == "ancho" else 1] = float(valor)
 			else:
 				d[clave] = float(valor)
-		"rot", "esc":
+		"esc3x", "esc3y", "esc3z":
+			var e3: Array = d.get("esc3", [1.0, 1.0, 1.0])
+			e3[["esc3x", "esc3y", "esc3z"].find(clave)] = float(valor)
+			d["esc3"] = e3
+			rapido = true
+		"rot", "esc", "rotx", "rotz":
 			d[clave] = float(valor)
-			rapido = sel_tipo == "objetos" or (clave == "rot" and sel_tipo == "imagenes")
+			rapido = tipo == "objetos" or (clave == "rot" and tipo == "imagenes")
 		_:
 			d[clave] = valor
-			rapido = sel_tipo == "objetos" and clave == "oculto"
-	_refrescar_sel(rapido)
-	_emitir()
+			rapido = tipo == "objetos" and clave in ["oculto", "ed_oculto"]
+	_refrescar_item(tipo, i, rapido)
 
 
 func _refrescar_sel(rapido: bool = false) -> void:
-	match sel_tipo:
+	_refrescar_item(sel_tipo, sel_i, rapido)
+
+
+func _refrescar_item(tipo: String, i: int, rapido: bool = false) -> void:
+	match tipo:
 		"objetos", "imagenes", "luces":
 			if rapido:
-				mundo.refrescar_item(sel_tipo, sel_i)
+				mundo.refrescar_item(tipo, i)
 			else:
-				mundo.actualizar_parte(sel_tipo, sel_i)
+				mundo.actualizar_parte(tipo, i)
+			_post_item(tipo, i)
+		"lagos", "zonas_niebla":
+			if extras != null:
+				extras.actualizar_item(tipo, i)
 		"muros", "huecos":
 			mundo.actualizar_parte("muros")
+	if tipo in TIPOS_UID and _sel_set.has(str((datos[tipo] as Array)[i].get("uid", ""))):
+		_actualizar_objetivos_gizmo()
+
+
+## Transformación completa (giro en X y Z, escala por eje), ocultar en el editor y luces unidas a su objeto.
+func _post_item(tipo: String, i: int) -> void:
+	var lista: Array = datos.get(tipo, [])
+	if i < 0 or i >= lista.size():
+		return
+	var d: Dictionary = lista[i]
+	if tipo == "luces" and extras != null:
+		extras.luz_especial(d)
+	var n := mundo.nodo_de(tipo, str(d.get("uid", "")))
+	if n == null:
+		return
+	if tipo == "objetos":
+		var e3 := _v3o(d.get("esc3"), Vector3.ONE)
+		n.rotation_degrees = Vector3(float(d.get("rotx", 0.0)), float(d.get("rot", 0.0)), float(d.get("rotz", 0.0)))
+		n.scale = e3 * float(d.get("esc", 1.0))
+		_sync_hijas(d)
+	if bool(d.get("ed_oculto", false)):
+		n.visible = false
+	elif tipo != "objetos":
+		n.visible = true
+
+
+func _v3o(a: Variant, def: Vector3) -> Vector3:
+	if a is Array and (a as Array).size() >= 3:
+		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return def
+
+
+## Luces unidas a un objeto (lámparas, velas...): se mueven con él.
+func _sync_hijas(obj: Dictionary) -> void:
+	var uid := str(obj.get("uid", ""))
+	var luces: Array = datos.get("luces", [])
+	var p := _v3(obj.get("pos"))
+	var esc := float(obj.get("esc", 1.0))
+	var cambio := false
+	for k in luces.size():
+		var l: Dictionary = luces[k]
+		if str(l.get("padre", "")) != uid:
+			continue
+		var off := _v3o(l.get("off"), Vector3(0, 1.0, 0)) * esc
+		var rot := Basis(Vector3.UP, deg_to_rad(float(obj.get("rot", 0.0))))
+		var q := p + rot * off
+		l["pos"] = [q.x, q.y, q.z]
+		var nl := mundo.nodo_de("luces", str(l.get("uid", "")))
+		if nl != null:
+			nl.position = q
+		cambio = true
+	if cambio:
+		pass
+
+
+func _clima_extras() -> void:
+	var am: Dictionary = datos["ambiente"]
+	extras.poner_clima(str(am.get("clima", "despejado")), bool(am.get("particulas", true)), bool(am.get("interior", false)))
+
+
+func _actualizar_ambiente() -> void:
+	mundo.actualizar_parte("ambiente")
+	if extras != null:
+		_clima_extras()
+	_aplicar_cielo_imagen()
+	_aplicar_fondo2d()
+
+
+# ------------------------------------------------------------------ copiar, pegar, duplicar y borrar
+func _con_hijas(sel: Array) -> Array:
+	var res: Array = []
+	var uids: Dictionary = {}
+	for e: Dictionary in sel:
+		if e["t"] == "objetos":
+			uids[str((e["d"] as Dictionary).get("uid", ""))] = true
+	for e: Dictionary in sel:
+		res.append({"t": e["t"], "d": (e["d"] as Dictionary).duplicate(true)})
+	for l: Dictionary in datos.get("luces", []):
+		if uids.has(str(l.get("padre", ""))) and not _sel_set.has(str(l.get("uid", ""))):
+			res.append({"t": "luces", "d": l.duplicate(true)})
+	return res
+
+
+func copiar() -> void:
+	var sel := seleccion().filter(func(e: Dictionary) -> bool: return e["t"] in TIPOS_UID)
+	_portapapeles = _con_hijas(sel)
+	if not _portapapeles.is_empty():
+		mensaje.emit("%d elementos copiados." % sel.size())
+
+
+func cortar() -> void:
+	copiar()
+	borrar()
+
+
+func hay_portapapeles() -> bool:
+	return not _portapapeles.is_empty()
+
+
+## Pega en `destino` (o junto al original si no se da). Devuelve cuántos elementos.
+func pegar(destino: Variant = null) -> int:
+	if _portapapeles.is_empty():
+		return 0
+	var c := Vector3.ZERO
+	var n := 0
+	for e: Dictionary in _portapapeles:
+		var p := _v3(e["d"].get("pos"))
+		c += p
+		n += 1
+	c /= maxf(n, 1)
+	var delta := Vector3(0.6, 0.0, 0.6)
+	var dest: Vector3 = destino if destino is Vector3 else c + delta
+	_antes()
+	var mapa: Dictionary = {}   # uid viejo -> nuevo
+	var nuevos: Array = []
+	for e: Dictionary in _portapapeles:
+		var d: Dictionary = (e["d"] as Dictionary).duplicate(true)
+		var t := str(e["t"])
+		var viejo := str(d.get("uid", ""))
+		d["uid"] = _uid(t.substr(0, 1))
+		mapa[viejo] = d["uid"]
+		var p := _v3(d.get("pos"))
+		var q := p - c + dest
+		if destino is Vector3 and t != "luces":
+			q.y = p.y - c.y + (destino as Vector3).y + (c.y if false else 0.0)
+		d["pos"] = [q.x, q.y, q.z]
+		(datos[t] as Array).append(d)
+		nuevos.append([t, str(d["uid"])])
+	for l: Dictionary in datos["luces"]:
+		if mapa.has(str(l.get("padre", ""))):
+			l["padre"] = mapa[str(l["padre"])]
+	mundo.actualizar_parte("objetos")
+	mundo.actualizar_parte("imagenes")
+	mundo.actualizar_parte("luces")
+	_post_todo()
+	if extras != null:
+		extras.reconstruir_lagos()
+		extras.reconstruir_niebla()
+	seleccionar_lista(nuevos.filter(func(it: Array) -> bool: return it[0] != "luces" or true))
+	_emitir()
+	return n
 
 
 func duplicar() -> void:
 	var d := sel_dict()
 	if d.is_empty() or sel_tipo == "huecos":
 		return
-	_antes()
-	var c: Dictionary = d.duplicate(true)
 	if sel_tipo == "muros":
+		_antes()
+		var c: Dictionary = d.duplicate(true)
 		for k: String in ["a", "b"]:
 			c[k] = [float(c[k][0]) + 1.0, float(c[k][1]) + 1.0]
 		(datos["muros"] as Array).append(c)
 		sel_i = (datos["muros"] as Array).size() - 1
 		mundo.actualizar_parte("muros")
-	else:
-		c["uid"] = _uid(sel_tipo.substr(0, 1))
-		var p: Array = c["pos"]
-		p[0] = float(p[0]) + 0.5
-		p[2] = float(p[2]) + 0.5
-		(datos[sel_tipo] as Array).append(c)
-		sel_i = (datos[sel_tipo] as Array).size() - 1
-		mundo.actualizar_parte(sel_tipo, sel_i)
-	_emitir()
+		_emitir()
+		return
+	var guardado := _portapapeles
+	copiar()
+	pegar()
+	_portapapeles = guardado
 
 
 func borrar() -> void:
-	var d := sel_dict()
-	if d.is_empty():
+	var sel := seleccion()
+	if sel.is_empty():
 		return
 	_antes()
-	var t := sel_tipo
-	var i := sel_i
-	(datos[t] as Array).remove_at(i)
-	if t == "muros":
-		var nuevos: Array = []
-		for h: Dictionary in datos["huecos"]:
-			var mi := int(h["muro"])
-			if mi == i:
+	if sel_tipo in ["muros", "huecos"]:
+		var t := sel_tipo
+		var i := sel_i
+		(datos[t] as Array).remove_at(i)
+		if t == "muros":
+			var nuevos: Array = []
+			for h: Dictionary in datos["huecos"]:
+				var mi := int(h["muro"])
+				if mi == i:
+					continue
+				if mi > i:
+					h["muro"] = mi - 1
+				nuevos.append(h)
+			datos["huecos"] = nuevos
+		_limpiar_sel()
+		mundo.actualizar_parte("muros")
+		_emitir()
+		return
+	var fuera: Dictionary = {}
+	for e: Dictionary in sel:
+		fuera[str((e["d"] as Dictionary).get("uid", ""))] = e["t"]
+	var tocados: Dictionary = {}
+	for t: String in TIPOS_UID:
+		var lista: Array = datos.get(t, [])
+		var nueva: Array = []
+		for d: Dictionary in lista:
+			var uid := str(d.get("uid", ""))
+			if fuera.has(uid) or (t == "luces" and fuera.has(str(d.get("padre", "")))):
+				tocados[t] = true
 				continue
-			if mi > i:
-				h["muro"] = mi - 1
-			nuevos.append(h)
-		datos["huecos"] = nuevos
+			nueva.append(d)
+		datos[t] = nueva
 	_limpiar_sel()
-	mundo.actualizar_parte("muros" if t in ["muros", "huecos"] else t)
+	for t: String in tocados:
+		if t in ["objetos", "imagenes", "luces"]:
+			mundo.actualizar_parte(t)
+			_post_todo()
+		elif extras != null:
+			extras.actualizar_item(t, 0)
 	_emitir()
+
+
+## Borra un elemento por tipo e índice (ventana de capas).
+func borrar_item(tipo: String, i: int) -> void:
+	if tipo in TIPOS_UID:
+		var lista: Array = datos.get(tipo, [])
+		if i >= 0 and i < lista.size():
+			seleccionar(tipo, i)
+	else:
+		seleccionar(tipo, i)
+	borrar()
+
+
+func bloquear_item(tipo: String, i: int, v: bool) -> void:
+	var lista: Array = datos.get(tipo, [])
+	if i < 0 or i >= lista.size():
+		return
+	_antes("bloq")
+	(lista[i] as Dictionary)["bloq"] = v
+	_emitir()
+
+
+func ocultar_item(tipo: String, i: int, v: bool) -> void:
+	var lista: Array = datos.get(tipo, [])
+	if i < 0 or i >= lista.size():
+		return
+	_antes("ocu")
+	(lista[i] as Dictionary)["ed_oculto"] = v
+	if v and tipo in TIPOS_UID:
+		_sel_set.erase(str((lista[i] as Dictionary).get("uid", "")))
+	_refrescar_item(tipo, i, true)
+	if tipo in ["lagos", "zonas_niebla"] and extras != null:
+		extras.actualizar_item(tipo, i)
+	_emitir()
+
+
+## Tras reconstruir listas en mundo: vuelve a aplicar giros y ocultaciones del editor a todo.
+func _post_todo() -> void:
+	for t: String in ["objetos", "imagenes", "luces"]:
+		var lista: Array = datos.get(t, [])
+		for i in lista.size():
+			_post_item(t, i)
 
 
 # ================================================================== suelos, muros y huecos (datos)
@@ -823,8 +1290,9 @@ func _movimiento(ev: InputEventMouseMotion) -> void:
 		if ev.position.distance_to(_der_ini) > 5.0:
 			_der_mov = true
 		if _der_mov:
-			_yaw -= ev.relative.x * 0.006
-			_pitch = clampf(_pitch + ev.relative.y * 0.006, 0.12, 1.5)
+			var sens := 0.006 * float(AjustesCreador.v("cam_sensibilidad"))
+			_yaw -= ev.relative.x * sens
+			_pitch = clampf(_pitch + ev.relative.y * sens * (-1.0 if bool(AjustesCreador.v("cam_invertir_y")) else 1.0), 0.12, 1.5)
 			_aplicar_camara()
 		return
 	_actualizar_hover()
@@ -833,7 +1301,7 @@ func _movimiento(ev: InputEventMouseMotion) -> void:
 
 
 func _actualizar_hover() -> void:
-	var p := _punto_suelo(_mouse)
+	var p := _punto_mundo(_mouse)
 	_hover_ok = p.is_finite()
 	if _hover_ok:
 		_hover = p
@@ -865,8 +1333,9 @@ func _terminar_calle() -> void:
 		var mat := p_calle_mat
 		if mat == "" and not cat.is_empty():
 			mat = str((cat[0] as Dictionary).get("id", ""))
+		var es_calle := p_calle_tipo == "calle"
 		(datos["caminos"] as Array).append({"puntos": _calle_pts.duplicate(true), "mat": mat, "ancho": p_calle_ancho * MundoScript.M2U,
-			"calle": true, "acera": p_calle_acera})
+			"calle": es_calle, "acera": p_calle_acera and es_calle})
 		mundo.actualizar_parte("caminos")
 		_emitir()
 	_calle_pts.clear()
@@ -904,6 +1373,8 @@ func _clic_derecho(_mp: Vector2) -> void:
 				_quitar_calle_cercana()
 		"muro":
 			_muro_activo = false
+		"rio":
+			terminar_rio()
 		"suelo":
 			if _hover_ok:
 				_antes()
@@ -1024,6 +1495,25 @@ func _izq_pulsado(ev: InputEventMouseButton) -> void:
 				"energia": p_luz_energia, "radio": p_luz_radio, "parpadeo": p_luz_parpadeo})
 			mundo.actualizar_parte("luces", (datos["luces"] as Array).size() - 1)
 			_emitir()
+		"terreno":
+			_terreno_pulsado()
+		"vegetacion":
+			_antes()
+			_pinta = true
+			_ult_stamp = Vector2(_hover.x, _hover.z)
+			_veg_estampar(_ult_stamp, shift or p_veg_borrar)
+		"lago", "niebla_zona", "poblado":
+			_c_ini3 = _hover
+			_arrastre_suelo = true
+		"rio":
+			if ev.double_click:
+				terminar_rio()
+			else:
+				var pr := _ajustar(Vector3(_hover.x, 0.0, _hover.z))
+				if _rio_pts.is_empty() or Vector2(_rio_pts[_rio_pts.size() - 1][0], _rio_pts[_rio_pts.size() - 1][1]).distance_to(Vector2(pr.x, pr.z)) > 0.5:
+					_rio_pts.append([pr.x, pr.z])
+		"cueva":
+			crear_cueva(_hover_pos)
 		"seleccionar":
 			_pulsar_seleccion(ev)
 
@@ -1034,8 +1524,14 @@ func _izq_arrastrado(ev: InputEventMouseMotion) -> void:
 			if _arrastre_suelo and p_suelo_modo == "pincel" and _hover_ok:
 				if _poner_celdas(_celdas_pincel(_celda(_hover)), "" if _borrando else p_suelo_mat):
 					mundo.actualizar_parte("suelos")
+		"vegetacion":
+			if _pinta and _hover_ok and Vector2(_hover.x, _hover.z).distance_to(_ult_stamp) > maxf(p_veg_radio * 0.45, 0.8):
+				_ult_stamp = Vector2(_hover.x, _hover.z)
+				_veg_estampar(_ult_stamp, ev.shift_pressed or p_veg_borrar)
 		"seleccionar":
-			if not _gz.is_empty():
+			if gizmo_comun != null and gizmo_comun.esta_arrastrando():
+				gizmo_comun.arrastrar(ev.position, ev.alt_pressed, ev.shift_pressed)
+			elif not _gz.is_empty():
 				_arrastrar_gizmo(ev.alt_pressed, ev.shift_pressed)
 
 
@@ -1078,8 +1574,41 @@ func _izq_soltado(_ev: InputEventMouseButton) -> void:
 						_emitir()
 					_muro_ult = e2
 			_muro_ini_arrastre = false
+		"terreno":
+			_terreno_soltado()
+			_terreno_arrastre_fin()
+		"vegetacion":
+			if _pinta:
+				_pinta = false
+				if extras != null:
+					extras.guardar_dispersion()
+				_emitir()
+		"lago", "niebla_zona", "poblado":
+			if _arrastre_suelo and _hover_ok:
+				var a2 := Vector2(_c_ini3.x, _c_ini3.z)
+				var b2 := Vector2(_hover.x, _hover.z)
+				if herramienta == "poblado":
+					generar_poblado(Rect2(a2, b2 - a2).abs())
+				else:
+					var r2 := a2.distance_to(b2)
+					if r2 < 1.5:
+						r2 = p_lago_radio if herramienta == "lago" else p_lago_radio
+					if herramienta == "lago":
+						crear_lago(a2, r2)
+					else:
+						crear_zona_niebla(a2, r2)
+			_arrastre_suelo = false
 		"seleccionar":
-			if not _gz.is_empty():
+			if _caja_activa:
+				_terminar_caja(_ev.ctrl_pressed or _ev.shift_pressed)
+			elif gizmo_comun != null and gizmo_comun.esta_arrastrando():
+				_cambio_gz = gizmo_comun.soltar()
+				if not _cambio_gz and not _undo.is_empty():
+					_undo.pop_back()
+				else:
+					_emitir()
+				_cambio_gz = false
+			elif not _gz.is_empty():
 				if _cambio_gz:
 					_emitir()
 				else:
@@ -1091,19 +1620,39 @@ func _izq_soltado(_ev: InputEventMouseButton) -> void:
 
 # ================================================================== selección con ratón y gizmo
 func _pulsar_seleccion(ev: InputEventMouseButton) -> void:
+	if gizmo_comun != null and gizmo_comun.hay_objetivos():
+		gizmo_comun.solo_horizontal = vista == "2d"
+		gizmo_comun.encaje = ajuste
+		if gizmo_comun.pulsar(ev.position):
+			_antes()
+			_cambio_gz = false
+			return
 	var hit := _gizmo_hit(ev.position)
 	if hit != "":
 		_empezar_gizmo(hit)
 		return
 	var o := _cam.project_ray_origin(ev.position)
 	var h: Dictionary = mundo.golpear(o, _cam.project_ray_normal(ev.position))
+	var multi := ev.ctrl_pressed or ev.shift_pressed
 	if not h.is_empty() and h["tipo"] in ["objetos", "imagenes", "luces"]:
 		var i := _indice_de(h["tipo"], h["uid"])
 		if i >= 0:
-			seleccionar(h["tipo"], i)
-			if h["tipo"] != "luces":
-				_empezar_gizmo("c")
-			return
+			var d: Dictionary = (datos[h["tipo"]] as Array)[i]
+			if not bool(d.get("bloq", false)) and not bool(d.get("ed_oculto", false)):
+				if multi:
+					alternar_en_seleccion(h["tipo"], i)
+					return
+				if not _sel_set.has(str(d.get("uid", ""))):
+					seleccionar(h["tipo"], i)
+				# arrastrar con el cuerpo: mover libre en el plano
+				if gizmo_comun != null and gizmo_comun.hay_objetivos():
+					gizmo_comun.modo = "mover"
+					gizmo_comun.solo_horizontal = vista == "2d"
+					gizmo_comun.encaje = ajuste
+					if gizmo_comun.pulsar_asa("c", ev.position):
+						_antes()
+						_cambio_gz = false
+				return
 	if _hover_ok:
 		var hs: Array = datos["huecos"]
 		for k in hs.size():
@@ -1115,7 +1664,34 @@ func _pulsar_seleccion(ev: InputEventMouseButton) -> void:
 		if not m.is_empty():
 			seleccionar("muros", int(m["i"]))
 			return
-	_limpiar_sel()
+	# nada debajo: empieza el rectángulo de selección
+	_caja_ini = ev.position
+	_caja_activa = true
+
+
+func _terminar_caja(sumar: bool) -> void:
+	_caja_activa = false
+	if _caja_ctl != null:
+		_caja_ctl.queue_redraw()
+	var r := Rect2(_caja_ini, _mouse - _caja_ini).abs()
+	if r.size.length() < 5.0:
+		if not sumar:
+			_limpiar_sel()
+		return
+	var items: Array = []
+	if sumar:
+		for uid: String in _sel_set:
+			items.append([_sel_set[uid], uid])
+	for t: String in ["objetos", "imagenes", "luces"]:
+		for d: Dictionary in datos.get(t, []):
+			if bool(d.get("bloq", false)) or bool(d.get("ed_oculto", false)):
+				continue
+			var p := _v3(d.get("pos"))
+			if _cam.is_position_behind(p):
+				continue
+			if r.has_point(_cam.unproject_position(p)):
+				items.append([t, str(d.get("uid", ""))])
+	seleccionar_lista(items)
 
 
 func gizmo_centro() -> Vector3:
@@ -1151,7 +1727,7 @@ func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 
 
 func _gizmo_hit(mp: Vector2) -> String:
-	if sel_tipo == "" or sel_dict().is_empty():
+	if not (sel_tipo in ["muros", "huecos"]) or sel_dict().is_empty():
 		return ""
 	var c := gizmo_centro()
 	var L := 90.0 * _px_en(c)
@@ -1301,6 +1877,744 @@ func _aplicar_mover(d: Dictionary, d0: Dictionary, delta: Vector3, libre: bool) 
 			mundo.refrescar_item(sel_tipo, sel_i) if sel_tipo != "luces" else mundo.actualizar_parte("luces", sel_i)
 
 
+# ================================================================== ajustes del creador (se aplican al momento)
+func _al_ajuste(clave: String) -> void:
+	aplicar_ajustes()
+
+
+func aplicar_ajustes() -> void:
+	var A := AjustesCreador
+	ajuste = float(A.v("encaje"))
+	mostrar_rejilla = bool(A.v("rejilla_mostrar"))
+	var c := Color.html(str(A.v("rejilla_color")))
+	c.a = float(A.v("rejilla_opacidad"))
+	_mat_rej.set_shader_parameter("color", c)
+	_mat_rej.set_shader_parameter("hex", 1 if str(A.v("rejilla_tipo")) == "hexagonal" else 0)
+	_mat_rej.set_shader_parameter("subdiv", float(A.v("rejilla_subdiv")))
+	var tam := maxf(float(A.v("rejilla_tam")), 0.25)
+	_mat_rej.set_shader_parameter("celdas", Vector2(ancho / tam, alto / tam))
+	_rejilla.visible = mostrar_rejilla
+	if _rejilla_t.material_override != null:
+		(_rejilla_t.material_override as StandardMaterial3D).albedo_color = Color(c.r, c.g, c.b, clampf(c.a * 2.0, 0.1, 1.0))
+	if gizmo_comun != null:
+		gizmo_comun.largo_px = float(A.v("gizmo_tam"))
+		gizmo_comun.paso_rotar = float(A.v("gizmo_paso_rotar"))
+		gizmo_comun.paso_escalar = float(A.v("gizmo_paso_escalar"))
+		gizmo_comun.espacio_local = bool(A.v("gizmo_local"))
+	_cam.fov = float(A.v("cam_fov"))
+	_cam.far = maxf(float(A.v("rend_distancia")), 50.0)
+	_dist = minf(_dist, float(A.v("cam_zoom_max")))
+	var vp := get_viewport()
+	if vp != null:
+		RenderingServer.set_debug_generate_wireframes(bool(A.v("ver_wireframe")))
+		vp.debug_draw = Viewport.DEBUG_DRAW_WIREFRAME if bool(A.v("ver_wireframe")) else Viewport.DEBUG_DRAW_DISABLED
+	if extras != null:
+		extras.mostrar_colisiones(bool(A.v("ver_colisiones")))
+		extras.mostrar_zonas(bool(A.v("ver_zonas")))
+	_luz_ed.shadow_enabled = bool(A.v("rend_sombras"))
+	var t := terreno()
+	if t != null:
+		t.call("set_calidad", int(A.v("rend_calidad")))
+	_rej_sucia = true
+	if activo:
+		_aplicar_camara()
+		_post_todo()
+
+
+# ================================================================== objetos del catálogo (un clic)
+func terreno() -> Node:
+	return mundo.get("_terreno") if mundo != null else null
+
+
+func hay_terreno() -> bool:
+	return terreno() != null
+
+
+func _punto_mundo(mp: Vector2) -> Vector3:
+	var t := terreno()
+	if t != null:
+		var o := _cam.project_ray_origin(mp)
+		var d := _cam.project_ray_normal(mp)
+		var r: Variant = t.call("rayo", o, d, 900.0)
+		if r is Vector3:
+			return r
+	return _punto_suelo(mp)
+
+
+## Punto delante de la cámara (3D) o centro de la vista (2D), sobre el terreno.
+func _punto_creacion() -> Vector3:
+	var vp := get_viewport().get_visible_rect().size
+	var centro := Vector2((vp.x + margen_izq) * 0.5, vp.y * 0.5)
+	var p := _objetivo
+	if vista == "3d":
+		var q := _punto_mundo(centro)
+		if q.is_finite() and q.distance_to(_cam.global_position) < _dist * 2.0:
+			p = q
+	p.y = mundo.altura_en(p.x, p.z) if pegar_al_suelo else 0.0
+	return p
+
+
+func _es_lampara(id: String) -> bool:
+	var rec := get_node_or_null("/root/Recursos")
+	var txt := id.to_lower()
+	if rec != null and rec.has_method("datos_modelo"):
+		txt += " " + str((rec.call("datos_modelo", id) as Dictionary).get("nombre", "")).to_lower()
+		if not (rec.call("luz_modelo", id) as Dictionary).is_empty():
+			return false   # mundo.gd ya le pone su llama
+	for w: String in PALABRAS_LUZ:
+		if txt.contains(w):
+			return true
+	return false
+
+
+## Crea el objeto del catálogo delante de la cámara, ya seleccionado con el gizmo. Las lámparas traen su luz.
+func crear_objeto(id: String, libre: bool = false) -> int:
+	if id == "" or mundo == null:
+		return -1
+	_antes()
+	var p := _punto_creacion()
+	if not libre and ajuste > 0.0:
+		p.x = roundf(p.x / ajuste) * ajuste
+		p.z = roundf(p.z / ajuste) * ajuste
+		p.y = mundo.altura_en(p.x, p.z) if pegar_al_suelo else 0.0
+	# varios clics seguidos no se apilan en el mismo punto
+	for o: Dictionary in datos["objetos"]:
+		var q := _v3(o.get("pos"))
+		if Vector2(q.x - p.x, q.z - p.z).length() < 0.25:
+			p.x += 0.7
+			p.z += 0.7
+			p.y = mundo.altura_en(p.x, p.z) if pegar_al_suelo else 0.0
+	var d := {"uid": _uid("o"), "modelo": id, "pos": [p.x, p.y, p.z], "rot": fposmod(p_modelo_rot, 360.0), "esc": 1.0, "oculto": false}
+	(datos["objetos"] as Array).append(d)
+	var idx := (datos["objetos"] as Array).size() - 1
+	mundo.actualizar_parte("objetos", idx)
+	if _es_lampara(id):
+		var nodo := mundo.nodo_de("objetos", str(d["uid"]))
+		var alto_m := 1.0
+		if nodo != null and nodo.has_meta("aabb"):
+			alto_m = maxf((nodo.get_meta("aabb") as AABB).size.y * 0.9, 0.3)
+		(datos["luces"] as Array).append({"uid": _uid("l"), "pos": [p.x, p.y + alto_m, p.z], "color": "#ffb36b", "energia": 1.4,
+			"radio": 5.0, "parpadeo": true, "padre": d["uid"], "off": [0.0, alto_m, 0.0]})
+		mundo.actualizar_parte("luces")
+		_post_todo()
+	_post_item("objetos", idx)
+	if herramienta != "seleccionar":
+		elegir_herramienta("seleccionar")
+	seleccionar("objetos", idx)
+	elegir_gizmo("mover")
+	_emitir()
+	return idx
+
+
+func crear_luz(tipo: String = "puntual") -> int:
+	_antes()
+	var p := _punto_creacion()
+	var d := {"uid": _uid("l"), "pos": [p.x, p.y + 1.6, p.z], "color": p_luz_color, "energia": p_luz_energia, "radio": p_luz_radio,
+		"parpadeo": p_luz_parpadeo, "tipo": tipo, "sombras": false}
+	(datos["luces"] as Array).append(d)
+	mundo.actualizar_parte("luces", (datos["luces"] as Array).size() - 1)
+	var idx := (datos["luces"] as Array).size() - 1
+	_post_item("luces", idx)
+	seleccionar("luces", idx)
+	_emitir()
+	return idx
+
+
+# ================================================================== terreno, agua, vegetación y poblado
+func crear_terreno(altura: float = 0.0, agua: float = -0.5) -> void:
+	if hay_terreno():
+		return
+	_antes()
+	var n := (ancho + 1) * (alto + 1)
+	var arr := PackedFloat32Array()
+	arr.resize(n)
+	arr.fill(altura)
+	var d := {"activo": true, "res": 1, "fmt": 2, "ancho": ancho, "alto": alto, "agua": agua, "nieve": 100000.0, "rios": [], "capas": ""}
+	d.merge(TerrenoScript.comprimir_alturas(arr))
+	datos["terreno"] = d
+	mundo.actualizar_parte("terreno")
+	_post_construir_parcial()
+	_emitir()
+
+
+## Guarda en los datos lo que hay en el nodo del terreno (tras cada trazo).
+func sync_terreno() -> void:
+	var t := terreno()
+	if t == null:
+		return
+	datos["terreno"] = t.call("a_dict")
+	_rej_sucia = true
+	_emitir()
+
+
+func poner_nivel_agua(n: float) -> void:
+	var t := terreno()
+	if t == null:
+		return
+	_antes("agua")
+	t.call("poner_nivel_agua", n)
+	sync_terreno()
+
+
+func _terreno_continuo(dt: float) -> void:
+	var t := terreno()
+	if t == null or not _pinta or not _hover_ok:
+		return
+	var c := Vector3(_hover.x, 0, _hover.z)
+	var c2 := Vector2(c.x, c.z)
+	var rc := Rect2i()
+	match p_terr_modo:
+		"subir", "bajar", "alisar", "aplanar":
+			t.call("pincel", p_terr_modo, c, p_terr_radio, p_terr_fuerza, 0, dt)
+		"pintar":
+			t.call("pincel", "pintar", c, p_terr_radio, clampf(p_terr_fuerza * 0.25, 0.1, 3.0), p_terr_capa, dt)
+		"ruido":
+			rc = Terra.ruido(t, c2, p_terr_radio, p_terr_fuerza * 0.3, 7, dt)
+		"erosion":
+			if Time.get_ticks_msec() - _ult_t_terr > 90:
+				rc = Terra.erosion(t, c2, p_terr_radio, 0.6)
+				_ult_t_terr = Time.get_ticks_msec()
+		"terraza":
+			if Time.get_ticks_msec() - _ult_t_terr > 120:
+				rc = Terra.terraza(t, c2, p_terr_radio, p_terr_paso, clampf(p_terr_fuerza * 0.25, 0.1, 1.0))
+				_ult_t_terr = Time.get_ticks_msec()
+		_:
+			return
+	var r := Rect2i(Vector2i(floori(c.x - p_terr_radio), floori(c.z - p_terr_radio)), Vector2i(ceili(p_terr_radio * 2.0) + 1, ceili(p_terr_radio * 2.0) + 1))
+	_terr_rect = r if _terr_rect.size == Vector2i.ZERO else _terr_rect.merge(r)
+	_rej_sucia = true
+
+
+func _terreno_soltado() -> void:
+	var t := terreno()
+	if t == null:
+		return
+	if _pinta:
+		t.call("fin_trazo")
+		_pinta = false
+		sync_terreno()
+		if extras != null and _terr_rect.size != Vector2i.ZERO:
+			extras.marcar_zona(_terr_rect)
+		_terr_rect = Rect2i()
+
+
+func _terreno_pulsado() -> void:
+	var t := terreno()
+	if t == null:
+		mensaje.emit("Primero crea el terreno (ventana Terreno).")
+		return
+	if not _hover_ok:
+		return
+	_antes()
+	if p_terr_modo in ["acantilado", "rampa"]:
+		_a_ini = Vector2(_hover.x, _hover.z)
+		_arrastre_suelo = true
+		return
+	_pinta = true
+	t.call("iniciar_trazo", Vector3(_hover.x, 0, _hover.z))
+
+
+func _terreno_arrastre_fin() -> void:
+	var t := terreno()
+	if t == null or not _arrastre_suelo:
+		return
+	_arrastre_suelo = false
+	var b := Vector2(_hover.x, _hover.z)
+	if b.distance_to(_a_ini) < 1.5:
+		return
+	var rc: Rect2i
+	if p_terr_modo == "acantilado":
+		rc = Terra.acantilado(t, _a_ini, b, p_terr_altura, maxf(p_terr_ancho, 2.0))
+	else:
+		rc = Terra.rampa(t, _a_ini, b, maxf(p_terr_ancho, 1.0))
+	sync_terreno()
+	if extras != null:
+		extras.marcar_zona(rc)
+
+
+## Dispersión con pincel: n instancias por pulsación, repartidas en el disco, respetando pendiente y agua.
+func _veg_estampar(c: Vector2, borrar_: bool) -> void:
+	if extras == null:
+		return
+	if borrar_:
+		extras.borrar_en(c, p_veg_radio)
+		return
+	var modelos: Array = p_veg_modelos
+	if modelos.is_empty():
+		mensaje.emit("Elige uno o más modelos en la ventana Vegetación.")
+		return
+	var t := terreno()
+	var n := clampi(int(p_veg_densidad * PI * p_veg_radio * p_veg_radio), 1, 300)
+	var por_modelo: Dictionary = {}
+	for i in n:
+		var ang := randf() * TAU
+		var dist := p_veg_radio * sqrt(randf())
+		var x := c.x + cos(ang) * dist
+		var z := c.y + sin(ang) * dist
+		if x < 0.0 or z < 0.0 or x > ancho or z > alto:
+			continue
+		var nx := 0.0
+		var nz := 0.0
+		if t != null:
+			if mundo.altura_en(x, z) < float(t.get("nivel_agua")) + 0.05:
+				continue
+			if Terra.pendiente(t, x, z) > p_veg_pend_max:
+				continue
+			var nor: Vector3 = t.call("normal_en", x, z)
+			nx = nor.x * p_veg_alinear
+			nz = nor.z * p_veg_alinear
+		var m := str(modelos[randi() % modelos.size()])
+		if not por_modelo.has(m):
+			por_modelo[m] = PackedFloat32Array()
+		var a: PackedFloat32Array = por_modelo[m]
+		a.append_array(PackedFloat32Array([x, z, randf() * 360.0 if p_veg_rot else 0.0, randf_range(p_veg_esc_min, maxf(p_veg_esc_max, p_veg_esc_min)), nx, nz]))
+		por_modelo[m] = a
+	for m: String in por_modelo:
+		extras.agregar(m, por_modelo[m], p_veg_col)
+
+
+func terminar_rio() -> void:
+	var t := terreno()
+	if _rio_pts.size() >= 2 and t != null:
+		_antes()
+		var r := Terra.rio(t, _rio_pts, p_rio_ancho, p_rio_prof)
+		if not r.is_empty():
+			var lista: Array = (t.get("rios") as Array).duplicate(true)
+			lista.append(r)
+			t.call("poner_rios", lista)
+			sync_terreno()
+			if extras != null:
+				extras.reconstruir_dispersion()
+	elif _rio_pts.size() >= 2:
+		mensaje.emit("Primero crea el terreno (ventana Terreno).")
+	_rio_pts.clear()
+
+
+func crear_lago(c: Vector2, r: float) -> void:
+	_antes()
+	var t := terreno()
+	var nivel := -0.1
+	if t != null:
+		nivel = mundo.altura_en(c.x, c.y) - 0.15
+		var rc := Terra.lago(t, c, r, nivel, p_lago_prof)
+		sync_terreno()
+		if extras != null:
+			extras.marcar_zona(rc)
+	(datos["lagos"] as Array).append({"uid": _uid("g"), "pos": [c.x, nivel, c.y], "r": r, "color": p_lago_color})
+	if extras != null:
+		extras.reconstruir_lagos()
+	_emitir()
+
+
+func crear_zona_niebla(c: Vector2, r: float) -> void:
+	_antes()
+	var y := mundo.altura_en(c.x, c.y)
+	(datos["zonas_niebla"] as Array).append({"uid": _uid("n"), "pos": [c.x, y + p_niebla_alto * 0.4, c.y], "r": r, "alto": p_niebla_alto,
+		"color": p_niebla_color, "densidad": p_niebla_densidad})
+	if extras != null:
+		extras.reconstruir_niebla()
+	_emitir()
+
+
+func generar_poblado(rect: Rect2) -> Dictionary:
+	if rect.size.x < 8.0 or rect.size.y < 8.0:
+		mensaje.emit("El poblado necesita un área de al menos 8 x 8 casillas.")
+		return {}
+	_antes()
+	var t := terreno()
+	if t != null:
+		var rc := Terra.aplanar_area(t, rect, 3.0)
+		sync_terreno()
+		if extras != null:
+			extras.marcar_zona(rc)
+	var r := Poblado.generar(rect, randi(), mundo, {"densidad": p_pob_densidad})
+	var cat: Array = mundo.catalogo_materiales("camino")
+	var mat := p_calle_mat if p_calle_mat != "" else (str((cat[0] as Dictionary).get("id", "")) if not cat.is_empty() else "")
+	for o: Dictionary in r["objetos"]:
+		o["uid"] = _uid("o")
+		o["oculto"] = false
+		var p := _v3(o.get("pos"))
+		o["pos"] = [p.x, mundo.altura_en(p.x, p.z), p.z]
+		(datos["objetos"] as Array).append(o)
+	for l: Dictionary in r["luces"]:
+		l["uid"] = _uid("l")
+		var p2 := _v3(l.get("pos"))
+		l["pos"] = [p2.x, mundo.altura_en(p2.x, p2.z) + 2.1, p2.z]
+		(datos["luces"] as Array).append(l)
+	for c: Dictionary in r["caminos"]:
+		c["mat"] = mat
+		c["ancho"] = float(c["ancho"])
+		(datos["caminos"] as Array).append(c)
+	mundo.actualizar_parte("caminos")
+	mundo.actualizar_parte("objetos")
+	mundo.actualizar_parte("luces")
+	_post_todo()
+	_reconstruir_extras()
+	_emitir()
+	return r
+
+
+## Entrada de cueva: tres rocas formando un arco y una escena interior enlazada (plantilla cueva).
+func crear_cueva(p: Vector3) -> void:
+	_antes()
+	var rocas: Array = []
+	for cat: String in ["naturaleza", "exterior", "decoracion"]:
+		for e: Variant in mundo.catalogo_modelos(cat):
+			var txt := (str((e as Dictionary).get("id", "")) + " " + str((e as Dictionary).get("nombre", ""))).to_lower()
+			if txt.contains("roca") or txt.contains("rock") or txt.contains("stone") or txt.contains("piedra") or txt.contains("boulder"):
+				rocas.append(str((e as Dictionary).get("id", "")))
+	var id := str(rocas[0]) if not rocas.is_empty() else "roca"
+	var specs := [[-1.6, 0.0, 2.0], [1.6, 0.0, 2.0], [0.0, 1.9, 2.4]]
+	for s: Array in specs:
+		var x: float = p.x + s[0]
+		var z: float = p.z
+		(datos["objetos"] as Array).append({"uid": _uid("o"), "modelo": id, "pos": [x, mundo.altura_en(x, z) + float(s[1]), z],
+			"rot": randf() * 360.0, "esc": float(s[2]), "oculto": false})
+	mundo.actualizar_parte("objetos")
+	_post_todo()
+	_emitir()
+	crear_interior.emit([[floori(p.x), floori(p.z)]], "cueva")
+
+
+func _reconstruir_extras() -> void:
+	if extras != null:
+		extras.construir(mundo, datos, true)
+
+
+# ================================================================== fondo 2D con iluminación, cielo propio y rejilla sobre el terreno
+const SHADER_BASE := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform vec4 tinte : source_color = vec4(1.0);
+void fragment() {
+	ALBEDO = texture(tex, UV).rgb * tinte.rgb;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}
+"""
+
+
+func fondo2d() -> Dictionary:
+	return datos.get("fondo2d", {})
+
+
+func set_fondo2d(tipo: String, ref: String = "") -> void:
+	_antes("fondo2d")
+	datos["fondo2d"] = {"tipo": tipo, "ref": ref, "luz": bool(fondo2d().get("luz", true)), "en_3d": bool(fondo2d().get("en_3d", false))}
+	_aplicar_fondo2d()
+	_emitir()
+
+
+func set_fondo2d_opcion(clave: String, v: Variant) -> void:
+	_antes("fondo2d_" + clave)
+	if not datos.has("fondo2d"):
+		datos["fondo2d"] = {"tipo": "ninguno", "ref": "", "luz": true, "en_3d": false}
+	(datos["fondo2d"] as Dictionary)[clave] = v
+	_aplicar_fondo2d()
+	_emitir()
+
+
+## Color y energía del ambiente y del sol según la hora (para teñir el fondo 2D).
+static func luz_de_hora(h: float) -> Dictionary:
+	var s := sin((fposmod(h, 24.0) - 6.0) / 12.0 * PI)
+	var dia := smoothstep(-0.12, 0.35, s)
+	var amb := Color(0.10, 0.13, 0.28).lerp(Color(0.86, 0.89, 0.96), dia)
+	var sol := Color(1.0, 0.55, 0.3).lerp(Color(1.0, 0.97, 0.9), clampf(s * 1.6, 0.0, 1.0))
+	var crep := clampf(1.0 - absf(s) / 0.3, 0.0, 1.0)
+	amb = amb.lerp(Color(1.0, 0.62, 0.38), crep * 0.35)
+	return {"amb": amb, "amb_e": lerpf(0.38, 0.75, dia), "sol": sol, "sol_e": dia * 0.8}
+
+
+func _aplicar_fondo2d() -> void:
+	var f := fondo2d()
+	var tipo := str(f.get("tipo", "ninguno"))
+	var mat: Material = (_base.get_meta("mat_base") as Material) if _base.has_meta("mat_base") else null
+	if mat == null:
+		var sb := StandardMaterial3D.new()
+		sb.albedo_color = Color(0.17, 0.13, 0.09)
+		sb.roughness = 1.0
+		_base.set_meta("mat_base", sb)
+		mat = sb
+	var usar := tipo != "ninguno" and str(f.get("ref", "")) != "" and (vista == "2d" or bool(f.get("en_3d", false)))
+	if usar:
+		var tex: Texture2D = mundo.textura(str(f["ref"]))
+		if tex != null:
+			var sm := StandardMaterial3D.new()
+			sm.albedo_texture = tex
+			sm.roughness = 1.0
+			sm.metallic_specular = 0.0
+			sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			_base.material_override = sm
+		else:
+			_base.material_override = mat
+	else:
+		_base.material_override = mat
+	# iluminación realista sobre el fondo: la hora tiñe el ambiente y el sol del editor; las luces colocadas hacen el resto
+	var con_luz := usar and bool(f.get("luz", true)) and vista == "2d"
+	if con_luz:
+		var hv := float((datos["ambiente"] as Dictionary).get("hora", 18.0))
+		var l := luz_de_hora(hv)
+		_env2d.ambient_light_color = l["amb"]
+		_env2d.ambient_light_energy = l["amb_e"]
+		_luz_ed.light_color = l["sol"]
+		_luz_ed.light_energy = l["sol_e"]
+		_luz_ed.rotation_degrees = Vector3(-62, 25, 0)
+	else:
+		_env2d.ambient_light_color = Color(1, 1, 1)
+		_env2d.ambient_light_energy = 0.55
+		_luz_ed.light_color = Color(1, 1, 1)
+		_luz_ed.light_energy = 0.7
+		_luz_ed.rotation_degrees = Vector3(-70, 20, 0)
+
+
+var _cielo_cache: Dictionary = {}
+
+
+## Cielo propio: imagen panorámica (equirrectangular) o HDRI del disco guardada en ambiente["cielo_imagen"].
+func _aplicar_cielo_imagen() -> void:
+	var a := datos["ambiente"] as Dictionary
+	var ruta := str(a.get("cielo_imagen", ""))
+	if ruta == "" or mundo == null or mundo.entorno == null:
+		return
+	var tex: Texture2D = _cielo_cache.get(ruta)
+	if tex == null:
+		var im := Image.new()
+		if im.load(ruta.trim_prefix("file://")) != OK:
+			return
+		if im.get_width() > 4096:
+			im.resize(4096, maxi(im.get_height() * 4096 / im.get_width(), 2), Image.INTERPOLATE_BILINEAR)
+		if im.get_format() in [Image.FORMAT_RGBE9995, Image.FORMAT_RGBF, Image.FORMAT_RGBAF]:
+			im.convert(Image.FORMAT_RGBAH)
+		elif im.get_format() != Image.FORMAT_RGBA8:
+			im.convert(Image.FORMAT_RGBA8)
+		tex = ImageTexture.create_from_image(im)
+		_cielo_cache[ruta] = tex
+	var sm := PanoramaSkyMaterial.new()
+	sm.panorama = tex
+	sm.energy_multiplier = float(a.get("cielo_energia", 1.0))
+	var sky := Sky.new()
+	sky.sky_material = sm
+	var e: Environment = mundo.entorno
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.sky_rotation = Vector3(0, deg_to_rad(float(a.get("cielo_rot", 0.0))), 0)
+
+
+func set_cielo_imagen(ruta: String) -> bool:
+	var im := Image.new()
+	if ruta != "" and im.load(ruta) != OK:
+		mensaje.emit("No se pudo abrir la imagen del cielo.")
+		return false
+	_antes("cielo_imagen")
+	(datos["ambiente"] as Dictionary)["cielo_imagen"] = ruta
+	if ruta == "":
+		(datos["ambiente"] as Dictionary).erase("cielo_imagen")
+	_actualizar_ambiente()
+	if ruta != "":
+		subir_archivo.emit(ruta, "cielo")
+	_emitir()
+	return true
+
+
+# rejilla pegada al terreno (líneas muestreadas sobre la altura)
+func _actualizar_rejilla() -> void:
+	var t := terreno()
+	var conterreno := t != null and mostrar_rejilla
+	_rejilla.visible = mostrar_rejilla and t == null
+	_rejilla_t.visible = conterreno
+	if not conterreno:
+		return
+	var span := (_zoom2d * 1.1 if vista == "2d" else clampf(_dist * 1.2, 20.0, 90.0))
+	var paso := 1 if span <= 45.0 else (5 if span <= 250.0 else 25)
+	var cx := int(roundf(_objetivo.x / paso)) * paso
+	var cz := int(roundf(_objetivo.z / paso)) * paso
+	var clave := "%d,%d,%d,%d,%s" % [cx, cz, paso, int(span), vista]
+	if clave == _rej_clave and not _rej_sucia:
+		return
+	_rej_clave = clave
+	_rej_sucia = false
+	var r := int(ceil(span / paso)) * paso
+	var x0 := maxi(cx - r, 0)
+	var x1 := mini(cx + r, ancho)
+	var z0 := maxi(cz - r, 0)
+	var z1 := mini(cz + r, alto)
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var base := Color(0.96, 0.9, 0.72, 0.30)
+	var fuerte := Color(0.96, 0.9, 0.72, 0.75)
+	var muestra := 1.0 if span <= 60.0 else 2.0
+	for x in range(x0 - x0 % paso if x0 % paso != 0 else x0, x1 + 1, paso):
+		if x < 0 or x > ancho:
+			continue
+		var col := fuerte if (x % (paso * 5) == 0) else base
+		var z := float(z0)
+		while z < z1:
+			var z2 := minf(z + muestra, float(z1))
+			v.append(Vector3(x, mundo.altura_en(x, z) + 0.05, z))
+			v.append(Vector3(x, mundo.altura_en(x, z2) + 0.05, z2))
+			c.append(col)
+			c.append(col)
+			z = z2
+	for z in range(z0 - z0 % paso if z0 % paso != 0 else z0, z1 + 1, paso):
+		if z < 0 or z > alto:
+			continue
+		var col2 := fuerte if (z % (paso * 5) == 0) else base
+		var x := float(x0)
+		while x < x1:
+			var x2 := minf(x + muestra, float(x1))
+			v.append(Vector3(x, mundo.altura_en(x, z) + 0.05, z))
+			v.append(Vector3(x2, mundo.altura_en(x2, z) + 0.05, z))
+			c.append(col2)
+			c.append(col2)
+			x = x2
+	var am := _rejilla_t.mesh as ArrayMesh
+	if am == null:
+		am = ArrayMesh.new()
+		_rejilla_t.mesh = am
+	am.clear_surfaces()
+	if v.size() > 0:
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_COLOR] = c
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arr)
+
+
+## Cambia el tamaño del mapa (casillas). El terreno existente se recorta o se extiende con su último valor.
+func cambiar_tamano(nuevo_ancho: int, nuevo_alto: int) -> void:
+	ancho = nuevo_ancho
+	alto = nuevo_alto
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(ancho, alto)
+	_base.mesh = pm
+	_base.position = Vector3(ancho * 0.5, -0.02, alto * 0.5)
+	var pr := PlaneMesh.new()
+	pr.size = Vector2(ancho, alto)
+	_rejilla.mesh = pr
+	_rejilla.position = Vector3(ancho * 0.5, 0.03, alto * 0.5)
+	_mat_rej.set_shader_parameter("celdas", Vector2(ancho, alto))
+	mundo.ancho = ancho
+	mundo.alto = alto
+	_rej_sucia = true
+	tamano_cambiado.emit(ancho, alto)
+
+
+## Tras construir el mundo de nuevo (abrir, deshacer, plantillas, generar): extras, giros y fondo.
+func _post_construir() -> void:
+	if extras == null:
+		extras = ExtrasScript.new()
+		add_child(extras)
+	for k: String in ["lagos", "zonas_niebla", "dispersion"]:
+		if not datos.has(k):
+			datos[k] = []
+	extras.construir(mundo, datos, true)
+	_post_todo()
+	_actualizar_objetivos_gizmo()
+	_aplicar_cielo_imagen()
+	_aplicar_fondo2d()
+	_clima_extras()
+	_rej_sucia = true
+
+
+func _post_construir_parcial() -> void:
+	if extras != null:
+		extras.construir(mundo, datos, true)
+	_rej_sucia = true
+
+
+# ================================================================== gizmo común
+func elegir_gizmo(m: String) -> void:
+	gizmo = m
+	if gizmo_comun != null:
+		gizmo_comun.modo = {"mover": "mover", "girar": "rotar", "escalar": "escalar"}.get(m, "mover")
+	estado_cambiado.emit()
+
+
+func _nodo_de_sel(tipo: String, d: Dictionary) -> Node3D:
+	var uid := str(d.get("uid", ""))
+	if tipo in ["objetos", "imagenes", "luces"]:
+		return mundo.nodo_de(tipo, uid)
+	if extras != null:
+		return extras.nodo_de(tipo, uid)
+	return null
+
+
+func _actualizar_objetivos_gizmo() -> void:
+	if gizmo_comun == null or mundo == null:
+		return
+	var nodos: Array = []
+	if not (sel_tipo in ["muros", "huecos"]):
+		for e: Dictionary in seleccion():
+			var n := _nodo_de_sel(str(e["t"]), e["d"])
+			if n != null:
+				nodos.append(n)
+	gizmo_comun.poner_objetivos(nodos)
+
+
+func _gizmo_arrastrando(_nodos: Array) -> void:
+	_nodos_a_datos(false)
+	_cambio_gz = true
+	estado_cambiado.emit()
+
+
+func _gizmo_terminado(_nodos: Array, _antes_x: Array) -> void:
+	_nodos_a_datos(true)
+	_cambio_gz = true
+
+
+## Pasa lo que hizo el gizmo en los nodos a los datos (pos, rot, rotx, rotz, esc, esc3, radio, tamaño).
+func _nodos_a_datos(final: bool) -> void:
+	for e: Dictionary in seleccion():
+		var t := str(e["t"])
+		var d: Dictionary = e["d"]
+		var n := _nodo_de_sel(t, d)
+		if n == null:
+			continue
+		var p := n.position
+		d["pos"] = [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)]
+		var re := n.rotation_degrees
+		match t:
+			"objetos":
+				d["rot"] = snappedf(fposmod(re.y, 360.0), 0.01)
+				if absf(re.x) > 0.01 or absf(re.z) > 0.01 or d.has("rotx") or d.has("rotz"):
+					d["rotx"] = snappedf(re.x, 0.01)
+					d["rotz"] = snappedf(re.z, 0.01)
+				var sc := n.scale
+				var base := maxf(absf(sc.y), 0.01)
+				d["esc"] = snappedf(base, 0.001)
+				var e3 := [snappedf(sc.x / base, 0.001), 1.0, snappedf(sc.z / base, 0.001)]
+				if absf(e3[0] - 1.0) < 0.002 and absf(e3[2] - 1.0) < 0.002:
+					d.erase("esc3")
+				else:
+					d["esc3"] = e3
+				_sync_hijas(d)
+			"imagenes":
+				d["rot"] = snappedf(fposmod(re.y, 360.0), 0.01)
+				if final and absf(n.scale.x - 1.0) > 0.001:
+					var tam: Array = d["tam"]
+					d["tam"] = [maxf(float(tam[0]) * n.scale.x, 0.2), float(tam[1]) * n.scale.x]
+			"luces":
+				if final and absf(n.scale.x - 1.0) > 0.001:
+					d["radio"] = clampf(float(d.get("radio", 6.0)) * n.scale.x, 0.5, 60.0)
+			"lagos":
+				if final and absf(n.scale.x - 1.0) > 0.001:
+					d["r"] = maxf(float(d.get("r", 4.0)) * n.scale.x, 0.5)
+			"zonas_niebla":
+				if final and absf(n.scale.x - 1.0) > 0.001:
+					d["r"] = maxf(float(d.get("r", 4.0)) * n.scale.x, 0.5)
+					d["alto"] = maxf(float(d.get("alto", 3.0)) * n.scale.y, 0.3)
+	if final:
+		for e: Dictionary in seleccion():
+			var t2 := str(e["t"])
+			if t2 in ["imagenes", "luces"]:
+				mundo.actualizar_parte(t2, int(e["i"]))
+				_post_item(t2, int(e["i"]))
+			elif t2 in ["lagos", "zonas_niebla"] and extras != null:
+				extras.actualizar_item(t2, int(e["i"]))
+		_actualizar_objetivos_gizmo()
+
+
 # ================================================================== teclado
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if not activo:
@@ -1318,6 +2632,12 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 				else: deshacer()
 			KEY_Y: rehacer()
 			KEY_D: duplicar()
+			KEY_C: copiar()
+			KEY_X: cortar()
+			KEY_V:
+				if hay_portapapeles():
+					pegar(Vector3(_hover_pos.x, _hover_pos.y, _hover_pos.z) if _hover_ok else null)
+			KEY_A: seleccionar_todo()
 			_: return
 		get_viewport().set_input_as_handled()
 		return
@@ -1325,7 +2645,15 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	match k.keycode:
 		KEY_TAB: alternar_vista()
 		KEY_ESCAPE:
-			if _muro_activo or not _gz.is_empty():
+			if gizmo_comun != null and gizmo_comun.esta_arrastrando():
+				gizmo_comun.cancelar()
+				_nodos_a_datos(true)
+				if not _undo.is_empty():
+					_undo.pop_back()
+			elif not _rio_pts.is_empty() or not _calle_pts.is_empty():
+				_rio_pts.clear()
+				_calle_pts.clear()
+			elif _muro_activo or not _gz.is_empty():
 				_cancelar()
 			elif herramienta != "seleccionar":
 				elegir_herramienta("seleccionar")
@@ -1334,8 +2662,14 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER:
 			if herramienta == "calle":
 				_terminar_calle()
+			elif herramienta == "rio":
+				terminar_rio()
 		KEY_DELETE, KEY_BACKSPACE: borrar()
-		KEY_R: _girar_con_rueda(-15.0 if k.shift_pressed else 15.0)
+		KEY_R:
+			if herramienta in ["objeto", "imagen"]:
+				_girar_con_rueda(-15.0 if k.shift_pressed else 15.0)
+			else:
+				elegir_gizmo("girar")
 		KEY_G: elegir_gizmo("mover")
 		KEY_T: elegir_gizmo("girar")
 		KEY_E: elegir_gizmo("escalar")
@@ -1346,8 +2680,9 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		KEY_PAGEUP: _empujar(Vector3(0, 1, 0), k)
 		KEY_PAGEDOWN: _empujar(Vector3(0, -1, 0), k)
 		_:
-			if TECLAS.has(k.keycode):
-				elegir_herramienta(TECLAS[k.keycode])
+			var mapa_t := AjustesCreador.mapa_teclas()
+			if mapa_t.has(k.keycode):
+				elegir_herramienta(mapa_t[k.keycode])
 			else:
 				usado = false
 	if usado:
@@ -1355,8 +2690,8 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 
 func _empujar(dir: Vector3, k: InputEventKey) -> void:
-	var d := sel_dict()
-	if d.is_empty():
+	var sel := seleccion()
+	if sel.is_empty():
 		return
 	var paso := 0.1 if k.shift_pressed else (ajuste if ajuste > 0.0 else 0.25)
 	if sel_tipo in ["muros"]:
@@ -1365,25 +2700,33 @@ func _empujar(dir: Vector3, k: InputEventKey) -> void:
 		var q := roundi(_yaw / (PI * 0.5))
 		dir = dir.rotated(Vector3.UP, -q * PI * 0.5)
 	_antes("empujar")
-	var d0 := d.duplicate(true)
-	_gz = {"modo": "c", "centro": gizmo_centro()}
-	_aplicar_mover(d, d0, dir * paso, true)
-	if sel_tipo in ["objetos", "imagenes", "luces"]:
-		var p0 := _v3(d0["pos"]) + dir * paso
-		d["pos"] = [p0.x, p0.y, p0.z]
-		mundo.refrescar_item(sel_tipo, sel_i) if sel_tipo != "luces" else mundo.actualizar_parte("luces", sel_i)
-	_gz = {}
+	if sel_tipo in ["muros", "huecos"]:
+		var d := sel_dict()
+		var d0 := d.duplicate(true)
+		_gz = {"modo": "c", "centro": gizmo_centro()}
+		_aplicar_mover(d, d0, dir * paso, true)
+		_gz = {}
+	else:
+		for e: Dictionary in sel:
+			var dd: Dictionary = e["d"]
+			var p0 := _v3(dd.get("pos")) + dir * paso
+			dd["pos"] = [p0.x, p0.y, p0.z]
+			_refrescar_item(str(e["t"]), int(e["i"]), e["t"] != "luces")
+			if e["t"] == "objetos":
+				_sync_hijas(dd)
 	_emitir()
 
 
 func _process(dt: float) -> void:
 	if not activo:
 		return
+	if extras != null:
+		extras.seguir_clima(_cam)
 	var foco := get_viewport().gui_get_focus_owner()
 	if not (foco is LineEdit or foco is SpinBox or foco is TextEdit):
 		var v := Vector2(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
 		if v != Vector2.ZERO and not Input.is_key_pressed(KEY_CTRL):
-			var vel := (_zoom2d if vista == "2d" else _dist) * 0.9 * dt
+			var vel := (_zoom2d if vista == "2d" else _dist) * 0.9 * dt * float(AjustesCreador.v("cam_velocidad"))
 			if vista == "2d":
 				_objetivo += Vector3(v.x, 0, v.y) * vel
 			else:
@@ -1391,6 +2734,10 @@ func _process(dt: float) -> void:
 				var fre := Vector3(-_cam.global_transform.basis.z.x, 0, -_cam.global_transform.basis.z.z).normalized()
 				_objetivo += (der * v.x - fre * v.y) * vel
 			_aplicar_camara()
+	_terreno_continuo(dt)
+	_actualizar_rejilla()
+	if _caja_activa and _caja_ctl != null:
+		_caja_ctl.queue_redraw()
 	_dibujar_overlay()
 
 
@@ -1606,17 +2953,67 @@ func _dibujar_herramienta() -> void:
 			if ant != Vector3.INF:
 				_linea(ant, Vector3(pe.x, 0.09, pe.z), Color(COL_ESBOZO, 0.45), 4.0)
 			_punta(Vector3(pe.x, 0.09, pe.z), 12.0 * _px_en(h), COL_OK)
+		"terreno", "vegetacion":
+			var rad := p_terr_radio if herramienta == "terreno" else p_veg_radio
+			var col_b := COL_OK
+			if herramienta == "vegetacion" and (p_veg_borrar or Input.is_key_pressed(KEY_SHIFT)):
+				col_b = COL_MAL
+			if herramienta == "terreno" and p_terr_modo in ["acantilado", "rampa"]:
+				if _arrastre_suelo:
+					_linea(Vector3(_a_ini.x, mundo.altura_en(_a_ini.x, _a_ini.y) + 0.2, _a_ini.y), Vector3(h.x, h.y + 0.2, h.z), COL_ESBOZO, 5.0)
+				_punta(Vector3(h.x, h.y + 0.2, h.z), 12.0 * _px_en(h), col_b)
+			else:
+				_circulo_suelo(Vector2(h.x, h.z), rad, col_b, 3.0)
+				_circulo_suelo(Vector2(h.x, h.z), rad * 0.5, Color(col_b, 0.35), 2.0)
+		"lago", "niebla_zona":
+			var rl := p_lago_radio
+			if _arrastre_suelo:
+				rl = Vector2(_c_ini3.x, _c_ini3.z).distance_to(Vector2(h.x, h.z))
+				_circulo_suelo(Vector2(_c_ini3.x, _c_ini3.z), rl, COL_OK, 3.0)
+			else:
+				_circulo_suelo(Vector2(h.x, h.z), rl, Color(COL_OK, 0.6), 2.0)
+		"poblado":
+			if _arrastre_suelo:
+				var ra := Rect2(Vector2(_c_ini3.x, _c_ini3.z), Vector2(h.x - _c_ini3.x, h.z - _c_ini3.z)).abs()
+				_rect_suelo(ra.position.x, ra.position.y, ra.end.x, ra.end.y, COL_OK, true, h.y + 0.3)
+			else:
+				_punta(Vector3(h.x, h.y + 0.2, h.z), 14.0 * _px_en(h), COL_OK)
+		"rio":
+			var ant2 := Vector3.INF
+			for pt: Array in _rio_pts:
+				var cur3 := Vector3(float(pt[0]), mundo.altura_en(float(pt[0]), float(pt[1])) + 0.2, float(pt[1]))
+				_punta(cur3, 10.0 * _px_en(cur3), COL_OK)
+				if ant2 != Vector3.INF:
+					_linea(ant2, cur3, Color(0.4, 0.7, 1.0, 0.9), 5.0)
+				ant2 = cur3
+			if ant2 != Vector3.INF:
+				_linea(ant2, Vector3(h.x, h.y + 0.2, h.z), Color(0.4, 0.7, 1.0, 0.45), 4.0)
+			_punta(Vector3(h.x, h.y + 0.2, h.z), 12.0 * _px_en(h), COL_OK)
+		"cueva":
+			_punta(Vector3(h.x, h.y + 0.2, h.z), 16.0 * _px_en(h), COL_OK)
 		"imagen", "objeto":
 			if _fantasma == null and herramienta == "imagen":
 				_punta(Vector3(h.x, 0.08, h.z), 12.0 * _px_en(h), COL_MAL)
 
 
 func _dibujar_seleccion() -> void:
+	for e: Dictionary in seleccion():
+		_dibujar_sel_item(str(e["t"]), e["d"], e["d"] == sel_dict())
 	var d := sel_dict()
-	if d.is_empty():
+	if d.is_empty() or not (sel_tipo in ["muros", "huecos"]):
 		return
 	var c := gizmo_centro()
-	match sel_tipo:
+	var L := 90.0 * _px_en(c)
+	var cg := Vector3(c.x, 0.12, c.z)
+	_linea(cg, cg + Vector3(L, 0, 0), COL_X, 4.0)
+	_punta(cg + Vector3(L, 0, 0), 12.0 * _px_en(c), COL_X)
+	_linea(cg, cg + Vector3(0, 0, L), COL_Z, 4.0)
+	_punta(cg + Vector3(0, 0, L), 12.0 * _px_en(c), COL_Z)
+	_punta(cg, 12.0 * _px_en(c), Color(1, 1, 1, 0.9))
+
+
+func _dibujar_sel_item(tipo: String, d: Dictionary, _principal: bool) -> void:
+	match tipo:
 		"muros":
 			var a := Vector3(float(d["a"][0]), 0.1, float(d["a"][1]))
 			var b := Vector3(float(d["b"][0]), 0.1, float(d["b"][1]))
@@ -1639,28 +3036,24 @@ func _dibujar_seleccion() -> void:
 					if h is MeshInstance3D and (h as MeshInstance3D).mesh != null:
 						_caja_alambre((h as MeshInstance3D).global_transform, (h as MeshInstance3D).mesh.get_aabb(), COL_SEL)
 		"luces":
-			_circulo(Vector3(c.x, 0.1, c.z), float(d.get("radio", 6.0)), Color(COL_SEL, 0.5), 2.0)
+			var c := _v3(d.get("pos"))
+			_circulo(Vector3(c.x, c.y, c.z), float(d.get("radio", 6.0)), Color(COL_SEL, 0.5), 2.0)
 			_punta(c, 14.0 * _px_en(c), COL_SEL)
-	# gizmo
-	var L := 90.0 * _px_en(c)
-	var cg := c if sel_tipo != "muros" and sel_tipo != "huecos" else Vector3(c.x, 0.12, c.z)
-	match gizmo:
-		"mover":
-			_linea(cg, cg + Vector3(L, 0, 0), Color(0.95, 0.3, 0.25), 4.0)
-			_punta(cg + Vector3(L, 0, 0), 12.0 * _px_en(c), Color(0.95, 0.3, 0.25))
-			_linea(cg, cg + Vector3(0, 0, L), Color(0.3, 0.55, 0.95), 4.0)
-			_punta(cg + Vector3(0, 0, L), 12.0 * _px_en(c), Color(0.3, 0.55, 0.95))
-			if vista == "3d":
-				_linea(cg, cg + Vector3(0, L, 0), Color(0.4, 0.9, 0.4), 4.0)
-				_punta(cg + Vector3(0, L, 0), 12.0 * _px_en(c), Color(0.4, 0.9, 0.4))
-			_punta(cg, 12.0 * _px_en(c), Color(1, 1, 1, 0.9))
-		"girar":
-			if sel_tipo in ["objetos", "imagenes"]:
-				_circulo(cg, L * 0.8, Color(0.95, 0.8, 0.35), 4.0)
-		"escalar":
-			if sel_tipo in ["objetos", "imagenes", "luces"]:
-				_linea(cg, cg + Vector3(L, 0, 0), Color(0.95, 0.8, 0.35), 3.0)
-				_punta(cg + Vector3(L, 0, 0), 16.0 * _px_en(c), Color(0.95, 0.8, 0.35))
+		"lagos", "zonas_niebla":
+			var c2 := _v3(d.get("pos"))
+			_circulo(Vector3(c2.x, c2.y + 0.1, c2.z), float(d.get("r", 4.0)), COL_SEL, 3.0)
+
+
+func _circulo_suelo(c: Vector2, r: float, col: Color, px: float = 2.0) -> void:
+	var prev := Vector3.INF
+	for i in 49:
+		var a := TAU * float(i) / 48.0
+		var x := c.x + cos(a) * r
+		var z := c.y + sin(a) * r
+		var p := Vector3(x, mundo.altura_en(x, z) + 0.12, z)
+		if prev != Vector3.INF:
+			_linea(prev, p, col, px)
+		prev = p
 
 
 # ================================================================== interiores
@@ -1683,6 +3076,23 @@ func crear_interior_aqui(casillas: Array = [], plantilla: String = "") -> void:
 
 
 # ================================================================== plantillas
+## Mete en el mapa un mundo generado (resultado de Generador): terreno, caminos, bosque y lugares. Se puede deshacer.
+func aplicar_generado(res: Dictionary) -> void:
+	_antes("generar")
+	datos["terreno"] = res.get("terreno", {})
+	datos["caminos"] = res.get("caminos", [])
+	datos["bosque"] = res.get("bosque", {})
+	datos["lugares"] = res.get("lugares", [])
+	datos.erase("dispersion")
+	mundo.construir(datos, ancho, alto)
+	_limpiar_sel()
+	_post_construir()
+	_emitir()
+	_encuadrar()
+	_aplicar_camara()
+	estado_cambiado.emit()
+
+
 func aplicar_plantilla(nombre: String) -> void:
 	var m := _crear_plantilla(nombre)
 	if m.is_empty():

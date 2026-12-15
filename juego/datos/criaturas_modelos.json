@@ -1,0 +1,776 @@
+{
+ "version": 1,
+ "nota": "Asocia cada criatura del bestiario SRD (ids de bestiario.json) con su modelo 3D del paquete (Recursos.criatura(modelo)). 'variante' es 1 o 2 (colores distintos). 'exacto': false si el modelo solo se le parece (se usa mientras no haya uno propio). Las criaturas que no salen aqui no tienen modelo 3D y se muestran con la ficha de siempre. Lo lee criatura3d.gd via Recursos.modelo_criatura(modelo, variante).",
+ "criaturas": {
+  "aboleth": {
+   "modelo": "kraken",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-black-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-blue-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-brass-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-bronze-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-copper-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-gold-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-green-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-red-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 1,
+   "exacto": true
+  },
+  "adult-silver-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "adult-white-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-black-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-blue-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-brass-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-bronze-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-copper-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-gold-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-green-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-red-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 1,
+   "exacto": true
+  },
+  "ancient-silver-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "ancient-white-dragon": {
+   "modelo": "dragon_rojo_anciano",
+   "variante": 2,
+   "exacto": false
+  },
+  "animated-armor": {
+   "modelo": "golem_de_hierro",
+   "variante": 1,
+   "exacto": false
+  },
+  "archmage": {
+   "modelo": "mago",
+   "variante": 1,
+   "exacto": false
+  },
+  "azer-sentinel": {
+   "modelo": "elemental_de_fuego",
+   "variante": 1,
+   "exacto": false
+  },
+  "bandit": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": true
+  },
+  "bandit-captain": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "basilisk": {
+   "modelo": "basilisco",
+   "variante": 1,
+   "exacto": true
+  },
+  "bat": {
+   "modelo": "murcielago_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "berserker": {
+   "modelo": "caballero",
+   "variante": 1,
+   "exacto": false
+  },
+  "black-bear": {
+   "modelo": "oso",
+   "variante": 1,
+   "exacto": true
+  },
+  "boar": {
+   "modelo": "jabali_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "brown-bear": {
+   "modelo": "oso",
+   "variante": 1,
+   "exacto": true
+  },
+  "bugbear-stalker": {
+   "modelo": "osgo",
+   "variante": 1,
+   "exacto": true
+  },
+  "bugbear-warrior": {
+   "modelo": "osgo",
+   "variante": 1,
+   "exacto": true
+  },
+  "chimera": {
+   "modelo": "manticora",
+   "variante": 2,
+   "exacto": false
+  },
+  "clay-golem": {
+   "modelo": "golem_de_piedra",
+   "variante": 1,
+   "exacto": true
+  },
+  "cloud-giant": {
+   "modelo": "gigante_de_las_colinas",
+   "variante": 2,
+   "exacto": false
+  },
+  "cockatrice": {
+   "modelo": "basilisco",
+   "variante": 2,
+   "exacto": false
+  },
+  "commoner": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "cultist": {
+   "modelo": "cultista_encapuchado",
+   "variante": 1,
+   "exacto": true
+  },
+  "cultist-fanatic": {
+   "modelo": "cultista_encapuchado",
+   "variante": 1,
+   "exacto": true
+  },
+  "death-dog": {
+   "modelo": "huargo",
+   "variante": 2,
+   "exacto": false
+  },
+  "dire-wolf": {
+   "modelo": "huargo",
+   "variante": 1,
+   "exacto": true
+  },
+  "druid": {
+   "modelo": "clerigo",
+   "variante": 1,
+   "exacto": false
+  },
+  "earth-elemental": {
+   "modelo": "elemental_de_tierra",
+   "variante": 1,
+   "exacto": true
+  },
+  "efreeti": {
+   "modelo": "elemental_de_fuego",
+   "variante": 1,
+   "exacto": false
+  },
+  "ettin": {
+   "modelo": "ogro",
+   "variante": 2,
+   "exacto": false
+  },
+  "fire-elemental": {
+   "modelo": "elemental_de_fuego",
+   "variante": 1,
+   "exacto": true
+  },
+  "fire-giant": {
+   "modelo": "gigante_de_las_colinas",
+   "variante": 2,
+   "exacto": false
+  },
+  "frost-giant": {
+   "modelo": "gigante_de_escarcha",
+   "variante": 1,
+   "exacto": true
+  },
+  "gargoyle": {
+   "modelo": "elemental_de_tierra",
+   "variante": 1,
+   "exacto": false
+  },
+  "ghast": {
+   "modelo": "necrofago",
+   "variante": 1,
+   "exacto": true
+  },
+  "ghost": {
+   "modelo": "espectro",
+   "variante": 1,
+   "exacto": false
+  },
+  "ghoul": {
+   "modelo": "necrofago",
+   "variante": 1,
+   "exacto": true
+  },
+  "giant-bat": {
+   "modelo": "murcielago_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "giant-boar": {
+   "modelo": "jabali_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "giant-hyena": {
+   "modelo": "huargo",
+   "variante": 2,
+   "exacto": false
+  },
+  "giant-octopus": {
+   "modelo": "kraken",
+   "variante": 2,
+   "exacto": false
+  },
+  "giant-rat": {
+   "modelo": "rata_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "giant-spider": {
+   "modelo": "arana_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "giant-wolf-spider": {
+   "modelo": "arana_gigante",
+   "variante": 1,
+   "exacto": false
+  },
+  "gladiator": {
+   "modelo": "caballero",
+   "variante": 1,
+   "exacto": false
+  },
+  "gnoll-warrior": {
+   "modelo": "gnoll",
+   "variante": 1,
+   "exacto": true
+  },
+  "goblin-boss": {
+   "modelo": "trasgo",
+   "variante": 1,
+   "exacto": true
+  },
+  "goblin-minion": {
+   "modelo": "trasgo",
+   "variante": 1,
+   "exacto": true
+  },
+  "goblin-warrior": {
+   "modelo": "trasgo",
+   "variante": 1,
+   "exacto": true
+  },
+  "green-dragon-wyrmling": {
+   "modelo": "dragon_verde_joven",
+   "variante": 1,
+   "exacto": true
+  },
+  "griffon": {
+   "modelo": "grifo",
+   "variante": 1,
+   "exacto": true
+  },
+  "guard": {
+   "modelo": "caballero",
+   "variante": 1,
+   "exacto": false
+  },
+  "guard-captain": {
+   "modelo": "caballero",
+   "variante": 1,
+   "exacto": false
+  },
+  "hell-hound": {
+   "modelo": "huargo",
+   "variante": 2,
+   "exacto": false
+  },
+  "hill-giant": {
+   "modelo": "gigante_de_las_colinas",
+   "variante": 1,
+   "exacto": true
+  },
+  "hippogriff": {
+   "modelo": "hipogrifo",
+   "variante": 1,
+   "exacto": true
+  },
+  "hobgoblin-captain": {
+   "modelo": "orco_guerrero",
+   "variante": 1,
+   "exacto": false
+  },
+  "hobgoblin-warrior": {
+   "modelo": "orco_guerrero",
+   "variante": 1,
+   "exacto": false
+  },
+  "hydra": {
+   "modelo": "hidra_de_cinco_cabezas",
+   "variante": 1,
+   "exacto": true
+  },
+  "hyena": {
+   "modelo": "lobo",
+   "variante": 1,
+   "exacto": false
+  },
+  "ice-mephit": {
+   "modelo": "elemental_de_fuego",
+   "variante": 2,
+   "exacto": false
+  },
+  "iron-golem": {
+   "modelo": "golem_de_hierro",
+   "variante": 1,
+   "exacto": true
+  },
+  "jackal": {
+   "modelo": "lobo",
+   "variante": 1,
+   "exacto": false
+  },
+  "knight": {
+   "modelo": "caballero",
+   "variante": 1,
+   "exacto": true
+  },
+  "kobold-warrior": {
+   "modelo": "kobold",
+   "variante": 1,
+   "exacto": true
+  },
+  "kraken": {
+   "modelo": "kraken",
+   "variante": 1,
+   "exacto": true
+  },
+  "lich": {
+   "modelo": "liche",
+   "variante": 1,
+   "exacto": true
+  },
+  "mage": {
+   "modelo": "mago",
+   "variante": 1,
+   "exacto": true
+  },
+  "magma-mephit": {
+   "modelo": "elemental_de_fuego",
+   "variante": 1,
+   "exacto": false
+  },
+  "magmin": {
+   "modelo": "elemental_de_fuego",
+   "variante": 1,
+   "exacto": false
+  },
+  "manticore": {
+   "modelo": "manticora",
+   "variante": 1,
+   "exacto": true
+  },
+  "mastiff": {
+   "modelo": "lobo",
+   "variante": 1,
+   "exacto": false
+  },
+  "merfolk-skirmisher": {
+   "modelo": "hombre_lagarto",
+   "variante": 1,
+   "exacto": false
+  },
+  "mimic": {
+   "modelo": "mimico_cofre",
+   "variante": 1,
+   "exacto": true
+  },
+  "minotaur-of-baphomet": {
+   "modelo": "minotauro",
+   "variante": 1,
+   "exacto": true
+  },
+  "minotaur-skeleton": {
+   "modelo": "esqueleto_guerrero",
+   "variante": 1,
+   "exacto": false
+  },
+  "mummy": {
+   "modelo": "zombi",
+   "variante": 1,
+   "exacto": false
+  },
+  "mummy-lord": {
+   "modelo": "liche",
+   "variante": 1,
+   "exacto": false
+  },
+  "noble": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "ogre": {
+   "modelo": "ogro",
+   "variante": 1,
+   "exacto": true
+  },
+  "ogre-zombie": {
+   "modelo": "zombi",
+   "variante": 1,
+   "exacto": false
+  },
+  "owlbear": {
+   "modelo": "oso",
+   "variante": 1,
+   "exacto": false
+  },
+  "pegasus": {
+   "modelo": "hipogrifo",
+   "variante": 2,
+   "exacto": false
+  },
+  "phase-spider": {
+   "modelo": "arana_gigante",
+   "variante": 1,
+   "exacto": false
+  },
+  "pirate": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "pirate-captain": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "polar-bear": {
+   "modelo": "oso",
+   "variante": 2,
+   "exacto": true
+  },
+  "priest": {
+   "modelo": "clerigo",
+   "variante": 1,
+   "exacto": true
+  },
+  "priest-acolyte": {
+   "modelo": "clerigo",
+   "variante": 1,
+   "exacto": true
+  },
+  "rat": {
+   "modelo": "rata_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "red-dragon-wyrmling": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 1,
+   "exacto": true
+  },
+  "sahuagin-warrior": {
+   "modelo": "hombre_lagarto",
+   "variante": 1,
+   "exacto": false
+  },
+  "salamander": {
+   "modelo": "elemental_de_fuego",
+   "variante": 1,
+   "exacto": false
+  },
+  "scout": {
+   "modelo": "arquero_elfico",
+   "variante": 1,
+   "exacto": false
+  },
+  "shadow": {
+   "modelo": "espectro",
+   "variante": 1,
+   "exacto": false
+  },
+  "shield-guardian": {
+   "modelo": "golem_de_hierro",
+   "variante": 1,
+   "exacto": false
+  },
+  "skeleton": {
+   "modelo": "esqueleto_guerrero",
+   "variante": 1,
+   "exacto": true
+  },
+  "specter": {
+   "modelo": "espectro",
+   "variante": 1,
+   "exacto": true
+  },
+  "spider": {
+   "modelo": "arana_gigante",
+   "variante": 1,
+   "exacto": false
+  },
+  "spy": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "stone-giant": {
+   "modelo": "gigante_de_las_colinas",
+   "variante": 2,
+   "exacto": false
+  },
+  "stone-golem": {
+   "modelo": "golem_de_piedra",
+   "variante": 1,
+   "exacto": true
+  },
+  "storm-giant": {
+   "modelo": "gigante_de_las_colinas",
+   "variante": 2,
+   "exacto": false
+  },
+  "swarm-of-bats": {
+   "modelo": "murcielago_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "swarm-of-rats": {
+   "modelo": "rata_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "tough": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "tough-boss": {
+   "modelo": "bandido_humano",
+   "variante": 1,
+   "exacto": false
+  },
+  "troll": {
+   "modelo": "trol",
+   "variante": 1,
+   "exacto": true
+  },
+  "vampire-bat": {
+   "modelo": "murcielago_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "vampire-spawn": {
+   "modelo": "vampiro",
+   "variante": 1,
+   "exacto": true
+  },
+  "vampire-vampire": {
+   "modelo": "vampiro",
+   "variante": 1,
+   "exacto": true
+  },
+  "warhorse-skeleton": {
+   "modelo": "esqueleto_guerrero",
+   "variante": 1,
+   "exacto": false
+  },
+  "warrior-infantry": {
+   "modelo": "caballero",
+   "variante": 1,
+   "exacto": false
+  },
+  "warrior-veteran": {
+   "modelo": "caballero",
+   "variante": 1,
+   "exacto": false
+  },
+  "werebear-bear": {
+   "modelo": "oso",
+   "variante": 1,
+   "exacto": false
+  },
+  "werebear-hybrid": {
+   "modelo": "oso",
+   "variante": 1,
+   "exacto": false
+  },
+  "wereboar-boar": {
+   "modelo": "jabali_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "wererat-rat": {
+   "modelo": "rata_gigante",
+   "variante": 1,
+   "exacto": true
+  },
+  "werewolf-wolf": {
+   "modelo": "lobo",
+   "variante": 1,
+   "exacto": false
+  },
+  "wight": {
+   "modelo": "zombi",
+   "variante": 1,
+   "exacto": false
+  },
+  "winter-wolf": {
+   "modelo": "huargo",
+   "variante": 2,
+   "exacto": false
+  },
+  "wolf": {
+   "modelo": "lobo",
+   "variante": 1,
+   "exacto": true
+  },
+  "worg": {
+   "modelo": "huargo",
+   "variante": 1,
+   "exacto": true
+  },
+  "wraith": {
+   "modelo": "espectro",
+   "variante": 1,
+   "exacto": false
+  },
+  "wyvern": {
+   "modelo": "dragon_verde_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "xorn": {
+   "modelo": "elemental_de_tierra",
+   "variante": 1,
+   "exacto": false
+  },
+  "young-black-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "young-blue-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "young-brass-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "young-bronze-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "young-copper-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "young-gold-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "young-green-dragon": {
+   "modelo": "dragon_verde_joven",
+   "variante": 1,
+   "exacto": true
+  },
+  "young-red-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 1,
+   "exacto": true
+  },
+  "young-silver-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "young-white-dragon": {
+   "modelo": "dragon_rojo_joven",
+   "variante": 2,
+   "exacto": false
+  },
+  "zombie": {
+   "modelo": "zombi",
+   "variante": 1,
+   "exacto": true
+  }
+ }
+}

@@ -11,16 +11,25 @@ extends Node3D
 
 signal listo   ## impostores capturados (o descartados) y streaming en marcha
 
+const GEO := preload("res://scripts/mundo/geografia.gd")
 const ESC_M := 0.6667   ## modelos en metros -> casillas (1 casilla = 1,5 m)
 const TAM := 32
+## Dónde crecen los árboles: nunca en pendientes mayores (altura por casilla) ni en la playa ni bajo el agua.
+const PEND_MAX_ARBOL := 0.42
+const ALT_MIN_ARBOL := 1.5
+## Colisión simple (cilindro de tronco y esfera de roca) solo cerca del objetivo.
+const COL_RADIO_ARBOL := 0.3
+const COL_ALTO_ARBOL := 3.0
+const COL_RADIO_ROCA := 0.8
 const PALABRAS_ARBOL := ["tree", "arbol", "árbol", "pine", "pino", "spruce", "fir", "birch", "oak", "abeto", "roble", "conifer", "poplar", "willow", "maple", "beech"]
 const PALABRAS_ROCA := ["rock", "roca", "boulder", "stone", "piedra", "cliff", "stump", "trunk", "tronco", "toc"]
 ## Esto no es un árbol en pie (se cuenta como roca/decoración aunque lleve "tree" en el nombre).
 const NO_ARBOL := ["stump", "trunk", "tronco", "toc", "log"]
 ## Por calidad: radio de árboles reales, radio de impostores (casillas) y fracción de densidad que se conserva.
-const R_ARBOL := [60.0, 100.0, 150.0]
-const R_IMP := [110.0, 210.0, 360.0]
-const DENSIDAD_CAL := [0.5, 0.78, 1.0]
+const R_ARBOL := [36.0, 100.0, 150.0]
+const R_IMP := [90.0, 210.0, 360.0]
+const DENSIDAD_CAL := [0.35, 0.78, 1.0]
+const RADIO_COL_CAL := [14.0, 26.0, 30.0]
 const CELDA_IMP := 128
 const RADIOS_LUGAR := {"city": 6.5, "town": 4.5, "castle": 4.5}
 
@@ -67,8 +76,12 @@ class VCh:
 	var hecho: bool = false      ## ya tiene algo construido
 	var version: int = 0
 	var d: float = 0.0
+	var items := PackedFloat32Array()   ## [x, z, giro, escala, azar, tipo] por elemento (para la colisión)
 
 var terreno: Object = null
+## Colisión de árboles y rocas cerca del objetivo del terreno (o de la cámara). Radio en casillas.
+var colision_activa: bool = true
+var radio_colision: float = 26.0
 var calidad: int = 1 : set = set_calidad
 var bosque: Dictionary = {}
 var max_chunks_frame: int = 2
@@ -95,7 +108,13 @@ var _job_id: int = 0
 var _ver_ctr: int = 1
 var _v1: Dictionary = {}              # Vector2i -> PackedFloat32Array (formato v1)
 var _sellos: Dictionary = {}          # Vector2i -> PackedFloat32Array de [ax,az,bx,bz,r,...]
-var _ruido: FastNoiseLite = null
+var _si: int = 1
+var _cuerpo := RID()
+var _forma_arbol := RID()
+var _forma_roca := RID()
+var _col_centro := Vector3(1e9, 0, 1e9)
+var _col_sucia: bool = true
+var _col_n: int = 0
 var _ancho: int = 128
 var _alto: int = 128
 var _semilla: int = 1
@@ -115,6 +134,7 @@ func iniciar(bosque_: Dictionary, terreno_: Object, calidad_: int = 1, extras: D
 	bosque = bosque_
 	terreno = terreno_
 	calidad = clampi(calidad_, 0, 2)
+	radio_colision = RADIO_COL_CAL[calidad]
 	if bosque.is_empty() or terreno == null:
 		return
 	_ancho = int(bosque.get("ancho", terreno.ancho))
@@ -123,12 +143,7 @@ func iniciar(bosque_: Dictionary, terreno_: Object, calidad_: int = 1, extras: D
 	_umbral = float(bosque.get("umbral", 0.5))
 	_linea = float(bosque.get("linea", 20.0))
 	_paso = float(bosque.get("paso", 2.0))
-	_ruido = FastNoiseLite.new()
-	_ruido.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	_ruido.seed = _semilla + 99
-	_ruido.frequency = 1.0
-	_ruido.fractal_type = FastNoiseLite.FRACTAL_FBM
-	_ruido.fractal_octaves = 4
+	_si = int(bosque.get("si", GEO.semilla_reducida(_semilla)))
 	if not _cargar_modelos():
 		return
 	if int(bosque.get("v", 1)) == 1:
@@ -144,6 +159,7 @@ func iniciar(bosque_: Dictionary, terreno_: Object, calidad_: int = 1, extras: D
 
 
 func set_calidad(c: int) -> void:
+	radio_colision = RADIO_COL_CAL[clampi(c, 0, 2)]
 	calidad = clampi(c, 0, 2)
 	_t_rev = 99.0
 	if _mat_imp != null:
@@ -280,12 +296,11 @@ func _indexar_sellos(extras: Dictionary) -> void:
 			var ws: Array = rio.get("anchos", [])
 			for i in ps.size() - 1:
 				var wi := float(ws[i]) if i < ws.size() else 2.0
-				_sello(float(ps[i][0]), float(ps[i][1]), float(ps[i + 1][0]), float(ps[i + 1][1]), wi * 0.5 + 1.3)
+				_sello(float(ps[i][0]), float(ps[i][1]), float(ps[i + 1][0]), float(ps[i + 1][1]), wi * 0.5 + 3.0)
 
 
 func _hume(x: float, z: float) -> float:
-	var sx := float(_ancho) / float(_alto)
-	return 0.5 + 0.5 * _ruido.get_noise_2d(x / _ancho * 4.0 * sx + 7.0, z / _alto * 4.0 + 7.0)
+	return GEO.humedad(_si, _ancho, _alto, x, z)
 
 
 func _pend_en(x: float, z: float) -> float:
@@ -545,9 +560,12 @@ func _process_interno(dt: float) -> void:
 		_en_vuelo[mejor] = job
 		job["tarea"] = WorkerThreadPool.add_task(_trabajo.bind(job), false, "vegetacion_chunk")
 	_recoger()
+	if colision_activa:
+		_actualizar_colision(cam)
 
 
 func _exit_tree() -> void:
+	_liberar_colision()
 	for k in _en_vuelo:
 		var job: Dictionary = _en_vuelo[k]
 		if job.has("tarea"):
@@ -576,6 +594,66 @@ func cargar_ahora() -> void:
 		var job := {"id": 0, "clave": k, "version": vc.version, "cerca": vc.d <= R_ARBOL[calidad] + 16.0, "res": null, "cal": calidad}
 		_trabajo(job)
 	_recoger(true)
+	if colision_activa:
+		_col_sucia = true
+		_actualizar_colision(_cam)
+
+
+## Colisión simple de árboles (cilindro de tronco) y rocas (esfera) a menos de radio_colision casillas del objetivo,
+## con un único cuerpo estático del servidor de física (sin nodos). Se rehace al moverse o al llegar chunks nuevos.
+func _actualizar_colision(pos: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	if not _cuerpo.is_valid():
+		var espacio := get_world_3d().space
+		_cuerpo = PhysicsServer3D.body_create()
+		PhysicsServer3D.body_set_mode(_cuerpo, PhysicsServer3D.BODY_MODE_STATIC)
+		PhysicsServer3D.body_set_space(_cuerpo, espacio)
+		_forma_arbol = PhysicsServer3D.cylinder_shape_create()
+		PhysicsServer3D.shape_set_data(_forma_arbol, {"radius": COL_RADIO_ARBOL, "height": COL_ALTO_ARBOL})
+		_forma_roca = PhysicsServer3D.sphere_shape_create()
+		PhysicsServer3D.shape_set_data(_forma_roca, COL_RADIO_ROCA)
+	if not _col_sucia and (pos - _col_centro).length() < 3.0:
+		return
+	_col_sucia = false
+	_col_centro = pos
+	PhysicsServer3D.body_set_state(_cuerpo, PhysicsServer3D.BODY_STATE_TRANSFORM, global_transform)
+	PhysicsServer3D.body_clear_shapes(_cuerpo)
+	var r2 := radio_colision * radio_colision
+	var n := 0
+	for k in _chunks:
+		var v: VCh = _chunks[k]
+		if v.items.is_empty() or _dist_chunk(k.x, k.y, pos) > radio_colision:
+			continue
+		var it := v.items
+		for i in range(0, it.size() - 5, 6):
+			var dx := it[i] - pos.x
+			var dz := it[i + 1] - pos.z
+			if dx * dx + dz * dz > r2:
+				continue
+			var y: float = terreno.altura_en(it[i], it[i + 1])
+			if int(it[i + 5]) == 1:
+				PhysicsServer3D.body_add_shape(_cuerpo, _forma_roca, Transform3D(Basis.IDENTITY, Vector3(it[i], y + COL_RADIO_ROCA * 0.3, it[i + 1])))
+			else:
+				PhysicsServer3D.body_add_shape(_cuerpo, _forma_arbol, Transform3D(Basis.IDENTITY, Vector3(it[i], y + COL_ALTO_ARBOL * 0.5, it[i + 1])))
+			n += 1
+	_col_n = n
+
+
+func _liberar_colision() -> void:
+	if _cuerpo.is_valid():
+		PhysicsServer3D.free_rid(_cuerpo)
+		_cuerpo = RID()
+	if _forma_arbol.is_valid():
+		PhysicsServer3D.free_rid(_forma_arbol)
+		_forma_arbol = RID()
+	if _forma_roca.is_valid():
+		PhysicsServer3D.free_rid(_forma_roca)
+		_forma_roca = RID()
+
+
+func colision_stats() -> Dictionary:
+	return {"formas": _col_n, "radio": radio_colision}
 
 
 func _recoger(todo: bool = false) -> void:
@@ -656,6 +734,8 @@ func _aplicar(v: VCh, job: Dictionary) -> void:
 	_cuenta(nodo, 1)
 	v.hecho = true
 	v.cerca = bool(job["cerca"])
+	v.items = res.get("items", PackedFloat32Array())
+	_col_sucia = true
 	total_construidos += 1
 
 
@@ -704,16 +784,21 @@ func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
 			if u_cal > fraccion:
 				continue
 			var ya: float = terreno.altura_en(px, pz)
-			if ya < 0.9 or ya > _linea:
+			if ya < ALT_MIN_ARBOL or ya > _linea:
 				continue
 			var libre := true
 			for s in range(0, sellos.size(), 5):
 				if _dist_seg(px, pz, sellos[s], sellos[s + 1], sellos[s + 2], sellos[s + 3]) < sellos[s + 4]:
 					libre = false
 					break
-			if not libre or _pend_en(px, pz) > 0.6:
+			if not libre:
 				continue
+			var pend := _pend_en(px, pz)
+			if pend > PEND_MAX_ARBOL:
+				continue
+			# bosques en laderas suaves y orillas: menos densos al aumentar la pendiente y cerca de la playa
 			var p := smoothstep(_umbral - 0.04, _umbral + 0.1, _hume(px, pz)) * (1.0 - smoothstep(_linea * 0.6, _linea, ya))
+			p *= (1.0 - smoothstep(0.22, PEND_MAX_ARBOL, pend)) * smoothstep(ALT_MIN_ARBOL, ALT_MIN_ARBOL + 1.6, ya)
 			if u_acepta > p:
 				continue
 			datos.append_array(PackedFloat32Array([px, pz, u_giro * TAU, 0.75 + 0.6 * u_esc, u_tipo, 0.0]))
@@ -730,7 +815,7 @@ func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
 		if rx < 2.0 or rz < 2.0 or rx > _ancho - 2.0 or rz > _alto - 2.0:
 			continue
 		var ya2: float = terreno.altura_en(rx, rz)
-		if ya2 < 0.7:
+		if ya2 < 1.0:
 			continue
 		var libre2 := true
 		for s in range(0, sellos.size(), 5):
@@ -798,4 +883,4 @@ func _buffers(items: PackedFloat32Array, cerca: bool, _k: Vector2i) -> Dictionar
 				o += 12
 			bufs.append(buf)
 		near[id] = bufs
-	return {"near": near, "imp": imp}
+	return {"near": near, "imp": imp, "items": items}

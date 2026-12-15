@@ -67,7 +67,8 @@ func _ready() -> void:
 func recargar() -> void:
 	var l: Dictionary = Ajustes.datos.get("launcher", {}) if typeof(Ajustes.datos.get("launcher", {})) == TYPE_DICTIONARY else {}
 	var c: Dictionary = l.get("cursor", {}) if typeof(l.get("cursor", {})) == TYPE_DICTIONARY else {}
-	aplicar(str(c.get("esquema", "laton")), str(c.get("especial", "")), int(c.get("tamano", 32)))
+	var pr: Dictionary = Ajustes.propios.get("cursor", {}) if typeof(Ajustes.propios.get("cursor", {})) == TYPE_DICTIONARY else {}
+	aplicar(str(pr.get("esquema", c.get("esquema", "laton"))), str(pr.get("especial", c.get("especial", ""))), int(pr.get("tamano", c.get("tamano", 32))))
 
 
 func aplicar(esquema_: String, especial_: String = "", tamano_: int = 32) -> void:

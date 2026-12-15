@@ -3,7 +3,7 @@
 (function () {
   const TAB = window.TAB;
   const { C, sb, est, $, esc } = TAB;
-  const VISTAS = ['inicio', 'campanas', 'creador', 'ajustes'];
+  const VISTAS = ['inicio', 'campanas', 'creador', 'criaturas', 'ajustes'];
 
   const beta = () => !!(TAB.cfg && TAB.cfg.juego.canal_beta);
   const comparar = (a, b) => {

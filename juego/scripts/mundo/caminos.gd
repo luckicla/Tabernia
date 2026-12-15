@@ -46,6 +46,7 @@ var niebla := Vector2(100000.0, 200000.0)
 var caminos: Array = []
 var _shader: Shader
 var _materiales: Dictionary = {}
+var _puentes_actual: Array = []
 var _calles: Dictionary = {}   # indice -> {"p": PackedVector2Array, "w": medio ancho, "aw": ancho de acera, "min": Vector2, "max": Vector2}
 
 
@@ -98,6 +99,7 @@ func _crear(i: int) -> void:
 	if pts.size() < 2:
 		return
 	var ancho := float(c.get("ancho", 2.0))
+	_puentes_actual = c.get("puentes", [])
 	var alt := Callable(self, "_alt_cb")
 	# los caminos largos se parten en tramos (con un punto en común) para poder ocultar los lejanos
 	var tramo := 24 if distancia_max > 0.0 else pts.size()
@@ -121,10 +123,58 @@ func _crear(i: int) -> void:
 			add_child(mi)
 		parte += 1
 		i0 = i1
+	_colocar_puentes(i, _puentes_actual)
 
 
 func _alt_cb(x: float, z: float) -> float:
-	return _alt(x, z)
+	var h := _alt(x, z)
+	# tablero de un puente: altura recta entre las dos orillas mientras se cruza el agua
+	for pu in _puentes_actual:
+		var a := Vector2(pu["a"][0], pu["a"][1])
+		var b := Vector2(pu["b"][0], pu["b"][1])
+		var ab := b - a
+		var l2 := ab.length_squared()
+		if l2 < 0.0001:
+			continue
+		var t := (Vector2(x, z) - a).dot(ab) / l2
+		if t > 0.0 and t < 1.0 and (Vector2(x, z) - (a + ab * t)).length() < float(pu.get("ancho", 2.0)):
+			return maxf(h, lerpf(float(pu["ya"]), float(pu["yb"]), t))
+	return h
+
+
+## Pone el modelo "puente_piedra" (si hay paquete de recursos) sobre cada cruce de río del camino: se estira al largo
+## del tramo, se orienta a lo largo del camino y su parte alta queda a la altura del tablero.
+func _colocar_puentes(i: int, lista: Array) -> void:
+	var rec := get_node_or_null("/root/Recursos")
+	if rec == null or not rec.has_method("tiene_modelo") or not rec.tiene_modelo("puente_piedra"):
+		return
+	for k in lista.size():
+		var pu: Dictionary = lista[k]
+		var m: Node3D = rec.instanciar("puente_piedra")
+		if m == null:
+			continue
+		var a := Vector2(pu["a"][0], pu["a"][1])
+		var b := Vector2(pu["b"][0], pu["b"][1])
+		var largo := a.distance_to(b)
+		var caja := AABB()
+		var primero := true
+		for n in m.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			var bb := mi.global_transform * mi.get_aabb() if m.is_inside_tree() else mi.transform * mi.get_aabb()
+			caja = bb if primero else caja.merge(bb)
+			primero = false
+		var largo_m := maxf(caja.size.x, caja.size.z)
+		var en_x := caja.size.x >= caja.size.z
+		var esc := (largo + 2.0) / maxf(largo_m, 0.01)
+		esc = clampf(esc, 0.2, 6.0)
+		m.name = "Puente%d_%d" % [i, k]
+		add_child(m)
+		var centro := (a + b) * 0.5
+		var ang := atan2(b.y - a.y, b.x - a.x)
+		m.rotation.y = -ang if en_x else -ang + PI * 0.5
+		m.scale = Vector3.ONE * esc
+		var cy := (caja.position.y + caja.size.y) * esc if not primero else 0.0
+		m.position = Vector3(centro.x, float(pu["ya"]) - cy + 0.1, centro.y)
 
 
 func _alt(x: float, z: float) -> float:

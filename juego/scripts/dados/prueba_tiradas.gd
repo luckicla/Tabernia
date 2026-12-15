@@ -36,7 +36,7 @@ func _tirar(formula: String) -> Dictionary:
 	if not lanzador.tirar_formula(formula, "Prueba"):
 		return {}
 	var t0 := Time.get_ticks_msec()
-	while ultima.is_empty() and Time.get_ticks_msec() - t0 < 25000:
+	while ultima.is_empty() and Time.get_ticks_msec() - t0 < 60000:
 		await get_tree().process_frame
 	return ultima
 
@@ -45,6 +45,7 @@ func _guion() -> void:
 	var tipos: Array = CASOS.keys()
 	var filtro := ""
 	var una_pieza_global := "--una-pieza" in OS.get_cmdline_user_args()
+	var cien := "--cien" in OS.get_cmdline_user_args()   ## 100 tiradas por tipo
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tipos="):
 			filtro = a.trim_prefix("--tipos=")
@@ -80,7 +81,7 @@ func _guion() -> void:
 		var raros := 0
 		var dos_piezas := c == 100 and not lanzador.d100_una_pieza
 		var por_tanda := 10 if dos_piezas else 15      # máximo 20 cuerpos a la vez
-		for tanda in (3 if dos_piezas else 2):
+		for tanda in ((10 if dos_piezas else 7) if cien else (3 if dos_piezas else 2)):
 			var d := await _tirar("%dd%d" % [por_tanda, c])
 			if d.is_empty():
 				print("FALLO ", tipo, ": la tirada no termina")
@@ -102,7 +103,7 @@ func _guion() -> void:
 		var estado := "OK" if raros == 0 and not d1.is_empty() else "FALLO"
 		if estado == "FALLO":
 			fallos += 1
-		print("%s %s: 30 tiradas, %d valores distintos, fuera de rango %d, captura %s con valor %s" % [estado, tipo, vistos.size(), raros, ruta, str(d1.get("resultados", []))])
+		print("%s %s: tiradas hechas, %d valores distintos, fuera de rango %d, captura %s con valor %s" % [estado, tipo, vistos.size(), raros, ruta, str(d1.get("resultados", []))])
 		await get_tree().create_timer(0.2).timeout
 	print("FIN fallos=", fallos)
 	get_tree().quit()

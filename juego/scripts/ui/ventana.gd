@@ -36,6 +36,7 @@ var minimizada := false
 var cerrable := true
 var liberar_al_cerrar := false      ## true para las ventanas de criatura: se destruyen al cerrar
 var redimensionable := true
+var en_barra := false                ## ventana compacta que también sale en la barra de ventanas (se cierra y se reabre desde ahí)
 var compacta := false                ## sin título ni pergamino: solo un asa para arrastrar (barras de herramientas)
 var recordar := true                ## false: no guarda posición ni tamaño (ventanas de criatura)
 
@@ -70,7 +71,7 @@ static func poner_raiz(raiz: Control) -> void:
 static func todas() -> Array:
 	var r: Array = []
 	for v in _todas:
-		if is_instance_valid(v) and not (v as Ventana).compacta:
+		if is_instance_valid(v) and (not (v as Ventana).compacta or (v as Ventana).en_barra):
 			r.append(v)
 	return r
 

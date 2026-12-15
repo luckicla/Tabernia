@@ -11,11 +11,19 @@ signal niebla_cambiada(reveladas: PackedByteArray)
 signal herramienta_cambiada(nombre: String)
 ## Mi ficha anda (primera y tercera persona): como mucho 10 veces por segundo. Al soltar sale ficha_movida.
 signal ficha_andando(id: String, pos: Vector3)
+## La selección múltiple ha cambiado (ids de fichas).
+signal seleccion_cambiada(ids: Array)
+## El gizmo ha terminado de mover, girar o escalar algo del mundo (no fichas): {tipo, uid, indice, nodo, antes}.
+signal gizmo_terminado(info: Dictionary)
+## Una ficha cambia de tamaño con el gizmo.
+signal ficha_escalada(id: String, tam: float)
 
 const CamaraMesa := preload("res://scripts/mesa/camara.gd")
 const FichaMesa := preload("res://scripts/mesa/ficha.gd")
 const NieblaMesa := preload("res://scripts/mesa/niebla.gd")
 const MarcasMesa := preload("res://scripts/mesa/marcas.gd")
+const CuadriculaMesa := preload("res://scripts/mesa/cuadricula.gd")
+const RUTA_GIZMO := "res://scripts/comun/gizmo.gd"
 const CAPA_MUNDO: int = 4          ## colisiones de muros y objetos que crea mundo.gd
 const VEL_ANDAR: float = 2.4       ## casillas por segundo (3,6 m/s)
 const VEL_CORRER: float = 4.6
@@ -70,7 +78,12 @@ var herramienta: String = "seleccionar":
 		_cancelar()
 		if herramienta == "medir":
 			marcas.quitar_regla()
+		if herramienta == "gizmo" and v != "gizmo":
+			gizmo_elegir({})
+			_poner_marcas_luces(false)
 		herramienta = v
+		if v == "gizmo":
+			_poner_marcas_luces(es_master)
 		herramienta_cambiada.emit(v)
 var modo: String = "cenital"
 ## El master puede bloquear el movimiento libre (WASD en primera y tercera persona). El master siempre puede andar.
@@ -87,6 +100,30 @@ var estilo_ficha: String = "ambos":
 var mundo: Node = null
 
 var fichas: Dictionary = {}
+var cuadricula: CuadriculaMesa = CuadriculaMesa.new()
+## Cuadrícula visible (tecla G o botón). Dibuja sobre el terreno y los objetos; en mapas planos es la del propio suelo.
+var ver_cuadricula: bool = true:
+	set(v):
+		ver_cuadricula = v
+		actualizar_cuadricula()
+var grid_2d: bool = true
+var grid_3d: bool = true
+## Ajustes de las fichas (etiquetas, animación, daltonismo...): se guardan para las fichas que lleguen después.
+var ajustes_fichas: Dictionary = {}
+var opacidad_suelo: float = 0.35
+## Selección múltiple (ids). El primero es el guía al "llevar aquí".
+var multi: Array = []
+var gizmo: Node = null
+var _gz_obj: Dictionary = {}
+var _gz_proxy: Node3D = null
+var _luces_marca: Array = []
+var _rect_ini: Vector2 = Vector2.ZERO
+var _rect_activo: bool = false
+var _rect_ui: Panel = null
+var _capa_rect: CanvasLayer = null
+var _grupo_arr: bool = false
+var _grupo_orig: Dictionary = {}   # id -> posición al empezar a arrastrar
+var _arr_y: float = NAN
 var camara: CamaraMesa = CamaraMesa.new()
 var niebla: NieblaMesa = NieblaMesa.new()
 var marcas: MarcasMesa = MarcasMesa.new()
@@ -145,6 +182,21 @@ func _init() -> void:
 	add_child(niebla)
 	add_child(marcas)
 	add_child(_nodo_fichas)
+	cuadricula.superficie = Callable(self, "superficie")
+	cuadricula.altura_terreno = Callable(self, "_altura")
+	add_child(cuadricula)
+	_capa_rect = CanvasLayer.new()
+	_capa_rect.layer = 3
+	add_child(_capa_rect)
+	_rect_ui = Panel.new()
+	_rect_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rect_ui.visible = false
+	var sbr := StyleBoxFlat.new()
+	sbr.bg_color = Color(0.79, 0.65, 0.42, 0.18)
+	sbr.border_color = Color(0.88, 0.77, 0.54, 0.9)
+	sbr.set_border_width_all(1)
+	_rect_ui.add_theme_stylebox_override("panel", sbr)
+	_capa_rect.add_child(_rect_ui)
 
 	_mat_cursor.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat_cursor.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -177,10 +229,53 @@ func _init() -> void:
 	child_entered_tree.connect(_al_entrar_hijo)
 
 
+## Pone la cuadrícula (la de los objetos y el terreno y la del suelo plano) según el interruptor, la vista y si hay mundo.
+func actualizar_cuadricula() -> void:
+	var vis_modo: bool = grid_2d if modo == "cenital" else grid_3d
+	var ver: bool = ver_cuadricula and vis_modo
+	cuadricula.activa = ver and _con_mundo()
+	_mat_suelo.set_shader_parameter("opacidad_rejilla", opacidad_suelo if ver else 0.0)
+
+
+## main.gd lo llama cuando cambia el mundo (objetos, terreno, muros): recalcula alturas de la cuadrícula.
+func refrescar_mundo() -> void:
+	cuadricula.hay_objetos = _hay_colisiones()
+	cuadricula.invalidar_alturas()
+	actualizar_cuadricula()
+
+
+## Cambia el fondo del suelo sin recolocar la cámara.
+func poner_fondo(fondo: Texture2D) -> void:
+	_mat_suelo.set_shader_parameter("hay_fondo", fondo != null)
+	if fondo != null:
+		_mat_suelo.set_shader_parameter("fondo", fondo)
+
+
+func aplicar_ajustes_fichas(d: Dictionary) -> void:
+	ajustes_fichas = d
+	for f: FichaMesa in fichas.values():
+		_aplicar_ajustes_ficha(f)
+
+
+func _aplicar_ajustes_ficha(f: FichaMesa) -> void:
+	var d := ajustes_fichas
+	if d.is_empty():
+		return
+	f.escala_etiquetas = float(d.get("escala_etiquetas", 1.0))
+	f.ver_nombre = bool(d.get("ver_nombre", true))
+	f.ver_barra = bool(d.get("ver_barra", true))
+	f.ver_estados = bool(d.get("ver_estados", true))
+	f.animar_movimiento = bool(d.get("animar_movimiento", true))
+	f.contorno_hover = bool(d.get("contorno_hover", true))
+	f.alto_contraste = bool(d.get("alto_contraste", false))
+	f.poner_daltonismo(str(d.get("daltonismo", "ninguno")))
+
+
 func _al_entrar_hijo(n: Node) -> void:
 	if mundo == null and n.has_method("altura_en") and n.has_method("golpear"):
 		mundo = n
 		_suelo.position.y = -0.03   # el suelo pintado del mundo queda por encima (sin parpadeos)
+		actualizar_cuadricula()
 
 
 func _altura(x: float, z: float) -> float:
@@ -189,7 +284,109 @@ func _altura(x: float, z: float) -> float:
 	return 0.0
 
 
-func _process(_delta: float) -> void:
+## ¿El mundo tiene algo (terreno, suelos, muros u objetos)? Si no, la mesa es el plano de siempre con su propia rejilla.
+func _con_mundo() -> bool:
+	if mundo == null or not is_instance_valid(mundo):
+		return false
+	var d: Variant = mundo.get("datos")
+	if typeof(d) != TYPE_DICTIONARY:
+		return false
+	var m: Dictionary = d
+	var t: Variant = m.get("terreno", {})
+	return (typeof(t) == TYPE_DICTIONARY and bool((t as Dictionary).get("activo", false))) or not (m.get("suelos", {}) as Dictionary).is_empty() \
+		or not (m.get("muros", []) as Array).is_empty() or not (m.get("objetos", []) as Array).is_empty()
+
+
+var _t_firma: float = 0.0
+var _firma: String = ""
+
+
+func _firma_mundo() -> String:
+	if mundo == null or not is_instance_valid(mundo):
+		return ""
+	var d: Variant = mundo.get("datos")
+	if typeof(d) != TYPE_DICTIONARY:
+		return ""
+	var m: Dictionary = d
+	var t: Variant = m.get("terreno", {})
+	var act: bool = typeof(t) == TYPE_DICTIONARY and bool((t as Dictionary).get("activo", false))
+	return "%s|%d|%d|%d|%d" % [act, (m.get("suelos", {}) as Dictionary).size(), (m.get("muros", []) as Array).size(), (m.get("objetos", []) as Array).size(), ancho * 1000 + alto]
+
+
+func _hay_colisiones() -> bool:
+	if mundo == null or not is_instance_valid(mundo):
+		return false
+	var d: Variant = mundo.get("datos")
+	if typeof(d) != TYPE_DICTIONARY:
+		return false
+	return not ((d as Dictionary).get("muros", []) as Array).is_empty() or not ((d as Dictionary).get("objetos", []) as Array).is_empty()
+
+
+## Altura de la superficie sobre la que se apoya una ficha en (x, z): el terreno o lo más alto que haya (roca, mesa, puente...)
+## hasta y_ref + 0,5 (con y_ref = NAN, hasta 1,6 casillas sobre el terreno: mesas, rocas, puentes, no tejados).
+func superficie(x: float, z: float, y_ref: float = NAN) -> float:
+	var t: float = _altura(x, z)
+	if not _hay_colisiones() or not is_inside_tree():
+		return t
+	var top: float = (t + 1.6) if is_nan(y_ref) else y_ref + 0.5   # sin referencia: mesas, rocas y puentes, pero no los tejados
+	if top <= t + 0.01:
+		return t
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, top, z), Vector3(x, t - 0.2, z), CAPA_MUNDO)
+	var r: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	if r.is_empty():
+		return t
+	return maxf(t, (r["position"] as Vector3).y)
+
+
+func _rayo_terreno(o: Vector3, n: Vector3) -> Variant:
+	if mundo == null or not is_instance_valid(mundo):
+		return null
+	var t: Variant = mundo.get("_terreno")
+	if t != null and is_instance_valid(t) and (t as Object).has_method("rayo"):
+		return (t as Object).call("rayo", o, n, 900.0)
+	return null
+
+
+## Punto del mundo bajo el ratón: terreno, suelo y tapas de objetos (rocas, mesas, tejados), no el plano y = 0.
+func punto_mundo(pos: Vector2) -> Variant:
+	var o: Vector3 = camara.camara.project_ray_origin(pos)
+	var n: Vector3 = camara.camara.project_ray_normal(pos)
+	var mejor: Variant = null
+	var mejor_t: float = INF
+	if is_inside_tree() and _hay_colisiones():
+		var excl: Array[RID] = []
+		for _i in 5:
+			var q := PhysicsRayQueryParameters3D.create(o, o + n * 900.0, CAPA_MUNDO)
+			q.exclude = excl
+			var r: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+			if r.is_empty():
+				break
+			if (r["normal"] as Vector3).y >= 0.5:
+				mejor = r["position"]
+				mejor_t = o.distance_to(r["position"])
+				break
+			excl.append(r["rid"])   # un lado de pared: se sigue hasta una superficie en la que se pueda estar
+	var terr: Variant = _rayo_terreno(o, n)
+	if terr != null:
+		var dt: float = o.distance_to(terr as Vector3)
+		if dt < mejor_t:
+			mejor = terr
+			mejor_t = dt
+	if mejor == null:
+		return camara.punto_suelo(pos)
+	return mejor
+
+
+func _process(delta: float) -> void:
+	_t_firma += delta
+	if _t_firma > 0.4:
+		_t_firma = 0.0
+		var fm: String = _firma_mundo()
+		if fm != _firma:
+			_firma = fm
+			cuadricula.hay_objetos = _hay_colisiones()
+			cuadricula.invalidar_alturas()
+			actualizar_cuadricula()
 	var f: FichaMesa = fichas.get(mi_ficha)
 	if f != null:
 		match modo:
@@ -199,6 +396,11 @@ func _process(_delta: float) -> void:
 				camara.objetivo = f.position + Vector3(0.0, CamaraMesa.ALTURA_HOMBRO * maxf(f.tam, 1.0), 0.0)
 			"primera":
 				camara.objetivo = f.ojos()
+	if gizmo != null and is_instance_valid(gizmo):
+		gizmo.solo_horizontal = modo == "cenital"
+	if cuadricula.activa:
+		var c3: Vector3 = camara.objetivo
+		cuadricula.centrar(c3, maxf(camara.zoom * 1.05, 16.0) if camara.modo == "cenital" or camara.modo == "libre" or camara.modo == "seguir" else 18.0)
 	var yaw: float = camara.yaw()
 	if absf(yaw - _yaw_vis) > 0.004:
 		_yaw_vis = yaw
@@ -327,6 +529,11 @@ func configurar(p_ancho: int, p_alto: int, fondo: Texture2D) -> void:
 	if fondo != null:
 		_mat_suelo.set_shader_parameter("fondo", fondo)
 	niebla.configurar(ancho, alto)
+	cuadricula.ancho = ancho
+	cuadricula.alto = alto
+	cuadricula.invalidar()
+	cuadricula.invalidar_alturas()
+	actualizar_cuadricula()
 	camara.encuadrar(ancho, alto)
 	_refrescar_todas()
 
@@ -339,9 +546,10 @@ func poner_ficha(id: String, datos: Dictionary) -> void:
 	_nodo_fichas.add_child(f)
 	fichas[id] = f
 	f.plano = modo == "cenital"
-	f.altura_fn = Callable(self, "_altura")
+	f.altura_fn = Callable(self, "superficie")
 	f.estilo_ficha = estilo_ficha
 	f.orientar(camara.yaw())
+	_aplicar_ajustes_ficha(f)
 	f.aplicar(datos, false)
 	_refrescar(f)
 
@@ -396,11 +604,11 @@ func quitar_ficha(id: String) -> void:
 		ficha_encima.emit("")
 
 
-func mover_ficha(id: String, c: Vector2i) -> void:
+func mover_ficha(id: String, c: Vector2i, h: float = NAN) -> void:
 	var f: FichaMesa = fichas.get(id)
 	if f == null or f == _arr or (id == mi_ficha and _andando):
 		return
-	f.mover_a(c, true)
+	f.mover_a(c, true, h)
 	_refrescar(f)
 
 
@@ -427,6 +635,7 @@ func modo_camara(m: String) -> void:
 	if mia != null and (antes == "tercera" or antes == "primera") and not (m == "tercera" or m == "primera"):
 		camara.objetivo = Vector3(mia.position.x, 0.0, mia.position.z)
 	camara.poner_modo(m)
+	actualizar_cuadricula()
 	for f: FichaMesa in fichas.values():
 		f.poner_plano(m == "cenital")
 	_refrescar_todas()
@@ -479,14 +688,27 @@ func _refrescar(f: FichaMesa) -> void:
 
 
 func _estilo(f: FichaMesa) -> void:
-	f.resaltar(f.id == _encima, f.id == _sel)
+	f.resaltar(f.id == _encima, f.id == _sel or multi.has(f.id))
 
 
 # ---------- entrada ----------
 
+func _sobre_ui() -> bool:
+	var h := get_viewport().gui_get_hovered_control()
+	return h != null and h.mouse_filter != Control.MOUSE_FILTER_IGNORE and h.is_visible_in_tree()
+
+
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and _sobre_ui():
+		return
 	if ev is InputEventKey:
 		var k := ev as InputEventKey
+		if k.pressed and not k.echo and k.keycode == KEY_G and not k.ctrl_pressed and not k.alt_pressed and not k.shift_pressed:
+			var foco := get_viewport().gui_get_focus_owner()
+			if not (foco is LineEdit or foco is TextEdit or foco is SpinBox) and not (gizmo != null and is_instance_valid(gizmo) and gizmo.hay_objetivos()):
+				ver_cuadricula = not ver_cuadricula
+				get_viewport().set_input_as_handled()
+				return
 		if k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
 			_cancelar()
 			herramienta = "seleccionar"
@@ -500,7 +722,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_der_ok = true
 			elif _der_ok and b.position.distance_to(_der_ini) < 5.0:
 				_der_ok = false
-				var p: Variant = camara.punto_suelo(b.position)
+				var p: Variant = punto_mundo(b.position)
 				if p != null:
 					casilla_pulsada.emit(_celda(p as Vector3), MOUSE_BUTTON_RIGHT)
 		elif b.button_index == MOUSE_BUTTON_LEFT:
@@ -557,6 +779,16 @@ func _dict_marca(tipo: String, pts: Array) -> Dictionary:
 
 
 func _cancelar() -> void:
+	if _grupo_arr:
+		for id in _grupo_orig:
+			var g: FichaMesa = fichas.get(id)
+			if g != null:
+				g.mover_a(g.casilla, false, float(g.datos.get("h", NAN)) if g.datos.has("h") else NAN)
+		_grupo_arr = false
+		_grupo_orig.clear()
+		_arr = null
+	_rect_activo = false
+	_rect_ui.visible = false
 	if _arr != null:
 		_arr.mover_a(_arr_origen, true)
 		_arr = null
@@ -574,10 +806,40 @@ func _poner_cursor(c: Vector2i, col: Color) -> void:
 
 
 func _izq_pulsado(pos: Vector2) -> void:
-	var p: Variant = camara.punto_suelo(pos)
+	var p: Variant = punto_mundo(pos)
+	if herramienta == "gizmo":
+		_pulsar_gizmo(pos, p)
+		return
 	if herramienta == "seleccionar":
 		var f: FichaMesa = _ficha_en(pos)
+		var ctrl: bool = Input.is_key_pressed(KEY_CTRL)
+		var mayus: bool = Input.is_key_pressed(KEY_SHIFT)
+		if f != null and ctrl:
+			# Ctrl + clic: añade o quita de la selección múltiple.
+			var nuevo: Array = multi.duplicate()
+			if _sel != "" and nuevo.is_empty():
+				nuevo.append(_sel)
+			if nuevo.has(f.id):
+				nuevo.erase(f.id)
+			else:
+				nuevo.append(f.id)
+			seleccionar_varios(nuevo)
+			return
+		if f == null and mayus and not camara.caminando():
+			_rect_activo = true
+			_rect_ini = pos
+			_rect_ui.position = pos
+			_rect_ui.size = Vector2.ZERO
+			_rect_ui.visible = true
+			return
 		if f != null:
+			if multi.size() > 1 and multi.has(f.id):
+				ficha_pulsada.emit(f.id)
+				if p != null and not camara.caminando():
+					_empezar_grupo(f, p as Vector3)
+				return
+			if not multi.is_empty():
+				seleccionar_varios([])
 			seleccionar(f.id)
 			ficha_pulsada.emit(f.id)
 			if p != null and not camara.caminando() and puede_mover.is_valid() and bool(puede_mover.call(f.id)):
@@ -585,7 +847,10 @@ func _izq_pulsado(pos: Vector2) -> void:
 				_arr_origen = f.casilla
 				_arr_off = f.position - (p as Vector3)
 				_arr_off.y = 0.0
+				_arr_y = (p as Vector3).y
 		else:
+			if not multi.is_empty():
+				seleccionar_varios([])
 			seleccionar("")
 			if p != null:
 				casilla_pulsada.emit(_celda(p as Vector3), MOUSE_BUTTON_LEFT)
@@ -630,9 +895,28 @@ func _pintar(p: Vector3) -> void:
 
 
 func _movimiento(pos: Vector2) -> void:
-	var p: Variant = camara.punto_suelo(pos)
+	if _rect_activo:
+		var r := Rect2(_rect_ini, pos - _rect_ini).abs()
+		_rect_ui.position = r.position
+		_rect_ui.size = r.size
+		return
+	var p: Variant = punto_mundo(pos)
+	if _grupo_arr and _arr != null:
+		if p != null:
+			var q3: Vector3 = (p as Vector3) + _arr_off
+			_arr_y = (p as Vector3).y
+			var base: Vector3 = _grupo_orig[_arr.id]
+			var d: Vector3 = Vector3(q3.x - base.x, 0.0, q3.z - base.z)
+			for id in _grupo_orig:
+				var g: FichaMesa = fichas.get(id)
+				if g != null:
+					var o: Vector3 = _grupo_orig[id]
+					g.arrastrar_a(Vector3(o.x + d.x, _arr_y, o.z + d.z))
+			_poner_cursor(_limitar(_arr.celda_de(_arr.position), _arr.tam), Color(1.0, 1.0, 1.0, 0.25))
+		return
 	if _arr != null:
 		if p != null:
+			_arr_y = (p as Vector3).y
 			_arr.arrastrar_a((p as Vector3) + _arr_off)
 			var c: Vector2i = _arr.celda_de(_arr.position)
 			_poner_cursor(_limitar(c, _arr.tam), Color(1.0, 1.0, 1.0, 0.25))
@@ -677,21 +961,53 @@ func _limitar(c: Vector2i, t: float) -> Vector2i:
 	return Vector2i(clampi(c.x, 0, maxi(ancho - m, 0)), clampi(c.y, 0, maxi(alto - m, 0)))
 
 
+## Altura a guardar de una ficha en la casilla c si la han dejado a la altura y_ref (NAN si es la del suelo, que no hace falta guardar).
+func _altura_para(f: FichaMesa, c: Vector2i, y_ref: float) -> float:
+	if is_nan(y_ref):
+		return NAN
+	var x: float = c.x + f.tam * 0.5
+	var z: float = c.y + f.tam * 0.5
+	var hh: float = superficie(x, z, y_ref)
+	var auto: float = superficie(x, z, NAN)
+	return NAN if absf(hh - auto) < 0.03 else hh
+
+
 func _izq_soltado(pos: Vector2) -> void:
+	if _rect_activo:
+		_rect_activo = false
+		_rect_ui.visible = false
+		var r := Rect2(_rect_ini, pos - _rect_ini).abs()
+		if r.size.length() > 6.0:
+			var ids: Array = multi.duplicate() if (Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_SHIFT)) and not multi.is_empty() else []
+			for f: FichaMesa in fichas.values():
+				if f.visible and r.has_point(camara.camara.unproject_position(f.centro_picking())) and not ids.has(f.id):
+					ids.append(f.id)
+			seleccionar_varios(ids)
+		return
+	if _grupo_arr and _arr != null:
+		var guia: FichaMesa = _arr
+		_arr = null
+		_grupo_arr = false
+		_cursor.visible = false
+		var dc: Vector2i = _limitar(guia.celda_de(guia.position), guia.tam) - _grupo_cel[guia.id]
+		_mover_grupo(dc, _arr_y)
+		_grupo_orig.clear()
+		return
 	if _arr != null:
 		var f: FichaMesa = _arr
 		_arr = null
 		_cursor.visible = false
 		var c: Vector2i = _limitar(f.celda_de(f.position), f.tam)
-		f.mover_a(c, true)
+		var hh: float = _altura_para(f, c, _arr_y)
+		f.mover_a(c, true, hh)
 		_refrescar(f)
-		if c != _arr_origen:
+		if c != _arr_origen or not is_nan(hh):
 			ficha_movida.emit(f.id, c)
 		return
 	if not _herr_activo:
 		return
 	_herr_activo = false
-	var p: Variant = camara.punto_suelo(pos)
+	var p: Variant = punto_mundo(pos)
 	match herramienta:
 		"circulo", "cono", "linea", "cubo":
 			marcas.quitar_previa()
@@ -712,3 +1028,228 @@ func _izq_soltado(pos: Vector2) -> void:
 			if _niebla_cambio:
 				_niebla_cambio = false
 				niebla_cambiada.emit(niebla.reveladas.duplicate())
+
+
+# ---------- selección múltiple ----------
+
+var _grupo_cel: Dictionary = {}   # id -> casilla al empezar a arrastrar el grupo
+
+
+func seleccionar_varios(ids: Array) -> void:
+	multi = ids.filter(func(i): return fichas.has(i))
+	if multi.size() == 1:
+		_sel = str(multi[0])
+	for f: FichaMesa in fichas.values():
+		_estilo(f)
+	seleccion_cambiada.emit(multi.duplicate())
+
+
+func _empezar_grupo(guia: FichaMesa, p: Vector3) -> void:
+	_grupo_orig.clear()
+	_grupo_cel.clear()
+	for id in multi:
+		var g: FichaMesa = fichas.get(id)
+		if g != null and puede_mover.is_valid() and bool(puede_mover.call(id)):
+			_grupo_orig[id] = g.position
+			_grupo_cel[id] = g.casilla
+	if not _grupo_orig.has(guia.id):
+		_grupo_orig.clear()
+		return
+	_grupo_arr = true
+	_arr = guia
+	_arr_origen = guia.casilla
+	_arr_off = guia.position - p
+	_arr_off.y = 0.0
+	_arr_y = p.y
+
+
+## Mueve a toda la selección dc casillas conservando la formación (lo que se salga del mapa se queda en el borde).
+func _mover_grupo(dc: Vector2i, y_ref: float) -> void:
+	for id in _grupo_cel.keys():
+		var g: FichaMesa = fichas.get(id)
+		if g == null:
+			continue
+		var c: Vector2i = _limitar((_grupo_cel[id] as Vector2i) + dc, g.tam)
+		var hh: float = _altura_para(g, c, y_ref)
+		g.mover_a(c, true, hh)
+		_refrescar(g)
+		if c != _grupo_cel[id] or not is_nan(hh):
+			ficha_movida.emit(id, c)
+
+
+## "Llevar aquí": la ficha guía (la primera de la selección) va a la casilla c y las demás mantienen la formación.
+func llevar_seleccion(c: Vector2i) -> void:
+	if multi.is_empty():
+		return
+	var guia: FichaMesa = fichas.get(multi[0])
+	if guia == null:
+		return
+	_grupo_cel.clear()
+	for id in multi:
+		var g: FichaMesa = fichas.get(id)
+		if g != null and puede_mover.is_valid() and bool(puede_mover.call(id)):
+			_grupo_cel[id] = g.casilla
+	if not _grupo_cel.has(guia.id):
+		return
+	_mover_grupo(c - guia.casilla, NAN)
+	_grupo_cel.clear()
+
+
+# ---------- gizmo (scripts/comun/gizmo.gd, el mismo del creador) ----------
+
+func _asegurar_gizmo() -> bool:
+	if gizmo != null and is_instance_valid(gizmo):
+		return true
+	if not ResourceLoader.exists(RUTA_GIZMO):
+		return false
+	var G: Variant = load(RUTA_GIZMO)
+	if G == null:
+		return false
+	gizmo = G.new()
+	add_child(gizmo)   # el último hijo recibe la entrada antes que el resto de la mesa
+	gizmo.terminado.connect(_al_gizmo_terminado)
+	if gizmo.has_signal("arrastrando"):
+		gizmo.arrastrando.connect(_al_gizmo_arrastrando)
+	return true
+
+
+func gizmo_modo(m: String) -> void:
+	if _asegurar_gizmo():
+		gizmo.modo = m
+
+
+func gizmo_disponible() -> bool:
+	return ResourceLoader.exists(RUTA_GIZMO)
+
+
+func gizmo_seleccion() -> Dictionary:
+	return _gz_obj
+
+
+## Elige qué lleva el gizmo: {tipo: "ficha", id} o {tipo: "objetos"|"luces"|"imagenes"|"muros", uid, indice}. {} lo suelta.
+func gizmo_elegir(obj: Dictionary) -> void:
+	_gz_obj = {}
+	if _gz_proxy != null:
+		_gz_proxy.queue_free()
+		_gz_proxy = null
+	if not _asegurar_gizmo():
+		return
+	var nodo: Node3D = null
+	match str(obj.get("tipo", "")):
+		"ficha":
+			nodo = fichas.get(str(obj.get("id", "")))
+		"muros":
+			var lista: Array = (mundo.get("datos") as Dictionary).get("muros", []) if mundo != null else []
+			var i: int = int(obj.get("indice", -1))
+			if i >= 0 and i < lista.size():
+				var w: Dictionary = lista[i]
+				var a: Array = w.get("a", [0, 0])
+				var b: Array = w.get("b", [0, 0])
+				_gz_proxy = Node3D.new()
+				add_child(_gz_proxy)
+				_gz_proxy.position = Vector3((float(a[0]) + float(b[0])) * 0.5, float(w.get("alto", 3.0)) / 1.5 * 0.5, (float(a[1]) + float(b[1])) * 0.5)
+				nodo = _gz_proxy
+		"objetos", "luces", "imagenes":
+			if mundo != null:
+				if str(obj.get("tipo")) == "objetos" and mundo.has_method("sacar_del_horneado"):
+					mundo.call("sacar_del_horneado", str(obj.get("uid", "")))   # un objeto agrupado en el horneado se vuelve nodo propio
+				nodo = mundo.call("nodo_de", str(obj.get("tipo")), str(obj.get("uid", "")))
+	if nodo == null:
+		gizmo.poner_objetivos([])
+		return
+	_gz_obj = obj.duplicate()
+	_gz_obj["nodo"] = nodo
+	gizmo.poner_objetivos([nodo])
+
+
+func _al_gizmo_arrastrando(_nodos: Array) -> void:
+	if str(_gz_obj.get("tipo", "")) == "ficha":
+		var f: FichaMesa = fichas.get(str(_gz_obj.get("id", "")))
+		if f != null:
+			f.casilla_vis = f.celda_de(f.position)
+
+
+func _al_gizmo_terminado(_nodos: Array, antes: Array) -> void:
+	if _gz_obj.is_empty():
+		return
+	var info: Dictionary = _gz_obj.duplicate()
+	info["antes"] = antes[0] if not antes.is_empty() else Transform3D.IDENTITY
+	if str(info.get("tipo", "")) == "ficha":
+		var f: FichaMesa = fichas.get(str(info.get("id", "")))
+		if f == null:
+			return
+		var esc: float = f.scale.x
+		f.scale = Vector3.ONE
+		if absf(esc - 1.0) > 0.05:
+			ficha_escalada.emit(f.id, clampf(snappedf(f.tam * esc, 0.5), 0.5, 8.0))
+		var c: Vector2i = _limitar(f.celda_de(f.position), f.tam)
+		var hh: float = _altura_para(f, c, f.position.y)
+		f.mover_a(c, true, hh)
+		_refrescar(f)
+		ficha_movida.emit(f.id, c)
+		return
+	gizmo_terminado.emit(info)
+
+
+## Marcas esféricas en las luces del mundo para poder elegirlas con el gizmo (solo con esa herramienta).
+func _poner_marcas_luces(ver: bool) -> void:
+	for m in _luces_marca:
+		if is_instance_valid(m):
+			m.queue_free()
+	_luces_marca.clear()
+	if not ver or mundo == null:
+		return
+	var luces: Array = (mundo.get("datos") as Dictionary).get("luces", [])
+	for i in luces.size():
+		var l: Dictionary = luces[i]
+		var n: Node3D = mundo.call("nodo_de", "luces", str(l.get("uid", "")))
+		if n == null:
+			continue
+		var mi := MeshInstance3D.new()
+		var sp := SphereMesh.new()
+		sp.radius = 0.16
+		sp.height = 0.32
+		sp.radial_segments = 8
+		sp.rings = 4
+		mi.mesh = sp
+		var mm := StandardMaterial3D.new()
+		mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mm.albedo_color = Color(1.0, 0.85, 0.4)
+		mm.no_depth_test = true
+		mi.material_override = mm
+		mi.position = n.position
+		mi.set_meta("uid", str(l.get("uid", "")))
+		mi.set_meta("indice", i)
+		add_child(mi)
+		_luces_marca.append(mi)
+
+
+func _pulsar_gizmo(pos: Vector2, p: Variant) -> void:
+	var o: Vector3 = camara.camara.project_ray_origin(pos)
+	var n: Vector3 = camara.camara.project_ray_normal(pos)
+	if es_master:
+		var f: FichaMesa = _ficha_en(pos)
+		if f != null:
+			seleccionar(f.id)
+			gizmo_elegir({"tipo": "ficha", "id": f.id})
+			return
+		# luces
+		var mejor_d: float = 0.45
+		var luz: Node3D = null
+		for m: Node3D in _luces_marca:
+			var t: float = (m.position - o).dot(n)
+			if t > 0.0:
+				var d: float = (o + n * t - m.position).length()
+				if d < mejor_d:
+					mejor_d = d
+					luz = m
+		if luz != null:
+			gizmo_elegir({"tipo": "luces", "uid": str(luz.get_meta("uid")), "indice": int(luz.get_meta("indice"))})
+			return
+		if mundo != null and mundo.has_method("golpear"):
+			var h: Dictionary = mundo.call("golpear", o, n)
+			if not h.is_empty() and str(h.get("tipo", "")) in ["objetos", "imagenes", "muros", "luces"]:
+				gizmo_elegir({"tipo": str(h["tipo"]), "uid": str(h.get("uid", "")), "indice": int(h.get("indice", -1))})
+				return
+	seleccionar("")
+	gizmo_elegir({})

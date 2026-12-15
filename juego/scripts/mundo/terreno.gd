@@ -31,7 +31,11 @@ const LOD_PASOS := [1, 2, 4, 8]
 const LOD_DIST := [60.0, 140.0, 300.0]
 const M_POR_CASILLA := 1.5
 ## Radio de vista en metros por calidad (0 baja, 1 media, 2 alta).
-const RADIO_METROS := [400.0, 800.0, 1500.0]
+const RADIO_METROS := [240.0, 800.0, 1500.0]
+## Perfil mínimo (Intel N95, 30 FPS): LOD más cercano y distancias de LOD más cortas en calidad baja; colisión en radio corto.
+const LOD_DIST_CAL := [[24.0, 55.0, 110.0], [60.0, 140.0, 300.0], [60.0, 140.0, 300.0]]
+const LOD_MIN_CAL := [1, 0, 0]
+const RADIO_COL_CAL := [40.0, 72.0, 96.0]
 const NIEBLA_INI := 0.58
 const NIEBLA_FIN := 0.93
 ## Mundos con menos chunks que esto se construyen de golpe al cargar.
@@ -261,6 +265,14 @@ var _slice_i: int = 0
 var _fase: int = 0
 var _slice_cam := Vector3.ZERO
 var _celda_rev := Vector2i(-99999, -99999)
+## Colisión: un StaticBody3D con HeightMapShape3D por chunk (32x32 casillas) solo alrededor del objetivo/cámara.
+var colision_activa: bool = true
+var radio_colision: float = 72.0
+var _col_nodo: Node3D
+var _col: Dictionary = {}             # Vector2i -> StaticBody3D
+var _col_t: float = 99.0
+var _col_centro := Vector3(1e9, 0, 1e9)
+var _col_pedido: bool = true
 
 
 func _ready() -> void:
@@ -301,16 +313,17 @@ func cargar(d: Dictionary) -> void:
 	ancho = maxi(int(d.get("ancho", 0)), 1)
 	alto = maxi(int(d.get("alto", 0)), 1)
 	var n := (ancho + 1) * (alto + 1)
-	alturas = PackedFloat32Array()
+	var nueva := PackedFloat32Array()   # se arma aparte y se asigna de una vez (los hilos leen `alturas` mientras tanto)
 	if d.has("alturas_z"):
-		alturas = descomprimir_alturas(d, n)
+		nueva = descomprimir_alturas(d, n)
 	else:
 		var s := str(d.get("alturas", ""))
 		if s != "":
-			alturas = Marshalls.base64_to_raw(s).to_float32_array()
-	if alturas.size() != n:
-		alturas.resize(n)
-		alturas.fill(0.0)
+			nueva = Marshalls.base64_to_raw(s).to_float32_array()
+	if nueva.size() != n:
+		nueva.resize(n)
+		nueva.fill(0.0)
+	alturas = nueva
 	capas = PackedByteArray()
 	if d.has("capas_z"):
 		var bruto := Marshalls.base64_to_raw(str(d["capas_z"]))
@@ -403,22 +416,32 @@ func _i(ix: int, iz: int) -> int:
 
 
 func _h(ix: int, iz: int) -> float:
-	return alturas[_i(clampi(ix, 0, ancho), clampi(iz, 0, alto))]
+	var a: PackedFloat32Array = alturas
+	var k := _i(clampi(ix, 0, ancho), clampi(iz, 0, alto))
+	return a[k] if k >= 0 and k < a.size() else 0.0
 
 
 ## Altura del terreno en coordenadas de mundo (interpolación bilineal).
 func altura_en(x: float, z: float) -> float:
-	if alturas.is_empty():
+	# Los hilos de vegetación y de chunks llaman a esto mientras el principal puede reasignar `alturas` (cargar, crear_plano):
+	# se toma una copia local del array (comparte búfer, sin copiar datos) y todas las comprobaciones y lecturas van sobre ella.
+	# Antes se leía el miembro varias veces y un cambio entre medias daba "Bad address index" (error intermitente en 2048).
+	var a: PackedFloat32Array = alturas
+	var an: int = ancho
+	var al: int = alto
+	if a.is_empty() or is_nan(x) or is_nan(z) or an < 1 or al < 1:
 		return 0.0
-	x = clampf(x, 0.0, float(ancho))
-	z = clampf(z, 0.0, float(alto))
-	var ix := mini(int(x), ancho - 1)
-	var iz := mini(int(z), alto - 1)
+	x = clampf(x, 0.0, float(an))
+	z = clampf(z, 0.0, float(al))
+	var ix := mini(int(x), an - 1)
+	var iz := mini(int(z), al - 1)
 	var fx := x - ix
 	var fz := z - iz
-	var w := ancho + 1
+	var w := an + 1
 	var k := iz * w + ix
-	return lerpf(lerpf(alturas[k], alturas[k + 1], fx), lerpf(alturas[k + w], alturas[k + w + 1], fx), fz)
+	if k < 0 or k + w + 1 >= a.size():
+		return 0.0
+	return lerpf(lerpf(a[k], a[k + 1], fx), lerpf(a[k + w], a[k + w + 1], fx), fz)
 
 
 func normal_en(x: float, z: float) -> Vector3:
@@ -520,6 +543,7 @@ func refrescar_materiales() -> void:
 func set_calidad(c: int) -> void:
 	calidad = clampi(c, 0, 2)
 	_calidad_fijada = true
+	radio_colision = RADIO_COL_CAL[calidad]
 	if not _radio_fijado:
 		radio_vista = RADIO_METROS[calidad] / M_POR_CASILLA
 	_aplicar_niebla_materiales()
@@ -589,6 +613,9 @@ func _asegurar_nodos() -> void:
 		_rios_nodo = Node3D.new()
 		_rios_nodo.name = "Rios"
 		add_child(_rios_nodo)
+		_col_nodo = Node3D.new()
+		_col_nodo.name = "Colision"
+		add_child(_col_nodo)
 
 
 func _reconstruir_todo() -> void:
@@ -602,6 +629,7 @@ func _reconstruir_todo() -> void:
 	_en_vuelo.clear()
 	_listos.clear()
 	_topologias.clear()
+	_col_vaciar()
 	_nchx = ceili(float(ancho) / TAM_CHUNK)
 	_nchz = ceili(float(alto) / TAM_CHUNK)
 	_actualizar_agua()
@@ -639,6 +667,8 @@ func cargar_ahora(centro: Variant = null) -> void:
 	_construir_pendientes_ahora()
 	_revisar(_cam)
 	_construir_pendientes_ahora()
+	if colision_activa:
+		_actualizar_colision(_cam, 100000)
 
 
 func listo() -> bool:
@@ -683,15 +713,16 @@ func _dist_lod(cx: int, cz: int, p: Vector3) -> float:
 
 ## LOD por distancia con histéresis (actual = LOD que ya tenía).
 func _lod_para(d: float, actual: int) -> int:
-	var l := 0
-	for i in LOD_DIST.size():
-		var lim: float = LOD_DIST[i]
+	var ld: Array = LOD_DIST_CAL[calidad]
+	var l: int = LOD_MIN_CAL[calidad]
+	for i in ld.size():
+		var lim: float = ld[i]
 		if actual > i:
 			lim *= 0.92   # ya estaba más lejos: para acercarse hay que pasar un poco más adentro
 		elif actual >= 0 and actual <= i:
 			lim *= 1.08
 		if d >= lim:
-			l = i + 1
+			l = maxi(l, i + 1)
 	return l
 
 
@@ -778,7 +809,7 @@ func _slice(cam: Vector3, limite_us: int) -> void:
 				_pend.erase(clave)
 				_descargar_ficha(ch)
 				chunk_descargado.emit(clave)
-			elif d > LOD_DIST[2] * 1.4:
+			elif d > (LOD_DIST_CAL[calidad] as Array)[2] * 1.4:
 				ch.lod_des = 3   # lejos del todo: sin calcular la altura ni la histéresis
 			else:
 				ch.lod_des = _lod_para(_dist_lod(clave.x, clave.y, cam), ch.lod)
@@ -886,6 +917,10 @@ func _process_interno(dt: float) -> void:
 		_t_agua = 0.0
 		_actualizar_textura_agua()
 	_procesar_rios()
+	_col_t += dt
+	if colision_activa and (_col_pedido or _col_t > 0.25):
+		_col_t = 0.0
+		_actualizar_colision(cam, 3)
 
 
 func _crear_job(ch: Ch) -> Dictionary:
@@ -1153,7 +1188,13 @@ func _datos_malla(x0: int, z0: int, nx: int, nz: int, paso: int, bordes: PackedI
 
 
 ## Reconstruye ya (en el hilo principal) los chunks que tocan la zona editada, con su LOD actual.
+## Refresca la malla de una zona (pública: el creador la llama tras pintar o esculpir).
+func refrescar_zona(x0: int, z0: int, x1: int, z1: int, parcial: bool = true, agua: bool = false) -> void:
+	_refrescar_zona(x0, z0, x1, z1, parcial, agua)
+
+
 func _refrescar_zona(x0: int, z0: int, x1: int, z1: int, _parcial: bool, agua_tocada: bool) -> void:
+	_col_invalidar(x0, z0, x1, z1)
 	var c0x := maxi(0, (x0 - 1) / TAM_CHUNK)
 	var c1x := mini(_nchx - 1, (x1 + 1) / TAM_CHUNK)
 	var c0z := maxi(0, (z0 - 1) / TAM_CHUNK)
@@ -1172,6 +1213,100 @@ func _refrescar_zona(x0: int, z0: int, x1: int, z1: int, _parcial: bool, agua_to
 	if agua_tocada:
 		_agua_sucia = true
 		zona_cambiada.emit(Rect2i(x0, z0, x1 - x0 + 1, z1 - z0 + 1))
+
+
+# ----------------------------------------------------------------------------------------------
+# Colisión del suelo (HeightMapShape3D por chunk, en streaming junto al objetivo)
+# ----------------------------------------------------------------------------------------------
+
+func _col_vaciar() -> void:
+	for k in _col:
+		var b: StaticBody3D = _col[k]
+		if is_instance_valid(b):
+			b.queue_free()
+	_col.clear()
+	_col_pedido = true
+	_col_centro = Vector3(1e9, 0, 1e9)
+
+
+## Fuerza a rehacer la colisión de los chunks que tocan esa zona (pincel).
+func _col_invalidar(x0: int, z0: int, x1: int, z1: int) -> void:
+	if _col.is_empty():
+		return
+	for cz in range(maxi(0, (z0 - 1) / TAM_CHUNK), mini(_nchz - 1, (z1 + 1) / TAM_CHUNK) + 1):
+		for cx in range(maxi(0, (x0 - 1) / TAM_CHUNK), mini(_nchx - 1, (x1 + 1) / TAM_CHUNK) + 1):
+			var k := Vector2i(cx, cz)
+			if _col.has(k):
+				var b: StaticBody3D = _col[k]
+				if is_instance_valid(b):
+					b.queue_free()
+				_col.erase(k)
+	_col_pedido = true
+
+
+func _crear_col_chunk(cx: int, cz: int) -> void:
+	var x0 := cx * TAM_CHUNK
+	var z0 := cz * TAM_CHUNK
+	var nx := mini(TAM_CHUNK, ancho - x0)
+	var nz := mini(TAM_CHUNK, alto - z0)
+	if nx < 1 or nz < 1:
+		return
+	var datos := PackedFloat32Array()
+	datos.resize((nx + 1) * (nz + 1))
+	var o := 0
+	for z in nz + 1:
+		var fila := (z0 + z) * (ancho + 1) + x0
+		for x in nx + 1:
+			datos[o] = alturas[fila + x]
+			o += 1
+	var forma := HeightMapShape3D.new()
+	forma.map_width = nx + 1
+	forma.map_depth = nz + 1
+	forma.map_data = datos
+	var cs := CollisionShape3D.new()
+	cs.shape = forma
+	var b := StaticBody3D.new()
+	b.name = "Col_%d_%d" % [cx, cz]
+	b.position = Vector3(x0 + nx * 0.5, 0.0, z0 + nz * 0.5)
+	b.add_child(cs)
+	_col_nodo.add_child(b)
+	_col[Vector2i(cx, cz)] = b
+
+
+## Crea los chunks de colisión a menos de radio_colision casillas de "pos" (coordenadas locales) y quita los lejanos.
+## "maximo" limita cuántos se crean en esta llamada (reparto por fotogramas).
+func _actualizar_colision(pos: Vector3, maximo: int) -> void:
+	if _col_nodo == null or alturas.is_empty() or _nchx <= 0:
+		return
+	_col_pedido = false
+	_col_centro = pos
+	var r := radio_colision
+	var pendientes: Array = []
+	for cz in range(maxi(0, floori((pos.z - r) / TAM_CHUNK)), mini(_nchz - 1, floori((pos.z + r) / TAM_CHUNK)) + 1):
+		for cx in range(maxi(0, floori((pos.x - r) / TAM_CHUNK)), mini(_nchx - 1, floori((pos.x + r) / TAM_CHUNK)) + 1):
+			if _dist_chunk(cx, cz, pos) <= r and not _col.has(Vector2i(cx, cz)):
+				pendientes.append([_dist_chunk(cx, cz, pos), cx, cz])
+	pendientes.sort()
+	var hechos := 0
+	for p in pendientes:
+		if hechos >= maximo:
+			_col_pedido = true
+			break
+		_crear_col_chunk(int(p[1]), int(p[2]))
+		hechos += 1
+	var quitar: Array = []
+	for k in _col:
+		if _dist_chunk(k.x, k.y, pos) > r * 1.5 + TAM_CHUNK:
+			quitar.append(k)
+	for k in quitar:
+		var b: StaticBody3D = _col[k]
+		if is_instance_valid(b):
+			b.queue_free()
+		_col.erase(k)
+
+
+func colision_stats() -> Dictionary:
+	return {"chunks": _col.size(), "radio": radio_colision}
 
 
 # ----------------------------------------------------------------------------------------------

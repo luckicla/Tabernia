@@ -34,6 +34,8 @@ var fuente_ui_negrita: Font
 var fuente_versalitas: Font  ## Alegreya SC (etiquetas pequeñas)
 
 var tema: Theme
+var familia := "alegreya"
+var tam_base := 16
 var tex_pergamino: Texture2D
 var tex_madera: Texture2D
 var emblema: Texture2D
@@ -43,6 +45,32 @@ func _init() -> void:
 	_cargar_fuentes()
 	_preparar_texturas()
 	tema = _crear_tema()
+
+
+const FAMILIAS := {
+	"alegreya": "Alegreya",
+	"alegreya_sans": "Alegreya Sans",
+	"alegreya_sc": "Alegreya SC",
+	"grenze": "Grenze Gotisch",
+	"legible": "Sans legible",
+}
+
+
+## Cambia la tipografía y el tamaño del texto de toda la interfaz y regenera el Theme al momento.
+func aplicar_texto(fam: String, tam: int) -> void:
+	tam = clampi(tam, 12, 26)
+	if fam == familia and tam == tam_base:
+		return
+	familia = fam if FAMILIAS.has(fam) else "alegreya"
+	tam_base = tam
+	_cargar_fuentes()
+	var nuevo := _crear_tema()
+	tema.clear()
+	tema.merge_with(nuevo)
+	tema.default_font_size = tam_base
+	if is_inside_tree():
+		get_tree().root.theme = null
+		get_tree().root.theme = tema
 
 
 func _ready() -> void:
@@ -62,6 +90,34 @@ func _cargar_fuentes() -> void:
 	fuente_ui = load("res://fuentes/AlegreyaSans-Regular.ttf")
 	fuente_ui_negrita = load("res://fuentes/AlegreyaSans-Bold.ttf")
 	fuente_versalitas = load("res://fuentes/AlegreyaSC-Bold.ttf")
+	match familia:
+		"alegreya_sans":
+			fuente_texto = fuente_ui
+			fuente_cursiva = fuente_ui
+			fuente_negrita = fuente_ui_negrita
+			fuente_negrita_cursiva = fuente_ui_negrita
+		"alegreya_sc":
+			fuente_texto = load("res://fuentes/AlegreyaSC-Regular.ttf")
+			fuente_cursiva = fuente_texto
+			fuente_negrita = fuente_versalitas
+			fuente_negrita_cursiva = fuente_versalitas
+			fuente_ui = fuente_texto
+			fuente_ui_negrita = fuente_versalitas
+		"grenze":
+			fuente_texto = fuente_titulo
+			fuente_cursiva = fuente_titulo
+			fuente_negrita = fuente_titulo
+			fuente_negrita_cursiva = fuente_titulo
+			fuente_ui = fuente_titulo
+			fuente_ui_negrita = fuente_titulo
+		"legible":
+			var sans: Font = ThemeDB.fallback_font
+			fuente_texto = sans
+			fuente_cursiva = sans
+			fuente_negrita = _peso(sans, 700)
+			fuente_negrita_cursiva = _peso(sans, 700)
+			fuente_ui = sans
+			fuente_ui_negrita = _peso(sans, 700)
 
 
 func _peso(base: Font, peso: int) -> Font:
@@ -236,12 +292,12 @@ func _icono_updown() -> Texture2D:
 func _crear_tema() -> Theme:
 	var t := Theme.new()
 	t.default_font = fuente_texto
-	t.default_font_size = 16
+	t.default_font_size = tam_base
 
 	# Etiquetas
 	t.set_color("font_color", "Label", TINTA)
 	t.set_font("font", "Label", fuente_texto)
-	t.set_font_size("font_size", "Label", 16)
+	t.set_font_size("font_size", "Label", tam_base)
 
 	# Paneles
 	t.set_stylebox("panel", "PanelContainer", caja_pergamino())
@@ -255,7 +311,7 @@ func _crear_tema() -> Theme:
 	var foco := caja(Color(0, 0, 0, 0), VINO, 2, 4)
 	for tipo in ["Button", "OptionButton", "CheckBox", "MenuButton"]:
 		t.set_font("font", tipo, fuente_ui_negrita)
-		t.set_font_size("font_size", tipo, 17)
+		t.set_font_size("font_size", tipo, tam_base + 1)
 		t.set_color("font_color", tipo, TINTA)
 		t.set_color("font_hover_color", tipo, TINTA)
 		t.set_color("font_pressed_color", tipo, PERGAMINO)
@@ -328,7 +384,7 @@ func _crear_tema() -> Theme:
 	campo_ro.bg_color = PERGAMINO_OSCURO
 	t.set_stylebox("read_only", "LineEdit", campo_ro)
 	t.set_font("font", "LineEdit", fuente_ui)
-	t.set_font_size("font_size", "LineEdit", 17)
+	t.set_font_size("font_size", "LineEdit", tam_base + 1)
 	t.set_color("font_color", "LineEdit", TINTA)
 	t.set_color("font_uneditable_color", "LineEdit", TINTA_SUAVE)
 	t.set_color("font_placeholder_color", "LineEdit", Color("5b4630"))
@@ -341,10 +397,10 @@ func _crear_tema() -> Theme:
 	t.set_font("bold_font", "RichTextLabel", fuente_negrita)
 	t.set_font("italics_font", "RichTextLabel", fuente_cursiva)
 	t.set_font("bold_italics_font", "RichTextLabel", fuente_negrita_cursiva)
-	t.set_font_size("normal_font_size", "RichTextLabel", 17)
-	t.set_font_size("bold_font_size", "RichTextLabel", 17)
-	t.set_font_size("italics_font_size", "RichTextLabel", 17)
-	t.set_font_size("bold_italics_font_size", "RichTextLabel", 17)
+	t.set_font_size("normal_font_size", "RichTextLabel", tam_base + 1)
+	t.set_font_size("bold_font_size", "RichTextLabel", tam_base + 1)
+	t.set_font_size("italics_font_size", "RichTextLabel", tam_base + 1)
+	t.set_font_size("bold_italics_font_size", "RichTextLabel", tam_base + 1)
 	t.set_color("default_color", "RichTextLabel", TINTA)
 	t.set_color("selection_color", "RichTextLabel", Color(VINO, 0.3))
 	t.set_stylebox("normal", "RichTextLabel", StyleBoxEmpty.new())
@@ -404,7 +460,7 @@ func _crear_tema() -> Theme:
 		t.set_color("font_hovered_color", tipo, PERGAMINO_CLARO)
 		t.set_color("font_disabled_color", tipo, PERGAMINO_OSCURO)
 		t.set_font("font", tipo, fuente_ui_negrita)
-		t.set_font_size("font_size", tipo, 17)
+		t.set_font_size("font_size", tipo, tam_base + 1)
 		t.set_constant("h_separation", tipo, 4)
 	var panel_tabs := StyleBoxFlat.new()
 	panel_tabs.bg_color = Color(PERGAMINO_CLARO, 0.55)
@@ -418,7 +474,7 @@ func _crear_tema() -> Theme:
 	t.set_stylebox("focus", "TextEdit", campo_foco)
 	t.set_stylebox("read_only", "TextEdit", campo_ro)
 	t.set_font("font", "TextEdit", fuente_texto)
-	t.set_font_size("font_size", "TextEdit", 17)
+	t.set_font_size("font_size", "TextEdit", tam_base + 1)
 	t.set_color("font_color", "TextEdit", TINTA)
 	t.set_color("font_readonly_color", "TextEdit", TINTA_SUAVE)
 	t.set_color("font_placeholder_color", "TextEdit", Color("5b4630"))
@@ -442,7 +498,7 @@ func _crear_tema() -> Theme:
 	t.set_stylebox("panel", "TooltipPanel", tip)
 	t.set_color("font_color", "TooltipLabel", PERGAMINO)
 	t.set_font("font", "TooltipLabel", fuente_ui)
-	t.set_font_size("font_size", "TooltipLabel", 16)
+	t.set_font_size("font_size", "TooltipLabel", tam_base)
 
 	# Menús desplegables
 	var menu := caja(MADERA, LATON, 2, 4)
@@ -451,7 +507,7 @@ func _crear_tema() -> Theme:
 	t.set_stylebox("hover", "PopupMenu", caja(VINO, VINO, 0, 3))
 	t.set_stylebox("separator", "PopupMenu", linea)
 	t.set_font("font", "PopupMenu", fuente_ui)
-	t.set_font_size("font_size", "PopupMenu", 17)
+	t.set_font_size("font_size", "PopupMenu", tam_base + 1)
 	t.set_color("font_color", "PopupMenu", PERGAMINO)
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 	t.set_color("font_disabled_color", "PopupMenu", PERGAMINO_OSCURO)

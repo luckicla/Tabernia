@@ -25,10 +25,14 @@ const Nube := preload("res://scripts/nube.gd")
 const Pestanas := preload("res://scripts/ui/pestanas_mapas.gd")
 const Generador := preload("res://scripts/mundo/generador.gd")
 const Dado := preload("res://scripts/dados/dado.gd")
+const BarraInferior := preload("res://scripts/ui/barra_inferior.gd")
+const VentanaAjustes := preload("res://scripts/ui/ventana_ajustes.gd")
+const PanelTecnica := preload("res://scripts/ui/panel_tecnica.gd")
+const Ambiente := preload("res://scripts/mundo/ambiente.gd")
 const MAPA_LOCAL := "user://mapas/mapa.json"
 const CARPETA_MINIATURAS := "user://miniaturas"
 ## Eventos que dependen de la escena que se está viendo: mientras el master prepara otra escena no se envían ni se aplican en su mesa.
-const EVENTOS_ESCENA := ["mover", "ficha", "quitar", "niebla", "marca", "borrar_marcas", "iniciativa", "mundo"]
+const EVENTOS_ESCENA := ["mover", "ficha", "quitar", "niebla", "marca", "borrar_marcas", "iniciativa", "mundo", "fondo", "musica", "ambiente", "animar"]
 const TAM_CRIATURA := {"Diminuto": 1, "Pequeño": 1, "Mediano": 1, "Grande": 2, "Enorme": 3, "Gargantuesco": 4}
 
 const COLORES := ["9cc79a", "e0a95a", "8fb6e0", "c06ad8", "e07a6a", "d8c59c", "6ad8c4", "e9c477"]
@@ -95,6 +99,16 @@ var _en_enlace := {}               # id de ficha -> id del enlace que pisa
 var _avisos_enlace := {}           # id de enlace -> aviso en pantalla
 var _secretas_pendientes := 0
 var _cambiando_escena := false
+var _barra_inf
+var _tecnica
+var _dialogo_fondo: FileDialog
+var _fondos_indice: Array = []
+var _mundo_viejo := ""               # firma del mundo para detectar cambios hechos con el gizmo
+var _v_libreta: Ventana
+var _libreta: Libreta
+var _prehechos: Array = []           # enemigos prehechos del juego (datos/enemigos_prehechos.json)
+var _criaturas_nube: Array = []      # filas de tab_criaturas ya registradas en el bestiario
+var _t_objetivo := 0.0
 
 
 func _ready() -> void:
@@ -117,6 +131,8 @@ func _ready() -> void:
 	mesa.ficha_encima.connect(_al_pasar)
 	mesa.ficha_pulsada.connect(_al_pulsar_ficha)
 	mesa.casilla_pulsada.connect(_al_pulsar_casilla)
+	mesa.gizmo_terminado.connect(_al_gizmo_terminado)
+	mesa.ficha_escalada.connect(_al_ficha_escalada)
 	mesa.marca_creada.connect(_al_crear_marca)
 	mesa.ping_creado.connect(_al_crear_ping)
 	mesa.niebla_cambiada.connect(_al_cambiar_niebla)
@@ -141,12 +157,19 @@ func _ready() -> void:
 	add_child(tr)
 	tr.recibido.connect(_al_recibir)
 	tr.estado_cambiado.connect(_al_estado)
+	if _tecnica != null:
+		_tecnica.tiempo_real = tr
+		_tecnica.call("_enlazar_overlay")
 	tr.conectar("mesa-" + str(Sesion.campana.get("id", "")))
 	_apuntar("[i]Te sientas a la mesa de %s.[/i]" % _esc(Sesion.campana.get("nombre", "")))
 	await _cargar()
+	_iniciar_libreta()
 	_enviar("hola", {"quien": Sesion.usuario.get("nombre", "")})
+	_cargar_criaturas_nube()
 	if OS.get_cmdline_user_args().has("--captura"):
 		await _captura()
+	elif OS.get_cmdline_user_args().has("--prueba05"):
+		await load("res://scripts/prueba_05.gd").new().ejecutar(self)
 
 
 func _mensaje_sin_sesion() -> void:
@@ -163,6 +186,8 @@ func _mensaje_sin_sesion() -> void:
 
 # ------------------------------------------------------------------ carga y migración
 func _migrar(d: Dictionary) -> Dictionary:
+	if d.has("opt"):
+		d = OptimizarMapa.expandir(d)   # guardado compacto (P14): se devuelve a su forma de siempre
 	if int(d.get("v", 1)) < 2:
 		var viejas: Dictionary = d.get("fichas", {}) if typeof(d.get("fichas")) == TYPE_DICTIONARY else {}
 		var nuevas := {}
@@ -250,6 +275,47 @@ func _cargar() -> void:
 		_apuntar("[i]Aún no hay jugadores en esta campaña. Invítalos desde el launcher.[/i]")
 
 
+## Criaturas propias (tab_criaturas, migración 006): las del usuario y las de la campaña pasan al bestiario de la partida.
+## Si la tabla no existe todavía o no hay red, no pasa nada.
+func _cargar_criaturas_nube() -> void:
+	var r = await Sesion.leer("tab_criaturas?select=id,nombre,datos,modelo,imagen,campana,autor&order=nombre.asc")
+	if typeof(r) != TYPE_ARRAY:
+		return
+	for fila in r:
+		if typeof(fila) != TYPE_DICTIONARY or typeof(fila.get("datos")) != TYPE_DICTIONARY:
+			continue
+		var c: Dictionary = (fila["datos"] as Dictionary).duplicate(true)
+		c["id"] = "tab:" + str(fila.get("id", ""))
+		c["nombre"] = str(fila.get("nombre", c.get("nombre", "Criatura")))
+		c["origen"] = "propia"
+		for k in ["nombre_en", "tipo", "tipo_clave", "tamano", "alineamiento", "vd"]:
+			if not c.has(k):
+				c[k] = c["nombre"] if k == "nombre_en" else ("Mediano" if k == "tamano" else ("propia" if k == "tipo_clave" else ""))
+		for k in ["ca", "pg", "vd_num", "px", "bon_comp"]:
+			if not c.has(k):
+				c[k] = 10 if k != "vd_num" and k != "px" else 0
+		if str(fila.get("modelo", "")) != "":
+			c["modelo"] = str(fila["modelo"])
+		if str(fila.get("imagen", "")) != "":
+			c["imagen"] = str(fila["imagen"])
+		Bestiario.registrar(c)
+		_criaturas_nube.append(c["id"])
+	if not _criaturas_nube.is_empty():
+		_apuntar("[i]%d criaturas tuyas y de la campaña están en el bestiario.[/i]" % _criaturas_nube.size())
+
+
+## Los 30 enemigos prehechos (datos/enemigos_prehechos.json): son criaturas del bestiario; se añaden con "Añadir a la mesa" y usan su modelo 3D si hay.
+func _leer_prehechos() -> Array:
+	if not _prehechos.is_empty():
+		return _prehechos
+	var f := FileAccess.open("res://datos/enemigos_prehechos.json", FileAccess.READ)
+	if f:
+		var j = JSON.parse_string(f.get_as_text())
+		if typeof(j) == TYPE_DICTIONARY and typeof(j.get("enemigos")) == TYPE_ARRAY:
+			_prehechos = j["enemigos"]
+	return _prehechos
+
+
 ## Cada jugador tiene su ficha en la escena; se crea si no estaba. Devuelve cuántos jugadores hay.
 func _asegurar_pjs() -> int:
 	var i := 0
@@ -311,15 +377,13 @@ func _aplicar_todo() -> void:
 		else:
 			_apuntar("[i]El master está preparando el mundo de esta escena.[/i]")
 	mesa.movimiento_libre = bool(datos.get("opciones", {}).get("movimiento_libre", true)) if typeof(datos.get("opciones")) == TYPE_DICTIONARY else true
-	var ref := str(datos.get("fondo", FONDO_TABERNA))
+	var ref := _ref_fondo()
 	var fondo: Texture2D = null
 	var por_nube := ref.begins_with("sb://") or ref.begins_with("file://")
 	if por_nube:
 		fondo = Nube.en_memoria(ref)
-	elif ref.begins_with("res://") and ResourceLoader.exists(ref):
-		fondo = load(ref)
 	else:
-		fondo = load(FONDO_TABERNA)
+		fondo = _fondo_local(ref)
 	if creador and not por_nube:
 		fondo = null
 	var m: Dictionary = datos.get("mundo", {}) if typeof(datos.get("mundo")) == TYPE_DICTIONARY else {}
@@ -339,6 +403,19 @@ func _aplicar_todo() -> void:
 	_aplicar_iniciativa()
 
 
+## Fondo de la escena: el 2D elegido en el creador (datos["mundo"]["fondo2d"]) si lo hay; si no, el de siempre.
+func _ref_fondo() -> String:
+	var m: Variant = datos.get("mundo")
+	if typeof(m) == TYPE_DICTIONARY and typeof((m as Dictionary).get("fondo2d")) == TYPE_DICTIONARY:
+		var f: Dictionary = m["fondo2d"]
+		var r := str(f.get("ref", ""))
+		if str(f.get("tipo", "ninguno")) != "ninguno" and r != "":
+			if not (r.begins_with("res://") or r.begins_with("rec:") or r.begins_with("sb://") or r.begins_with("file://")) and FileAccess.file_exists(r):
+				return "file://" + r   # imagen del PC elegida en el creador
+			return r
+	return str(datos.get("fondo", FONDO_TABERNA))
+
+
 ## Fondo de la escena guardado en la nube (sb://) o en el PC (file://): se descarga y se pone cuando llega.
 func _fondo_nube(ref: String, d: Dictionary) -> void:
 	var t: Texture2D = await Nube.textura(ref)
@@ -347,7 +424,21 @@ func _fondo_nube(ref: String, d: Dictionary) -> void:
 	var m: Dictionary = datos.get("mundo", {}) if typeof(datos.get("mundo")) == TYPE_DICTIONARY else {}
 	if not m.get("suelos", {}).is_empty() or bool(m.get("terreno", {}).get("activo", false)):
 		return
-	mesa.configurar(datos["ancho"], datos["alto"], t)
+	mesa.poner_fondo(t)
+
+
+## Fondo que se carga del propio juego: "ninguno", una ruta res://, el nombre de un fondo del catálogo o la taberna por defecto.
+func _fondo_local(ref: String) -> Texture2D:
+	if ref == "ninguno":
+		return null
+	if ref.begins_with("rec:"):
+		var t: Texture2D = Recursos.fondo(ref.substr(4))
+		return t if t != null else load(FONDO_TABERNA)
+	if ref.begins_with("res://") and ResourceLoader.exists(ref):
+		return load(ref)
+	if ref.ends_with(".webp") and ResourceLoader.exists("res://arte/fondos/" + ref):
+		return load("res://arte/fondos/" + ref)
+	return load(FONDO_TABERNA)
 
 
 func _poner_ficha(id: String) -> void:
@@ -414,7 +505,8 @@ func _aplicar_iniciativa() -> void:
 # ------------------------------------------------------------------ mundo construido y editor
 func _aplicar_mundo() -> void:
 	var m: Dictionary = datos.get("mundo", {}) if typeof(datos.get("mundo")) == TYPE_DICTIONARY else {}
-	var usa_ambiente: bool = m.has("ambiente") or not m.get("muros", []).is_empty()
+	var amb_propio: bool = m.has("ambiente") and typeof(m["ambiente"]) == TYPE_DICTIONARY and not (m["ambiente"] as Dictionary).keys().all(func(k): return k == "musica")
+	var usa_ambiente: bool = amb_propio or not m.get("muros", []).is_empty()
 	if usa_ambiente and not mundo.gestiona_ambiente:
 		# El mundo trae su propio cielo, sol y hora del día: se quitan la luz y el entorno de la mesa.
 		for n in mesa.get_children():
@@ -422,6 +514,9 @@ func _aplicar_mundo() -> void:
 				n.queue_free()
 		mundo.gestiona_ambiente = true
 	mundo.construir(m, int(datos["ancho"]), int(datos["alto"]))
+	_aplicar_musica()
+	if mesa and mesa.has_method("refrescar_mundo"):
+		mesa.refrescar_mundo()
 
 
 func _abrir_editor() -> void:
@@ -436,8 +531,13 @@ func _abrir_editor() -> void:
 	add_child(_editor_capa)
 	var panel = EditorPanel.new()
 	_editor_capa.add_child(panel)
+	editor.escena = datos
 	editor.abrir(datos["mundo"], mundo, int(datos["ancho"]), int(datos["alto"]))
 	panel.vincular(editor)
+	editor.tamano_cambiado.connect(_al_tamano_cambiado)
+	editor.subir_archivo.connect(_al_subir_archivo)
+	editor.mensaje.connect(_avisar)
+	panel.abrir_mapa.connect(_abrir_mapa_biblioteca)
 	editor.cambiado.connect(_al_cambiar_mundo)
 	editor.salir_pedido.connect(_cerrar_editor)
 	panel.cerrar_pedido.connect(_cerrar_editor)
@@ -523,6 +623,97 @@ func _al_subir_imagen(ruta: String, uid: String) -> void:
 			mundo.actualizar_parte("imagenes", i)
 			_al_cambiar_mundo(datos["mundo"])
 			return
+
+
+## El editor ha cambiado el tamaño del mapa: la escena lo recoge (la mesa se reconfigura al cerrar el editor).
+func _al_tamano_cambiado(a: int, h: int) -> void:
+	datos["ancho"] = a
+	datos["alto"] = h
+	_cambiado()
+
+
+## Cielo o fondo 2D elegido desde el disco: se sube a la nube y la referencia sustituye a la ruta local.
+func _al_subir_archivo(ruta: String, que: String) -> void:
+	var ref: String = str(_subidas.get(ruta, ""))
+	if ref == "":
+		ref = await Nube.subir_imagen(ruta, Nube.carpeta_campana())
+		if ref == "":
+			_avisar("No he podido subir la imagen. Se queda en este PC.")
+			return
+		_subidas[ruta] = ref
+		await Nube.textura(ref)   # a la caché: el editor la ve enseguida
+	var m: Dictionary = datos.get("mundo", {})
+	if que == "cielo":
+		if typeof(m.get("ambiente")) == TYPE_DICTIONARY and str(m["ambiente"].get("cielo_imagen", "")) == ruta:
+			m["ambiente"]["cielo_imagen"] = ref
+			mundo.actualizar_parte("ambiente")
+	elif que == "fondo2d":
+		if typeof(m.get("fondo2d")) == TYPE_DICTIONARY and str(m["fondo2d"].get("ref", "")) == ruta:
+			m["fondo2d"]["ref"] = ref
+			if editor:
+				editor.call("_aplicar_fondo2d")
+	_al_cambiar_mundo(m)
+
+
+# ------------------------------------------------------------------ biblioteca de mapas (P15)
+## Un mapa de la biblioteca puede ser una escena v2 completa o, si es antiguo, solo el diccionario "mundo".
+func _a_escena(d: Dictionary) -> Dictionary:
+	if typeof(d.get("mundo")) == TYPE_DICTIONARY:
+		return d
+	var e: Dictionary = Prep.escena_vacia(int(d.get("ancho", 24)), int(d.get("alto", 16)))
+	e["mundo"] = d
+	return e
+
+
+## Desde la ventana Mapas del editor: "Abrir" un mapa de la biblioteca. En el creador sustituye el mapa de trabajo; en una campaña
+## solo cambia el mundo, el tamaño y el fondo de la escena que se edita (fichas y preparación se quedan).
+func _abrir_mapa_biblioteca(d: Dictionary, _id: String) -> void:
+	if not editor:
+		return
+	var nuevo := _migrar(_a_escena(d.duplicate(true)))
+	Prep.asegurar(nuevo)
+	if creador:
+		datos = nuevo
+	else:
+		datos["mundo"] = nuevo["mundo"]
+		datos["ancho"] = nuevo["ancho"]
+		datos["alto"] = nuevo["alto"]
+		if nuevo.has("fondo"):
+			datos["fondo"] = nuevo["fondo"]
+	_desmontar_editor()
+	_aplicar_todo()
+	if Camp.necesita_generar(datos):
+		await mundo_generado
+	_abrir_editor()
+	_cambiado()
+	_avisar("Mapa de la biblioteca abierto.")
+
+
+## El master importa un mapa de su biblioteca como escena nueva de la campaña (se abre en la tira de escenas, sin que los jugadores lo vean).
+func _importar_de_biblioteca(id: String) -> void:
+	if not Sesion.es_master() or creador:
+		return
+	var d := BibliotecaMapas.leer(id)
+	if d.is_empty():
+		_avisar("No encuentro ese mapa en la biblioteca.")
+		return
+	var e := _migrar(_a_escena(d))
+	Prep.asegurar(e)
+	e["fichas"] = {}
+	e.erase("horneado")
+	if Camp.en_nube():
+		await Camp.subir_locales(e)   # las imágenes del PC pasan a la nube para que las vean todos
+	var nombre := id
+	for m: Variant in BibliotecaMapas.listar():
+		if str((m as Dictionary).get("id", "")) == id:
+			nombre = str((m as Dictionary).get("nombre", id))
+	var fila = await Sesion.rpc_sb("tab_crear_escena", {"p_campana": str(Sesion.campana.get("id", "")), "p_nombre": nombre, "p_datos": OptimizarMapa.compactar(e)})
+	await _refrescar_escenas()
+	if typeof(fila) == TYPE_DICTIONARY and str((fila as Dictionary).get("id", "")) != "":
+		_avisar("Mapa «%s» importado como escena nueva." % nombre)
+		await _abrir_mapa(str(fila["id"]))
+	else:
+		_avisar("No he podido crear la escena.")
 
 
 # ------------------------------------------------------------------ creador de mapas
@@ -626,7 +817,7 @@ func _guardar_local() -> void:
 	DirAccess.make_dir_recursive_absolute("user://mapas")
 	var f := FileAccess.open(MAPA_LOCAL, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(datos))
+		f.store_string(JSON.stringify(OptimizarMapa.compactar(datos)))
 
 
 # ------------------------------------------------------------------ generación de mundos
@@ -781,6 +972,10 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		KEY_L:
 			if Sesion.es_master():
 				_abrir_bestiario()
+		KEY_N:
+			# N sola abre la libreta (Mayús+N es la niebla de la barra del master).
+			if not ev.shift_pressed and not ev.ctrl_pressed and not ev.alt_pressed:
+				_alternar_ventana("libreta")
 
 
 # ------------------------------------------------------------------ guardado (solo master)
@@ -796,7 +991,23 @@ func _enviar(evento: String, d: Dictionary) -> void:
 		tr.enviar(evento, d)
 
 
+## Terreno de mundos grandes: carga y colisiones siguen a mi ficha cuando ando (tercera, primera, seguir) y, si no, a la cámara.
+func _actualizar_objetivo_terreno() -> void:
+	var t: Variant = mundo.get("_terreno") if mundo != null else null
+	if t == null or not is_instance_valid(t):
+		return
+	var f: Node3D = mesa.fichas.get(yo) if mesa != null else null
+	var anda: bool = f != null and mesa.modo in ["tercera", "primera", "seguir"]
+	var obj: Node3D = f if anda else null   # null = la cámara activa
+	if t.objetivo != obj:
+		t.objetivo = obj
+
+
 func _process(delta: float) -> void:
+	_t_objetivo += delta
+	if _t_objetivo > 0.3:
+		_t_objetivo = 0.0
+		_actualizar_objetivo_terreno()
 	_sonido_trazo(delta)
 	if _info and _info.visible:
 		_info.position = get_viewport().get_mouse_position() + Vector2(18, 18)
@@ -834,11 +1045,11 @@ func _guardar() -> void:
 	if Camp.en_nube():
 		await Camp.subir_locales(datos)   # imágenes del PC que aún no están en la nube
 	if escena_id != "":
-		await Sesion.rpc_sb("tab_guardar_escena", {"p_escena": escena_id, "p_datos": datos})
+		await Sesion.rpc_sb("tab_guardar_escena", {"p_escena": escena_id, "p_datos": OptimizarMapa.compactar(datos)})
 		_programar_miniatura(15.0, true)
 	if _previa and _activa_sucia and escena_activa_id != "":
 		_activa_sucia = false
-		await Sesion.rpc_sb("tab_guardar_escena", {"p_escena": escena_activa_id, "p_datos": _datos_activa})
+		await Sesion.rpc_sb("tab_guardar_escena", {"p_escena": escena_activa_id, "p_datos": OptimizarMapa.compactar(_datos_activa)})
 
 
 func _exit_tree() -> void:
@@ -863,8 +1074,15 @@ func _al_mover(id: String, c: Vector2i) -> void:
 		return
 	datos["fichas"][id]["x"] = c.x
 	datos["fichas"][id]["y"] = c.y
+	var ev := {"id": id, "x": c.x, "y": c.y}
+	var fm = mesa.fichas.get(id)
+	if fm != null and fm.datos.has("h"):
+		datos["fichas"][id]["h"] = fm.datos["h"]
+		ev["h"] = fm.datos["h"]
+	else:
+		datos["fichas"][id].erase("h")
 	Sonido.tocar("soltar")
-	_enviar("mover", {"id": id, "x": c.x, "y": c.y})
+	_enviar("mover", ev)
 	if Sesion.es_master():
 		_cambiado()
 		_comprobar_enlace(id, c)
@@ -901,7 +1119,10 @@ func _al_pulsar_objeto(uid: String) -> void:
 			return
 
 
-func _al_pulsar_casilla(c: Vector2i, _boton: int) -> void:
+func _al_pulsar_casilla(c: Vector2i, boton: int) -> void:
+	if boton == MOUSE_BUTTON_RIGHT and Sesion.es_master() and not mesa.multi.is_empty() and mesa.herramienta == "seleccionar":
+		mesa.llevar_seleccion(c)
+		return
 	if Sesion.es_master():
 		if _prep.colocando() and _prep.casilla_pulsada(c):
 			return
@@ -935,8 +1156,11 @@ func _al_crear_ping(c: Vector2) -> void:
 	var color := "#c9a56a"
 	if datos["fichas"].has(yo):
 		color = str(datos["fichas"][yo].get("color", color))
+	if bool(Ajustes.valor("mesa", "ping_color_propio", false)):
+		color = str(Ajustes.valor("mesa", "ping_color", color))
 	mesa.mostrar_ping(c, Color(color))
-	Sonido.tocar("ping")
+	if bool(Ajustes.valor("mesa", "ping_sonido", true)):
+		Sonido.tocar("ping")
 	_enviar("ping", {"x": c.x, "y": c.y, "color": color, "quien": Sesion.usuario.get("nombre", "")})
 
 
@@ -983,7 +1207,11 @@ func _enviar_ficha(id: String) -> void:
 func _al_cambiar_panel(id: String, d: Dictionary) -> void:
 	if not datos["fichas"].has(id):
 		return
-	datos["fichas"][id].merge(d, true)
+	# El panel guarda una copia de la ficha de cuando se abrió: su posición no cuenta (si no, la ficha vuelve a donde estaba).
+	var cambios := d.duplicate()
+	for k in ["x", "y", "h"]:
+		cambios.erase(k)
+	datos["fichas"][id].merge(cambios, true)
 	mesa.actualizar_ficha(id, datos["fichas"][id])
 	_enviar_ficha(id)
 	_aplicar_iniciativa()
@@ -1071,6 +1299,8 @@ func _mirar_turno() -> void:
 		mesa.seleccionar(id)
 		Sonido.tocar("turno", 0.5)
 		var f: Dictionary = datos["fichas"][id]
+		if bool(Ajustes.valor("camara", "seguir_turno", false)):
+			mesa.mirar(Vector2i(int(f.get("x", 0)), int(f.get("y", 0))))
 		if Sesion.es_master() or not bool(f.get("oculto", false)):
 			_apuntar("[color=#c9a56a]Turno de [b]%s[/b].[/color]" % _esc(f.get("nombre", "?")))
 
@@ -1138,11 +1368,17 @@ func _al_recibir(evento: String, d: Dictionary) -> void:
 func _segundo_plano(evento: String, d: Dictionary) -> void:
 	var f: Dictionary = _datos_activa.get("fichas", {})
 	match evento:
+		"animar":
+			return
 		"mover":
 			var id := str(d.get("id", ""))
 			if f.has(id):
 				f[id]["x"] = int(d.get("x", 0))
 				f[id]["y"] = int(d.get("y", 0))
+				if d.has("h"):
+					f[id]["h"] = float(d["h"])
+				else:
+					f[id].erase("h")
 		"ficha":
 			if typeof(d.get("datos")) == TYPE_DICTIONARY:
 				f[str(d.get("id", ""))] = d["datos"]
@@ -1159,6 +1395,18 @@ func _segundo_plano(evento: String, d: Dictionary) -> void:
 		"mundo":
 			if typeof(d.get("mundo")) == TYPE_DICTIONARY:
 				_datos_activa["mundo"] = d["mundo"]
+		"ambiente":
+			if typeof(_datos_activa.get("mundo")) != TYPE_DICTIONARY:
+				_datos_activa["mundo"] = {}
+			_datos_activa["mundo"]["ambiente"] = d.get("ambiente", {})
+		"fondo":
+			_datos_activa["fondo"] = str(d.get("ref", ""))
+		"musica":
+			if typeof(_datos_activa.get("mundo")) != TYPE_DICTIONARY:
+				_datos_activa["mundo"] = {}
+			if typeof(_datos_activa["mundo"].get("ambiente")) != TYPE_DICTIONARY:
+				_datos_activa["mundo"]["ambiente"] = {}
+			_datos_activa["mundo"]["ambiente"]["musica"] = str(d.get("nombre", ""))
 	_activa_sucia = true
 	_sucio = true
 
@@ -1171,7 +1419,13 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 			if datos["fichas"].has(id):
 				datos["fichas"][id]["x"] = int(d.get("x", 0))
 				datos["fichas"][id]["y"] = int(d.get("y", 0))
-				mesa.mover_ficha(id, Vector2i(int(d.get("x", 0)), int(d.get("y", 0))))
+				var hh := NAN
+				if d.has("h"):
+					datos["fichas"][id]["h"] = float(d["h"])
+					hh = float(d["h"])
+				else:
+					datos["fichas"][id].erase("h")
+				mesa.mover_ficha(id, Vector2i(int(d.get("x", 0)), int(d.get("y", 0))), hh)
 				Sonido.tocar("ficha", 0.6)
 				if Sesion.es_master():
 					_cambiado()
@@ -1252,7 +1506,25 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 		"sonido":
 			Sonido.tocar(str(d.get("grupo", "")))
 		"musica":
-			pass
+			_poner_musica_datos(str(d.get("nombre", "")))
+		"ambiente":
+			if typeof(d.get("ambiente")) == TYPE_DICTIONARY:
+				var nuevo: Dictionary = d["ambiente"]
+				_cambiar_ambiente(func(a: Dictionary) -> void:
+					a.clear()
+					a.merge(nuevo, true), false)
+		"fondo":
+			datos["fondo"] = str(d.get("ref", ""))
+			_aplicar_fondo()
+			if Sesion.es_master():
+				_cambiado()
+		"animar":
+			var fa = mesa.fichas.get(str(d.get("id", "")))
+			if fa != null:
+				if str(d.get("nombre", "")) == "atacar":
+					fa.atacar()
+				else:
+					fa.animar_criatura(str(d.get("nombre", "")))
 		"chat":
 			_apuntar("[b]%s:[/b] %s" % [_esc(d.get("quien", "")), _esc(d.get("texto", ""))])
 		"hola":
@@ -1262,7 +1534,7 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 
 
 func _al_estado(conectado: bool) -> void:
-	_estado.text = "Conectado" if conectado else "Reconectando..."
+	_estado.text = _texto_estado(conectado)
 	_estado.add_theme_color_override("font_color", Color("9cc79a") if conectado else Color("e0a95a"))
 
 
@@ -1445,6 +1717,11 @@ func _crear_interfaz() -> void:
 		vd.pos_defecto = Vector2(12, raiz.get_viewport_rect().size.y - 350)
 		vd.abrir()
 		_vs["dados"] = vd
+	# Libreta personal (y la del master): una ventana más, con su botón en la barra inferior y la tecla N.
+	_v_libreta = Libreta.en_ventana(raiz)
+	_libreta = _v_libreta.contenido as Libreta
+	_libreta.nota_recibida.connect(_al_nota_recibida)
+	_vs["libreta"] = _v_libreta
 	if master:
 		_crear_master_ui(raiz)
 
@@ -1460,6 +1737,7 @@ func _crear_interfaz() -> void:
 		_barra_vent.registrar("preparacion", "Preparación", "mapa", Callable(self, "_abrir_prep"), Callable(_prep, "esta_abierto"), Callable(_prep, "cerrar_panel"))
 		_barra_vent.registrar("bestiario", "Bestiario", "reglas", Callable(self, "_abrir_bestiario"), func() -> bool: return false, Callable(), "bestiario")
 		_barra_vent.registrar("editor", "Construir", "mapa", Callable(self, "_abrir_editor"), func() -> bool: return editor != null, Callable(self, "_cerrar_editor"))
+	_crear_ajustes_y_barras(raiz, master)
 	_estado = Label.new()
 	_estado.text = "Conectando..."
 	_alta.add_child(_estado)
@@ -1547,6 +1825,9 @@ func _crear_master_ui(raiz: Control) -> void:
 	# Tira de mapas con miniaturas: ventana compacta movible bajo la barra del master (no tapa las barras de arriba).
 	_pest = _crear_tira()
 	var vp := Ventana.crear_barra("pestanas_mapas", _pest, Vector2(-2, 84))
+	vp.titulo = "Escenas"
+	vp.en_barra = true
+	_pest.cerrar_pedido.connect(func() -> void: vp.cerrar())
 	_vs["pestanas"] = vp
 	vp.abrir()
 
@@ -1561,6 +1842,24 @@ func _crear_master_ui(raiz: Control) -> void:
 	_boton_llevar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_boton_llevar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_boton_llevar.position.y = 196.0
+
+
+# ------------------------------------------------------------------ libreta
+func _iniciar_libreta() -> void:
+	if _libreta == null:
+		return
+	var ms: Array = []
+	for m in _miembros:
+		var uid := str(m.get("usuario", ""))
+		ms.append({"id": uid, "nombre": str(perfiles.get(uid, {}).get("nombre", "Jugador")), "rol": str(m.get("rol", ""))})
+	_libreta.miembros = ms
+	_libreta.iniciar()
+
+
+func _al_nota_recibida(titulo: String, de: String) -> void:
+	Sonido.tocar("pergamino")
+	_apuntar("[color=#c9a56a]%s te ha pasado una nota: [b]%s[/b]. Abre la libreta (N).[/color]" % [_esc(de), _esc(titulo)])
+	_avisar("Nota nueva de %s: %s" % [de, titulo])
 
 
 # ------------------------------------------------------------------ preparación (encuentros, momentos, imágenes)
@@ -2094,6 +2393,11 @@ func _al_anadir_bestiario(bid: String) -> void:
 		"mult_dano": 1.0, "tam": int(TAM_CRIATURA.get(str(c.get("tamano", "Mediano")), 1)), "bestiario": bid}
 	if str(c.get("imagen", "")) != "":
 		ficha["imagen"] = str(c["imagen"])
+	var m3: Dictionary = Recursos.criatura_de_bestiario(bid)
+	if str(c.get("modelo", "")) != "":
+		ficha["criatura3d"] = {"modelo": str(c["modelo"]), "tam": str(c.get("tamano", "Mediano")), "escala": float(c.get("escala", 1.0))}   # criatura propia (tab_criaturas)
+	elif not m3.is_empty():
+		ficha["criatura3d"] = {"id": str(m3.get("modelo", "")), "v": int(m3.get("variante", 1))}   # modelo animado del paquete
 	datos["fichas"][id] = ficha
 	_poner_ficha(id)
 	_enviar_ficha(id)
@@ -2142,7 +2446,11 @@ func _abrir_ficha_criatura(id: String, master: bool) -> void:
 		c["imagen"] = f["imagen"]
 	elif _texturas.has(id):
 		c["retrato"] = _texturas[id]
-	var v := VentanaCriatura.abrir(c, master, false, _al_tirar_criatura,
+	var v := VentanaCriatura.abrir(c, master, false,
+		func(formula: String, etiqueta: String) -> void:
+			_al_tirar_criatura(formula, etiqueta)
+			if master and etiqueta.ends_with("(ataque)"):
+				_criatura_ataca(id),
 		func(d: Dictionary) -> void: _al_cambiar_criatura(id, d))
 	if v.contenido is VentanaCriatura:
 		(v.contenido as VentanaCriatura).actualizar({"pg_actual": int(f.get("pg", 0)), "pg": int(f.get("pg_max", 1)), "ca": int(f.get("ca", 10)),
@@ -2173,6 +2481,13 @@ func _al_cambiar_criatura(id: String, d: Dictionary) -> void:
 	_aplicar_iniciativa()
 	if _panel.visible and _panel._id == id:
 		_panel.mostrar(id, f, true)
+
+
+## El master pulsa "atacar" en la ventana de una criatura: su modelo 3D ataca (y lo ven todos).
+func _criatura_ataca(id: String) -> void:
+	var f = mesa.fichas.get(id)
+	if f != null and f.atacar():
+		_enviar("animar", {"id": id, "nombre": "atacar"})
 
 
 ## Si la ficha tiene su ventana de criatura abierta, la pone al día (daño desde el panel, etc.).
@@ -2412,3 +2727,545 @@ func _captura_mapas() -> void:
 	if _generando:
 		await mundo_generado
 	_ok("generar: archipielago 384 listo", bool(datos["mundo"].get("terreno", {}).get("activo", false)))
+
+
+# ------------------------------------------------------------------ ajustes, barra inferior y menús
+func _crear_ajustes_y_barras(_raiz: Control, master: bool) -> void:
+	_tecnica = PanelTecnica.new()
+	_alta.add_child(_tecnica.overlay)
+	_tecnica.mundo = mundo
+	_tecnica.call("_enlazar_overlay")
+	var va := VentanaAjustes.new()
+	va.es_master = master
+	va.nodo_tecnico = _tecnica
+	var vv := Ventana.crear("ajustes", "Ajustes", va, "reglas")
+	vv.tam_defecto = Vector2(700, 520)
+	vv.tam_min = Vector2(560, 360)
+	_vs["ajustes"] = vv
+	_barra_inf = BarraInferior.new()
+	_barra_inf.es_master = master
+	_alta.add_child(_barra_inf)
+	_barra_inf.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_barra_inf.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_barra_inf.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_barra_inf.offset_bottom = -6.0
+	_barra_inf.elegido.connect(_barra_accion)
+	_barra_inf.grupo_abierto.connect(_preparar_menu)
+	_barra_vent.margen_inferior = float(BarraInferior.ALTO + 8)
+	Ajustes.cambiado.connect(_al_ajuste)
+	if bool(Ajustes.valor("interfaz", "barra_ventanas_plegada", false)):
+		_barra_vent.alternar()
+	_aplicar_ajustes()
+
+
+func _al_ajuste(seccion: String, clave: String) -> void:
+	_aplicar_ajustes()
+	if seccion == "master" and Sesion.es_master():
+		match clave:
+			"mover_libre":
+				var v := bool(Ajustes.valor("master", "mover_libre", true))
+				if v != mesa.movimiento_libre:
+					_poner_movimiento_libre(v)
+					_enviar("movimiento_libre", {"activo": v})
+					_cambiado()
+			"niebla_inicial":
+				pass
+	elif seccion == "sonido" and clave == "musica":
+		Sonido.aplicar_volumen_musica()
+
+
+## Lee los ajustes del jugador y los pone en la mesa, la cámara, los dados, la crónica y el resto de la interfaz.
+func _aplicar_ajustes() -> void:
+	if mesa == null:
+		return
+	var A := func(sec: String, k: String, d: Variant) -> Variant: return Ajustes.valor(sec, k, d)
+	var contraste: bool = bool(A.call("accesibilidad", "alto_contraste", false))
+	var reducir: bool = bool(A.call("accesibilidad", "reducir_animaciones", false))
+	# cuadrícula
+	var col := Color.from_string(str(A.call("mesa", "grid_color", "#f5e6bd")), Color(0.96, 0.9, 0.74))
+	var op: float = float(A.call("mesa", "grid_opacidad", 62)) / 100.0
+	if contraste:
+		col = Color.WHITE
+		op = 1.0
+	col.a = op
+	mesa.cuadricula.color = col
+	mesa.cuadricula.invalidar()
+	mesa.opacidad_suelo = clampf(op * 0.6, 0.1, 0.9)
+	mesa.grid_2d = bool(A.call("mesa", "grid_2d", true))
+	mesa.grid_3d = bool(A.call("mesa", "grid_3d", true))
+	mesa.actualizar_cuadricula()
+	mesa.marcas.unidad = str(A.call("mesa", "medida", "casillas"))
+	mesa.marcas.ping_duracion = float(A.call("mesa", "ping_duracion", 3))
+	# fichas
+	var af := {
+		"escala_etiquetas": float(A.call("mesa", "tam_etiquetas", 100)) / 100.0,
+		"ver_nombre": bool(A.call("mesa", "ver_nombres", true)),
+		"ver_barra": bool(A.call("mesa", "ver_barras", true)),
+		"ver_estados": bool(A.call("mesa", "ver_estados", true)),
+		"animar_movimiento": bool(A.call("mesa", "animar_movimiento", true)) and not reducir,
+		"contorno_hover": bool(A.call("mesa", "contorno_hover", true)),
+		"daltonismo": str(A.call("accesibilidad", "daltonismo", "ninguno")),
+		"alto_contraste": contraste,
+	}
+	mesa.aplicar_ajustes_fichas(af)
+	var estilo := str(A.call("mesa", "estilo_ficha", _ajuste("estilo_ficha", "ambos")))
+	if ["standee", "incrustado", "ambos"].has(estilo) and estilo != mesa.estilo_ficha:
+		mesa.estilo_ficha = estilo
+	# cámara
+	var cm = mesa.camara
+	cm.vel_factor = float(A.call("camara", "velocidad", 100)) / 100.0
+	cm.sens_factor = float(A.call("camara", "sensibilidad", 100)) / 100.0
+	cm.invertir_y = bool(A.call("camara", "invertir_y", false))
+	cm.suavizado = float(A.call("camara", "suavizado", 100)) / 100.0 * (3.0 if reducir else 1.0)
+	cm.fov_tercera = float(A.call("camara", "fov", 62))
+	cm.zoom_min = float(A.call("camara", "zoom_min", 3))
+	cm.zoom_max_fijo = float(A.call("camara", "zoom_max", 0))
+	# dados
+	if lanzador:
+		lanzador.aplicar_ajustes()
+	# crónica
+	if _cronica:
+		_cronica.aplicar_ajustes({
+			"tam": int(A.call("cronica", "tam", 17)), "marcas_tiempo": bool(A.call("cronica", "marcas_tiempo", false)),
+			"ver_tiradas": bool(A.call("cronica", "ver_tiradas", true)), "ver_chat": bool(A.call("cronica", "ver_chat", true)),
+			"ver_sistema": bool(A.call("cronica", "ver_sistema", true)), "sonido": bool(A.call("cronica", "sonido", true))})
+	# información técnica: la superposición común (comun/info_tecnica.gd) según el ajuste tecnica.overlay
+	if _tecnica != null:
+		_tecnica.overlay.visible = bool(A.call("tecnica", "overlay", false))
+	# red
+	if _estado:
+		_estado.visible = bool(A.call("red", "avisos_conexion", true)) or bool(A.call("red", "ver_latencia", false))
+	if tr:
+		tr.medir_cada = 5.0 if bool(A.call("red", "ver_latencia", false)) or bool(A.call("tecnica", "overlay", false)) else 0.0
+	# gráficos
+	var vis := float(A.call("graficos", "distancia_vista", 150))
+	if mundo and mundo.get("_terreno") != null and is_instance_valid(mundo.get("_terreno")) and mundo.get("_terreno").has_method("poner_radio_vista") and Ajustes.propios.has("graficos") and Ajustes.propios["graficos"].has("distancia_vista"):
+		mundo.get("_terreno").call("poner_radio_vista", vis)
+	if mesa.cuadricula != null:
+		mesa.cuadricula.max_radio = 16 if Ajustes.muy_baja else (24 if Ajustes.calidad == "baja" else 34)
+
+
+## Texto de la hora o del clima en la barra de estado de la conexión (latencia opcional).
+func _texto_estado(conectado: bool) -> String:
+	var t := "Conectado" if conectado else "Reconectando..."
+	if tr and bool(Ajustes.valor("red", "ver_latencia", false)) and float(tr.latencia_ms) >= 0.0:
+		t += "  %.0f ms" % float(tr.latencia_ms)
+	return t
+
+
+# ---- música por escena
+func _con_mundo_datos() -> bool:
+	var m: Variant = datos.get("mundo")
+	if typeof(m) != TYPE_DICTIONARY:
+		return false
+	var t: Variant = (m as Dictionary).get("terreno", {})
+	return (typeof(t) == TYPE_DICTIONARY and bool((t as Dictionary).get("activo", false))) or not (m.get("suelos", {}) as Dictionary).is_empty() or not (m.get("muros", []) as Array).is_empty()
+
+
+## Pista de la escena: la que eligió el master en datos["mundo"]["ambiente"]["musica"]; sin elegir, hoguera en los mapas y silencio en el resto.
+func _musica_de_escena() -> String:
+	var m: Variant = datos.get("mundo")
+	if typeof(m) == TYPE_DICTIONARY and typeof((m as Dictionary).get("ambiente")) == TYPE_DICTIONARY and (m["ambiente"] as Dictionary).has("musica"):
+		return str(m["ambiente"]["musica"])
+	return "hoguera" if _con_mundo_datos() else "silencio"
+
+
+func _aplicar_musica() -> void:
+	Sonido.musica(_musica_de_escena())
+
+
+func _poner_musica_datos(nombre: String) -> void:
+	if typeof(datos.get("mundo")) != TYPE_DICTIONARY:
+		datos["mundo"] = {}
+	if typeof(datos["mundo"].get("ambiente")) != TYPE_DICTIONARY:
+		datos["mundo"]["ambiente"] = {}
+	datos["mundo"]["ambiente"]["musica"] = nombre if nombre != "" else "silencio"
+	_aplicar_musica()
+	if Sesion.es_master():
+		_cambiado()
+
+
+# ---- fondo
+func _aplicar_fondo() -> void:
+	var ref := _ref_fondo()
+	if _con_mundo_datos():
+		return
+	if ref.begins_with("sb://") or ref.begins_with("file://"):
+		var t: Texture2D = Nube.en_memoria(ref)
+		if t != null:
+			mesa.poner_fondo(t)
+		else:
+			_fondo_nube(ref, datos)
+		return
+	mesa.poner_fondo(_fondo_local(ref))
+
+
+func _elegir_fondo(ref: String) -> void:
+	datos["fondo"] = ref
+	_aplicar_fondo()
+	_enviar("fondo", {"ref": ref})
+	_cambiado()
+	_avisar("Fondo de la escena cambiado.")
+
+
+func _pedir_fondo_imagen() -> void:
+	if _dialogo_fondo == null:
+		_dialogo_fondo = FileDialog.new()
+		_dialogo_fondo.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		_dialogo_fondo.access = FileDialog.ACCESS_FILESYSTEM
+		_dialogo_fondo.use_native_dialog = true
+		_dialogo_fondo.title = "Imagen de fondo de la escena"
+		_dialogo_fondo.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Imágenes"])
+		_dialogo_fondo.file_selected.connect(_subir_fondo)
+		add_child(_dialogo_fondo)
+	_dialogo_fondo.popup_centered(Vector2i(760, 520))
+
+
+func _subir_fondo(ruta: String) -> void:
+	var ref := await Nube.subir_imagen(ruta, Nube.carpeta_campana())
+	if ref == "":
+		_avisar("No he podido subir la imagen.")
+		return
+	_elegir_fondo(ref)
+
+
+func _leer_fondos() -> Array:
+	if not _fondos_indice.is_empty():
+		return _fondos_indice
+	var f := FileAccess.open("res://datos/fondos.json", FileAccess.READ)
+	if f:
+		var j = JSON.parse_string(f.get_as_text())
+		if typeof(j) == TYPE_ARRAY:
+			_fondos_indice = j
+	return _fondos_indice
+
+
+# ---- ambiente (hora, clima, cielo)
+func _cambiar_ambiente(cambio: Callable, enviar := true) -> void:
+	if typeof(datos.get("mundo")) != TYPE_DICTIONARY:
+		datos["mundo"] = {}
+	if typeof(datos["mundo"].get("ambiente")) != TYPE_DICTIONARY:
+		datos["mundo"]["ambiente"] = {}
+	var amb: Dictionary = datos["mundo"]["ambiente"]
+	cambio.call(amb)
+	if not mundo.gestiona_ambiente:
+		_aplicar_mundo()
+	else:
+		mundo.actualizar_parte("ambiente")
+	if enviar:
+		_enviar("ambiente", {"ambiente": amb})
+		_cambiado()
+
+
+# ---- menús de la barra inferior
+func _preparar_menu(grupo: String) -> void:
+	var din := {}
+	if grupo == "escena":
+		var fondos: Array = [["fondo:ninguno", "Ninguno (solo el color de la mesa)"], ["fondo:taberna", "Taberna del juego"], ["fondo:subir", "Subir una imagen..."]]
+		var por_grupo := {}
+		for e in _leer_fondos():
+			var g := str(e.get("grupo", "Otros"))
+			if not por_grupo.has(g):
+				por_grupo[g] = []
+			por_grupo[g].append(["fondo:cat:" + str(e.get("archivo", "")), str(e.get("nombre", e.get("archivo", "")))])
+		var cat: Array = []
+		for g in por_grupo:
+			cat.append(["fondo_g_" + str(g), str(g), "sub", por_grupo[g]])
+		if not cat.is_empty():
+			fondos.append(["fondo_cat", "Catálogo de fondos", "sub", cat])
+		var del_paquete: Array = []
+		for e in Recursos.fondos():
+			del_paquete.append(["fondo:rec:" + str(e.get("id", "")), str(e.get("nombre", e.get("id", "")))])
+		if not del_paquete.is_empty():
+			fondos.append(["fondo_rec", "Fondos del paquete (cenitales)", "sub", del_paquete])
+		din["fondo"] = fondos
+		var bib: Array = []
+		for m in BibliotecaMapas.listar():
+			bib.append(["bib:" + str((m as Dictionary).get("id", "")), "%s (%s x %s)" % [(m as Dictionary).get("nombre", "?"), (m as Dictionary).get("ancho", "?"), (m as Dictionary).get("alto", "?")]])
+		din["biblioteca"] = bib if not bib.is_empty() else [["bib_vacia", "(Vacía: guarda mapas desde el creador)"]]
+		var pistas: Array = [["mus:silencio", "Silencio", "marcado" if _musica_de_escena() == "silencio" else ""]]
+		for p in Sonido.PISTAS:
+			pistas.append(["mus:" + p, str(p).replace("_", " ").capitalize(), "marcado" if _musica_de_escena() == p else ""])
+		din["musica"] = pistas
+	elif grupo == "luz":
+		var l: Array = []
+		for e in Ambiente.lista_preajustes():
+			l.append(["cielo:" + str(e[0]), str(e[1])])
+		din["cielo"] = l
+		var cs: Array = []
+		for e in Recursos.cielos():
+			cs.append(["cielo_rec:" + str(e.get("id", "")), str(e.get("nombre", e.get("id", "")))])
+		din["cielo_rec"] = cs
+	elif grupo == "criaturas":
+		var pre: Array = []
+		for e in _leer_prehechos():
+			pre.append(["pre:" + str(e.get("id", "")), "%s (VD %s)" % [e.get("nombre", "?"), e.get("vd", "?")]])
+		din["prehechos"] = pre
+	elif grupo == "ventanas":
+		var v: Array = []
+		for w in Ventana.todas():
+			var wv := w as Ventana
+			v.append(["vent:" + wv.id, wv.titulo if wv.titulo != "" else wv.id, "marcado" if wv.esta_abierta() else ""])
+		v.append(["-"])
+		v.append(["vent_cerrar", "Cerrar todas las ventanas"])
+		v.append(["vent_barra", "Barra de ventanas (Tab)"])
+		din["ventanas"] = v
+	_barra_inf.dinamicos = din
+	# casillas marcadas
+	var abierta := func(id: String) -> bool:
+		return _vs.has(id) and (_vs[id] as Ventana).esta_abierta()
+	_barra_inf.marcar("tira", abierta.call("pestanas"))
+	_barra_inf.marcar("bandeja", abierta.call("dados"))
+	_barra_inf.marcar("cronica", abierta.call("cronica"))
+	_barra_inf.marcar("iniciativa", abierta.call("iniciativa"))
+	_barra_inf.marcar("stats", abierta.call("stats"))
+	_barra_inf.marcar("libreta", abierta.call("libreta"))
+	_barra_inf.marcar("cuadricula", mesa.ver_cuadricula)
+	_barra_inf.marcar("niebla", bool(datos["niebla"].get("activa", false)))
+	_barra_inf.marcar("pausa", _pausa.visible)
+	_barra_inf.marcar("mov_libre", mesa.movimiento_libre)
+	var amb: Dictionary = (datos.get("mundo", {}) as Dictionary).get("ambiente", {}) if typeof(datos.get("mundo")) == TYPE_DICTIONARY else {}
+	_barra_inf.marcar("relampagos", bool(amb.get("relampagos", false)))
+	_barra_inf.marcar("interior", bool(amb.get("interior", false)))
+
+
+func _alternar_ventana(id: String) -> void:
+	if _vs.has(id):
+		(_vs[id] as Ventana).alternar()
+
+
+func _barra_accion(id: String) -> void:
+	if id.begins_with("d:"):
+		_al_escribir(id.substr(2))
+		return
+	if id.begins_with("cam:"):
+		mesa.modo_camara(id.substr(4))
+		_barra_camara.elegir(id.substr(4))
+		return
+	if id.begins_with("h_"):
+		_al_elegir_herramienta(id.substr(2))
+		if _barra_master:
+			_barra_master.elegir(id.substr(2))
+		return
+	if id.begins_with("fondo:"):
+		var r := id.substr(6)
+		match r:
+			"ninguno": _elegir_fondo("ninguno")
+			"taberna": _elegir_fondo(FONDO_TABERNA)
+			"subir": _pedir_fondo_imagen()
+			_:
+				if r.begins_with("cat:"):
+					_elegir_fondo("res://arte/fondos/" + r.substr(4))
+				elif r.begins_with("rec:"):
+					_elegir_fondo(r)
+		return
+	if id.begins_with("bib:"):
+		_importar_de_biblioteca(id.substr(4))
+		return
+	if id.begins_with("pre:"):
+		_al_anadir_bestiario(id.substr(4))
+		return
+	if id.begins_with("cielo_rec:"):
+		var cid := id.substr(10)
+		var hora_c := -1.0
+		for e in Recursos.cielos():
+			if str(e.get("id", "")) == cid:
+				hora_c = float(e.get("hora", -1.0))
+		_cambiar_ambiente(func(a: Dictionary) -> void:
+			Ambiente.quitar_personalizado(a)   # con colores propios el cielo sale del shader, no del panorama
+			a["cielo"] = cid
+			a["preajuste"] = ""
+			if hora_c >= 0.0:
+				a["hora"] = hora_c)
+		return
+	if id.begins_with("mus:"):
+		var pista := id.substr(4)
+		_poner_musica_datos(pista)
+		_enviar("musica", {"nombre": pista})
+		return
+	if id.begins_with("hora:"):
+		var h := float(id.substr(5))
+		_cambiar_ambiente(func(a: Dictionary) -> void: a["hora"] = h)
+		return
+	if id.begins_with("clima:"):
+		var c := id.substr(6)
+		_cambiar_ambiente(func(a: Dictionary) -> void: a["clima"] = c)
+		return
+	if id.begins_with("cielo:"):
+		var pre := id.substr(6)
+		_cambiar_ambiente(func(a: Dictionary) -> void: Ambiente.volcar_preajuste(a, pre))
+		return
+	if id.begins_with("snd:"):
+		Sonido.tocar(id.substr(4))
+		_enviar("sonido", {"grupo": id.substr(4)})
+		return
+	if id.begins_with("vent:"):
+		_alternar_ventana(id.substr(5))
+		return
+	match id:
+		"tira": _alternar_ventana("pestanas")
+		"prep": _abrir_prep()
+		"enlaces": _alternar_ventana("enlaces")
+		"construir": _abrir_editor()
+		"llevar":
+			if _previa:
+				_al_activar_escena(escena_id)
+			else:
+				_avisar("Ya estás en la escena de los jugadores.")
+		"guardar":
+			_guardar()
+			_avisar("Escena guardada. " + str(OptimizarMapa.informe(datos).get("texto", "")))
+		"bestiario": _abrir_bestiario()
+		"enemigo":
+			_al_elegir_herramienta("enemigo")
+		"ini_tirar": _tirar_iniciativa()
+		"ini_sig": _siguiente_turno()
+		"ini_fin":
+			datos["iniciativa"] = {"orden": [], "turno": 0, "ronda": 1}
+			_enviar_iniciativa()
+		"sel_todos":
+			mesa.seleccionar_varios(mesa.fichas.keys())
+		"sel_ninguna":
+			mesa.seleccionar_varios([])
+			mesa.seleccionar("")
+		"sel_ocultar":
+			for fid in _ids_seleccion():
+				if datos["fichas"].has(fid):
+					datos["fichas"][fid]["oculto"] = not bool(datos["fichas"][fid].get("oculto", false))
+					mesa.actualizar_ficha(fid, datos["fichas"][fid])
+					_enviar_ficha(fid)
+			_aplicar_iniciativa()
+		"sel_quitar":
+			for fid in _ids_seleccion():
+				_al_borrar(fid)
+		"gizmo":
+			_al_elegir_herramienta("gizmo")
+			if not mesa.gizmo_disponible():
+				_avisar("El gizmo no está disponible en esta versión.")
+		"gz_mover", "gz_rotar", "gz_escalar":
+			if mesa.herramienta != "gizmo":
+				_al_elegir_herramienta("gizmo")
+			mesa.gizmo_modo({"gz_mover": "mover", "gz_rotar": "rotar", "gz_escalar": "escalar"}[id])
+		"cuadricula":
+			mesa.ver_cuadricula = not mesa.ver_cuadricula
+		"niebla":
+			_al_accion("niebla_activar")
+			if _barra_master:
+				_barra_master.marcar_accion("niebla_activar", bool(datos["niebla"].get("activa", false)))
+		"borrar_marcas": _al_accion("borrar_marcas")
+		"pausa": _al_accion("pausa")
+		"mov_libre":
+			_al_accion("movimiento_libre")
+		"forzar_camara": _al_accion("forzar_camara")
+		"relampagos":
+			_cambiar_ambiente(func(a: Dictionary) -> void: a["relampagos"] = not bool(a.get("relampagos", false)))
+		"interior":
+			_cambiar_ambiente(func(a: Dictionary) -> void: a["interior"] = not bool(a.get("interior", false)))
+		"secreta": _al_accion("tirada_secreta")
+		"bandeja": _alternar_ventana("dados")
+		"cronica": _alternar_ventana("cronica")
+		"iniciativa": _alternar_ventana("iniciativa")
+		"stats": _alternar_ventana("stats")
+		"libreta": _alternar_ventana("libreta")
+		"ajustes":
+			_abrir_ajustes()
+		"ajustes_sonido":
+			_abrir_ajustes("sonido")
+		"mi_ficha": _al_pulsar_ficha(yo)
+		"mirar_mi":
+			if mesa.fichas.has(yo):
+				mesa.mirar((mesa.fichas[yo] as Node).casilla)
+		"vent_cerrar": Ventana.cerrar_todas()
+		"vent_barra": _barra_vent.alternar()
+
+
+func _abrir_ajustes(pestana := "") -> void:
+	var v: Ventana = _vs.get("ajustes")
+	if v == null:
+		return
+	v.abrir()
+	if pestana != "" and v.contenido != null and v.contenido.has_method("ir_a"):
+		v.contenido.call("ir_a", pestana)
+
+
+## Fichas elegidas: la selección múltiple o, si no hay, la que tiene el panel.
+func _ids_seleccion() -> Array:
+	if not mesa.multi.is_empty():
+		return mesa.multi.duplicate()
+	if mesa._sel != "":
+		return [mesa._sel]
+	return []
+
+
+## El gizmo del master ha terminado de mover/girar/escalar un objeto, luz, imagen o muro: se guarda en los datos del mundo y se sincroniza.
+func _al_gizmo_terminado(info: Dictionary) -> void:
+	if not Sesion.es_master() or typeof(datos.get("mundo")) != TYPE_DICTIONARY:
+		return
+	var nodo: Node3D = info.get("nodo")
+	if nodo == null or not is_instance_valid(nodo):
+		return
+	var tipo := str(info.get("tipo", ""))
+	var lista: Array = datos["mundo"].get(tipo, [])
+	var idx := -1
+	if tipo == "muros":
+		idx = int(info.get("indice", -1))
+	else:
+		for i in lista.size():
+			if str(lista[i].get("uid", "")) == str(info.get("uid", "")):
+				idx = i
+				break
+	if idx < 0 or idx >= lista.size():
+		return
+	var d: Dictionary = lista[idx]
+	var p := nodo.position
+	if tipo == "muros":
+		var antes: Transform3D = info.get("antes", Transform3D.IDENTITY)
+		var delta := p - antes.origin
+		for k in ["a", "b"]:
+			var q: Array = d.get(k, [0, 0])
+			d[k] = [snappedf(float(q[0]) + delta.x, 0.01), snappedf(float(q[1]) + delta.z, 0.01)]
+		mundo.actualizar_parte("muros")
+	else:
+		d["pos"] = [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)]
+		if tipo != "luces":
+			d["rot"] = snappedf(fposmod(nodo.rotation_degrees.y, 360.0), 0.1)
+		if tipo == "objetos":
+			var re := nodo.rotation_degrees
+			if absf(re.x) > 0.01 or absf(re.z) > 0.01 or d.has("rotx") or d.has("rotz"):
+				d["rotx"] = snappedf(re.x, 0.01)
+				d["rotz"] = snappedf(re.z, 0.01)
+			var base := maxf(absf(nodo.scale.y), 0.01)
+			d["esc"] = snappedf(base, 0.01)
+			var ex := snappedf(nodo.scale.x / base, 0.001)
+			var ez := snappedf(nodo.scale.z / base, 0.001)
+			if absf(ex - 1.0) < 0.002 and absf(ez - 1.0) < 0.002:
+				d.erase("esc3")
+			else:
+				d["esc3"] = [ex, 1.0, ez]
+			_mover_luces_unidas(d)
+		mundo.refrescar_item(tipo, idx)
+	_al_cambiar_mundo(datos["mundo"])
+
+
+## Las luces unidas a un objeto (lámparas, velas: "padre" y "off") lo siguen cuando el gizmo lo mueve.
+func _mover_luces_unidas(obj: Dictionary) -> void:
+	var uid := str(obj.get("uid", ""))
+	var luces: Array = datos["mundo"].get("luces", [])
+	var po: Array = obj.get("pos", [0, 0, 0])
+	var rot := Basis(Vector3.UP, deg_to_rad(float(obj.get("rot", 0.0))))
+	for i in luces.size():
+		var l: Dictionary = luces[i]
+		if str(l.get("padre", "")) != uid:
+			continue
+		var of: Array = l.get("off", [0, 1.0, 0])
+		var q := Vector3(float(po[0]), float(po[1]), float(po[2])) + rot * (Vector3(float(of[0]), float(of[1]), float(of[2])) * float(obj.get("esc", 1.0)))
+		l["pos"] = [snappedf(q.x, 0.01), snappedf(q.y, 0.01), snappedf(q.z, 0.01)]
+		mundo.refrescar_item("luces", i)
+
+
+func _al_ficha_escalada(id: String, tam: float) -> void:
+	if not datos["fichas"].has(id):
+		return
+	datos["fichas"][id]["tam"] = tam
+	_enviar_ficha(id)
+	_cambiado()

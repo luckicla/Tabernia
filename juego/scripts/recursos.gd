@@ -16,7 +16,15 @@ extends Node
 ## (la categoría "sistema" guarda peana y bandeja_dados y no sale en el constructor).
 ##   Recursos.dado("d20", "resina") -> PackedScene del dado GLB (null si no hay paquete); Recursos.tiene_dado(tipo, material)
 ##   Recursos.luz_modelo(id) -> Dictionary {offset, llamas, color, energia, radio, tam} si el modelo tiene llama, o {}
-## Calidad: Recursos.calidad_alta (true: texturas de 1024; false: de 512). Se puede forzar con --recursos-calidad=baja.
+## Paquete de ChatGPT (15 dic): objetos en las categorías dormitorio, taberna, cocina, luces, estudio_magia, templo, mazmorra, tesoro, armas,
+## exterior, naturaleza y arquitectura (ids como "cama_sencilla_v1" y "cama_sencilla_v2"), criaturas animadas, materiales nuevos
+## (suelo, muro, tejado, camino, terreno y especial), cielos panorámicos y fondos cenitales.
+##   Recursos.criaturas() -> Array[Dictionary] {id, nombre, tamano_dnd, medidas_m, animaciones, variantes {"1": "trasgo_v1", ...}, voladora, miniatura}
+##   Recursos.criatura(id) -> Dictionary ({} si no existe); Recursos.modelo_criatura(id, variante) -> id del modelo ("trasgo_v1")
+##   Recursos.criatura_de_bestiario("goblin-warrior") -> {modelo: "trasgo", variante: 1, exacto: true} ({} si no tiene modelo 3D; datos/criaturas_modelos.json)
+##   Recursos.fondos() -> Array[Dictionary] {id, nombre, miniatura, ruta}; Recursos.fondo(id) -> Texture2D (1024 en calidad baja)
+##   Recursos.cielo(id) sirve también para los nuevos (atardecer_naranja, noche_estrellada_con_luna, tormenta...) y Recursos.cielos() los lista.
+## Calidad: Recursos.calidad_alta (true: texturas de 1024, el dragón anciano a 2048; false: de 512, también en los modelos del paquete de ChatGPT). Se puede forzar con --recursos-calidad=baja.
 
 signal cargado(hay_paquete: bool)
 
@@ -28,6 +36,9 @@ var _catalogo := {}
 var _modelos := {}      # id -> entrada
 var _materiales := {}
 var _cielos := {}
+var _fondos := {}
+var _criaturas := {}
+var _relacion_bestiario := {}
 var _arreglados := {}   # id -> true: modelos Kenney ya corregidos
 var _dados := {}        # "d20_resina" -> ruta
 var _entornos := {}     # id -> Environment
@@ -76,6 +87,8 @@ func _leer_catalogo() -> void:
 	_modelos.clear()
 	_materiales.clear()
 	_cielos.clear()
+	_fondos.clear()
+	_criaturas.clear()
 	_dados.clear()
 	_disponible = -1
 	var f := FileAccess.open("res://recursos/catalogo.json", FileAccess.READ)
@@ -93,6 +106,10 @@ func _leer_catalogo() -> void:
 		_cielos[e["id"]] = e
 	for e in d.get("dados", []):
 		_dados[e["id"]] = e["ruta"]
+	for e in d.get("fondos", []):
+		_fondos[e["id"]] = e
+	for e in d.get("criaturas", []):
+		_criaturas[e["id"]] = e
 
 
 ## true si hay catálogo y los archivos que describe existen (paquete montado o carpeta recursos/ en el proyecto).
@@ -118,7 +135,15 @@ func tiene_material(id: String) -> bool:
 
 
 func tiene_modelo(id: String) -> bool:
-	return _modelos.has(id) and ResourceLoader.exists(_modelos[id]["ruta"])
+	return _modelos.has(id) and ResourceLoader.exists(_ruta_modelo(id))
+
+
+## Ruta del GLB según la calidad (los del paquete de ChatGPT traen una copia con texturas de 512 en "ruta_bajo").
+func _ruta_modelo(id: String) -> String:
+	var e: Dictionary = _modelos[id]
+	if not calidad_alta and e.has("ruta_bajo") and ResourceLoader.exists(e["ruta_bajo"]):
+		return e["ruta_bajo"]
+	return e["ruta"]
 
 
 func _ruta_material(id: String) -> String:
@@ -150,7 +175,7 @@ func materiales(categoria := "") -> Array[Dictionary]:
 func modelo(id: String) -> PackedScene:
 	if not _modelos.has(id):
 		return null
-	var r: String = _modelos[id]["ruta"]
+	var r := _ruta_modelo(id)
 	if not ResourceLoader.exists(r):
 		return null
 	var ps := load(r) as PackedScene
@@ -243,9 +268,68 @@ func cielos() -> Array[Dictionary]:
 	return _lista(_cielos, "")
 
 
+## Fondos cenitales de escena (catálogo del paquete de ChatGPT).
+func fondos() -> Array[Dictionary]:
+	return _lista(_fondos, "")
+
+
+## Textura de un fondo (2048; 1024 en calidad baja). null si no hay.
+func fondo(id: String) -> Texture2D:
+	if not _fondos.has(id):
+		return null
+	var e: Dictionary = _fondos[id]
+	if not calidad_alta and e.has("ruta_bajo") and ResourceLoader.exists(e["ruta_bajo"]):
+		return _cargar_textura(e["ruta_bajo"])
+	return _cargar_textura(e.get("ruta", ""))
+
+
+## Criaturas 3D animadas (una entrada por criatura, con sus variantes y animaciones).
+func criaturas() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not disponible():
+		return out
+	for id in _criaturas:
+		var c: Dictionary = (_criaturas[id] as Dictionary).duplicate()
+		var v1: String = c.get("variantes", {}).get("1", "")
+		if v1 == "" or not tiene_modelo(v1):
+			continue
+		c["miniatura"] = miniatura(v1)
+		out.append(c)
+	return out
+
+
+func criatura(id: String) -> Dictionary:
+	return _criaturas.get(id, {})
+
+
+## Modelo 3D de una criatura del bestiario SRD (ids de bestiario.json) según datos/criaturas_modelos.json, o {} si no tiene.
+## Solo devuelve algo si el paquete trae ese modelo. Uso: var m := Recursos.criatura_de_bestiario(id); criatura3d.poner(m.modelo, m.variante)
+func criatura_de_bestiario(id_bestiario: String) -> Dictionary:
+	if _relacion_bestiario.is_empty():
+		var f := FileAccess.open("res://datos/criaturas_modelos.json", FileAccess.READ)
+		if f != null:
+			var d = JSON.parse_string(f.get_as_text())
+			if typeof(d) == TYPE_DICTIONARY:
+				_relacion_bestiario = d.get("criaturas", {})
+		if _relacion_bestiario.is_empty():
+			_relacion_bestiario = {"_": {}}
+	var r: Dictionary = _relacion_bestiario.get(id_bestiario, {})
+	if r.is_empty() or not _criaturas.has(str(r.get("modelo", ""))):
+		return {}
+	return r
+
+
+## id del modelo de una variante ("trasgo", 2 -> "trasgo_v2"). Si la variante no existe, la 1.
+func modelo_criatura(id: String, variante := 1) -> String:
+	var v: Dictionary = _criaturas.get(id, {}).get("variantes", {})
+	if v.has(str(variante)):
+		return v[str(variante)]
+	return v.get("1", "")
+
+
 ## Miniatura de 128 px de un modelo, material o cielo (null si no hay).
 func miniatura(id: String) -> Texture2D:
-	var e: Dictionary = _modelos.get(id, _materiales.get(id, _cielos.get(id, {})))
+	var e: Dictionary = _modelos.get(id, _materiales.get(id, _cielos.get(id, _fondos.get(id, {}))))
 	if e.is_empty():
 		return null
 	return _cargar_textura(e.get("miniatura", ""))

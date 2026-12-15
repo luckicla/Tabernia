@@ -9,6 +9,7 @@ extends PanelContainer
 signal plegada_cambiada(plegada: bool)
 
 var plegada := false
+var margen_inferior := 0.0     ## sube la barra para dejar sitio a la barra inferior de la partida
 var _caja: HBoxContainer
 var _lista: HBoxContainer
 var _boton_plegar: Button
@@ -67,7 +68,7 @@ func _colocar() -> void:
 	var pantalla := (get_parent() as Control).size if get_parent() is Control else get_viewport_rect().size
 	await get_tree().process_frame
 	size = get_combined_minimum_size()
-	position = Vector2((pantalla.x - size.x) * 0.5, pantalla.y - size.y - 6.0)
+	position = Vector2((pantalla.x - size.x) * 0.5, pantalla.y - size.y - 6.0 - margen_inferior)
 
 
 func _process(delta: float) -> void:
@@ -179,6 +180,8 @@ func accionar(clave: String) -> void:
 		var w: Ventana = e["ventana"]
 		if not w.esta_abierta():
 			w.abrir()
+		elif w.compacta:
+			w.cerrar()
 		elif w.minimizada:
 			w.alternar_minimizada()
 			w.traer_al_frente()

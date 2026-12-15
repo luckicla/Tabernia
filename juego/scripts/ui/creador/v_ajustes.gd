@@ -6,8 +6,8 @@ const PESTANAS := {
 		["rejilla_color", "Color", "color"], ["rejilla_opacidad", "Opacidad", "num", 0.05, 1, 0.05],
 		["rejilla_tipo", "Tipo", "opc", [["cuadrada", "Cuadrada"], ["hexagonal", "Hexagonal"]]], ["rejilla_subdiv", "Subdivisiones", "num", 1, 10, 1],
 		["encaje", "Encaje al mover", "num", 0, 2, 0.25]],
-	"Gizmo": [["gizmo_tam", "Tamaño (px)", "num", 40, 220, 5], ["gizmo_paso_mover", "Paso al mover", "num", 0, 4, 0.25],
-		["gizmo_paso_rotar", "Paso al girar (grados)", "num", 1, 90, 1], ["gizmo_paso_escalar", "Paso al escalar", "num", 0.01, 1, 0.01],
+	"Gizmo": [["gizmo_tam", "Tamaño (px)", "num", 40, 220, 5], ["gizmo_paso_mover", "Encaje al mover (con Ctrl)", "opc", [[1.0, "Casilla completa"], [0.5, "Media casilla"], [0.25, "Cuarto de casilla"], [0.1, "0,1"]]],
+		["gizmo_paso_rotar", "Encaje al girar (Ctrl, grados)", "num", 1, 90, 1], ["gizmo_paso_escalar", "Encaje al escalar (Ctrl)", "num", 0.01, 1, 0.01],
 		["gizmo_local", "Ejes locales", "bool"]],
 	"Cámara": [["cam_velocidad", "Velocidad", "num", 0.2, 5, 0.1], ["cam_sensibilidad", "Sensibilidad", "num", 0.2, 4, 0.1],
 		["cam_invertir_y", "Invertir eje Y", "bool"], ["cam_fov", "Campo de visión", "num", 30, 110, 1], ["cam_zoom_max", "Zoom máximo", "num", 40, 600, 10],
@@ -34,6 +34,7 @@ func _construir() -> void:
 		for f: Array in PESTANAS[nombre]:
 			caja.add_child(_fila_ajuste(f))
 		tc.add_child(caja)
+	tc.add_child(_pestana_sonido())
 	var at := ScrollContainer.new()
 	at.name = "Atajos"
 	var ac := VBoxContainer.new()
@@ -57,6 +58,47 @@ func _construir() -> void:
 
 
 var _esperando: Array = []
+
+
+## Sonido del creador: volúmenes, música mientras se edita y pista de prueba (se oye al momento).
+func _pestana_sonido() -> Control:
+	var caja := VBoxContainer.new()
+	caja.name = "Sonido"
+	caja.add_theme_constant_override("separation", 8)
+	caja.add_child(seccion("Volúmenes"))
+	for f: Array in [["snd_musica", "Música"], ["snd_efectos", "Efectos"], ["snd_ambiente", "Ambiente"]]:
+		var k: String = f[0]
+		var h := HSlider.new()
+		h.min_value = 0
+		h.max_value = 100
+		h.step = 5
+		h.value = float(AjustesCreador.v(k))
+		h.custom_minimum_size = Vector2(0, 22)
+		h.focus_mode = Control.FOCUS_NONE
+		var n := Label.new()
+		n.text = "%d" % int(h.value)
+		n.custom_minimum_size.x = 32
+		h.value_changed.connect(func(x: float) -> void:
+			n.text = "%d" % int(x)
+			AjustesCreador.poner(k, int(x)))
+		var fl := fila(str(f[1]), h, 90)
+		fl.add_child(n)
+		caja.add_child(fl)
+	caja.add_child(seccion("Música"))
+	caja.add_child(check("Música al editar", bool(AjustesCreador.v("snd_musica_editar")), func(x: bool) -> void: AjustesCreador.poner("snd_musica_editar", x)))
+	var pistas: Array = [["silencio", "Silencio"]]
+	for p: String in Sonido.PISTAS:
+		pistas.append([p, p.replace("_", " ").capitalize()])
+	caja.add_child(fila("Pista de prueba", opcion(pistas, str(AjustesCreador.v("snd_pista")), func(x: Variant) -> void: AjustesCreador.poner("snd_pista", str(x))), 120))
+	var bs := HBoxContainer.new()
+	bs.add_theme_constant_override("separation", 6)
+	bs.add_child(boton("Escuchar", func() -> void:
+		AjustesCreador.aplicar_sonido()
+		Sonido.musica(str(AjustesCreador.v("snd_pista")))))
+	bs.add_child(boton("Parar", func() -> void: Sonido.musica("silencio")))
+	caja.add_child(bs)
+	caja.add_child(etq("El volumen de ambiente se guarda para los sonidos de ambiente de los mapas.", 14, true))
+	return caja
 
 
 func _input(ev: InputEvent) -> void:

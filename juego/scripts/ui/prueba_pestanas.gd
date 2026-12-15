@@ -163,9 +163,9 @@ func _secuencia() -> void:
 	_ok(_ultima() == "renombrada(m4, Cueva del lobo)", "renombrar: " + _ultima())
 	_tira._menu_elegido(5)
 	await _frames(2)
-	for c in _tira.get_children():
-		if c is ConfirmationDialog:
-			(c as ConfirmationDialog).confirmed.emit()
+	var conf := Ventana.buscar("confirmar")
+	if conf != null:
+		(conf.find_child("ok", true, false) as Button).pressed.emit()
 	await _frames(2)
 	_ok(_ultima() == "accion(m4, borrar)", "borrar con confirmación: " + _ultima())
 	# botón +

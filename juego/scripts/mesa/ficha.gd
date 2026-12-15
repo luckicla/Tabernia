@@ -70,6 +70,18 @@ var ver_estados: bool = true:
 	set(v):
 		ver_estados = v
 		_distribuir()
+## Criaturas en la mesa (ajuste del cliente): true = modelo 3D animado encima de la ficha; false = su imagen (o miniatura del modelo)
+## encima de la ficha y sin cargar ningun modelo 3D (ahorra memoria).
+var criaturas_3d: bool = true:
+	set(v):
+		if v == criaturas_3d:
+			return
+		criaturas_3d = v
+		_asegurar_criatura()
+		_ajustar_criatura()
+		_estado_criatura()
+		_actualizar_mini()
+		_distribuir()
 var animar_movimiento: bool = true
 var contorno_hover: bool = true
 var alto_contraste: bool = false:
@@ -92,6 +104,11 @@ var _barra: MeshInstance3D = MeshInstance3D.new()
 var _mat_barra: ShaderMaterial = ShaderMaterial.new()
 var _tex_retrato: Texture2D = null   # recortado en círculo
 var _tex_figura: Texture2D = null    # imagen vertical propia (opcional)
+var _retrato_real: bool = false      ## true: el retrato es una imagen de verdad (no el emblema ni el icono de relleno)
+var _mini: Texture2D = null          ## miniatura del modelo 3D (criaturas sin imagen): ocupa el sitio de la imagen en 2D
+var _mini_circ: ImageTexture = null
+var _mini_firma: String = ""
+static var _minis_ext: Dictionary = {}   ## url del modelo -> miniatura capturada una vez
 var _alfa: float = 1.0
 var _peana: Node3D = null            ## peana.glb del paquete de recursos (base real con el retrato en su material "retrato")
 var _mat_peana_ret: StandardMaterial3D = null
@@ -228,6 +245,7 @@ func aplicar(d: Dictionary, animar: bool) -> void:
 		_poner_generica()
 	_asegurar_criatura()
 	_ajustar_criatura()
+	_actualizar_mini()
 	_distribuir()
 	var nc := Vector2i(int(_num("x", casilla.x)), int(_num("y", casilla.y)))
 	var hh: float = _num("h", NAN) if datos.has("h") else NAN
@@ -242,7 +260,8 @@ func aplicar(d: Dictionary, animar: bool) -> void:
 
 
 ## Retrato (se recorta en círculo para el token).
-func poner_textura(tex: Texture2D) -> void:
+func poner_textura(tex: Texture2D, real: bool = true) -> void:
+	_retrato_real = real and tex != null
 	if tex == null:
 		_tex_propia = false
 		_poner_generica()
@@ -269,7 +288,7 @@ func poner_figura(tex: Texture2D) -> void:
 func _asegurar_criatura() -> void:
 	var cd: Variant = datos.get("criatura3d")
 	var firma := ""
-	if typeof(cd) == TYPE_DICTIONARY:
+	if typeof(cd) == TYPE_DICTIONARY and criaturas_3d:
 		if str((cd as Dictionary).get("modelo", "")) != "":
 			firma = "ext|%s|%s|%s" % [str(cd["modelo"]), str(cd.get("tam", "")), str(cd.get("escala", 1.0))]
 		elif str((cd as Dictionary).get("id", "")) != "":
@@ -292,6 +311,82 @@ func _asegurar_criatura() -> void:
 	else:
 		c.queue_free()
 		_crit_firma = ""
+
+
+## Miniatura del modelo para el modo 2D (o mientras carga): la del paquete de recursos o, en modelos subidos, una captura hecha una vez.
+func _actualizar_mini() -> void:
+	var cd: Variant = datos.get("criatura3d")
+	var m: Texture2D = null
+	var firma := ""
+	if typeof(cd) == TYPE_DICTIONARY:
+		if str((cd as Dictionary).get("modelo", "")) != "":
+			firma = "ext|" + str(cd["modelo"])
+			m = _minis_ext.get(str(cd["modelo"]))
+			if m == null and not criaturas_3d and str(datos.get("imagen", "")) == "" and not _minis_ext.has("?" + str(cd["modelo"])):
+				_minis_ext["?" + str(cd["modelo"])] = true
+				_capturar_mini(str(cd["modelo"]))
+		elif str((cd as Dictionary).get("id", "")) != "":
+			firma = "%s|%d" % [str(cd["id"]), int((cd as Dictionary).get("v", 1))]
+			m = Recursos.miniatura(Recursos.modelo_criatura(str(cd["id"]), int((cd as Dictionary).get("v", 1))))
+	if firma == _mini_firma and (m == _mini):
+		return
+	_mini_firma = firma
+	_mini = m
+	_mini_circ = recortar_circulo(m) if m != null else null
+
+
+func _capturar_mini(url: String) -> void:
+	var b: PackedByteArray = await Nube.bytes(url)
+	if b.is_empty():
+		return
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_buffer(b, "", st) != OK:
+		return
+	var nodo := doc.generate_scene(st) as Node3D
+	if nodo == null or not is_inside_tree():
+		if nodo != null:
+			nodo.free()
+		return
+	var vp := SubViewport.new()
+	vp.size = Vector2i(160, 160)
+	vp.transparent_bg = true
+	vp.own_world_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	vp.add_child(nodo)
+	var caja := AABB()
+	var primera := true
+	for mi in nodo.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null:
+			continue
+		var bb := m3.global_transform * m3.get_aabb() if m3.is_inside_tree() else m3.transform * m3.get_aabb()
+		caja = bb if primera else caja.merge(bb)
+		primera = false
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = maxf(maxf(caja.size.y, caja.size.x), 0.01) * 1.15
+	cam.position = caja.get_center() + Vector3(0.0, 0.0, maxf(caja.size.z, 1.0) * 3.0 + 2.0)
+	vp.add_child(cam)
+	cam.current = true
+	var luz := DirectionalLight3D.new()
+	luz.rotation_degrees = Vector3(-35.0, 25.0, 0.0)
+	vp.add_child(luz)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.7, 0.7, 0.7)
+	vp.add_child(env)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img != null and not img.is_empty():
+		_minis_ext[url] = ImageTexture.create_from_image(img)
+		if is_instance_valid(self) and is_inside_tree():
+			_actualizar_mini()
+			_distribuir()
 
 
 func _adoptar_criatura(c: Node3D) -> void:
@@ -486,13 +581,17 @@ func _distribuir() -> void:
 		_criatura.position = Vector3(0.0, _pies_y, 0.0)   # de pie sobre la superficie de la peana, centrada
 	_ver_retrato = ver_retrato
 	_retrato.visible = ver_retrato and _peana == null
+	# Sin imagen propia, una criatura con modelo usa la miniatura de su modelo (en 2D o mientras el 3D carga).
+	var usa_mini: bool = _criatura == null and not _retrato_real and _mini_circ != null
+	var tex_ret: Texture2D = _mini_circ if usa_mini else _tex_retrato
+	_mat_ret.albedo_texture = tex_ret
 	if _mat_peana_ret != null:
-		_mat_peana_ret.albedo_texture = _tex_retrato if ver_retrato else null
+		_mat_peana_ret.albedo_texture = tex_ret if ver_retrato else null
 	_fig_visible = ver_fig
 	_sprite.visible = ver_fig
 	_inicial.visible = _inicial.visible and false
 	# figura
-	var tex: Texture2D = _tex_figura if _tex_figura != null else _tex_retrato
+	var tex: Texture2D = _tex_figura if _tex_figura != null else tex_ret
 	_sprite.texture = tex
 	var tw: float = float(maxi(tex.get_width(), 1))
 	var th: float = float(maxi(tex.get_height(), 1))

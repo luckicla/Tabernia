@@ -2,10 +2,13 @@ class_name Gizmo
 extends Node3D
 ## Gizmo general (mover, rotar, escalar) con ejes X, Y y Z, igual en el creador y en la partida. No depende del editor.
 ## Uso:   var g := Gizmo.new(); add_child(g); g.poner_objetivos([nodo_a, nodo_b]); g.modo = "mover"
-##   g.encaje = 1.0 (0 = libre; Alt lo quita al vuelo; al rotar el paso es de 15 grados)   g.espacio_local = false
+##   Movimiento LIBRE y continuo por defecto. Manteniendo Ctrl se encaja: al mover a `encaje` (casilla, media, cuarto o 0,1),
+##   al rotar a `paso_rotar` (15 grados) y al escalar a `paso_escalar` (0,1).   g.espacio_local = false
+## Mover: flechas en los ejes, cuadrados planos (XZ verde, XY azul, YZ rojo: el color del eje perpendicular) y cuadrado central
+##   (libre por el plano de la pantalla). En el 2D cenital el cuadrado XZ es el principal.
 ## Señales: arrastrando(nodos) en cada movimiento, terminado(nodos, antes: Array[Transform3D]) al soltar (para deshacer y sincronizar).
 ## Teclas (si auto_entrada): G mover, R rotar, E escalar, Esc suelta los objetivos.
-## Sin auto_entrada, quien lo use reenvía los eventos con pulsar(pos) / arrastrar(pos, alt, mayus) / soltar().
+## Sin auto_entrada, quien lo use reenvía los eventos con pulsar(pos) / arrastrar(pos, alt, mayus, ctrl) / soltar().
 
 signal arrastrando(nodos: Array)
 signal terminado(nodos: Array, antes: Array)
@@ -18,12 +21,12 @@ var modo: String = "mover":
 	set(v):
 		modo = v
 		modo_cambiado.emit(v)
-var encaje: float = 1.0
+var encaje: float = 1.0             ## paso del encaje al mover (solo con Ctrl); 0 = sin encaje ni con Ctrl
 var espacio_local: bool = false
 var auto_entrada: bool = true
 var largo_px: float = 90.0
 var paso_rotar: float = 15.0
-var paso_escalar: float = 0.05
+var paso_escalar: float = 0.1
 var solo_horizontal: bool = false   ## vista cenital: sin eje Y ni anillos X y Z
 var objetivos: Array = []
 
@@ -36,6 +39,8 @@ var _centro0 := Vector3.ZERO
 var _base0 := Basis.IDENTITY
 var _ini: Dictionary = {}
 var _cambio := false
+var _hover: String = ""
+const PLANOS := {"px": ["y", "z"], "py": ["x", "z"], "pz": ["x", "y"]}   # asa -> ejes que recorre (px: plano YZ, py: plano XZ, pz: plano XY)
 
 
 func _init() -> void:
@@ -110,6 +115,39 @@ func _ejes_visibles() -> Array:
 	return ["x", "z"] if (solo_horizontal or _vertical()) else ["x", "y", "z"]
 
 
+func _planos_visibles() -> Array:
+	return ["py"] if (solo_horizontal or _vertical()) else ["py", "pz", "px"]
+
+
+## Esquinas en pantalla del cuadrado plano `pk`: junto al centro, entre sus dos ejes.
+func _esquinas_plano(c: Vector3, pk: String, L: float) -> Array:
+	var a := _eje(PLANOS[pk][0] as String)
+	var b := _eje(PLANOS[pk][1] as String)
+	var cam := _cam()
+	# el cuadrado se pone del lado de cada eje que mira a la cámara, como en Unity
+	if cam != null:
+		var haz := -cam.global_transform.basis.z
+		if cam.projection != Camera3D.PROJECTION_ORTHOGONAL:
+			haz = (c - cam.global_position).normalized()
+		if a.dot(haz) > 0.0 and absf(a.dot(haz)) > 0.05:
+			a = -a
+		if b.dot(haz) > 0.0 and absf(b.dot(haz)) > 0.05:
+			b = -b
+	if solo_horizontal or _vertical():
+		a = _eje(PLANOS[pk][0] as String)
+		b = _eje(PLANOS[pk][1] as String)
+	var i0 := L * 0.28
+	var i1 := L * 0.56
+	return [c + a * i0 + b * i0, c + a * i1 + b * i0, c + a * i1 + b * i1, c + a * i0 + b * i1]
+
+
+func _poli_plano(c: Vector3, pk: String, L: float) -> PackedVector2Array:
+	var r := PackedVector2Array()
+	for q: Vector3 in _esquinas_plano(c, pk, L):
+		r.append(_proy(q))
+	return r
+
+
 func _proy(p: Vector3) -> Vector2:
 	return _cam().unproject_position(p)
 
@@ -143,8 +181,11 @@ func asa_en(mp: Vector2) -> String:
 		"mover":
 			if mp.distance_to(_proy(c)) < 13.0:
 				return "c"
+			for pk: String in _planos_visibles():
+				if Geometry2D.is_point_in_polygon(mp, _poli_plano(c, pk, L)):
+					return pk
 			for k: String in _ejes_visibles():
-				if _dist_seg(mp, _proy(c), _proy(c + _eje(k) * L)) < 9.0:
+				if _dist_seg(mp, _proy(c), _proy(c + _eje(k) * (L + 22.0 * _px(c)))) < 11.0:
 					return k
 		"rotar":
 			for k: String in _ejes_visibles():
@@ -222,6 +263,10 @@ func pulsar_asa(a: String, mp: Vector2) -> bool:
 		_ini["normal"] = normal
 		var g := _en_plano(mp, _centro0, normal)
 		_ini["hit"] = g if g.is_finite() else _centro0
+	elif a in PLANOS:
+		var gp := _en_plano(mp, _centro0, _eje(a.substr(1)))
+		_ini["normal"] = _eje(a.substr(1))
+		_ini["hit"] = gp if gp.is_finite() else _centro0
 	elif a in ["x", "y", "z"]:
 		_ini["t"] = _rayo_eje(mp, _centro0, _eje(a))
 	elif a.begins_with("r"):
@@ -235,14 +280,18 @@ func pulsar_asa(a: String, mp: Vector2) -> bool:
 	return true
 
 
-func arrastrar(mp: Vector2, alt: bool = false, mayus: bool = false) -> void:
+## Con Ctrl se encaja (a `encaje` al mover, `paso_rotar` al girar, `paso_escalar` al escalar); sin Ctrl todo es continuo.
+## `alt` se conserva por compatibilidad: no hace nada. Mayús = fino (cuarto de paso).
+func arrastrar(mp: Vector2, _alt: bool = false, mayus: bool = false, ctrl: bool = false) -> void:
 	if _agarre == "" or objetivos.is_empty():
 		return
-	var paso := 0.0 if (alt or encaje <= 0.0) else encaje
+	var paso := 0.0
+	if ctrl:
+		paso = encaje if _agarre in ["c", "x", "y", "z", "px", "py", "pz"] else 1.0
 	var fino := mayus
-	if _agarre in ["c", "x", "y", "z"]:
+	if _agarre in ["c", "x", "y", "z", "px", "py", "pz"]:
 		var delta := Vector3.ZERO
-		if _agarre == "c":
+		if _agarre == "c" or _agarre in PLANOS:
 			var g := _en_plano(mp, _centro0, _ini["normal"])
 			if not g.is_finite():
 				return
@@ -255,11 +304,10 @@ func arrastrar(mp: Vector2, alt: bool = false, mayus: bool = false) -> void:
 		var n := _centro0 + delta
 		if paso > 0.0:
 			var q := paso * (0.25 if fino else 1.0)
-			if _agarre != "y" and not (_agarre == "c" and not _vertical() and (_ini["normal"] as Vector3).y < 0.5):
-				n.x = roundf(n.x / q) * q
-				n.z = roundf(n.z / q) * q
-			if _agarre == "y" or (_agarre == "c" and (_ini["normal"] as Vector3).y < 0.5):
-				n.y = roundf(n.y / q) * q
+			var mover := _comp_movidas()
+			for ci in 3:
+				if mover[ci]:
+					n[ci] = roundf(n[ci] / q) * q
 			delta = n - _centro0
 		for i in objetivos.size():
 			var nodo: Node3D = objetivos[i]
@@ -273,7 +321,7 @@ func arrastrar(mp: Vector2, alt: bool = false, mayus: bool = false) -> void:
 		var da := _ang(g2 - _centro0, k) - float(_ini["ang"])
 		# en Godot el sentido de Y es el de la tabla de ángulos; x y z igual
 		var grados := rad_to_deg(da)
-		if paso > 0.0:
+		if ctrl:
 			var q := 1.0 if fino else maxf(paso_rotar, 0.5)
 			grados = roundf(grados / q) * q
 		var rot := Basis(_eje(k), deg_to_rad(grados))
@@ -304,11 +352,11 @@ func arrastrar(mp: Vector2, alt: bool = false, mayus: bool = false) -> void:
 			var nodo3: Node3D = objetivos[i]
 			var x3: Transform3D = _antes[i]
 			if _agarre == "eu":
-				nodo3.scale = x3.basis.get_scale() * maxf(snappedf(f, paso_escalar) if paso > 0.0 else f, 0.05)
+				nodo3.scale = x3.basis.get_scale() * maxf(snappedf(f, paso_escalar) if ctrl else f, 0.05)
 			elif objetivos.size() == 1:
 				var comp := ["x", "y", "z"].find(_agarre.substr(1))
 				var esc := x3.basis.get_scale()
-				var k3 := f if paso <= 0.0 else maxf(snappedf(f, paso_escalar), 0.05)
+				var k3 := f if not ctrl else maxf(snappedf(f, paso_escalar), 0.05)
 				esc[comp] = esc[comp] * k3
 				nodo3.scale = esc
 			else:
@@ -317,6 +365,26 @@ func arrastrar(mp: Vector2, alt: bool = false, mayus: bool = false) -> void:
 				nodo3.global_position = _centro0 + ((x3.origin if nodo3.get_parent() == null else (nodo3.get_parent() as Node3D).global_transform * x3.origin) - _centro0) * f
 	_cambio = true
 	arrastrando.emit(objetivos)
+
+
+## Qué componentes (x, y, z) del mundo mueve el asa que se arrastra: las que se encajan con Ctrl.
+func _comp_movidas() -> Array:
+	var r := [false, false, false]
+	if _agarre == "c":
+		var nrm := _ini["normal"] as Vector3
+		if nrm.y > 0.9:
+			return [true, false, true]
+		return [true, true, true]
+	if _agarre in PLANOS:
+		for k: String in PLANOS[_agarre]:
+			if espacio_local:
+				return [true, true, true]
+			r[["x", "y", "z"].find(k)] = true
+		return r
+	if espacio_local:
+		return [true, true, true]
+	r[["x", "y", "z"].find(_agarre)] = true
+	return r
 
 
 ## Devuelve true si el arrastre cambió algo.
@@ -356,7 +424,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			soltar()
 	elif ev is InputEventMouseMotion and _agarre != "":
 		var m := ev as InputEventMouseMotion
-		arrastrar(m.position, m.alt_pressed, m.shift_pressed)
+		arrastrar(m.position, m.alt_pressed, m.shift_pressed, m.ctrl_pressed)
 		get_viewport().set_input_as_handled()
 	elif ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		match (ev as InputEventKey).keycode:
@@ -375,6 +443,7 @@ func _process(_dt: float) -> void:
 	_ov_v.clear()
 	_ov_c.clear()
 	if hay_objetivos() and _cam() != null and visible:
+		_hover = "" if _agarre != "" else asa_en(get_viewport().get_mouse_position())
 		_dibujar()
 	var am := _malla.mesh as ArrayMesh
 	if am == null:
@@ -387,6 +456,15 @@ func _process(_dt: float) -> void:
 		arr[Mesh.ARRAY_VERTEX] = _ov_v
 		arr[Mesh.ARRAY_COLOR] = _ov_c
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+
+
+## Color del eje `k`: amarillo si se arrastra el asa `asa`, más claro si el ratón está encima.
+func _color_eje(k: String, asa: String, activo: String) -> Color:
+	if activo == asa:
+		return Color(1, 1, 0.5)
+	if _hover == asa:
+		return (COL[k] as Color).lightened(0.5)
+	return COL[k]
 
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
@@ -405,6 +483,32 @@ func _linea(a: Vector3, b: Vector3, col: Color, px: float) -> void:
 	_quad(a - lado, a + lado, b + lado, b - lado, col)
 
 
+## Punta de flecha que mira a la cámara: triángulo a lo largo del eje, con un borde oscuro para que se lea en cualquier fondo.
+func _flecha(base: Vector3, dir: Vector3, px: float, col: Color) -> void:
+	var cam := _cam()
+	var largo := px * _px(base)
+	var ancho := largo * 0.55
+	var lado := dir.cross(-cam.global_transform.basis.z)
+	if lado.length_squared() < 1e-10:
+		_cubo(base, px * 0.8, col)
+		return
+	lado = lado.normalized()
+	var punta := base + dir * largo
+	var borde := Color(0.08, 0.05, 0.02, 0.85)
+	var e := 1.25
+	for t in [[borde, e], [col, 1.0]]:
+		var c: Color = t[0]
+		var k: float = t[1]
+		var a := base - dir * largo * 0.1 * (k - 1.0) * 4.0
+		_ov_v.append(a - lado * ancho * k)
+		_ov_c.append(c)
+		_ov_v.append(base + dir * largo * (1.0 + (k - 1.0) * 0.6))
+		_ov_c.append(c)
+		_ov_v.append(a + lado * ancho * k)
+		_ov_c.append(c)
+	return
+
+
 func _cubo(p: Vector3, px: float, col: Color) -> void:
 	var cam := _cam()
 	var h := px * _px(p) * 0.5
@@ -419,20 +523,34 @@ func _dibujar() -> void:
 	var activo := _agarre
 	match modo:
 		"mover":
+			for pk: String in _planos_visibles():
+				var perp: String = ["x", "y", "z"][["px", "py", "pz"].find(pk)]
+				var cp: Color = COL[perp]
+				var rel := 0.4
+				if activo == pk:
+					cp = Color(1, 1, 0.5)
+					rel = 0.7
+				elif _hover == pk:
+					cp = cp.lightened(0.45)
+					rel = 0.75
+				var q := _esquinas_plano(c, pk, L)
+				_quad(q[0], q[1], q[2], q[3], Color(cp, rel))
+				for i in 4:
+					_linea(q[i], q[(i + 1) % 4], Color(cp, 0.95), 2.0)
 			for k: String in _ejes_visibles():
-				var col: Color = COL[k] if activo != k else Color(1, 1, 0.5)
+				var col: Color = _color_eje(k, k, activo)
 				_linea(c, c + _eje(k) * L, col, 4.0)
-				_cubo(c + _eje(k) * L, 12.0, col)
-			_cubo(c, 12.0, Color(1, 1, 1, 0.9))
+				_flecha(c + _eje(k) * L, _eje(k), 22.0, col)
+			_cubo(c, 12.0, Color(1, 1, 0.5, 0.95) if (activo == "c" or _hover == "c") else Color(1, 1, 1, 0.9))
 		"rotar":
 			for k: String in _ejes_visibles():
-				var col2: Color = COL[k] if activo != "r" + k else Color(1, 1, 0.5)
+				var col2: Color = _color_eje(k, "r" + k, activo)
 				var pts := _anillo(c, k, L * 0.8)
 				for i in pts.size() - 1:
 					_linea(pts[i], pts[i + 1], col2, 4.0)
 		"escalar":
 			for k: String in _ejes_visibles():
-				var col3: Color = COL[k] if activo != "e" + k else Color(1, 1, 0.5)
+				var col3: Color = _color_eje(k, "e" + k, activo)
 				_linea(c, c + _eje(k) * L, col3, 3.0)
 				_cubo(c + _eje(k) * L, 14.0, col3)
 			_cubo(c, 16.0, Color(1, 1, 1, 0.9))

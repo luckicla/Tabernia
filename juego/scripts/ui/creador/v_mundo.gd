@@ -46,6 +46,43 @@ func _amb() -> void:
 			editor.set_prop("clima", str(v))
 			editor.set_prop("relampagos", false))
 	add_child(fila("Clima", _ctl["clima"]))
+	_musica_mapa(a)
+
+
+## Música del mapa: datos["ambiente"]["musica"] (pista o "silencio"), ["volumen_musica"] (0 a 1) y ["fundido_musica"] (segundos).
+func _musica_mapa(a: Dictionary) -> void:
+	add_child(seccion("Música del mapa"))
+	var pistas: Array = [["", "Predeterminada (hoguera)"], ["silencio", "Silencio"]]
+	for p: String in Sonido.PISTAS:
+		pistas.append([p, p.replace("_", " ").capitalize()])
+	var o := opcion(pistas, str(a.get("musica", "")), func(v: Variant) -> void:
+		if str(v) == "":
+			editor.set_prop("musica", "")                                   # guarda el estado para deshacer
+			(editor.datos["ambiente"] as Dictionary).erase("musica")     # sin clave = la predeterminada de la partida
+			editor._emitir()
+		else:
+			editor.set_prop("musica", str(v))
+		_oir(a))
+	add_child(fila("Pista", o))
+	var vol := slider(0, 1, 0.05, float(a.get("volumen_musica", 1.0)), func(v: float) -> void:
+		editor.set_prop("volumen_musica", v)
+		Sonido.musica(Sonido.pista_actual(), v, float(a.get("fundido_musica", 2.0))))
+	add_child(fila("Volumen del mapa", vol, 120))
+	var fun := slider(0, 6, 0.5, float(a.get("fundido_musica", 2.0)), func(v: float) -> void: editor.set_prop("fundido_musica", v))
+	add_child(fila("Fundido (s)", fun, 120))
+	var bs := HBoxContainer.new()
+	bs.add_theme_constant_override("separation", 6)
+	bs.add_child(boton("Escuchar", func() -> void: _oir(a, true)))
+	bs.add_child(boton("Parar", func() -> void: Sonido.musica("silencio")))
+	add_child(bs)
+
+
+func _oir(a: Dictionary, forzar: bool = false) -> void:
+	var m: Dictionary = editor.datos["ambiente"]
+	var pista := str(m.get("musica", "hoguera"))
+	if forzar or bool(AjustesCreador.v("snd_musica_editar")):
+		AjustesCreador.aplicar_sonido()
+		Sonido.musica(pista, float(m.get("volumen_musica", 1.0)), float(m.get("fundido_musica", 2.0)))
 
 
 func _fondo() -> void:

@@ -6,6 +6,8 @@ var volumen := 0.8
 var volumen_musica := 0.5
 var _musica: Array[AudioStreamPlayer] = []
 var _pista := ""
+var _vol_mapa := 1.0
+var _fundido := 2.0
 var _activa := 0
 var _sonidos := {}
 var _voces: Array[AudioStreamPlayer] = []
@@ -42,17 +44,21 @@ const PISTAS := ["hoguera", "tienda", "bazar", "batalla", "batalla_jefe", "menu"
 
 
 ## Música de ambiente con fundido cruzado: una de PISTAS o "" / "silencio" para callar. Solo la usan los mapas.
-func musica(nombre: String) -> void:
+## vol_mapa (0 a 1, el "volumen_musica" del mapa) multiplica el volumen de los ajustes; fundido en segundos (el "fundido_musica" del mapa).
+func musica(nombre: String, vol_mapa: float = 1.0, fundido: float = 2.0) -> void:
 	if nombre == "silencio":
 		nombre = ""
+	_vol_mapa = clampf(vol_mapa, 0.0, 1.0)
+	_fundido = maxf(fundido, 0.05)
 	if nombre == _pista:
+		aplicar_volumen_musica()
 		return
 	_pista = nombre
 	var vieja := _musica[_activa]
 	_activa = 1 - _activa
 	var nueva := _musica[_activa]
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(vieja, "volume_db", -80.0, 2.0)
+	tw.tween_property(vieja, "volume_db", -80.0, _fundido)
 	if nombre != "" and ResourceLoader.exists("res://musica/%s.ogg" % nombre):
 		var st = load("res://musica/%s.ogg" % nombre)
 		if st is AudioStreamOggVorbis:
@@ -60,7 +66,7 @@ func musica(nombre: String) -> void:
 		nueva.stream = st
 		nueva.volume_db = -80.0
 		nueva.play()
-		tw.tween_property(nueva, "volume_db", _db_musica(), 2.0)
+		tw.tween_property(nueva, "volume_db", _db_musica(), _fundido)
 
 
 func pista_actual() -> String:
@@ -68,7 +74,8 @@ func pista_actual() -> String:
 
 
 func _db_musica() -> float:
-	return linear_to_db(maxf(volumen_musica, 0.001)) if volumen_musica > 0.0 else -80.0
+	var v := volumen_musica * _vol_mapa
+	return linear_to_db(maxf(v, 0.001)) if v > 0.0 else -80.0
 
 
 ## Tras cambiar volumen_musica en los ajustes: se oye al momento.

@@ -1,6 +1,6 @@
 extends "res://scripts/ui/creador/base.gd"
 ## Catálogo de objetos al estilo Garry's Mod: categorías, buscador, rejilla de miniaturas grandes y vista previa 3D.
-## Un clic crea el objeto delante de la cámara, ya seleccionado con el gizmo. Alt = sin encaje.
+## Un clic crea el objeto delante de la cámara, ya seleccionado con el gizmo; arrastrar una miniatura al mapa lo coloca donde se suelta (R o rueda giran, Alt = sin encaje).
 
 const Nav := preload("res://scripts/ui/navegador.gd")
 var nav: Navegador
@@ -10,6 +10,7 @@ var _modelos: Array = []
 func _construir() -> void:
 	nav = Nav.new()
 	nav.clic_activa = true
+	nav.arrastrable = true     # arrastrar una miniatura hasta el mapa (lo gestiona el editor)
 	nav.con_favoritos = true
 	nav.tam_miniatura = int(AjustesCreador.v("cat_miniatura"))
 	nav.construir_3d = func(id: String) -> Node3D: return editor.mundo.crear_modelo(id)

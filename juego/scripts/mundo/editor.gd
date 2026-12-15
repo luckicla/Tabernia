@@ -42,7 +42,7 @@ const COL_ESBOZO := Color(1.0, 1.0, 1.0, 0.8)
 const MAX_DESHACER := 80
 const CLAVES_AMBIENTE := ["hora", "interior", "niebla", "cielo", "clima", "preajuste", "color_cielo", "color_horizonte", "color_sol", "color_ambiente",
 	"color_niebla", "nubes", "estrellas", "sol_energia", "ambiente_energia", "nieve_suelo", "relampagos", "ceniza", "particulas",
-	"cielo_imagen", "cielo_rot", "cielo_energia"]
+	"cielo_imagen", "cielo_rot", "cielo_energia", "musica", "volumen_musica", "fundido_musica"]
 
 const SHADER_REJILLA := """
 shader_type spatial;
@@ -1318,7 +1318,7 @@ func _actualizar_hover() -> void:
 	if _hover_ok:
 		_hover = p
 		_hover_pos = Vector3(p.x, mundo.altura_en(p.x, p.z), p.z)
-		if herramienta == "objeto" and vista == "3d":
+		if (herramienta == "objeto" or _arr_id != "") and vista == "3d":
 			var o := _cam.project_ray_origin(_mouse)
 			var h: Dictionary = mundo.golpear(o, _cam.project_ray_normal(_mouse))
 			if not h.is_empty() and h["tipo"] == "objetos" and (h["normal"] as Vector3).y > 0.6:
@@ -1542,7 +1542,7 @@ func _izq_arrastrado(ev: InputEventMouseMotion) -> void:
 				_veg_estampar(_ult_stamp, ev.shift_pressed or p_veg_borrar)
 		"seleccionar":
 			if gizmo_comun != null and gizmo_comun.esta_arrastrando():
-				gizmo_comun.arrastrar(ev.position, ev.alt_pressed, ev.shift_pressed)
+				gizmo_comun.arrastrar(ev.position, ev.alt_pressed, ev.shift_pressed, ev.ctrl_pressed)
 			elif not _gz.is_empty():
 				_arrastrar_gizmo(ev.alt_pressed, ev.shift_pressed)
 
@@ -1634,7 +1634,6 @@ func _izq_soltado(_ev: InputEventMouseButton) -> void:
 func _pulsar_seleccion(ev: InputEventMouseButton) -> void:
 	if gizmo_comun != null and gizmo_comun.hay_objetivos():
 		gizmo_comun.solo_horizontal = vista == "2d"
-		gizmo_comun.encaje = ajuste
 		if gizmo_comun.pulsar(ev.position):
 			_antes()
 			_cambio_gz = false
@@ -1660,7 +1659,6 @@ func _pulsar_seleccion(ev: InputEventMouseButton) -> void:
 				if gizmo_comun != null and gizmo_comun.hay_objetivos():
 					gizmo_comun.modo = "mover"
 					gizmo_comun.solo_horizontal = vista == "2d"
-					gizmo_comun.encaje = ajuste
 					if gizmo_comun.pulsar_asa("c", ev.position):
 						_antes()
 						_cambio_gz = false
@@ -1910,6 +1908,7 @@ func aplicar_ajustes() -> void:
 		(_rejilla_t.material_override as StandardMaterial3D).albedo_color = Color(c.r, c.g, c.b, clampf(c.a * 2.0, 0.1, 1.0))
 	if gizmo_comun != null:
 		gizmo_comun.largo_px = float(A.v("gizmo_tam"))
+		gizmo_comun.encaje = float(A.v("gizmo_paso_mover"))
 		gizmo_comun.paso_rotar = float(A.v("gizmo_paso_rotar"))
 		gizmo_comun.paso_escalar = float(A.v("gizmo_paso_escalar"))
 		gizmo_comun.espacio_local = bool(A.v("gizmo_local"))
@@ -1931,6 +1930,113 @@ func aplicar_ajustes() -> void:
 	if activo:
 		_aplicar_camara()
 		_post_todo()
+
+
+# ================================================================== arrastrar un objeto del catálogo hasta el mapa
+## El ItemList del catálogo da {"tipo": "objeto_catalogo", "id"} (Godot get_drag_data). Mientras dura el arrastre se ve el fantasma
+## sobre el suelo, el terreno o la superficie de debajo, con encaje (Alt = libre); R o la rueda lo giran; al soltar (Godot avisa con
+## NOTIFICATION_DRAG_END) se crea y queda seleccionado con el gizmo, con deshacer. Soltar sobre una ventana cancela.
+var _arr_id: String = ""
+var _arr_rot: float = 0.0
+var _arr_fant: Node3D = null
+
+
+func arrastre_activo() -> bool:
+	return _arr_id != ""
+
+
+func _tick_arrastre() -> void:
+	var d: Variant = get_viewport().gui_get_drag_data() if get_viewport().gui_is_dragging() else null
+	if typeof(d) == TYPE_DICTIONARY and (d as Dictionary).get("tipo", "") == "objeto_catalogo":
+		if _arr_id == "":
+			iniciar_arrastre(str((d as Dictionary).get("id", "")))
+		_mouse = _ult_mov
+		_mover_arrastre()
+	elif _arr_id != "" and not get_viewport().gui_is_dragging():
+		_cancelar_arrastre()
+
+
+func iniciar_arrastre(id: String) -> void:
+	_cancelar_arrastre()
+	if id == "" or mundo == null:
+		return
+	_arr_id = id
+	_arr_rot = p_modelo_rot
+	_arr_fant = mundo.crear_modelo(id)
+	if _arr_fant != null:
+		_tinte(_arr_fant)
+		add_child(_arr_fant)
+		_arr_fant.visible = false
+
+
+## Pone el fantasma bajo el ratón (_mouse). Devuelve false si el cursor está sobre una ventana o fuera del mapa.
+func _mover_arrastre() -> bool:
+	if _arr_id == "":
+		return false
+	var libre := not _sobre_ui_arrastre()
+	if libre:
+		_actualizar_hover()
+		libre = _hover_ok
+	if _arr_fant != null:
+		_arr_fant.visible = libre
+		if libre:
+			_arr_fant.position = _hover_pos
+			_arr_fant.rotation_degrees.y = _arr_rot
+			_arr_fant.scale = Vector3.ONE * p_modelo_esc
+	return libre
+
+
+func _sobre_ui_arrastre() -> bool:
+	if get_viewport().gui_is_dragging():
+		return _sobre_ui()
+	for v: Ventana in Ventana.todas():
+		if v.esta_abierta() and v.get_global_rect().has_point(_mouse):
+			return true
+	return false
+
+
+func soltar_arrastre() -> int:
+	var idx := -1
+	if _arr_id != "" and _mover_arrastre():
+		var id := _arr_id
+		var rot := _arr_rot
+		var rot_ant := p_modelo_rot
+		p_modelo_rot = rot
+		idx = crear_objeto(id, Input.is_key_pressed(KEY_ALT), _hover_pos)
+		p_modelo_rot = rot_ant
+	_cancelar_arrastre()
+	return idx
+
+
+func _cancelar_arrastre() -> void:
+	_arr_id = ""
+	if _arr_fant != null:
+		_arr_fant.queue_free()
+		_arr_fant = null
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and _arr_id != "":
+		_mouse = _ult_mov
+		soltar_arrastre()
+
+
+var _ult_mov := Vector2.ZERO     ## última posición del ratón vista en un evento (fiable también con ratón simulado)
+
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseMotion:
+		_ult_mov = (ev as InputEventMouseMotion).position
+	elif ev is InputEventMouseButton:
+		_ult_mov = (ev as InputEventMouseButton).position
+	if _arr_id == "" or not activo:
+		return
+	if ev is InputEventKey and (ev as InputEventKey).pressed and (ev as InputEventKey).keycode == KEY_R:
+		_arr_rot = fposmod(_arr_rot + 15.0, 360.0)
+		get_viewport().set_input_as_handled()
+	elif ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_arr_rot = fposmod(_arr_rot + (15.0 if (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP else -15.0), 360.0)
+		get_viewport().set_input_as_handled()
 
 
 # ================================================================== objetos del catálogo (un clic)
@@ -1980,17 +2086,21 @@ func _es_lampara(id: String) -> bool:
 
 
 ## Crea el objeto del catálogo delante de la cámara, ya seleccionado con el gizmo. Las lámparas traen su luz.
-func crear_objeto(id: String, libre: bool = false) -> int:
+func crear_objeto(id: String, libre: bool = false, en: Variant = null) -> int:
 	if id == "" or mundo == null:
 		return -1
 	_antes()
 	var p := _punto_creacion()
-	if not libre and ajuste > 0.0:
+	if en is Vector3:
+		p = en
+	elif not libre and ajuste > 0.0:
 		p.x = roundf(p.x / ajuste) * ajuste
 		p.z = roundf(p.z / ajuste) * ajuste
 		p.y = mundo.altura_en(p.x, p.z) if pegar_al_suelo else 0.0
-	# varios clics seguidos no se apilan en el mismo punto
+	# varios clics seguidos no se apilan en el mismo punto (no al soltar en un punto elegido)
 	for o: Dictionary in datos["objetos"]:
+		if en is Vector3:
+			break
 		var q := _v3(o.get("pos"))
 		if Vector2(q.x - p.x, q.z - p.z).length() < 0.25:
 			p.x += 0.7
@@ -2732,6 +2842,7 @@ func _empujar(dir: Vector3, k: InputEventKey) -> void:
 func _process(dt: float) -> void:
 	if not activo:
 		return
+	_tick_arrastre()
 	if extras != null:
 		extras.seguir_clima(_cam)
 	var foco := get_viewport().gui_get_focus_owner()
@@ -3096,6 +3207,22 @@ func aplicar_generado(res: Dictionary) -> void:
 	datos["bosque"] = res.get("bosque", {})
 	datos["lugares"] = res.get("lugares", [])
 	datos.erase("dispersion")
+	mundo.construir(datos, ancho, alto)
+	_limpiar_sel()
+	_post_construir()
+	_emitir()
+	_encuadrar()
+	_aplicar_camara()
+	estado_cambiado.emit()
+
+
+## Lo que hace el Pintor de mundos al aplicar: `m` es el diccionario "mundo" ya pintado (normalmente el mismo `datos`, editado en sitio).
+func aplicar_pintado(m: Dictionary) -> void:
+	_antes("pintor")
+	if not is_same(m, datos):
+		datos.clear()
+		datos.merge(m, true)
+	datos.erase("horneado")
 	mundo.construir(datos, ancho, alto)
 	_limpiar_sel()
 	_post_construir()

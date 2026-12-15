@@ -14,6 +14,7 @@ signal activado(id: String)             ## doble clic, o un solo clic si clic_ac
 signal accion(nombre: String, id: String)
 
 var clic_activa: bool = false
+var arrastrable: bool = false             ## si true, se puede arrastrar una miniatura fuera de la lista (datos: {"tipo": "objeto_catalogo", "id": id})
 var construir_3d: Callable = Callable()   ## (id) -> Node3D con el modelo, o null
 var tam_miniatura: int = 84 : set = _poner_tam
 var con_favoritos: bool = false
@@ -38,6 +39,8 @@ var _b_3d: Button
 var _b_fav: Button
 var _actual: String = ""
 var _arrastrando := false
+var _clic_pendiente := false
+var n_arrastres := 0
 var _ver_3d := true
 var _auto_giro := true
 var _botones_def: Array = []
@@ -75,6 +78,7 @@ func _ready() -> void:
 	_lista.item_selected.connect(_al_elegir)
 	_lista.item_activated.connect(func(i: int) -> void: activado.emit(str(_lista.get_item_metadata(i))))
 	_lista.gui_input.connect(_al_lista)
+	_lista.set_drag_forwarding(_datos_arrastre, Callable(), Callable())
 	izq.add_child(_lista)
 
 	var der := VBoxContainer.new()
@@ -288,11 +292,18 @@ func elegir(id: String) -> void:
 func _al_elegir(i: int) -> void:
 	elegir(str(_lista.get_item_metadata(i)))
 	if clic_activa:
-		activado.emit(_actual)
+		if arrastrable:
+			_clic_pendiente = true    # se activa al soltar el botón sin haber arrastrado (ver _al_lista)
+		else:
+			activado.emit(_actual)
 
 
 ## Al pasar el ratón sobre una miniatura se ve su vista previa sin elegirla.
 func _al_lista(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not (ev as InputEventMouseButton).pressed:
+		if _clic_pendiente and clic_activa:
+			activado.emit(_actual)
+		_clic_pendiente = false
 	if ev is InputEventMouseMotion:
 		var i := _lista.get_item_at_position((ev as InputEventMouseMotion).position, true)
 		if i >= 0:
@@ -305,6 +316,28 @@ func _al_lista(ev: InputEvent) -> void:
 				_foto.texture = it.get("miniatura_grande", it.get("miniatura"))
 				_b_fav.button_pressed = bool(it.get("favorito", false))
 				_mostrar_vista()
+
+
+## Arrastre de una miniatura (get_drag_data del ItemList). Lo recoge el editor al soltar sobre el mapa.
+func _datos_arrastre(pos: Vector2) -> Variant:
+	if not arrastrable:
+		return null
+	var i := _lista.get_item_at_position(pos, true)
+	if i < 0:
+		return null
+	var id := str(_lista.get_item_metadata(i))
+	_clic_pendiente = false     # esto es un arrastre, no un clic
+	n_arrastres += 1
+	var it := _item(id)
+	var tr := TextureRect.new()
+	tr.texture = it.get("miniatura")
+	tr.custom_minimum_size = Vector2(56, 56)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.modulate = Color(1, 1, 1, 0.8)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lista.set_drag_preview(tr)
+	return {"tipo": "objeto_catalogo", "id": id}
 
 
 func actual() -> String:

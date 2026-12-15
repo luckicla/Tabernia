@@ -60,6 +60,11 @@ func poner(seccion: String, clave: String, v: Variant, guardar_ya := true) -> vo
 		guardar()
 
 
+## Criaturas en la mesa: true = modelos 3D animados, false = imagen en 2D. 3D por defecto; "Muy baja" arranca en 2D.
+func criaturas_3d() -> bool:
+	return str(valor("mesa", "criaturas", "2d" if muy_baja else "3d")) != "2d"
+
+
 func guardar() -> void:
 	var f := FileAccess.open(ARCHIVO, FileAccess.WRITE)
 	if f:
@@ -92,6 +97,11 @@ func _autodetectar() -> void:
 	if not propios.has("graficos"):
 		propios["graficos"] = {}
 	propios["graficos"]["calidad"] = c
+	if c == "muy_baja":
+		if not propios.has("mesa"):
+			propios["mesa"] = {}
+		if not propios["mesa"].has("criaturas"):
+			propios["mesa"]["criaturas"] = "2d"
 	print("[Ajustes] equipo detectado: %d MB, %s -> calidad %s" % [ram_mb, gpu, c])
 	guardar()
 

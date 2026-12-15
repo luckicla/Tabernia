@@ -525,3 +525,56 @@ libreta.nota_recibida.connect(func(titulo, de): ...)   # aviso: el master te pas
 - `datos.modelo = {"tipo":"paquete","id":"trasgo_v1"}` en `tab_criaturas.datos` (la columna `modelo` queda vacía; un GLB subido sigue siendo un texto `sb://...`). main.gd (`_cargar_criaturas_nube`) lo pasa a `modelo_paquete` y `_al_anadir_bestiario` crea la ficha con `criatura3d = {id, v}` (Criatura3D). Prueba: `prueba_05` (los 30 prehechos y una criatura de tipo paquete).
 - Launcher: `renderer/modelos_paquete.js` (catálogo `datos/criaturas_paquete.json`, miniaturas `img/criaturas/criaturas_<id>_v<n>.webp`, selector con búsqueda y filtro por tamaño), pestaña "Ya hechas" y vista previa con "Duplicar para editar" en `criaturas.js`. Los GLB NO van en el instalador: el IPC `modelos:criatura` (main.js) los baja de raw.githubusercontent.com (rama main, solo se publican con el push) a `userData/cache_modelos/`; sin red se ve la miniatura. Regenerar catálogo y miniaturas: `python3 -I herramientas/bestiario/criaturas_launcher.py`.
 - `renderer/vendor/three-visor.js` ya NO está ignorado por git (antes no se publicaba y el visor no existía en el instalador); se reconstruye con las instrucciones de `scripts/visor3d.entry.js` (ahora mide la caja con la postura de reposo y soporta animaciones de una sola pasada).
+
+## Arte pendiente: barra (barra superior del creador)
+Poner los archivos en `juego/arte/ui/barra/` (.png o .webp) con estos nombres; `barra_creador.gd` los usa solos si existen (si no, madera y latón sutiles):
+`hueco_normal`, `hueco_hover` (iluminado), `hueco_sel` (seleccionado), `hueco_pulsado` (nine-patch, borde 8 px, detrás de cada icono redondo), `barra_accion` (nine-patch 10 px, detrás de cada grupo de herramientas), `separador`, `flecha` (desplegables), `remate_izq`, `remate_der`, `menu_panel` (nine-patch 10 px, fondo de los menús), `fila_resaltada` (nine-patch 6 px), `marco_barra` (nine-patch 12 px, fondo de toda la barra).
+
+### Creador: sonido y arrastre (15 dic)
+- Ajustes del creador > pestaña Sonido: `snd_musica`, `snd_efectos`, `snd_ambiente` (0-100), `snd_musica_editar`, `snd_pista` (AjustesCreador). `AjustesCreador.aplicar_sonido()` los pasa a Sonido.
+- Ventana Ambiente > Música del mapa: `datos["mundo"]["ambiente"]` `musica` (pista, "silencio" o sin clave = hoguera), `volumen_musica` (0-1), `fundido_musica` (s). `Sonido.musica(nombre, vol_mapa, fundido)` ya los admite; main.gd (`_aplicar_musica`) aún no pasa volumen ni fundido: pendiente del integrador.
+- Arrastrar un objeto del catálogo al mapa: `Navegador.arrastrable`, `editor.iniciar_arrastre/soltar_arrastre` (fantasma, encaje, R o rueda giran, soltar sobre ventana cancela). Probado en prueba_creador.
+
+## API pintor de mundos
+
+Herramienta grande para crear mundos: asistente de inicio (tamano 128-1024, forma, nivel del mar, estilo, semilla), y modos Dibujar (tipos de terreno sobre mapa 2D), Esculpir, Texturas (4 capas), Agua (rios, lagos) y Vida (bosque, rocas, aldeas, caminos). Vista mapa / partida / 3D (Tab), deshacer por trazo.
+
+Enganche (desde un boton "Mundo" del creador):
+
+    PintorMundoUI.abrir(raiz_interfaz, datos["mundo"], func(m: Dictionary) -> void:
+        # igual que editor.aplicar_generado: reasignar datos["mundo"] = m, mundo.construir(datos, ancho, alto), _post_construir()
+        , {"calidad": n})
+
+Senales: aplicado, cerrado, listo_para_pintar. Metodos: pincel_evento, poner_modo, poner_herramienta, poner_vista, deshacer, rehacer, aplicar(salir), cerrar.
+
+Guarda en el dict: terreno (alturas_z estandar + materiales_capas), bosque v3 (mascara por vertice zstd+base64), lagos, dispersion, caminos, objetos, luces, lugares y pintor (v1: tipos, delta, capas, masc).
+
+Archivos nuevos: scripts/mundo/pintor_{tipos,mundo,esculpir,agua,vida,forma}.gd, scripts/ui/creador/pintor_mundo{,_vista2d,_vista3d,_paleta,_asistente}_*.gd (pintor_mundo_ui.gd), scripts/mundo/prueba_pintor.gd + escenas/prueba_pintor.tscn.
+Retoques en archivos existentes: terreno.gd (a_dict/cargar de materiales_capas) y vegetacion.gd (mascara v3 compatible con v1/v2).
+Prueba: `prueba_pintor.tscn -- --captura --tam=512 --forma= --calidad=` (capturas en /tmp/pm_*.png), `-- --formas` para tiempos. Medido: mundo 512 en ~1 s, 1024 en ~3 s, ~9 ms por sello de pincel, deshacer ~15 ms, guardar 512 ~0,6 s.
+
+## Reglas de estilo
+
+- Toda ventana nueva DEBE usar `Ventana.crear(id, titulo, contenido, icono)` (barra de título de madera, botones redondos de latón: candado, minimizar, maximizar, cerrar; marco común) y los colores, cajas y botones de `Estilo`. Prohibido: botones planos de Godot, "x" cuadradas, asas propias, `ConfirmationDialog`/`AcceptDialog` (usar `Ventana.confirmar`) y paneles sueltos con marco propio.
+- La tira de escenas es la Ventana "Escenas" (`pestanas_mapas.gd` dentro de `Ventana.crear("escenas", ...)`; en el modo construcción es "ed_escenas", añadida con `EditorPanel.agregar_ventana`). Se minimiza, se cierra y se reabre desde la barra de ventanas o el menú Ventanas. `con_grupo=false` en el creador (sin "Activar para el grupo").
+- El modo construcción de la partida y `--creador` usan el mismo `EditorPanel` (no hay variante antigua).
+
+## Estado de pruebas (15 dic 2026)
+
+Se ejecutan con xvfb (`xvfb-run -a godot --rendering-driver opengl3 --resolution 1600x900 --quit-after N <escena> -- <args>`) y sin "SCRIPT ERROR" ni "Parse Error" en ninguna. Las interactivas se lanzan con `-- --captura`.
+
+| Prueba | Resultado |
+|---|---|
+| `godot --headless --import --quit` | OK, 0 errores de script |
+| main `--demo` (master), `--demo --jugador`, `--creador`, `--demo --creador` | OK, arrancan sin errores |
+| prueba_scroll (`--demo`, `--demo --jugador`, `--demo --creador`) | OK, 0 fallos (espera ahora a que exista mesa/editor; necesita pantalla, no va en headless puro) |
+| prueba_creador | OK, 0 fallos (incluye gizmo libre: plano XZ, eje, Ctrl, giro; arrastre real 2D y 3D) |
+| prueba_05 (`--demo --prueba05`) | OK, 0 fallos (3 pasadas; "anda al moverse" ya se mira fotograma a fotograma) |
+| prueba_pintor (`--captura --tam=512`) | OK, 0 fallos |
+| prueba_pestanas | OK |
+| prueba_preparacion, prueba_nube, prueba_paquete, prueba_modelos | OK |
+| prueba_mesa, prueba_ficha, prueba_criatura_ficha, prueba_inmersivo | OK |
+| prueba_dados, prueba_geografia | OK |
+| prueba_tiradas (`--tipos=d4,d12,d20,d100`; d6, d6 puntos, d8 y d10 en la pasada anterior) | OK (la tanda completa pasa de 200 s en software) |
+| prueba_cielos, prueba_mundo, prueba_terreno, prueba_mundo_enorme (`--captura`) | OK |
+| prueba_libreta, prueba_ui, prueba_ventanas (`--captura`) | OK, 0 fallos |

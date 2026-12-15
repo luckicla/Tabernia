@@ -96,6 +96,12 @@ var estilo_ficha: String = "ambos":
 		estilo_ficha = v
 		for f: FichaMesa in fichas.values():
 			f.estilo_ficha = v
+## Criaturas en la mesa de este cliente: true = modelo 3D animado, false = imagen/miniatura (sin cargar modelos). Siempre sobre su ficha.
+var criaturas_3d: bool = true:
+	set(v):
+		criaturas_3d = v
+		for f: FichaMesa in fichas.values():
+			f.criaturas_3d = v
 ## El Mundo construido (mundo.gd): se detecta solo al añadirlo como hijo; también se puede asignar.
 var mundo: Node = null
 
@@ -523,7 +529,7 @@ func configurar(p_ancho: int, p_alto: int, fondo: Texture2D) -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(ancho, alto)
 	_suelo.mesh = pm
-	_suelo.position = Vector3(ancho * 0.5, -0.03 if mundo != null else 0.0, alto * 0.5)
+	_suelo.position = Vector3(ancho * 0.5, -0.03, alto * 0.5)
 	_mat_suelo.set_shader_parameter("celdas", Vector2(ancho, alto))
 	_mat_suelo.set_shader_parameter("hay_fondo", fondo != null)
 	if fondo != null:
@@ -548,6 +554,7 @@ func poner_ficha(id: String, datos: Dictionary) -> void:
 	f.plano = modo == "cenital"
 	f.altura_fn = Callable(self, "superficie")
 	f.estilo_ficha = estilo_ficha
+	f.criaturas_3d = criaturas_3d
 	f.orientar(camara.yaw())
 	_aplicar_ajustes_ficha(f)
 	f.aplicar(datos, false)
@@ -565,10 +572,10 @@ func actualizar_ficha(id: String, datos: Dictionary) -> void:
 	_refrescar(f)
 
 
-func textura_ficha(id: String, tex: Texture2D) -> void:
+func textura_ficha(id: String, tex: Texture2D, real: bool = true) -> void:
 	var f: FichaMesa = fichas.get(id)
 	if f != null:
-		f.poner_textura(tex)
+		f.poner_textura(tex, real)
 
 
 func textura_figura(id: String, tex: Texture2D) -> void:

@@ -148,6 +148,8 @@ func _secuencia() -> void:
 	var comp := OptimizarMapa.expandir(OptimizarMapa.compactar(editor.datos.duplicate(true)))
 	_ok(comp["objetos"].size() == editor.datos["objetos"].size(), "compactar y expandir conserva objetos")
 	await _barra_y_menus()
+	await _arrastre_y_sonido()
+	await _gizmo_libre()
 	print("RESULTADO fallos=", _fallos)
 	get_tree().quit()
 
@@ -162,7 +164,7 @@ func _barra_y_menus() -> void:
 	_ok(Ventana.buscar("ed_herr") == null or Ventana.buscar("ed_herr").titulo != "Constructor", "no hay ventana Constructor")
 	var tool_btns: Array = []
 	for b in barra.find_children("*", "Button", true, false):
-		if (b as Button).toggle_mode and (b as Button).icon != null:
+		if (b as Button).toggle_mode and (b as Button).icon != null and not (b is MenuButton):
 			tool_btns.append(b)
 	_ok(tool_btns.size() >= 10, "diez herramientas en la barra (%d)" % tool_btns.size())
 	for b: Button in tool_btns:
@@ -213,3 +215,235 @@ func _barra_y_menus() -> void:
 	var gid: String = panel.guardar("prueba_menu", true)
 	_ok(gid != "" and not BibliotecaMapas.leer(gid).is_empty(), "Archivo > Guardar como crea el mapa")
 	BibliotecaMapas.borrar(gid)
+
+
+func _mover_raton(p: Vector2, boton_izq: bool = true) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = p
+	ev.global_position = p
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if boton_izq else 0
+	ev.relative = p - _ult_raton       # Godot acumula "relative" para decidir que empieza un arrastre
+	_ult_raton = p
+	Input.parse_input_event(ev)
+
+
+var _ult_raton := Vector2.ZERO
+
+
+func _clic_raton(p: Vector2, abajo: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.position = p
+	ev.global_position = p
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = abajo
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if abajo else 0
+	Input.parse_input_event(ev)
+
+
+## Un punto del mapa que no tapa ninguna ventana abierta ni la barra superior (las ventanas cambian de sitio).
+func _punto_libre(vp: Vector2) -> Vector2:
+	for fy in [0.6, 0.75, 0.5, 0.85, 0.4]:
+		for fx in [0.35, 0.5, 0.65, 0.8, 0.2, 0.9]:
+			var p := Vector2(vp.x * fx, vp.y * fy)
+			var tapado := false
+			for v: Ventana in Ventana.todas():
+				if v.esta_abierta() and v.get_global_rect().grow(6.0).has_point(p):
+					tapado = true
+			if not tapado:
+				return p
+	return Vector2(vp.x * 0.5, vp.y * 0.95)
+
+
+## Arrastrar una miniatura del catálogo al mapa (2D y 3D) y música del mapa / ajustes de sonido.
+func _arrastre_y_sonido() -> void:
+	for v: Ventana in Ventana.todas():
+		v.cerrar()
+	panel.abrir_ventana("ed_obj")
+	await _f(8)
+	var vo: Ventana = panel.ventana("ed_obj")
+	var nav: Navegador = vo.find_children("*", "Navegador", true, false)[0]
+	var lista: ItemList = nav.get("_lista")
+	_ok(nav.arrastrable and lista.item_count > 0, "catálogo arrastrable (%d objetos)" % lista.item_count)
+	if lista.item_count == 0:
+		return
+	var dd: Variant = nav._datos_arrastre(lista.get_item_rect(0).get_center())
+	_ok(typeof(dd) == TYPE_DICTIONARY and dd["tipo"] == "objeto_catalogo" and str(dd["id"]) != "", "_get_drag_data da el id del objeto")
+	var vp := get_viewport().get_visible_rect().size
+	var libre := _punto_libre(vp)
+	for vista in ["2d", "3d"]:
+		if editor.vista != vista:
+			editor.alternar_vista()
+		await _f(6)
+		var n0: int = editor.datos["objetos"].size()
+		var origen := lista.get_global_rect().position + lista.get_item_rect(0).get_center()
+		# arrastre real por la interfaz: pulsar, mover, soltar sobre el mapa
+		_mover_raton(origen, false)
+		await _f(2)
+		_clic_raton(origen, true)
+		await _f(2)
+		for i in 6:
+			_mover_raton(origen.lerp(libre, float(i + 1) / 6.0))
+			await _f(2)
+		var arrastrando := get_viewport().gui_is_dragging()
+		if arrastrando:
+			await _f(3)
+			_ok(editor.arrastre_activo(), "el editor ve el arrastre y muestra el fantasma")
+			await _foto("arrastre_" + vista)
+			editor._arr_rot = 90.0
+		_clic_raton(libre, false)
+		await _f(4)
+		if editor.datos["objetos"].size() == n0:   # el arrastre de Godot no se pudo simular en este entorno: se prueba la API que usa
+			editor.iniciar_arrastre(str(dd["id"]))
+			editor._mouse = libre
+			editor._arr_rot = 90.0
+			editor.soltar_arrastre()
+			await _f(3)
+		_ok(editor.datos["objetos"].size() == n0 + 1, "arrastrar al mapa crea un objeto en " + vista + (" (arrastre real)" if arrastrando else " (API)") + " n0=%d ahora=%d" % [n0, editor.datos["objetos"].size()])
+		var o: Dictionary = editor.datos["objetos"].back()
+		_ok(editor.num_seleccion() == 1 and editor.sel_tipo == "objetos", "queda seleccionado con el gizmo")
+		await _foto("gizmo_" + vista)
+		if not arrastrando:
+			_ok(absf(float(o["rot"]) - 90.0) < 0.1, "conserva el giro elegido (%s)" % str(o["rot"]))
+		var p: Array = o["pos"]
+		_ok(is_equal_approx(fposmod(float(p[0]), editor.ajuste), 0.0) or is_equal_approx(fposmod(float(p[0]), editor.ajuste), editor.ajuste), "encajado a la cuadrícula (x=%s)" % str(p[0]))
+		editor.deshacer()
+		_ok(editor.datos["objetos"].size() == n0, "deshacer quita el objeto arrastrado n0=%d ahora=%d" % [n0, editor.datos["objetos"].size()])
+		_ok(not editor.arrastre_activo(), "arrastre terminado")
+	# soltar sobre una ventana cancela
+	var n1: int = editor.datos["objetos"].size()
+	editor.iniciar_arrastre(str(dd["id"]))
+	editor._mouse = vo.get_global_rect().get_center()
+	editor.call("_mover_arrastre")
+	var sobre_ventana: bool = editor.call("_sobre_ui")
+	if sobre_ventana:
+		editor.soltar_arrastre()
+		_ok(editor.datos["objetos"].size() == n1, "soltar sobre una ventana cancela")
+	else:
+		editor.call("_cancelar_arrastre")
+	# música del mapa
+	panel.abrir_ventana("ed_amb")
+	await _f(6)
+	editor.set_prop("musica", "batalla")
+	editor.set_prop("volumen_musica", 0.5)
+	_ok(str(editor.datos["ambiente"]["musica"]) == "batalla" and is_equal_approx(float(editor.datos["ambiente"]["volumen_musica"]), 0.5), "música del mapa en datos[ambiente]")
+	var anterior: Dictionary = OptimizarMapa.expandir(OptimizarMapa.compactar(editor.datos_escena().duplicate(true)))["mundo"]["ambiente"]
+	_ok(str(anterior.get("musica", "")) == "batalla", "la música sobrevive a compactar y expandir")
+	Sonido.musica("batalla", 0.5, 0.5)
+	await _f(3)
+	_ok(Sonido.pista_actual() == "batalla", "Sonido.musica con volumen y fundido")
+	Sonido.musica("silencio")
+	await _foto("ambiente_musica")
+	panel.ventana("ed_amb").cerrar()
+	panel.abrir_ventana("ed_ajustes")
+	await _f(6)
+	var tc: TabContainer = panel.ventana("ed_ajustes").find_children("*", "TabContainer", true, false)[0]
+	var ix := -1
+	for i in tc.get_tab_count():
+		if tc.get_tab_title(i) == "Sonido":
+			ix = i
+	_ok(ix >= 0, "pestaña Sonido en Ajustes")
+	if ix >= 0:
+		tc.current_tab = ix
+		await _f(4)
+		await _foto("ajustes_sonido")
+	AjustesCreador.poner("snd_musica", 30)
+	_ok(is_equal_approx(Sonido.volumen_musica, 0.3 * 0.6), "el volumen de música se aplica")
+	AjustesCreador.poner("snd_musica", 60)
+
+
+## Gizmo de mover: libre y continuo por el plano XZ y por un eje; con Ctrl encaja al paso; objetos libres, no a casilla.
+func _gizmo_libre() -> void:
+	for vista in ["3d", "2d"]:
+		if editor.vista != vista:
+			editor.alternar_vista()
+		await _f(6)
+		var cam := get_viewport().get_camera_3d()
+		var nodo := Node3D.new()
+		add_child(nodo)
+		nodo.global_position = Vector3(10.0, 0.0, 8.0)
+		await _f(2)
+		var g := Gizmo.new()
+		g.auto_entrada = false
+		g.encaje = 0.5
+		g.solo_horizontal = vista == "2d"
+		add_child(g)
+		g.poner_objetivos([nodo])
+		g.modo = "mover"
+		await _f(4)
+		var c := g.centro()
+		var p0 := cam.unproject_position(c)
+		# el cuadrado plano XZ se coge por su centro
+		var poli: PackedVector2Array = g._poli_plano(c, "py", g.largo_px * g._px(c))
+		var cuad := Vector2.ZERO
+		for q in poli:
+			cuad += q
+		cuad /= 4.0
+		_ok(g.asa_en(cuad) == "py", "gizmo %s: el cuadrado plano XZ se puede coger" % vista)
+		_ok(g.asa_en(p0) == "c", "gizmo %s: el cuadrado central se puede coger" % vista)
+		# libre por el plano XZ: sin saltos de casilla y sin cambiar la altura
+		var y0 := nodo.global_position.y
+		g.pulsar_asa("py", cuad)
+		var d1 := Vector2(37, 23)
+		g.arrastrar(cuad + d1)
+		var a := nodo.global_position
+		_ok(g.soltar(), "gizmo %s: arrastrar por el plano termina con cambio" % vista)
+		var libre_x := not is_equal_approx(fposmod(a.x, 0.5), 0.0) and not is_equal_approx(fposmod(a.x, 0.5), 0.5)
+		_ok(absf(a.x - 10.0) > 0.05 and absf(a.z - 8.0) > 0.05 and is_equal_approx(a.y, y0) and libre_x, "gizmo %s: plano XZ libre y continuo (%s)" % [vista, str(a)])
+		var a_ini := a
+		nodo.global_position = Vector3(10.0, 0.0, 8.0)
+		await _f(2)
+		var cuad2 := cuad
+		g.pulsar_asa("py", cuad2)
+		g.arrastrar(cuad2 + d1)
+		var a1 := nodo.global_position
+		g.arrastrar(cuad2 + d1 + Vector2(1, 0))
+		var a2 := nodo.global_position
+		g.soltar()
+		_ok(a2.x != a1.x and a2.distance_to(a1) < 0.3 and a_ini.distance_to(a1) < 0.01 + a_ini.distance_to(Vector3(10, 0, 8)), "gizmo %s: un píxel mueve una fracción, no una casilla (%.3f)" % [vista, a2.distance_to(a1)])
+		# por un eje: solo cambia ese componente
+		nodo.global_position = Vector3(10.0, 0.0, 8.0)
+		c = g.centro()
+		var fin := cam.unproject_position(c + Vector3.RIGHT * 1.7)
+		g.pulsar_asa("x", cam.unproject_position(c + Vector3.RIGHT * 0.5))
+		g.arrastrar(cam.unproject_position(c + Vector3.RIGHT * 0.5) + (fin - cam.unproject_position(c)) * 0.63)
+		var b := nodo.global_position
+		g.soltar()
+		_ok(absf(b.x - 10.0) > 0.2 and is_equal_approx(b.z, 8.0) and is_equal_approx(b.y, 0.0), "gizmo %s: por el eje X solo cambia X (%s)" % [vista, str(b)])
+		# con Ctrl encaja al paso (0,5), solo en los ejes que se mueven
+		nodo.global_position = Vector3(10.0, 0.0, 8.3)
+		c = g.centro()
+		var pi := cam.unproject_position(c + Vector3.RIGHT * 0.5)
+		g.pulsar_asa("x", pi)
+		g.arrastrar(pi + Vector2(41, 0), false, false, true)
+		var e := nodo.global_position
+		g.soltar()
+		_ok(is_equal_approx(fposmod(e.x, 0.5), 0.0) or is_equal_approx(fposmod(e.x, 0.5), 0.5), "gizmo %s: Ctrl encaja el eje X al paso (x=%.3f)" % [vista, e.x])
+		_ok(is_equal_approx(e.z, 8.3), "gizmo %s: Ctrl en el eje X no toca Z (z=%.3f)" % [vista, e.z])
+		nodo.global_position = Vector3(10.0, 0.0, 8.0)
+		var pc := cam.unproject_position(g.centro())
+		g.pulsar_asa("py", cuad)
+		g.arrastrar(cuad + Vector2(53, 29), false, false, true)
+		var f2 := nodo.global_position
+		g.soltar()
+		_ok((is_equal_approx(fposmod(f2.x, 0.5), 0.0) or is_equal_approx(fposmod(f2.x, 0.5), 0.5)) and (is_equal_approx(fposmod(f2.z, 0.5), 0.0) or is_equal_approx(fposmod(f2.z, 0.5), 0.5)), "gizmo %s: Ctrl encaja el plano XZ (%s)" % [vista, str(f2)])
+		# girar: continuo y con Ctrl a 15 grados
+		nodo.global_position = Vector3(10.0, 0.0, 8.0)
+		nodo.rotation = Vector3.ZERO
+		g.modo = "rotar"
+		await _f(2)
+		c = g.centro()
+		var anillo_r := g.largo_px * g._px(c) * 0.8
+		var pa := cam.unproject_position(c + Vector3(anillo_r, 0, 0))
+		g.pulsar_asa("ry", pa)
+		g.arrastrar(cam.unproject_position(c + Vector3(anillo_r * cos(0.31), 0, anillo_r * sin(0.31))))
+		var libre_rot := absf(rad_to_deg(nodo.rotation.y))
+		g.soltar()
+		nodo.rotation = Vector3.ZERO
+		g.pulsar_asa("ry", pa)
+		g.arrastrar(cam.unproject_position(c + Vector3(anillo_r * cos(0.31), 0, anillo_r * sin(0.31))), false, false, true)
+		var snap_rot := absf(rad_to_deg(nodo.rotation.y))
+		g.soltar()
+		_ok(libre_rot > 5.0 and absf(fposmod(libre_rot, 15.0)) > 0.3 and absf(fposmod(libre_rot, 15.0) - 15.0) > 0.3, "gizmo %s: girar es continuo (%.2f grados)" % [vista, libre_rot])
+		_ok(absf(fposmod(snap_rot, 15.0)) < 0.01 or absf(fposmod(snap_rot, 15.0) - 15.0) < 0.01, "gizmo %s: Ctrl gira a pasos de 15 (%.2f)" % [vista, snap_rot])
+		g.queue_free()
+		nodo.queue_free()

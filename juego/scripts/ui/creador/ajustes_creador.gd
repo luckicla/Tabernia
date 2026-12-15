@@ -12,7 +12,7 @@ const DEFECTOS := {
 	"rejilla_mostrar": true, "rejilla_tam": 1.0, "rejilla_color": "#f5e6b8", "rejilla_opacidad": 0.4, "rejilla_tipo": "cuadrada",
 	"rejilla_subdiv": 5, "encaje": 0.5,
 	# gizmo
-	"gizmo_tam": 90.0, "gizmo_paso_mover": 0.5, "gizmo_paso_rotar": 15.0, "gizmo_paso_escalar": 0.05, "gizmo_local": false,
+	"gizmo_tam": 90.0, "gizmo_paso_mover": 0.5, "gizmo_paso_rotar": 15.0, "gizmo_paso_escalar": 0.1, "gizmo_local": false,
 	# cámara
 	"cam_velocidad": 1.0, "cam_sensibilidad": 1.0, "cam_invertir_y": false, "cam_fov": 60.0, "cam_zoom_max": 160.0, "cam_vista_inicial": "2d",
 	# vista
@@ -21,6 +21,8 @@ const DEFECTOS := {
 	"rend_distancia": 400.0, "rend_calidad": 1, "rend_sombras": false,
 	# guardado
 	"guardado_minutos": 5, "guardado_copias": 5, "guardado_carpeta": "user://mapas",
+	# sonido (0 a 100)
+	"snd_musica": 60, "snd_efectos": 80, "snd_ambiente": 70, "snd_musica_editar": false, "snd_pista": "hoguera",
 	# catálogo
 	"cat_miniatura": 84, "cat_favoritas": [],
 	# atajos de herramientas (código de tecla)
@@ -65,6 +67,17 @@ static func poner(clave: String, valor: Variant, guardar_ahora: bool = true) -> 
 	if guardar_ahora:
 		guardar()
 	avisador.cambiado.emit(clave)
+
+
+## Pasa los volúmenes del creador al autoload Sonido (misma escala que ajustes.gd: música * 0,6).
+static func aplicar_sonido() -> void:
+	var raiz := Engine.get_main_loop() as SceneTree
+	var so: Node = raiz.root.get_node_or_null("Sonido") if raiz != null else null
+	if so == null:
+		return
+	so.set("volumen", float(v("snd_efectos")) / 100.0)
+	so.set("volumen_musica", float(v("snd_musica")) / 100.0 * 0.6)
+	so.call("aplicar_volumen_musica")
 
 
 static func guardar() -> void:

@@ -37,6 +37,7 @@ static func definicion(es_master: bool) -> Array:
 				{"k": "ver_barras", "t": "Mostrar barras de vida", "tipo": "bool", "def": true},
 				{"k": "ver_estados", "t": "Mostrar estados", "tipo": "bool", "def": true},
 				{"k": "estilo_ficha", "t": "Estilo de ficha", "tipo": "opciones", "def": "ambos", "op": [["ambos", "Token y figura"], ["standee", "Figura de pie"], ["incrustado", "Retrato en el token"]]},
+				{"k": "criaturas", "t": "Criaturas en la mesa", "tipo": "opciones", "def": "3d", "op": [["3d", "3D (modelo animado)"], ["2d", "2D (imagen, más ligero)"]]},
 				{"k": "contorno_hover", "t": "Contorno al pasar el ratón", "tipo": "bool", "def": true},
 				{"k": "animar_movimiento", "t": "Animar el movimiento de las fichas", "tipo": "bool", "def": true},
 			]},
@@ -119,7 +120,7 @@ static func definicion(es_master: bool) -> Array:
 			{"id": "master", "t": "Master", "sec": "controles", "info": [
 				["Mayús + N", "Niebla"], ["Mayús + C", "Borrar marcas"], ["Mayús + T", "Tirada secreta"], ["Mayús + F", "Forzar cámara"],
 				["Mayús + M", "Movimiento libre"], ["Mayús + P", "Pausa"], ["B", "Construir"], ["G / R / E", "Gizmo: mover, rotar, escalar (con algo elegido)"],
-				["Alt (con el gizmo)", "Sin encaje a la cuadrícula"]]},
+				["Ctrl (con el gizmo)", "Encajar a la cuadrícula (si no, movimiento libre)"]]},
 		]},
 		{"id": "cursor", "t": "Cursor", "sub": [
 			{"id": "cursor", "t": "Cursor", "sec": "cursor", "filas": [

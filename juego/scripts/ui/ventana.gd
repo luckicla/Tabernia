@@ -96,6 +96,60 @@ static func crear(id_: String, titulo_: String, contenido_: Control, icono_clave
 	return v
 
 
+## Confirmación con el estilo de las demás ventanas (nunca ConfirmationDialog de Godot). `al_aceptar` se llama sin argumentos.
+## Devuelve la ventana; sus botones se llaman "ok" y "cancelar" (lo usan las pruebas).
+static func confirmar(titulo_: String, texto: String, al_aceptar: Callable, etiqueta_ok: String = "Aceptar", icono_clave: String = "mapa") -> Ventana:
+	var previa := buscar("confirmar")
+	if previa != null:
+		_todas.erase(previa)
+		previa.queue_free()
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 12)
+	caja.custom_minimum_size = Vector2(380, 0)
+	var l := Label.new()
+	l.text = texto
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", Estilo.TINTA)
+	l.add_theme_font_size_override("font_size", 17)
+	l.custom_minimum_size = Vector2(380, 0)
+	caja.add_child(l)
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 10)
+	fila.alignment = BoxContainer.ALIGNMENT_END
+	caja.add_child(fila)
+	var cancelar := Button.new()
+	cancelar.name = "cancelar"
+	cancelar.text = "Cancelar"
+	cancelar.focus_mode = Control.FOCUS_NONE
+	fila.add_child(cancelar)
+	var ok := Button.new()
+	ok.name = "ok"
+	ok.text = etiqueta_ok
+	ok.focus_mode = Control.FOCUS_NONE
+	fila.add_child(ok)
+	var m := MarginContainer.new()
+	for k in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + k, 10)
+	m.add_child(caja)
+	var v := crear("confirmar", titulo_, m, icono_clave)
+	v.liberar_al_cerrar = true
+	v.redimensionable = false
+	v.recordar = false
+	v.tam_min = Vector2(300, 100)
+	ok.pressed.connect(func() -> void:
+		v.cerrar()
+		al_aceptar.call())
+	cancelar.pressed.connect(func() -> void: v.cerrar())
+	if v.get_parent() == null:       # sin raíz de ventanas (pruebas sueltas): cuelga de la raíz del árbol
+		var arbol := Engine.get_main_loop() as SceneTree
+		if arbol != null:
+			arbol.root.add_child(v)
+	v.abrir()
+	var pant := v._pantalla()
+	v.position = ((pant - v.size) * 0.5).max(Vector2.ZERO)
+	return v
+
+
 ## Ventana compacta sin título para una barra de herramientas: asa fina para arrastrar y nada más.
 ## pos: posición inicial; x = -2 centra horizontalmente; x = -3 pega a la derecha.
 static func crear_barra(id_: String, contenido_: Control, pos: Vector2 = Vector2(-1, -1)) -> Ventana:

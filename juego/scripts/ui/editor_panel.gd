@@ -78,10 +78,25 @@ func vincular(ed: Node) -> void:  # (usa await: no devuelve nada)
 	_t_auto.timeout.connect(_autoguardar)
 	add_child(_t_auto)
 	_al_ajuste("guardado_minutos")
+	AjustesCreador.aplicar_sonido()
+	if bool(AjustesCreador.v("snd_musica_editar")):
+		_al_ajuste("snd_musica_editar")
 	# ventanas iniciales
 	(_vent["ed_obj"] as Ventana).abrir()
 	await get_tree().process_frame
 	(_vent["ed_obj"] as Ventana).position = Vector2(get_viewport_rect().size.x - 640, ALTO_BARRA + 6.0)
+
+
+## Añade una ventana de fuera (la tira de escenas de la partida): sale en el menú Ventanas y arranca abierta bajo la barra, sin tapar nada.
+func agregar_ventana(id: String, titulo: String, icono: String, contenido: Control, tam: Vector2) -> Ventana:
+	var v := Ventana.crear(id, titulo, contenido, icono)
+	v.tam_defecto = tam
+	v.tam_min = Vector2(300, 150)
+	v.pos_defecto = Vector2(12, ALTO_BARRA + 8.0)
+	_vent[id] = v
+	_barra.agregar_ventana(id, titulo)
+	v.abrir()
+	return v
 
 
 func _crear_ventana(d: Array) -> void:
@@ -171,6 +186,8 @@ func _accion(nombre: String) -> void:
 			_mapa_id = ""
 			abrir_mapa.emit({"suelos": {}, "muros": [], "huecos": [], "objetos": [], "imagenes": [], "luces": [], "caminos": [],
 				"ancho": 32, "alto": 24, "ambiente": {"hora": 18.0, "cielo": "", "niebla": 0.0, "interior": false}}, "")
+		"nuevo_grande": abrir_pintor(true)
+		"pintor": abrir_pintor(false)
 		"abrir": _abrir("ed_mapas")
 		"guardar": guardar()
 		"guardar_como": _pedir_nombre("Guardar como", _nombre_actual(), func(n: String) -> void: guardar(n, true))
@@ -190,6 +207,17 @@ func _accion(nombre: String) -> void:
 		"todo": editor.seleccionar_todo()
 		"vista_2d3d": editor.alternar_vista()
 		"atajos": _ver_atajos()
+
+
+## Abre el Pintor de mundos sobre el mapa actual (o, con `nuevo`, sobre uno vacío que enseña el asistente).
+func abrir_pintor(nuevo: bool = false) -> Node:
+	if editor == null:
+		return null
+	if nuevo:
+		_autoguardar()
+	var base: Dictionary = {} if nuevo else editor.datos
+	return PintorMundoUI.abrir(self, base, func(m: Dictionary) -> void: editor.aplicar_pintado(m),
+		{"calidad": int(AjustesCreador.v("rend_calidad"))})
 
 
 func _nombre_actual() -> String:
@@ -362,6 +390,14 @@ func _al_ajuste(clave: String) -> void:
 	if clave == "ver_info_tecnica" or clave == "todo":
 		if _info != null:
 			_info.visible = bool(AjustesCreador.v("ver_info_tecnica"))
+	if clave.begins_with("snd_") or clave == "todo":
+		AjustesCreador.aplicar_sonido()
+		if clave == "snd_musica_editar" or clave == "todo":
+			if bool(AjustesCreador.v("snd_musica_editar")):
+				var m: Dictionary = editor.datos.get("ambiente", {})
+				Sonido.musica(str(m.get("musica", AjustesCreador.v("snd_pista"))), float(m.get("volumen_musica", 1.0)), float(m.get("fundido_musica", 2.0)))
+			else:
+				Sonido.musica("silencio")
 	if clave == "guardado_minutos" or clave == "todo":
 		var mnt := float(AjustesCreador.v("guardado_minutos"))
 		_t_auto.stop()

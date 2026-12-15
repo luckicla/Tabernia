@@ -157,6 +157,7 @@ var _base_sol_col: Color = Color.WHITE
 var _luces: Dictionary = {}
 var _activos: Dictionary = {}
 var _pos_ultima: Vector3 = Vector3.ZERO
+var _dens_base: float = 0.0       # densidad de la niebla a ras de suelo; desde el aire se reduce para no tapar el mapa
 var _niebla_fisica: bool = false   # el ambiente pide niebla de distancia (se apaga con la cámara ortográfica)
 var _alguna: bool = false
 
@@ -436,6 +437,7 @@ func _exterior(a: Dictionary, t: float, dia: float, d01: float, cielo: Color, ni
 	elif clima == "nieve":
 		dens += 0.009
 	_niebla_fisica = true
+	_dens_base = dens
 	entorno.fog_enabled = true
 	entorno.fog_density = dens
 	var col_niebla: Color = tono_cielo.lerp(Color(0.6, 0.62, 0.66), 0.35)
@@ -803,6 +805,9 @@ func _process(dt: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if _niebla_fisica and cam != null:
 		var f: bool = cam.projection != Camera3D.PROJECTION_ORTHOGONAL
+		if f and entorno.fog_enabled and _dens_base > 0.0:
+			var alto_cam := clampf((cam.global_position.y - 15.0) / 120.0, 0.0, 1.0)
+			entorno.fog_density = _dens_base * (1.0 - 0.9 * alto_cam)
 		if entorno.fog_enabled != f:
 			entorno.fog_enabled = f
 			# vista 2D cenital: fondo liso oscuro en vez del suelo del cielo

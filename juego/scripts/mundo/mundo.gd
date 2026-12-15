@@ -397,6 +397,11 @@ func _colision_objeto(id: String, n: Node3D, bb: AABB) -> void:
 
 
 # ------------------------------------------------------------------ suelos
+## El suelo pintado va a y=0 y el suelo de la mesa (-0,03) y la base del editor (-0,02) van debajo:
+## si estuvieran a la misma altura, la gráfica dibujaría rayas parpadeando (z-fighting).
+const Y_SUELO := 0.0
+
+
 func _construir_suelos() -> void:
 	_n_suelos.mesh = null
 	var suelos: Dictionary = datos.get("suelos", {})
@@ -427,7 +432,7 @@ func _construir_suelos() -> void:
 			var x2 := float((celdas[j] as Vector2i).x + 1)
 			var z1 := float(c0.y)
 			var z2 := z1 + 1.0
-			_cara(st, [Vector3(x1, 0, z1), Vector3(x2, 0, z1), Vector3(x2, 0, z2), Vector3(x1, 0, z2)], Vector3.UP,
+			_cara(st, [Vector3(x1, Y_SUELO, z1), Vector3(x2, Y_SUELO, z1), Vector3(x2, Y_SUELO, z2), Vector3(x1, Y_SUELO, z2)], Vector3.UP,
 				[Vector2(x1, z1) * U2M, Vector2(x2, z1) * U2M, Vector2(x2, z2) * U2M, Vector2(x1, z2) * U2M])
 			i = j + 1
 		st.generate_tangents()

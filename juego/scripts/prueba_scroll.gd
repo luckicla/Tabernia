@@ -83,8 +83,19 @@ func _probar(nombre: String, c: Control, centro := Vector2.INF) -> void:
 	_ok(_estado() == antes, "%s: la rueda no mueve la cámara (encima: %s)%s" % [nombre, hov.get_class() if hov else "nada", "" if _estado() == antes else "  antes=%s despues=%s" % [antes, _estado()]])
 
 
+func _listo() -> bool:
+	if _creador:
+		return _main.get("editor") != null
+	return _main.get("mesa") != null and _main.mesa.get("camara") != null
+
+
 func _secuencia() -> void:
 	await _f(60)
+	var espera := 0
+	while not _listo() and espera < 600:     # la escena puede tardar en montarse (carga, mundo, editor)
+		await _f(1)
+		espera += 1
+	await _f(10)
 	var tam: Vector2 = get_viewport().get_visible_rect().size
 	# El rectángulo de la ventana principal manda: se prueba a 1280x720.
 	# 1) barra de ventanas

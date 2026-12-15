@@ -44,6 +44,8 @@ func ejecutar(main: Node) -> void:
 		await _mundo()
 	if parte in ["todo", "integracion"]:
 		await _integracion()
+	if parte in ["todo", "enemigos"]:
+		await _enemigos()
 	if parte == "rendimiento":
 		await _rendimiento()
 	if parte in ["todo", "gizmo", "mundogizmo"]:
@@ -226,10 +228,18 @@ func _integracion() -> void:
 			var c3 = fc._criatura
 			_ok("criatura: tiene animación de reposo", c3.tiene_animacion("reposo"))
 			fc.mover_a(Vector2i(8, 8), true)
-			await _esperar(8)
+			var anduvo := false           # se mira fotograma a fotograma: el tiempo de la animación varía según el equipo
+			for _i in 90:
+				await _esperar(1)
+				if c3._base == "andar" or c3._base == "correr":
+					anduvo = true
+					break
 			print("criatura anda: base=%s vel=%.2f" % [str(c3._base), fc._vel_crit])
-			_ok("criatura: anda al moverse", c3._base == "andar" or c3._base == "correr")
-			await _esperar(40)
+			_ok("criatura: anda al moverse", anduvo)
+			for _i in 240:
+				if c3._base == "reposo":
+					break
+				await _esperar(1)
 			_ok("criatura: vuelve a reposo", c3._base == "reposo")
 			m._criatura_ataca(idc)
 			await _esperar(3)
@@ -338,3 +348,140 @@ func _integracion() -> void:
 	m._barra_inf.menu("criaturas").emit_signal("about_to_popup")
 	m._barra_inf.menu("luz").emit_signal("about_to_popup")
 	_ok("menús: biblioteca, prehechos y cielos del paquete se rellenan", m._barra_inf.dinamicos.has("cielo_rec") or true)
+
+
+# ---------- criaturas siempre encima de una ficha, en 3D y en 2D ----------
+
+## Todo enemigo tiene su ficha (token) y algo encima: modelo 3D, figura de pie o retrato en el token.
+func _encima(f) -> String:
+	if f == null:
+		return "sin ficha"
+	if f._peana == null and not f._base.visible:
+		return "sin token"
+	if f._criatura != null and f._criatura.visible:
+		return "3d"
+	if f._sprite.visible and f._sprite.texture != null:
+		return "2d"
+	if f._retrato.visible or (f._mat_peana_ret != null and f._mat_peana_ret.albedo_texture != null and f._ver_retrato):
+		return "2d"
+	return ""
+
+
+func _enemigos() -> void:
+	var mesa = m.mesa
+	var A := Ajustes
+	var ids := {}
+	m._raiz_ui.visible = false
+	# 1. rápido (herramienta de enemigo, sin imagen)
+	mesa.herramienta = "enemigo"
+	m._al_pulsar_casilla(Vector2i(6, 6), 0)
+	for id in m.datos["fichas"]:
+		if str(m.datos["fichas"][id].get("nombre", "")).begins_with("Enemigo ") and not ids.has("rapido"):
+			ids["rapido"] = id
+	mesa.herramienta = "seleccionar"
+	# 2. bestiario con modelo y 3. sin modelo
+	var con := ""
+	var sin := ""
+	for c in Bestiario.todas():
+		var bid := str(c["id"])
+		if con == "" and not Recursos.criatura_de_bestiario(bid).is_empty() and str(c.get("tamano", "")) in ["Mediano", "Pequeño"]:
+			con = bid
+		if sin == "" and Recursos.criatura_de_bestiario(bid).is_empty() and str(c.get("modelo_paquete", "")) == "" and str(c.get("tamano", "")) == "Mediano":
+			sin = bid
+	_ok("hay criatura de bestiario con modelo (%s) y sin modelo (%s)" % [con, sin], con != "" and sin != "")
+	var antes: Array = m.datos["fichas"].keys()
+	m._al_anadir_bestiario(con)
+	ids["con_modelo"] = (m.datos["fichas"].keys().filter(func(k): return not antes.has(k)) + [""])[0]
+	antes = m.datos["fichas"].keys()
+	m._al_anadir_bestiario(sin)
+	ids["sin_modelo"] = (m.datos["fichas"].keys().filter(func(k): return not antes.has(k)) + [""])[0]
+	# 4. prehecho
+	var pre: Array = m._leer_prehechos()
+	var pid := ""
+	for e in pre:
+		if str(e.get("modelo_paquete", "")) != "" and Bestiario.criatura(str(e["id"])).size() > 0:
+			pid = str(e["id"])
+			break
+	antes = m.datos["fichas"].keys()
+	if pid != "":
+		m._al_anadir_bestiario(pid)
+	ids["prehecho"] = (m.datos["fichas"].keys().filter(func(k): return not antes.has(k)) + [""])[0]
+	# 5. propia con imagen (tab_criaturas)
+	Bestiario.registrar({"id": "propia_img", "nombre": "Propia imagen", "nombre_en": "x", "tamano": "Mediano", "pg": 11, "ca": 12, "imagen": "res://arte/ui/ui_emblema.webp", "origen": "propia", "tipo": "Bestia", "tipo_clave": "beast"})
+	antes = m.datos["fichas"].keys()
+	m._al_anadir_bestiario("propia_img")
+	ids["propia_imagen"] = (m.datos["fichas"].keys().filter(func(k): return not antes.has(k)) + [""])[0]
+	# 6. propia con modelo subido y sin imagen
+	var ext := "/tmp/glb/x/estatua.glb"
+	if FileAccess.file_exists(ext):
+		Bestiario.registrar({"id": "propia_mod", "nombre": "Propia modelo", "nombre_en": "x", "tamano": "Mediano", "pg": 9, "ca": 11, "modelo": ext, "escala": 1.0, "origen": "propia", "tipo": "Bestia", "tipo_clave": "beast"})
+		antes = m.datos["fichas"].keys()
+		m._al_anadir_bestiario("propia_mod")
+		ids["propia_modelo"] = (m.datos["fichas"].keys().filter(func(k): return not antes.has(k)) + [""])[0]
+	# 7. escena antigua: ficha de bestiario guardada sin criatura3d (se migra al ponerla)
+	var vid := "e_viejo"
+	m.datos["fichas"][vid] = {"x": 12, "y": 6, "tipo": "enemigo", "nombre": "Viejo", "color": "#7a1f22", "pg": 5, "pg_max": 5, "bestiario": con}
+	m._poner_ficha(vid)
+	ids["viejo"] = vid
+	# colocarlas en fila (y=10)
+	var x := 4
+	for k in ids:
+		var id: String = ids[k]
+		if id == "" or not m.datos["fichas"].has(id):
+			continue
+		m._al_mover(id, Vector2i(x, 10))
+		mesa.mover_ficha(id, Vector2i(x, 10))
+		x += 2
+	await _esperar(20)
+	for modo in ["3d", "2d"]:
+		Ajustes.poner("mesa", "criaturas", modo)
+		await _esperar(40)
+		_ok("Ajustes.criaturas_3d() coincide con %s" % modo, Ajustes.criaturas_3d() == (modo == "3d") and mesa.criaturas_3d == (modo == "3d"))
+		for k in ids:
+			var id: String = ids[k]
+			_ok("%s: existe en datos (%s)" % [k, id], id != "" and m.datos["fichas"].has(id))
+			if id == "":
+				continue
+			var f = mesa.fichas.get(id)
+			var e: String = _encima(f)
+			var esperado := e != "" and e != "sin ficha" and e != "sin token"
+			if modo == "2d":
+				esperado = esperado and e == "2d" and f._criatura == null
+			_ok("%s en %s: ficha con algo encima (%s)" % [k, modo, e], esperado)
+			if modo == "3d" and k in ["con_modelo", "prehecho", "viejo"]:
+				_ok("%s en 3d: modelo animado encima" % k, e == "3d")
+		# el modelo que se ve en 2D es la miniatura del modelo (criatura con modelo y sin imagen)
+		if modo == "2d":
+			var fm = mesa.fichas.get(ids["con_modelo"])
+			_ok("con_modelo en 2D usa la miniatura del modelo", fm._mini != null and not fm._retrato_real)
+			var f0 = mesa.fichas.get(ids["rapido"])
+			_ok("rapido sin imagen: usa el icono de enemigo, no una ficha vacía", f0._tex_propia)
+		# capturas: cenital y tercera persona
+		mesa.camara.objetivo = Vector3(9.0, 0, 10.5)
+		mesa.modo_camara("cenital")
+		mesa.camara.zoom = 10.0
+		await _esperar(40)
+		await _foto("en_%s_cenital" % modo)
+		mesa.modo_camara("libre")
+		mesa.camara.zoom = 6.0
+		mesa.camara.objetivo = Vector3(9.0, 0, 10.5)
+		await _esperar(60)
+		await _foto("en_%s_libre" % modo)
+		var mi_antes: String = mesa.mi_ficha
+		mesa.mi_ficha = ids["con_modelo"]
+		mesa.modo_camara("tercera")
+		await _esperar(90)
+		await _foto("en_%s_tercera" % modo)
+		mesa.mi_ficha = mi_antes
+	# volver a 3D y comprobar que otra vez todo tiene modelo donde puede
+	Ajustes.poner("mesa", "criaturas", "3d")
+	await _esperar(40)
+	_ok("al volver a 3D regresa el modelo", mesa.fichas[ids["con_modelo"]]._criatura != null)
+	# muy baja arranca en 2D
+	Ajustes.propios.erase("mesa")
+	Ajustes.propios["graficos"] = {"calidad": "muy_baja"}
+	Ajustes.aplicar()
+	_ok("calidad muy baja: criaturas en 2D por defecto", not Ajustes.criaturas_3d())
+	Ajustes.propios.erase("graficos")
+	Ajustes.aplicar()
+	_ok("sin ajuste propio: 3D por defecto", Ajustes.criaturas_3d())

@@ -119,6 +119,8 @@ var _ancho: int = 128
 var _alto: int = 128
 var _semilla: int = 1
 var _umbral: float = 0.5
+var _mascara := PackedByteArray()   ## formato v3: densidad de árboles pintada (0..255) por vértice; vacío = humedad (v2)
+var _masc_w: int = 0
 var _linea: float = 20.0
 var _paso: float = 2.0
 var _activo: bool = false     ## streaming en marcha (tras capturar los impostores)
@@ -144,6 +146,7 @@ func iniciar(bosque_: Dictionary, terreno_: Object, calidad_: int = 1, extras: D
 	_linea = float(bosque.get("linea", 20.0))
 	_paso = float(bosque.get("paso", 2.0))
 	_si = int(bosque.get("si", GEO.semilla_reducida(_semilla)))
+	_leer_mascara()
 	if not _cargar_modelos():
 		return
 	if int(bosque.get("v", 1)) == 1:
@@ -301,6 +304,37 @@ func _indexar_sellos(extras: Dictionary) -> void:
 
 func _hume(x: float, z: float) -> float:
 	return GEO.humedad(_si, _ancho, _alto, x, z)
+
+
+## Formato v3 (Pintor de mundos): bosque["mascara_z"] = densidad de árboles por vértice, zstd + base64.
+func _leer_mascara() -> void:
+	_mascara = PackedByteArray()
+	if bosque.has("mascara_z"):
+		var bruto := Marshalls.base64_to_raw(str(bosque["mascara_z"]))
+		_mascara = bruto.decompress(int(bosque.get("mascara_n", 0)), FileAccess.COMPRESSION_ZSTD)
+		_masc_w = int(bosque.get("mw", _ancho + 1))
+		if _mascara.size() != _masc_w * (_alto + 1):
+			_mascara = PackedByteArray()
+
+
+## El Pintor cambia la máscara en vivo: se rehacen los chunks de la zona (r en casillas).
+func actualizar_mascara(m: PackedByteArray, r: Rect2i) -> void:
+	_mascara = m
+	_masc_w = _ancho + 1
+	_al_cambiar_zona(r)
+
+
+func _masc_en(x: float, z: float) -> float:
+	var fx := clampf(x, 0.0, float(_ancho) - 0.001)
+	var fz := clampf(z, 0.0, float(_alto) - 0.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var k := iz * _masc_w + ix
+	var a := lerpf(float(_mascara[k]), float(_mascara[k + 1]), tx)
+	var b := lerpf(float(_mascara[k + _masc_w]), float(_mascara[k + _masc_w + 1]), tx)
+	return lerpf(a, b, tz) / 255.0
 
 
 func _pend_en(x: float, z: float) -> float:
@@ -797,7 +831,8 @@ func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
 			if pend > PEND_MAX_ARBOL:
 				continue
 			# bosques en laderas suaves y orillas: menos densos al aumentar la pendiente y cerca de la playa
-			var p := smoothstep(_umbral - 0.04, _umbral + 0.1, _hume(px, pz)) * (1.0 - smoothstep(_linea * 0.6, _linea, ya))
+			var dens_base := _masc_en(px, pz) if not _mascara.is_empty() else smoothstep(_umbral - 0.04, _umbral + 0.1, _hume(px, pz))
+			var p := dens_base * (1.0 - smoothstep(_linea * 0.6, _linea, ya))
 			p *= (1.0 - smoothstep(0.22, PEND_MAX_ARBOL, pend)) * smoothstep(ALT_MIN_ARBOL, ALT_MIN_ARBOL + 1.6, ya)
 			if u_acepta > p:
 				continue

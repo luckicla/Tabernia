@@ -414,17 +414,8 @@ func _confirmar_borrar_escena() -> void:
 	var sel := _escena(_sel_escena)
 	if sel.is_empty():
 		return
-	var d := ConfirmationDialog.new()
-	d.theme = Estilo.tema
-	d.title = "Borrar escena"
-	d.dialog_text = "Se borrará \"%s\" con todo lo que tiene preparado. No se puede deshacer." % str(sel.get("nombre", ""))
-	d.ok_button_text = "Borrar"
-	d.cancel_button_text = "Cancelar"
-	d.confirmed.connect(func(): escena_borrada.emit(_sel_escena))
-	d.canceled.connect(d.queue_free)
-	d.confirmed.connect(d.queue_free)
-	add_child(d)
-	d.popup_centered()
+	Ventana.confirmar("Borrar escena", "Se borrará \"%s\" con todo lo que tiene preparado. No se puede deshacer." % str(sel.get("nombre", "")),
+		func() -> void: escena_borrada.emit(_sel_escena), "Borrar")
 
 
 # ------------------------------------------------------------------ pestaña Encuentros

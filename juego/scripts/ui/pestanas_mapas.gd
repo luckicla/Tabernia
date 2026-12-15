@@ -25,6 +25,8 @@ const MIN_ALTO := 58
 
 signal cerrar_pedido
 
+var con_grupo: bool = true     ## false en el creador: no hay grupo al que activar la escena
+
 var seleccionada: String = ""
 var _lista: Array = []
 var _scroll: ScrollContainer
@@ -143,9 +145,7 @@ class Pestana extends Control:
 
 func _ready() -> void:
 	theme = Estilo.tema
-	var sb := Estilo.caja_madera()
-	sb.set_content_margin_all(8)
-	add_theme_stylebox_override("panel", sb)
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())   # el marco lo pone la Ventana que lo contiene
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -163,23 +163,24 @@ func _ready() -> void:
 	_fila.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_fila)
 	_mas = Button.new()
-	_mas.text = "+"
-	_mas.tooltip_text = "Mapa nuevo: en blanco, desde plantilla o generado"
-	_mas.custom_minimum_size = Vector2(44, TAB_ALTO)
+	_mas.text = "+\nNueva escena"
+	_mas.tooltip_text = "Escena nueva: en blanco, desde plantilla o generada"
+	_mas.custom_minimum_size = Vector2(TAB_ANCHO, TAB_ALTO)
 	_mas.focus_mode = Control.FOCUS_NONE
-	_mas.add_theme_font_override("font", Estilo.fuente_titulo)
-	_mas.add_theme_font_size_override("font_size", 30)
+	_mas.add_theme_font_override("font", Estilo.fuente_ui_negrita)
+	_mas.add_theme_font_size_override("font_size", 14)
+	_mas.add_theme_color_override("font_color", Estilo.PERGAMINO)
+	_mas.add_theme_color_override("font_hover_color", Estilo.PERGAMINO_CLARO)
+	var n := Estilo.caja(Estilo.MADERA_CLARA, Estilo.LATON_OSCURO, 2, 4)
+	var hv := Estilo.caja(Estilo.LATON_BOTON, Estilo.LATON_CLARO, 2, 4)
+	var pr := Estilo.caja(Estilo.VINO, Estilo.LATON, 2, 4)
+	_mas.add_theme_stylebox_override("normal", n)
+	_mas.add_theme_stylebox_override("hover", hv)
+	_mas.add_theme_stylebox_override("pressed", pr)
+	_mas.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_mas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_mas.pressed.connect(_abrir_menu_nuevo)
 	h.add_child(_mas)
-	var cerrar_b := Button.new()
-	cerrar_b.text = "x"
-	cerrar_b.tooltip_text = "Cerrar la tira de escenas (se reabre desde la barra de ventanas, abajo)"
-	cerrar_b.custom_minimum_size = Vector2(30, 30)
-	cerrar_b.focus_mode = Control.FOCUS_NONE
-	cerrar_b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	cerrar_b.pressed.connect(func() -> void: cerrar_pedido.emit())
-	h.add_child(cerrar_b)
 	_crear_menus()
 	_edicion = LineEdit.new()
 	_edicion.visible = false
@@ -448,7 +449,8 @@ func _abrir_menu(t: Pestana, pos: Vector2) -> void:
 	_menu_id = t.id
 	_marcar(t.id)
 	seleccionar.emit(t.id)
-	_menu.set_item_disabled(_menu.get_item_index(3), t.activa)
+	_menu.set_item_disabled(_menu.get_item_index(3), t.activa or not con_grupo)
+	_menu.set_item_tooltip(_menu.get_item_index(3), "" if con_grupo else "Solo en partida: aquí no hay grupo.")
 	_menu.set_item_disabled(_menu.get_item_index(5), t.activa)
 	_menu.set_item_tooltip(_menu.get_item_index(5), "La escena activa no se puede borrar: activa otra antes." if t.activa else "")
 	_menu.popup(Rect2i(Vector2i(int(pos.x), int(pos.y)), Vector2i.ZERO))
@@ -497,17 +499,8 @@ func _confirmar_borrar(id: String) -> void:
 	var t := tab(id) as Pestana
 	if t == null:
 		return
-	var d := ConfirmationDialog.new()
-	d.theme = Estilo.tema
-	d.title = "Borrar mapa"
-	d.dialog_text = "Se borrará \"%s\" con todo lo que tiene. No se puede deshacer." % t.nombre
-	d.ok_button_text = "Borrar"
-	d.cancel_button_text = "Cancelar"
-	d.confirmed.connect(func() -> void: accion.emit(id, "borrar"))
-	d.confirmed.connect(d.queue_free)
-	d.canceled.connect(d.queue_free)
-	add_child(d)
-	d.popup_centered()
+	Ventana.confirmar("Borrar mapa", "Se borrará \"%s\" con todo lo que tiene. No se puede deshacer." % t.nombre,
+		func() -> void: accion.emit(id, "borrar"), "Borrar")
 
 
 # ------------------------------------------------------------------ miniaturas

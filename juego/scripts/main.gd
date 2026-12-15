@@ -73,7 +73,7 @@ var _tarjeta
 var _enlaces
 var _capa_alta: CanvasLayer
 var _alta: Control
-var _pest: PanelContainer          # tira de mapas del master (ventana compacta movible)
+var _pest: PanelContainer          # tira de escenas del master (Ventana estándar "Escenas")
 var _pest_ed: PanelContainer       # la misma tira dentro del editor (el editor oculta el resto de la interfaz)
 var _boton_llevar: Button
 var _avisos: VBoxContainer
@@ -451,25 +451,57 @@ func _poner_ficha(id: String) -> void:
 	_poner_ficha_datos(id, f)
 
 
+## Toda criatura (enemigo, bestiario, prehecha, propia) va encima de una ficha con algo encima: modelo 3D, imagen, miniatura del modelo o
+## el icono de su tipo. Esto completa los datos viejos: criatura del bestiario sin modelo guardado, tamaño ausente...
+func _completar_criatura(f: Dictionary) -> void:
+	var es_criatura := str(f.get("tipo", "")) == "enemigo" or str(f.get("tipo", "")) == "pnj" or str(f.get("bestiario", "")) != ""
+	if not es_criatura:
+		return
+	if int(f.get("tam", 0)) < 1:
+		f["tam"] = 1
+	if typeof(f.get("criatura3d")) != TYPE_DICTIONARY and str(f.get("bestiario", "")) != "":
+		var c := Bestiario.criatura(str(f["bestiario"]))
+		var m3: Dictionary = Recursos.criatura_de_bestiario(str(f["bestiario"]))
+		if str(c.get("modelo", "")) != "":
+			f["criatura3d"] = {"modelo": str(c["modelo"]), "tam": str(c.get("tamano", "Mediano")), "escala": float(c.get("escala", 1.0))}
+		elif not m3.is_empty():
+			f["criatura3d"] = {"id": str(m3.get("modelo", "")), "v": int(m3.get("variante", 1))}
+		if str(f.get("imagen", "")) == "" and str(c.get("imagen", "")) != "":
+			f["imagen"] = str(c["imagen"])
+
+
 func _poner_ficha_datos(id: String, f: Dictionary) -> void:
+	_completar_criatura(f)
 	mesa.poner_ficha(id, f)
 	var img := str(f.get("imagen", ""))
 	var tex: Texture2D = null
+	var real := true
 	if img.begins_with("http") or img.begins_with("sb://") or img.begins_with("file://"):
 		_cargar_imagen(id, img)
-		tex = load("res://arte/ui/ui_emblema.webp")
+		real = false
+		tex = _relleno_ficha(f)
 	elif img.begins_with("res://") and ResourceLoader.exists(img):
 		tex = load(img)
 	else:
-		tex = load("res://arte/ui/ui_emblema.webp")
+		real = false
+		tex = _relleno_ficha(f)
 	if tex:
 		_texturas[id] = tex
-		mesa.textura_ficha(id, tex)
+		mesa.textura_ficha(id, tex, real)
 	var fig := str(f.get("figura", ""))
 	if fig.begins_with("res://") and ResourceLoader.exists(fig):
 		mesa.textura_figura(id, load(fig))
 	elif fig.begins_with("http"):
 		_cargar_figura(id, fig)
+
+
+## Imagen de relleno de una ficha sin imagen: los enemigos y criaturas llevan el icono de enemigo; el resto, el emblema.
+func _relleno_ficha(f: Dictionary) -> Texture2D:
+	if str(f.get("tipo", "")) == "enemigo" or str(f.get("bestiario", "")) != "":
+		var ic: Texture2D = Catalogo.icono("enemigo")
+		if ic != null:
+			return ic
+	return load("res://arte/ui/ui_emblema.webp")
 
 
 func _cargar_figura(id: String, url: String) -> void:
@@ -557,11 +589,8 @@ func _abrir_editor() -> void:
 	# El editor oculta la interfaz de la mesa: la tira de mapas tiene su copia dentro del editor.
 	if not _escenas.is_empty() and (Sesion.es_master() or creador) and _hay_escenas():
 		_pest_ed = _crear_tira()
-		_pest_ed.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		_pest_ed.offset_left = 372.0
-		_pest_ed.offset_right = -12.0
-		_pest_ed.offset_top = 6.0
-		_editor_capa.add_child(_pest_ed)
+		_pest_ed.set("con_grupo", not creador)
+		panel.agregar_ventana("ed_escenas", "Escenas", "mapa", _pest_ed, Vector2(560, 190))
 		_poner_pestanas()
 	Sonido.tocar("pergamino")
 
@@ -1827,12 +1856,13 @@ func _crear_master_ui(raiz: Control) -> void:
 	ve.hacer_desplazable()
 	_vs["enlaces"] = ve
 
-	# Tira de mapas con miniaturas: ventana compacta movible bajo la barra del master (no tapa las barras de arriba).
+	# Tira de escenas: Ventana estándar "Escenas" (barra de título, marco y botones como las demás), bajo la barra del master.
 	_pest = _crear_tira()
-	var vp := Ventana.crear_barra("pestanas_mapas", _pest, Vector2(-2, 84))
-	vp.titulo = "Escenas"
+	var vp := Ventana.crear("escenas", "Escenas", _pest, "mapa")
+	vp.tam_defecto = Vector2(560, 190)
+	vp.tam_min = Vector2(300, 150)
+	vp.pos_defecto = Vector2(12, 96)
 	vp.en_barra = true
-	_pest.cerrar_pedido.connect(func() -> void: vp.cerrar())
 	_vs["pestanas"] = vp
 	vp.abrir()
 
@@ -2821,6 +2851,7 @@ func _aplicar_ajustes() -> void:
 	var estilo := str(A.call("mesa", "estilo_ficha", _ajuste("estilo_ficha", "ambos")))
 	if ["standee", "incrustado", "ambos"].has(estilo) and estilo != mesa.estilo_ficha:
 		mesa.estilo_ficha = estilo
+	mesa.criaturas_3d = Ajustes.criaturas_3d()
 	# cámara
 	var cm = mesa.camara
 	cm.vel_factor = float(A.call("camara", "velocidad", 100)) / 100.0
@@ -2881,7 +2912,14 @@ func _musica_de_escena() -> String:
 
 
 func _aplicar_musica() -> void:
-	Sonido.musica(_musica_de_escena())
+	var vol := 1.0
+	var fundido := 2.0
+	var m: Variant = datos.get("mundo")
+	if typeof(m) == TYPE_DICTIONARY and typeof((m as Dictionary).get("ambiente")) == TYPE_DICTIONARY:
+		var amb: Dictionary = m["ambiente"]
+		vol = float(amb.get("volumen_musica", 1.0))
+		fundido = float(amb.get("fundido_musica", 2.0))
+	Sonido.musica(_musica_de_escena(), vol, fundido)
 
 
 func _poner_musica_datos(nombre: String) -> void:

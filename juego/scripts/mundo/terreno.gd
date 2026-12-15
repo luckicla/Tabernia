@@ -59,7 +59,7 @@ uniform sampler2D t_nieve : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 c_hierba : source_color = vec3(0.27, 0.42, 0.17);
 uniform vec3 c_tierra : source_color = vec3(0.43, 0.33, 0.22);
 uniform vec3 c_roca : source_color = vec3(0.48, 0.46, 0.43);
-uniform vec3 c_nieve : source_color = vec3(0.93, 0.95, 0.98);
+uniform vec3 c_nieve : source_color = vec3(0.80, 0.84, 0.91);
 uniform float escala = 0.2;
 uniform float agua = 0.0;
 uniform float nieve_h = 100000.0;
@@ -81,11 +81,12 @@ void fragment() {
 	float pend = 1.0 - n.y;
 	float r = smoothstep(roca_ini, roca_fin, pend);
 	float ruido = sin(pm.x * 0.37) * sin(pm.z * 0.31) + 0.5 * sin(pm.x * 0.83 + pm.z * 0.71);
-	float s = smoothstep(nieve_h - 3.0, nieve_h + 3.0, pm.y + ruido * 1.6) * (1.0 - smoothstep(0.30, 0.55, pend));
+	float s = smoothstep(nieve_h - 3.0, nieve_h + 3.0, pm.y + ruido * 1.6) * (1.0 - smoothstep(0.14, 0.34, pend));
+	s *= clamp(0.55 + 0.6 * (0.5 + 0.5 * ruido), 0.0, 1.0);
 	float orilla = 1.0 - smoothstep(agua + 0.1, agua + 1.6, pm.y);
 	float parche = 0.5 + 0.5 * sin(pm.x * 0.13 + sin(pm.z * 0.21) * 2.0) * sin(pm.z * 0.17 + sin(pm.x * 0.19) * 2.0);
 	float t = clamp(orilla + parche * parche * 0.28 * smoothstep(0.06, 0.2, pend) , 0.0, 1.0);
-	vec4 a = vec4((1.0 - t) * (1.0 - r) * (1.0 - s), t * (1.0 - r) * (1.0 - s), r * (1.0 - s * 0.7), s);
+	vec4 a = vec4((1.0 - t) * (1.0 - r) * (1.0 - s), t * (1.0 - r) * (1.0 - s), r * (1.0 - s * 0.45), s);
 	a /= max(a.x + a.y + a.z + a.w, 0.0001);
 	// sin array de color (chunk sin pintar) COLOR vale blanco: suma 4, imposible en pintura real (suma <= 1)
 	float ps = COLOR.r + COLOR.g + COLOR.b + COLOR.a;
@@ -93,13 +94,19 @@ void fragment() {
 	if (ps > 0.002 && ps < 1.5) {
 		w = mix(a, COLOR / ps, clamp(ps, 0.0, 1.0));
 	}
+	// la nieve (pintada o automática) solo se queda en cimas y repisas: en las pendientes y bajo la línea de nieve asoma la roca
+	float cima = (nieve_h < 50000.0) ? smoothstep(nieve_h - 14.0, nieve_h + 2.0, pm.y + ruido * 2.0) : 1.0;
+	float ladera = smoothstep(0.16, 0.42, pend);
+	float pierde = w.w * clamp(max(ladera, 1.0 - cima), 0.0, 1.0);
+	w.w -= pierde;
+	w.z += pierde;
 	vec2 uv = pm.xz * escala;
 	vec3 ch = (texture(t_hierba, uv).rgb * 0.6 + texture(t_hierba, uv * 0.31 + vec2(0.37, 0.11)).rgb * 0.4) * c_hierba;
 	vec3 ct = (texture(t_tierra, uv).rgb * 0.6 + texture(t_tierra, uv * 0.29 + vec2(0.53, 0.21)).rgb * 0.4) * c_tierra;
 	vec3 bw = pow(abs(n), vec3(4.0));
 	bw /= bw.x + bw.y + bw.z;
 	vec3 cr = (texture(t_roca, pm.zy * escala).rgb * bw.x + texture(t_roca, uv).rgb * bw.y + texture(t_roca, pm.xy * escala).rgb * bw.z) * c_roca;
-	vec3 cn = texture(t_nieve, uv).rgb * c_nieve;
+	vec3 cn = texture(t_nieve, uv).rgb * c_nieve * (0.86 + 0.14 * clamp(n.y, 0.0, 1.0)) * (0.92 + 0.08 * ruido);
 	vec3 col = ch * w.x + ct * w.y + cr * w.z + cn * w.w;
 	float variacion = 0.9 + 0.2 * (0.5 + 0.5 * sin(pm.x * 0.05 + sin(pm.z * 0.07) * 1.7) * sin(pm.z * 0.045));
 	float nf = smoothstep(niebla_ini, niebla_fin, dcam);
@@ -335,6 +342,8 @@ func cargar(d: Dictionary) -> void:
 	if capas.size() != 4 * n:
 		capas = PackedByteArray()
 	nivel_agua = float(d.get("agua", -0.5))
+	if d.has("materiales_capas") and d["materiales_capas"] is Dictionary:
+		materiales_capas = (d["materiales_capas"] as Dictionary).duplicate()   # textura elegida para cada capa (Pintor de mundos)
 	rios = d.get("rios", []).duplicate(true)
 	if d.has("nieve"):
 		nieve_altura = float(d["nieve"])
@@ -357,6 +366,8 @@ func a_dict() -> Dictionary:
 		if b != 0:
 			hay_pintura = true
 			break
+	if not materiales_capas.is_empty():
+		d["materiales_capas"] = materiales_capas.duplicate()
 	if hay_pintura:
 		d["capas_z"] = Marshalls.raw_to_base64(capas.compress(FileAccess.COMPRESSION_ZSTD))
 		d["capas_n"] = capas.size()
@@ -564,7 +575,24 @@ func poner_radio_vista(r: float) -> void:
 
 ## Rango de la niebla de distancia en casillas (inicio, fin), coordinado con el radio de carga.
 func niebla_rango() -> Vector2:
-	return Vector2(radio_vista * NIEBLA_INI, radio_vista * NIEBLA_FIN)
+	# Desde el aire la niebla se retrasa: la distancia a la cámara es grande pero se ve el mapa entero.
+	return Vector2(radio_vista * NIEBLA_INI * (1.0 + 3.0 * _niebla_alt), radio_vista * NIEBLA_FIN * (1.0 + 2.0 * _niebla_alt))
+
+
+var _niebla_alt: float = 0.0     ## 0 a ras de suelo, 1 con la cámara muy alta
+var _env_niebla: Environment = null
+
+
+func _ajustar_niebla_altura(h: float) -> void:
+	var f := clampf((h - 25.0) / maxf(radio_vista * 0.5, 60.0), 0.0, 1.0)
+	if absf(f - _niebla_alt) < 0.02:
+		return
+	_niebla_alt = f
+	if _env_niebla != null and _env_niebla.fog_enabled:
+		var r := niebla_rango()
+		_env_niebla.fog_depth_begin = r.x
+		_env_niebla.fog_depth_end = r.y * 1.04
+	_aplicar_niebla_materiales()
 
 
 ## Ajusta una Environment para que su niebla de profundidad tape el límite de carga y copia su color.
@@ -578,6 +606,7 @@ func aplicar_niebla(env: Environment) -> void:
 	env.fog_depth_end = r.y * 1.04
 	env.fog_depth_curve = 1.0
 	env.fog_sky_affect = 0.0
+	_env_niebla = env
 	niebla_color = env.fog_light_color
 	_aplicar_niebla_materiales()
 
@@ -899,6 +928,7 @@ func reiniciar_medidas() -> void:
 func _process_interno(dt: float) -> void:
 	var cam := _pos_carga()
 	_cam = cam
+	_ajustar_niebla_altura(cam.y)
 	_dt = dt
 	_t_rev += dt
 	var t_r := Time.get_ticks_usec()

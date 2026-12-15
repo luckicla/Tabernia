@@ -21,6 +21,8 @@ const HERRAMIENTAS_JUGADOR := [
 	["plantillas", "", "Plantillas de área: círculo, cono, línea o cubo para ver a quién alcanza un conjuro.", KEY_3],
 	["ping", "destello_de_impacto", "Señalar: pulsa un punto y todos ven un aviso ahí.", KEY_6],
 ]
+const TRANSFORMAR := [["gz_mover", "Mover", "Mover lo que pulses: objetos, muros, luces o fichas", "movimiento"], ["gz_rotar", "Girar", "Girar lo que pulses", "reaccion"],
+	["gz_escalar", "Escalar", "Cambiar el tamaño de lo que pulses", "imagen"]]
 const PLANTILLAS := [["circulo", "Círculo"], ["cono", "Cono"], ["linea", "Línea"], ["cubo", "Cubo"]]
 const NIEBLA := [["niebla_revelar", "Revelar casillas"], ["niebla_tapar", "Tapar casillas"]]
 const ACCIONES := [
@@ -53,12 +55,23 @@ func _construir() -> void:
 	_botones.clear()
 	_menus.clear()
 	_grupo = ButtonGroup.new()
-	_caja = HFlowContainer.new()      # en la ventana Herramientas: si se estrecha, pasa a varias filas
+	_caja = HFlowContainer.new()
+	_caja.mouse_filter = Control.MOUSE_FILTER_PASS      # en la ventana Herramientas: si se estrecha, pasa a varias filas
 	_caja.add_theme_constant_override("h_separation", 4)
 	_caja.add_theme_constant_override("v_separation", 4)
 	add_child(_caja)
 	for h in _lista():
 		_caja.add_child(_boton_herramienta(h[0], h[1] if h[1] != "" else h[0], _tip(h[2], OS.get_keycode_string(h[3]))))
+	if es_master:
+		# mover, girar y escalar objetos, muros, luces y fichas (el gizmo)
+		for t: Array in TRANSFORMAR:
+			var b := EstiloBarra.boton_menu(str(t[1]), str(t[2]), str(t[3]))
+			b.custom_minimum_size = Vector2(0, 38)
+			b.toggle_mode = true
+			b.button_group = _grupo
+			b.pressed.connect(func() -> void: accion.emit(str(t[0])))
+			_botones[str(t[0])] = b
+			_caja.add_child(b)
 	elegir(herramienta_actual)
 
 

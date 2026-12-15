@@ -40,6 +40,8 @@ var liberar_al_cerrar := false      ## true para las ventanas de criatura: se de
 var redimensionable := true
 var en_barra := false                ## ventana compacta que también sale en la barra de ventanas (se cierra y se reabre desde ahí)
 var compacta := false                ## sin título ni pergamino: solo un asa para arrastrar (barras de herramientas)
+var acoplable := false               ## se puede pegar arriba, a lo ancho (la ventana de herramientas)
+var acoplada := false
 var con_escape := true               ## false: Escape no la cierra (la ventana de herramientas)
 var recordar := true                ## false: no guarda posición ni tamaño (ventanas de criatura)
 
@@ -77,6 +79,16 @@ static func reservar_abajo(raiz: Control, alto: float) -> void:
 	raiz.set_meta("reserva_abajo", alto)
 	for v in _todas:
 		if is_instance_valid(v) and (v as Ventana).get_parent() == raiz:
+			(v as Ventana)._reencajar()
+
+
+## Igual, arriba: lo que ocupa la ventana de herramientas cuando está pegada.
+static func _reservar_arriba(raiz: Control, alto: float) -> void:
+	if raiz == null or not is_instance_valid(raiz) or is_equal_approx(float(raiz.get_meta("reserva_arriba", 0.0)), alto):
+		return
+	raiz.set_meta("reserva_arriba", alto)
+	for v in _todas:
+		if is_instance_valid(v) and (v as Ventana).get_parent() == raiz and not (v as Ventana).acoplada:
 			(v as Ventana)._reencajar()
 
 
@@ -172,6 +184,11 @@ static func confirmar(titulo_: String, texto: String, al_aceptar: Callable, etiq
 static func crear_herramientas(id_: String, contenido_: Control, ancho: float, desde_x: float = 0.0, libre_derecha: float = 0.0) -> Ventana:
 	var v := crear(id_, "Herramientas", contenido_, "seleccionar")
 	v.con_escape = false
+	v.acoplable = true
+	v._b_max.tooltip_text = "Pegar arriba (o arrástrala hasta el borde de arriba)"
+	contenido_.mouse_filter = Control.MOUSE_FILTER_PASS
+	for h in contenido_.find_children("*", "Container", true, false):
+		(h as Control).mouse_filter = Control.MOUSE_FILTER_PASS
 	v.poner_cuerpo_madera()
 	v.tam_min = Vector2(250, 0)
 	v.custom_minimum_size = v.tam_min
@@ -182,6 +199,8 @@ static func crear_herramientas(id_: String, contenido_: Control, ancho: float, d
 	var pegar := func() -> void:
 		if is_instance_valid(v) and not v.maximizada and not v.minimizada:
 			v.size.y = v.get_combined_minimum_size().y
+			if v.acoplada and v.visible:
+				Ventana._reservar_arriba(v.get_parent() as Control, v.size.y + 4.0)
 	contenido_.resized.connect(func() -> void: pegar.call_deferred())
 	contenido_.minimum_size_changed.connect(func() -> void: pegar.call_deferred())
 	v.resized.connect(func() -> void: pegar.call_deferred())
@@ -451,7 +470,7 @@ func poner_cuerpo_madera() -> void:
 func centrar() -> void:
 	var a := _pantalla()
 	_inicializada_posicion = true
-	position = ((a - size) * 0.5).max(Vector2.ZERO)
+	position = ((a - size) * 0.5).max(Vector2.ZERO) + Vector2(0.0, _arriba())
 
 
 ## Envuelve el contenido en un ScrollContainer (para fichas largas).
@@ -561,6 +580,8 @@ func cerrar() -> void:
 
 
 func _terminar_cierre() -> void:
+	if acoplada:
+		Ventana._reservar_arriba(get_parent() as Control, 0.0)
 	visible = false
 	_cerrando = false
 	modulate.a = 1.0
@@ -607,13 +628,19 @@ func alternar_minimizada() -> void:
 func alternar_maximizada() -> void:
 	if compacta or not redimensionable:
 		return
+	if acoplable:
+		if acoplada:
+			desacoplar()
+		else:
+			acoplar()
+		return
 	if minimizada:
 		alternar_minimizada()
 	var pantalla := _pantalla()
 	if not maximizada:
 		_rect_previo = Rect2(position, size)
 		maximizada = true
-		position = Vector2.ZERO
+		position = Vector2(0.0, _arriba())
 		if get_combined_minimum_size().y > pantalla.y:
 			hacer_desplazable()
 		size = pantalla
@@ -724,9 +751,15 @@ func _aplicar_posicion_inicial() -> void:
 	_encajar_en_pantalla(pantalla)
 	if minimizada:
 		_aplicar_minimizada_inicial()
+	if acoplable and not acoplada and bool(g.get("arriba", false)) and not _restaurada:
+		acoplar.call_deferred()
+	elif acoplada:
+		_reencajar.call_deferred()
+	_restaurada = true
 
 
 var _inicializada_posicion := false
+var _restaurada := false
 
 
 func _aplicar_minimizada_inicial() -> void:
@@ -742,8 +775,15 @@ func _aplicar_minimizada_inicial() -> void:
 func _pantalla() -> Vector2:
 	if get_parent() is Control:
 		var p := get_parent() as Control
-		return Vector2(p.size.x, maxf(p.size.y - float(p.get_meta("reserva_abajo", 0.0)), 120.0))
+		return Vector2(p.size.x, maxf(p.size.y - float(p.get_meta("reserva_abajo", 0.0)) - _arriba(), 120.0))
 	return get_viewport_rect().size
+
+
+## Dónde empieza la zona útil (debajo de las herramientas pegadas arriba).
+func _arriba() -> float:
+	if acoplada or not (get_parent() is Control):
+		return 0.0
+	return float(get_parent().get_meta("reserva_arriba", 0.0))
 
 
 ## Sitio para una ventana nueva: en cascada y donde menos tape a las que ya están abiertas.
@@ -753,7 +793,7 @@ func _hueco_libre(pantalla: Vector2) -> Vector2:
 	for k in 8:
 		var arr := fposmod(40.0 + 30.0 * ((_cascada + k) % 8), maxf(pantalla.y - size.y, 1.0))
 		for fx: float in [0.05, 0.3, 0.55, 0.8, 1.0]:
-			var p := Vector2(maxf(pantalla.x - size.x, 0.0) * fx, arr)
+			var p := Vector2(maxf(pantalla.x - size.x, 0.0) * fx, arr + _arriba())
 			var tapa := float(k) * 400.0
 			for v in _todas:
 				var o := v as Ventana
@@ -778,15 +818,20 @@ func _encajar_en_pantalla(pantalla: Vector2) -> void:
 	var s := size.min(pantalla)
 	if s != size:
 		size = s
-	position = position.clamp(Vector2.ZERO, (pantalla - size).max(Vector2.ZERO))
+	var sup := Vector2(0.0, _arriba())
+	position = position.clamp(sup, (pantalla - size).max(Vector2.ZERO) + sup)
 
 
 ## Al cambiar la resolución, el menú de abajo o el contenido.
 func _reencajar() -> void:
 	if not is_inside_tree() or not visible or _arrastrando or not _inicializada_posicion:
 		return
-	if maximizada:
+	if acoplada:
 		position = Vector2.ZERO
+		size = Vector2(_pantalla().x, get_combined_minimum_size().y)
+		Ventana._reservar_arriba(get_parent() as Control, size.y + 4.0)
+	elif maximizada:
+		position = Vector2(0.0, _arriba())
 		size = _pantalla()
 	else:
 		_encajar_en_pantalla(_pantalla())
@@ -807,11 +852,11 @@ func _guardar() -> void:
 	if id == "" or not _inicializada_posicion or not recordar:
 		return
 	_cargar_archivo()
-	var r := _rect_previo if maximizada else Rect2(position, size)
+	var r := _rect_previo if maximizada or acoplada else Rect2(position, size)
 	_guardado[id] = {
 		"x": int(r.position.x), "y": int(r.position.y),
 		"w": int(r.size.x), "h": int(_alto_previo if minimizada else r.size.y),
-		"fijada": fijada, "min": minimizada,
+		"fijada": fijada, "min": minimizada, "arriba": acoplada,
 	}
 	_guardado["_formato"] = 2
 	var f := FileAccess.open(ARCHIVO, FileAccess.WRITE)
@@ -823,8 +868,9 @@ func _mover_a(destino: Vector2) -> void:
 	var pantalla := _pantalla()
 	var x := destino.x
 	var y := destino.y
+	var sup := _arriba()
 	var xs: Array = [0.0, pantalla.x - size.x]
-	var ys: Array = [0.0, pantalla.y - size.y]
+	var ys: Array = [sup, sup + pantalla.y - size.y]
 	for v in _todas:
 		var o := v as Ventana
 		if o == self or not is_instance_valid(o) or not o.visible or o._cerrando:
@@ -841,7 +887,7 @@ func _mover_a(destino: Vector2) -> void:
 			break
 	# Siempre entera dentro de la zona útil.
 	x = clampf(x, 0.0, maxf(0.0, pantalla.x - size.x))
-	y = clampf(y, 0.0, maxf(0.0, pantalla.y - size.y))
+	y = clampf(y, sup, maxf(sup, sup + pantalla.y - size.y))
 	position = Vector2(x, y)
 
 
@@ -860,13 +906,100 @@ func _al_barra(ev: InputEvent) -> void:
 			else:
 				if _arrastrando:
 					_arrastrando = false
+					if acoplable and _aviso_acople != null and _aviso_acople.visible:
+						acoplar()
 					_guardar()
+				_ver_aviso_acople(false)
 	elif ev is InputEventMouseMotion and _arrastrando:
 		var mm := ev as InputEventMouseMotion
 		var origen := Vector2.ZERO
 		if get_parent() is Control:
 			origen = (get_parent() as Control).global_position
 		_mover_a(mm.global_position - _desfase - origen)
+		if acoplable:
+			_ver_aviso_acople(mm.global_position.y - origen.y < 14.0)
+
+
+# ------------------------------------------------------------------ pegar arriba (herramientas)
+var _aviso_acople: Panel = null
+var _b_despegar: TextureButton = null
+var _ini_despegar := Vector2.INF
+
+
+## Franja que enseña dónde va a quedar al soltar, como en Windows.
+func _ver_aviso_acople(v: bool) -> void:
+	if _aviso_acople == null:
+		if not v:
+			return
+		_aviso_acople = Panel.new()
+		_aviso_acople.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_aviso_acople.add_theme_stylebox_override("panel", Estilo.caja(Color(Estilo.LATON_CLARO, 0.25), Estilo.LATON_CLARO, 2, 4))
+		get_parent().add_child(_aviso_acople)
+	if v:
+		_aviso_acople.position = Vector2.ZERO
+		_aviso_acople.size = Vector2((get_parent() as Control).size.x, 58.0)
+	_aviso_acople.visible = v
+
+
+## Pega la ventana al borde de arriba, a lo ancho y sin barra de título. Se despega arrastrándola o con el botón de la derecha.
+func acoplar() -> void:
+	if acoplada or not acoplable or not (get_parent() is Control):
+		return
+	if minimizada:
+		alternar_minimizada()
+	_rect_previo = Rect2(Vector2(position.x, maxf(position.y, 8.0)), size)
+	acoplada = true
+	_vestir_acoplada()
+	_guardar()
+
+
+func desacoplar() -> void:
+	if not acoplada:
+		return
+	acoplada = false
+	_vestir_acoplada()
+	Ventana._reservar_arriba(get_parent() as Control, 0.0)
+	size = _rect_previo.size
+	position = _rect_previo.position
+	_encajar_en_pantalla(_pantalla())
+	_guardar()
+
+
+func _vestir_acoplada() -> void:
+	_barra.visible = not acoplada
+	_pie.visible = not acoplada
+	if contenido is FlowContainer:
+		(contenido as FlowContainer).alignment = FlowContainer.ALIGNMENT_CENTER if acoplada else FlowContainer.ALIGNMENT_BEGIN
+	if _b_despegar == null:
+		_b_despegar = _boton_barra("restaurar", "restaurar_hl")
+		_b_despegar.tooltip_text = "Despegar (o arrastra la barra hacia abajo)"
+		_b_despegar.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_b_despegar.pressed.connect(desacoplar)
+		_cuerpo.add_child(_b_despegar)
+		_cuerpo.gui_input.connect(_al_cuerpo_acoplado)
+	_b_despegar.visible = acoplada
+	_cuerpo.mouse_default_cursor_shape = Control.CURSOR_MOVE if acoplada else Control.CURSOR_ARROW
+	_reencajar()
+
+
+## Arrastrar cualquier hueco de la barra pegada la despega y la lleva con el ratón.
+func _al_cuerpo_acoplado(ev: InputEvent) -> void:
+	if not acoplada:
+		if ev is InputEventMouseButton and not (ev as InputEventMouseButton).pressed and _arrastrando:
+			_al_barra(ev)
+		elif ev is InputEventMouseMotion and _arrastrando:
+			_al_barra(ev)
+		return
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_ini_despegar = (ev as InputEventMouseButton).global_position if (ev as InputEventMouseButton).pressed else Vector2.INF
+	elif ev is InputEventMouseMotion and _ini_despegar != Vector2.INF:
+		var g := (ev as InputEventMouseMotion).global_position
+		if g.y - _ini_despegar.y > 16.0:
+			_ini_despegar = Vector2.INF
+			desacoplar()
+			_desfase = Vector2(size.x * 0.5, 18.0)
+			_arrastrando = true
+			_al_barra(ev)
 
 
 func redimensionar_a(nuevo: Vector2) -> void:
@@ -875,7 +1008,7 @@ func redimensionar_a(nuevo: Vector2) -> void:
 	var pantalla := _pantalla()
 	nuevo = nuevo.max(tam_min)
 	nuevo.x = minf(nuevo.x, pantalla.x - position.x)
-	nuevo.y = minf(nuevo.y, pantalla.y - position.y)
+	nuevo.y = minf(nuevo.y, _arriba() + pantalla.y - position.y)
 	size = nuevo
 
 

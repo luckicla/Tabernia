@@ -11,7 +11,7 @@ func _ready() -> void:
 		"fondo": "imagen", "musica": "musica", "guardar": "guardar", "bestiario": "reglas", "prehechos": "enemigo", "enemigo": "enemigo", "win:ficha": "grupo",
 		"win:stats": "buscar", "win:iniciativa": "encuentro", "ini_tirar": "dado", "win:cielo": "clima", "win:dados": "dado", "win:cronica": "chat",
 		"win:libreta": "libreta", "win:ajustes": "ajustes", "niebla_sub": "niebla", "plantillas": "plantillas", "h_medir": "medir", "h_dibujar": "dibujar",
-		"secreta": "tirada_secreta", "pausa": "pausa"}
+		"secreta": "tirada_secreta", "pausa": "pausa", "mi_foto": "imagen"}
 	teclas = {"construir": KEY_B, "win:preparacion": KEY_P, "bestiario": KEY_L, "win:libreta": KEY_N, "cuadricula": KEY_G, "h_medir": KEY_2,
 		"h_dibujar": KEY_4, "h_ping": KEY_6, "enemigo": KEY_7, "vent_barra": KEY_TAB}
 	construir(definicion_master() if es_master else definicion_jugador())
@@ -37,7 +37,7 @@ static func definicion_master() -> Array:
 		{"id": "criaturas", "t": "Criaturas", "icono": "enemigo", "tip": "Bestiario, enemigos y fichas", "items": [
 			["bestiario", "Bestiario"], ["prehechos", "Enemigos prehechos", "sub", []], ["enemigo", "Enemigo rápido (clic en una casilla)"],
 			["-", "Ficha elegida"],
-			["win:ficha", "Hoja de la ficha"], ["win:stats", "Detalles"],
+			["win:ficha", "Hoja de la ficha"], ["win:stats", "Detalles"], ["modo_sencillo", "Modo sencillo (solo ficha y nombre)", "check"],
 			["sel", "Selección", "sub", [["sel_todos", "Seleccionar todas las fichas"], ["sel_ninguna", "Quitar la selección"], ["sel_ocultar", "Ocultar o mostrar"], ["sel_quitar", "Quitar de la mesa"]]]]},
 		{"id": "combate", "t": "Combate", "icono": "encuentro", "tip": "Iniciativa y turnos", "items": [
 			["win:iniciativa", "Iniciativa"], ["-", "Turnos"], ["ini_tirar", "Tirar iniciativa de todos"], ["ini_sig", "Siguiente turno"], ["ini_fin", "Terminar el combate"]]},
@@ -66,8 +66,8 @@ static func definicion_master() -> Array:
 			["d:1d20", "d20"], ["d:2d20", "2d20 (ventaja o desventaja)"], ["d:1d4", "d4"], ["d:1d6", "d6"], ["d:1d8", "d8"], ["d:1d10", "d10"], ["d:1d12", "d12"], ["d:1d100", "d100"]]},
 		{"id": "sesion", "t": "Mesa", "icono": "grupo", "tip": "Crónica, libreta, pausa y ajustes", "items": [
 			["win:cronica", "Crónica de la mesa"], ["win:libreta", "Libreta"], ["-", "Jugadores"],
-			["pausa", "Pausar la mesa", "check"], ["mov_libre", "Movimiento libre", "check"], ["forzar_camara", "Obligar a todos a mirar aquí"], ["-"],
-			["win:ajustes", "Ajustes"]]},
+			["pausa", "Pausar la mesa", "check"], ["mov_libre", "Movimiento libre", "check"], ["forzar_camara", "Obligar a todos a mirar aquí"], ["-", "Mi foto"],
+			["mi_foto", "Cambiar mi foto..."], ["mi_foto_quitar", "Usar la de Discord"], ["-"], ["win:ajustes", "Ajustes"]]},
 		{"id": "vista", "t": "Vista", "icono": "buscar", "tip": "Cámara y ventanas", "items": [
 			["-", "Cámara"],
 			["cam:cenital", "Cenital (2D)"], ["cam:libre", "Libre (3D)"], ["cam:seguir", "Seguir mi ficha"], ["cam:tercera", "Tercera persona"], ["cam:primera", "Primera persona"],
@@ -80,7 +80,8 @@ static func definicion_jugador() -> Array:
 	return [
 		{"id": "herramientas", "t": "Herramientas", "icono": "seleccionar", "tip": "Seleccionar, medir, plantillas y señalar", "ventana": "herramientas"},
 		{"id": "personaje", "t": "Mi personaje", "icono": "grupo", "tip": "Tu ficha y tu posición", "items": [
-			["mi_ficha", "Abrir mi ficha"], ["mirar_mi", "Centrar la vista en mi personaje"]]},
+			["mi_ficha", "Abrir mi ficha"], ["mirar_mi", "Centrar la vista en mi personaje"],
+			["-", "Mi foto"], ["mi_foto", "Cambiar mi foto..."], ["mi_foto_quitar", "Usar la de Discord"]]},
 		{"id": "dados", "t": "Dados", "icono": "dado", "tip": "Bandeja y tiradas rápidas", "items": [
 			["win:dados", "Bandeja de dados"], ["-", "Tirar"],
 			["d:1d20", "d20"], ["d:2d20", "2d20 (ventaja o desventaja)"], ["d:1d4", "d4"], ["d:1d6", "d6"], ["d:1d8", "d8"], ["d:1d10", "d10"], ["d:1d12", "d12"], ["d:1d100", "d100"]]},

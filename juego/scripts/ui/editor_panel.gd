@@ -102,7 +102,7 @@ func agregar_ventana(id: String, titulo: String, icono: String, contenido: Contr
 	var v := Ventana.crear(id, titulo, contenido, icono)
 	v.tam_defecto = tam
 	v.tam_min = Vector2(300, 150)
-	v.pos_defecto = Vector2(12, 136)      # bajo las herramientas
+	v.pos_defecto = Vector2(12, 180)      # bajo las herramientas
 	_vent[id] = v
 	v.abrir()
 	return v

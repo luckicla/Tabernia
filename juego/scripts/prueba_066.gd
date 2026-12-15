@@ -69,6 +69,62 @@ func _ready() -> void:
 	add_child(_main)
 	await get_tree().create_timer(3.0).timeout
 	await _ventanas("partida")
+	print("== herramientas pegadas arriba")
+	var vh: Ventana = Ventana.buscar("herramientas")
+	vh.abrir()
+	await get_tree().create_timer(0.4).timeout
+	var ini := vh._barra.global_position + Vector2(60, 12)
+	_boton_g(vh, MOUSE_BUTTON_LEFT, true, ini)
+	for k in 12:
+		_mover_g(vh, ini.lerp(Vector2(600, 2), float(k + 1) / 12.0))
+		await _f(1)
+	_boton_g(vh, MOUSE_BUTTON_LEFT, false, Vector2(600, 2))
+	await _f(10)
+	_ok(vh.acoplada and vh.position == Vector2.ZERO and absf(vh.size.x - get_viewport().get_visible_rect().size.x) < 2.0, "arrastrarla al borde de arriba la pega a lo ancho (%s)" % Rect2(vh.position, vh.size))
+	_ok(vh.size.y < 62.0, "pegada ocupa una sola fila (%d px)" % int(vh.size.y))
+	await _foto("pegada")
+	var tapadas := 0
+	for v in Ventana.todas():
+		if v != vh and (v as Ventana).esta_abierta() and (v as Ventana).position.y < vh.size.y:
+			tapadas += 1
+	_ok(tapadas == 0, "ninguna ventana queda debajo de ella")
+	for n: String in ["gz_mover", "gz_rotar", "gz_escalar"]:
+		(_main._barra_master._botones[n] as Button).pressed.emit()
+		_ok(_main.mesa.herramienta == "gizmo", "%s activa el gizmo" % n)
+	vh._b_despegar.pressed.emit()
+	await _f(10)
+	_ok(not vh.acoplada and vh._barra.visible and vh.size.x < 500.0, "se despega y recupera su tamaño")
+	print("== modo sencillo del master")
+	var pf = _main._panel
+	_main._al_pulsar_ficha("e1")
+	await _f(20)
+	_ok(pf.sencillo and pf._nombre.is_visible_in_tree() and pf._oculto.is_visible_in_tree() and not pf._pg.is_visible_in_tree() and not pf._fila_dano.is_visible_in_tree() and not pf._tipo.is_visible_in_tree(), "por defecto, solo el nombre y lo básico")
+	await _foto("sencillo")
+	pf._nombre.text = "Trasgo Pepe"
+	pf._nombre.text_submitted.emit("Trasgo Pepe")
+	_ok(str(_main.datos["fichas"]["e1"]["nombre"]) == "Trasgo Pepe" and int(_main.datos["fichas"]["e1"]["pg"]) == 7 and str(_main.datos["fichas"]["e1"]["tipo"]) == "enemigo", "cambiar el nombre no toca lo demás")
+	pf._b_modo.pressed.emit()
+	await _f(5)
+	_ok(pf._pg.is_visible_in_tree() and pf._fila_dano.is_visible_in_tree(), "«Todas las opciones» enseña la ficha completa")
+	pf._b_modo.pressed.emit()
+	await _f(5)
+	_ok(not pf._pg.is_visible_in_tree(), "y se vuelve al modo sencillo")
+	print("== foto propia")
+	var foto := Image.create(300, 200, false, Image.FORMAT_RGB8)
+	foto.fill(Color.RED)
+	foto.save_png("/tmp/foto_prueba.png")
+	_main.perfiles["j1"] = {"id": "j1", "avatar_url": "https://ejemplo/discord.png"}
+	Sesion.usuario["id"] = "j1"
+	await _main._cambiar_foto("/tmp/foto_prueba.png")
+	var ref := str(_main.datos["fichas"]["j1"]["imagen"])
+	var tf: Texture2D = await _main.Nube.textura(ref)
+	_ok(tf != null and tf.get_width() == 200 and tf.get_height() == 200, "la foto se recorta cuadrada y llega a la ficha")
+	_main._asegurar_pjs()
+	_ok(str(_main.datos["fichas"]["j1"]["imagen"]) == ref, "al volver a cargar la mesa sigue la foto elegida, no la de Discord")
+	_main._al_recibir("foto", {"usuario": "j1", "ref": "sb://tab_imagenes/perfiles/otro/x.webp"})
+	_ok(str(_main.datos["fichas"]["j1"]["imagen"]) == ref, "nadie puede cambiar la foto de otro")
+	await _main._guardar_foto("")
+	_ok(str(_main.datos["fichas"]["j1"]["imagen"]).begins_with("https"), "se puede volver a la de Discord")
 	print("== ficha de criatura desde el bestiario")
 	for v in Ventana.todas():
 		(v as Ventana).cerrar()
@@ -179,6 +235,20 @@ func _ready() -> void:
 	_ok(Ventana._raiz == panel, "al salir del pintor vuelven las ventanas del creador")
 	print("FIN fallos=", fallos)
 	get_tree().quit(1 if fallos > 0 else 0)
+
+
+func _boton_g(v: Ventana, b: MouseButton, abajo: bool, g: Vector2) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = b
+	ev.pressed = abajo
+	ev.global_position = g
+	v._al_barra(ev)
+
+
+func _mover_g(v: Ventana, g: Vector2) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.global_position = g
+	v._al_barra(ev)
 
 
 func _raton(p: Vector2) -> InputEventMouseMotion:

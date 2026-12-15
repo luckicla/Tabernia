@@ -26,6 +26,7 @@ var editor: Node = null
 var herramientas := HFlowContainer.new()   ## contenido de la ventana Herramientas
 var _b_herr: Dictionary = {}           # herramienta -> Button
 var _grupo := ButtonGroup.new()
+var _b_gizmo: Dictionary = {}          # mover, girar, escalar -> Button
 var _b_deshacer: Button
 var _b_rehacer: Button
 var _b_2d: Button
@@ -130,10 +131,7 @@ func _construir() -> void:
 					editor.elegir_herramienta(str(t[0])))
 			_b_herr[t[0]] = b
 			dest.add_child(b)
-			if t[0] == "seleccionar":
-				dest.add_child(_desplegable("Mover, girar o escalar lo seleccionado", [["mover", "Mover", "G"], ["girar", "Girar", "T"], ["escalar", "Escalar", "E"]],
-					func(v: String) -> void: if editor != null: editor.elegir_gizmo(v)))
-			elif t[0] == "hueco":
+			if t[0] == "hueco":
 				dest.add_child(_desplegable("Tipo de hueco", (preload("res://scripts/mundo/mundo.gd").tipos_hueco() as Array).map(func(t: Array) -> Array: return [t[0], t[1], ""]),
 					func(v: String) -> void:
 						if editor != null:
@@ -146,6 +144,25 @@ func _construir() -> void:
 							editor.p_suelo_modo = v
 							editor.elegir_herramienta("suelo")))
 	add_child(EstiloBarra.Separador.new())
+	# Lo seleccionado: mover, girar, escalar, duplicar y borrar
+	var gs := _nuevo_grupo()
+	for t: Array in [["mover", "Mover", "Mover lo seleccionado (G)", "movimiento"], ["girar", "Girar", "Girar lo seleccionado (T)", "reaccion"], ["escalar", "Escalar", "Cambiar el tamaño de lo seleccionado (E)", "imagen"]]:
+		var b := EstiloBarra.boton_menu(str(t[1]), str(t[2]), str(t[3]))
+		b.custom_minimum_size = Vector2(0, TAM)
+		b.toggle_mode = true
+		b.pressed.connect(func() -> void:
+			if editor != null:
+				if str(editor.herramienta) != "seleccionar":
+					editor.elegir_herramienta("seleccionar")
+				editor.elegir_gizmo(str(t[0]))
+			_refrescar())
+		_b_gizmo[str(t[0])] = b
+		gs.add_child(b)
+	for t: Array in [["duplicar", "Duplicar", "Duplicar lo seleccionado (Ctrl+D)", "invitar"], ["borrar", "Borrar", "Borrar lo seleccionado (Supr)", "calavera_necrotica"]]:
+		var b := EstiloBarra.boton_menu(str(t[1]), str(t[2]), str(t[3]))
+		b.custom_minimum_size = Vector2(0, TAM)
+		b.pressed.connect(func() -> void: accion.emit(str(t[0])))
+		gs.add_child(b)
 	# Derecha
 	_b_deshacer = Estilo.boton_icono("reaccion", "Deshacer  (Ctrl+Z)", TAM)       # flecha curva de la hoja de acciones
 	_b_rehacer = Estilo.boton_icono("reaccion", "Rehacer  (Ctrl+Y)", TAM)
@@ -356,6 +373,8 @@ func _refrescar() -> void:
 	var h: String = editor.herramienta
 	for k: String in _b_herr:
 		(_b_herr[k] as Button).set_pressed_no_signal(k == h)
+	for k: String in _b_gizmo:
+		(_b_gizmo[k] as Button).set_pressed_no_signal(h == "seleccionar" and str(editor.gizmo) == k)
 	_b_deshacer.disabled = not editor.puede_deshacer()
 	_b_rehacer.disabled = not editor.puede_rehacer()
 	_b_2d.set_pressed_no_signal(editor.vista == "2d")

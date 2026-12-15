@@ -30,6 +30,12 @@ const TIPOS_DANO := [
 ]
 const TIPOS_FICHA := [["pj", "Jugador"], ["pnj", "PNJ"], ["enemigo", "Enemigo"]]
 
+## Modo sencillo (por defecto): del personaje solo se ve el retrato, el nombre, Oculto y Borrar. Lo demás, con "Todas las opciones".
+var sencillo := true
+signal modo_sencillo_pedido(activo: bool)
+
+var _avanzado: Array[Control] = []
+var _b_modo: Button
 var _id := ""
 var _datos: Dictionary = {}
 var _editable := false
@@ -222,6 +228,14 @@ func _ready() -> void:
 	b_c.pressed.connect(_al_curar)
 	f_b.add_child(b_c)
 
+	# todo lo que no sea nombre, tipo y oculto es del modo completo
+	for c in col.get_children():
+		if c != _nombre and c != f_tipo:
+			_avanzado.append(c)
+	_b_modo = Button.new()
+	_b_modo.focus_mode = Control.FOCUS_NONE
+	_b_modo.pressed.connect(func() -> void: modo_sencillo_pedido.emit(not sencillo))
+	col.add_child(_b_modo)
 	_boton_borrar = Button.new()
 	_boton_borrar.text = "Borrar ficha"
 	_boton_borrar.tooltip_text = "Quitar esta ficha de la mesa"
@@ -260,6 +274,8 @@ func _spin(minimo: float, maximo: float, paso: float) -> SpinBox:
 ## Muestra la ficha. editable = true para el master (todos los campos y borrar);
 ## false para solo lectura.
 func mostrar(id: String, datos: Dictionary, editable: bool) -> void:
+	if _id != "" and _id != id and _editable and _nombre.text != str(_datos.get("nombre", "")):
+		_emitir()            # el nombre a medio escribir no se pierde al pulsar otra ficha
 	_id = id
 	_datos = datos.duplicate(true)
 	_editable = editable
@@ -310,6 +326,19 @@ func _aplicar_permisos() -> void:
 	_oculto.visible = _editable
 	_fila_dano.visible = _editable
 	_boton_borrar.visible = _editable
+	_b_modo.visible = _editable
+	_b_modo.text = "Todas las opciones" if sencillo else "Modo sencillo"
+	_b_modo.tooltip_text = "Puntos de golpe, armadura, estados, daño..." if sencillo else "Deja solo el nombre y lo básico"
+	for c in _avanzado:
+		c.visible = not (_editable and sencillo) and (c != _fila_revelar or _fila_revelar.visible) and (c != _fila_dano or _editable)
+	_tipo.visible = _editable and not sencillo
+
+
+## Cambia entre sencillo y completo con la ficha que haya abierta.
+func poner_sencillo(v: bool) -> void:
+	sencillo = v
+	if is_node_ready() and _id != "":
+		_aplicar_permisos()
 
 
 func _pintar_barra() -> void:
@@ -343,7 +372,7 @@ func _emitir() -> void:
 		if (_revelar[k] as CheckBox).button_pressed:
 			rev.append(k)
 	_datos["revelado"] = rev
-	_fila_revelar.visible = str(_datos["tipo"]) != "pj"
+	_fila_revelar.visible = str(_datos["tipo"]) != "pj" and not sencillo
 	_pintar_barra()
 	cambiado.emit(_id, _datos.duplicate(true))
 

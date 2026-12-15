@@ -265,7 +265,7 @@ func _cargar() -> void:
 	var ids := PackedStringArray()
 	for m in miembros:
 		ids.append(str(m["usuario"]))
-	var ps = await Sesion.leer("tab_perfiles?id=in.(%s)&select=id,nombre,avatar_url" % ",".join(ids))
+	var ps = await Sesion.leer("tab_perfiles?id=in.(%s)&select=id,nombre,avatar_url,retrato" % ",".join(ids))
 	if typeof(ps) == TYPE_ARRAY:
 		for p in ps:
 			perfiles[str(p["id"])] = p
@@ -327,6 +327,81 @@ func _leer_prehechos() -> Array:
 	return _prehechos
 
 
+# ------------------------------------------------------------------ foto propia
+## La foto que ha elegido el usuario (perfil "retrato", para siempre y en todas las campañas) o, si no ha puesto ninguna, la de Discord.
+func _foto_de(p: Dictionary, si_no: String = "") -> String:
+	if str(p.get("retrato", "")) != "":
+		return str(p["retrato"])
+	return str(p.get("avatar_url", si_no))
+
+
+func _pedir_foto() -> void:
+	var dlg := FileDialog.new()
+	dlg.access = FileDialog.ACCESS_FILESYSTEM
+	dlg.use_native_dialog = true
+	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dlg.title = "Elige tu foto"
+	dlg.filters = PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp ; Imágenes"])
+	add_child(dlg)
+	dlg.file_selected.connect(func(r: String) -> void:
+		dlg.queue_free()
+		_cambiar_foto(r))
+	dlg.canceled.connect(dlg.queue_free)
+	dlg.popup_centered(Vector2i(760, 520))
+
+
+## Recorta la imagen al cuadrado del centro, la sube a la carpeta del usuario, la guarda en su perfil y avisa a la mesa.
+func _cambiar_foto(ruta: String) -> void:
+	var im := Image.load_from_file(ruta)
+	if im == null or im.is_empty():
+		_avisar("No se puede leer esa imagen. Prueba con un PNG, JPG o WebP.")
+		return
+	if im.is_compressed():
+		im.decompress()
+	var l := mini(im.get_width(), im.get_height())
+	im = im.get_region(Rect2i((im.get_width() - l) / 2, (im.get_height() - l) / 2, l, l))
+	if l > 512:
+		im.resize(512, 512, Image.INTERPOLATE_LANCZOS)
+	var ref := ""
+	if Nube.hay_nube():
+		_avisar("Subiendo tu foto...")
+		ref = await Nube.subir_bytes(Nube.imagen_a_webp(im), Nube.carpeta_perfil(), "retrato")
+	else:
+		var local := "user://mi_foto_%d.webp" % Time.get_ticks_msec()
+		if im.save_webp(local) == OK:
+			ref = "file://" + ProjectSettings.globalize_path(local)
+	if ref == "":
+		_avisar("No se ha podido subir la foto. Comprueba la conexión e inténtalo otra vez.")
+		return
+	await _guardar_foto(ref)
+
+
+## ref "" = volver a la foto de Discord.
+func _guardar_foto(ref: String) -> void:
+	var uid := str(Sesion.usuario.get("id", ""))
+	if Nube.hay_nube():
+		var r: Variant = await Sesion.api(HTTPClient.METHOD_PATCH, "/rest/v1/tab_perfiles?id=eq.%s" % uid, {"retrato": ref})
+		if r == null:
+			_avisar("La foto no se ha podido guardar en tu perfil. Inténtalo otra vez.")
+			return
+	_aplicar_foto(uid, ref)
+	_enviar("foto", {"usuario": uid, "ref": ref})
+	_avisar("Tu foto está guardada: sale en todas tus partidas." if ref != "" else "Vuelves a usar tu foto de Discord.")
+
+
+func _aplicar_foto(uid: String, ref: String) -> void:
+	if not perfiles.has(uid):
+		perfiles[uid] = {"id": uid, "avatar_url": str(Sesion.usuario.get("avatar_url", "")) if uid == str(Sesion.usuario.get("id", "")) else ""}
+	perfiles[uid]["retrato"] = ref
+	for d: Dictionary in [datos, _datos_activa]:
+		if typeof(d.get("fichas")) == TYPE_DICTIONARY and (d["fichas"] as Dictionary).has(uid):
+			d["fichas"][uid]["imagen"] = _foto_de(perfiles[uid])
+	if datos["fichas"].has(uid):
+		_poner_ficha_datos(uid, datos["fichas"][uid])
+	if Sesion.es_master():
+		_cambiado()
+
+
 ## Cada jugador tiene su ficha en la escena; se crea si no estaba. Devuelve cuántos jugadores hay.
 func _asegurar_pjs() -> int:
 	var i := 0
@@ -340,7 +415,7 @@ func _asegurar_pjs() -> int:
 		var f: Dictionary = datos["fichas"].get(uid, {})
 		f["tipo"] = "pj"
 		f["nombre"] = str(f.get("nombre", p.get("nombre", "Jugador")))
-		f["imagen"] = str(p.get("avatar_url", f.get("imagen", "")))
+		f["imagen"] = _foto_de(p, str(f.get("imagen", "")))
 		if not f.has("x"):
 			f["x"] = 2 + i * 2
 			f["y"] = 2
@@ -1395,6 +1470,7 @@ func _al_elegir_herramienta(h: String) -> void:
 
 func _al_accion(nombre: String) -> void:
 	match nombre:
+		"gz_mover", "gz_rotar", "gz_escalar": _barra_accion(nombre)
 		"niebla_activar":
 			datos["niebla"]["activa"] = not bool(datos["niebla"].get("activa", false))
 			_aplicar_niebla()
@@ -1425,6 +1501,13 @@ func _al_accion(nombre: String) -> void:
 # ------------------------------------------------------------------ tiempo real
 ## Evento que llega del canal. Si el master está viendo otra escena, lo de la escena en juego se guarda aparte.
 func _al_recibir(evento: String, d: Dictionary) -> void:
+	if evento == "foto":
+		# solo vale una imagen de la carpeta de ese mismo usuario
+		var u := str(d.get("usuario", ""))
+		var ref := str(d.get("ref", ""))
+		if perfiles.has(u) and (ref == "" or ref.begins_with("sb://tab_imagenes/perfiles/%s/" % u)):
+			_aplicar_foto(u, ref)
+		return
 	if _previa and EVENTOS_ESCENA.has(evento):
 		_segundo_plano(evento, d)
 		return
@@ -1757,12 +1840,13 @@ func _crear_interfaz() -> void:
 	_panel.dano.connect(_al_danar)
 	_panel.curar.connect(_al_curar)
 	_panel.borrar.connect(_al_borrar)
+	_panel.modo_sencillo_pedido.connect(func(v: bool) -> void: Ajustes.poner("master", "modo_sencillo", v))
 	_panel.abrir_ficha.connect(func(id: String) -> void: _abrir_ficha_criatura(id, true))
 
 	# Ventanas: los nodos van sin padre y sin anclajes; montar_paneles los mete dentro de sus ventanas.
 	_vs = Ventana.montar_paneles(raiz, _iniciativa, _cronica, _panel, master)
 	if _barra_master != null:
-		var vh := Ventana.crear_herramientas("herramientas", _barra_master, 290.0, 606.0 if master else 0.0, 376.0)
+		var vh := Ventana.crear_herramientas("herramientas", _barra_master, 300.0, 606.0 if master else 0.0, 376.0)
 		_vs["herramientas"] = vh
 		vh.abrir()
 	_panel.ocultar()
@@ -2858,12 +2942,16 @@ func _aplicar_ajustes() -> void:
 	mesa.actualizar_cuadricula()
 	mesa.marcas.unidad = str(A.call("mesa", "medida", "casillas"))
 	mesa.marcas.ping_duracion = float(A.call("mesa", "ping_duracion", 3))
+	# modo sencillo del master: en los personajes, solo la ficha y su nombre
+	var sencillo := Sesion.es_master() and bool(A.call("master", "modo_sencillo", true))
+	if _panel:
+		_panel.poner_sencillo(sencillo)
 	# fichas
 	var af := {
 		"escala_etiquetas": float(A.call("mesa", "tam_etiquetas", 100)) / 100.0,
 		"ver_nombre": bool(A.call("mesa", "ver_nombres", true)),
-		"ver_barra": bool(A.call("mesa", "ver_barras", true)),
-		"ver_estados": bool(A.call("mesa", "ver_estados", true)),
+		"ver_barra": bool(A.call("mesa", "ver_barras", true)) and not sencillo,
+		"ver_estados": bool(A.call("mesa", "ver_estados", true)) and not sencillo,
 		"animar_movimiento": bool(A.call("mesa", "animar_movimiento", true)) and not reducir,
 		"contorno_hover": bool(A.call("mesa", "contorno_hover", true)),
 		"daltonismo": str(A.call("accesibilidad", "daltonismo", "ninguno")),
@@ -3204,6 +3292,7 @@ func _preparar_menu(grupo: String) -> void:
 	_barra_inf.dinamicos = din
 	# casillas marcadas
 	_barra_inf.marcar("cuadricula", mesa.ver_cuadricula)
+	_barra_inf.marcar("modo_sencillo", bool(Ajustes.valor("master", "modo_sencillo", true)))
 	_barra_inf.marcar("niebla", bool(datos["niebla"].get("activa", false)))
 	_barra_inf.marcar("pausa", _pausa.visible)
 	_barra_inf.marcar("mov_libre", mesa.movimiento_libre)
@@ -3367,6 +3456,9 @@ func _barra_accion(id: String) -> void:
 		"mirar_mi":
 			if mesa.fichas.has(yo):
 				mesa.mirar((mesa.fichas[yo] as Node).casilla)
+		"modo_sencillo": Ajustes.poner("master", "modo_sencillo", not bool(Ajustes.valor("master", "modo_sencillo", true)))
+		"mi_foto": _pedir_foto()
+		"mi_foto_quitar": _guardar_foto("")
 		"vent_cerrar": Ventana.cerrar_todas()
 		"vent_barra": _barra_vent.alternar()
 

@@ -113,7 +113,7 @@ static func definicion(es_master: bool) -> Array:
 			{"id": "mesa", "t": "Mesa", "sec": "controles", "info": [
 				["1 a 7", "Elegir herramienta (master)"], ["G", "Mostrar u ocultar la cuadrícula"], ["Rueda", "Zoom"], ["Botón central", "Desplazar el mapa"],
 				["Clic derecho + arrastrar", "Girar (vista 3D) o desplazar (cenital)"], ["Alt + clic izquierdo", "Girar la cámara"], ["Mayús + arrastrar", "Rectángulo de selección"],
-				["Ctrl + clic", "Añadir o quitar de la selección"], ["Tab", "Barra de ventanas"], ["Esc", "Cancelar y volver a Seleccionar"]]},
+				["Ctrl + clic", "Añadir o quitar de la selección"], ["Tab", "Plegar el menú de abajo"], ["Esc", "Cancelar y volver a Seleccionar"]]},
 			{"id": "personaje", "t": "Personaje", "sec": "controles", "info": [
 				["W A S D / flechas", "Andar (tercera y primera persona)"], ["Mayús", "Correr"], ["Q / E", "Girar la cámara"], ["Alt", "Capturar el ratón (mirar)"],
 				["Clic derecho mantenido", "Mirar con el ratón"]]},
@@ -146,6 +146,10 @@ static func definicion(es_master: bool) -> Array:
 	d.append({"id": "tecnica", "t": "Información técnica", "sub": [{"id": "tecnica", "t": "Rendimiento y red", "sec": "tecnica", "nodo": true}]})
 	if es_master:
 		d.append({"id": "master", "t": "Master", "sub": [
+			{"id": "vista", "t": "Vista", "sec": "master", "filas": [
+				{"k": "modo_sencillo", "t": "Modo sencillo: de los personajes, solo la ficha y su nombre", "tipo": "bool", "def": true,
+					"ayuda": "Apágalo para ver puntos de golpe, armadura, estados y daño en cada ficha."},
+			]},
 			{"id": "permisos", "t": "Permisos de jugadores", "sec": "master", "filas": [
 				{"k": "mover_libre", "t": "Los jugadores se mueven libremente", "tipo": "bool", "def": true},
 				{"k": "ver_pg_aliados", "t": "Ven los PG de los aliados", "tipo": "bool", "def": true},

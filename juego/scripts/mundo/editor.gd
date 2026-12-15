@@ -1238,10 +1238,22 @@ func _largo_muro(i: int) -> float:
 
 
 # ================================================================== entrada
+## true si el ratón está sobre un control de la interfaz que recoge el ratón (la rueda y los clics no son del mapa).
+func _sobre_ui() -> bool:
+	if not is_inside_tree():
+		return false
+	var h := get_viewport().gui_get_hovered_control()
+	return h != null and h.mouse_filter != Control.MOUSE_FILTER_IGNORE and h.is_visible_in_tree()
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if not activo:
 		return
 	if ev is InputEventMouseButton:
+		var mb := ev as InputEventMouseButton
+		var es_rueda := mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
+		if (es_rueda or mb.pressed) and _sobre_ui():
+			return   # la interfaz manda: ni zoom ni clic en el mapa de detrás
 		_boton(ev)
 	elif ev is InputEventMouseMotion:
 		_movimiento(ev)

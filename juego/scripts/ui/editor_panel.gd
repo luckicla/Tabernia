@@ -14,18 +14,22 @@ const VTerreno := preload("res://scripts/ui/creador/v_terreno.gd")
 const VMundo := preload("res://scripts/ui/creador/v_mundo.gd")
 const VAjustes := preload("res://scripts/ui/creador/v_ajustes.gd")
 const VMapas := preload("res://scripts/ui/creador/v_mapas.gd")
+const BarraCrea := preload("res://scripts/ui/creador/barra_creador.gd")
+const ALTO_BARRA := 60.0   ## la barra de herramientas de arriba: las ventanas nunca la tapan
 
 ## Ventanas: [id, titulo, icono, clase, modo]
 const VENTANAS := [
-	["ed_herr", "Herramientas", "seleccionar"], ["ed_obj", "Objetos", "objeto"], ["ed_props", "Propiedades", "ajustes"],
-	["ed_capas", "Capas", "mapa"], ["ed_terr", "Terreno y vegetación", "movimiento"], ["ed_amb", "Ambiente, cielo y clima", "clima"],
-	["ed_fondo", "Fondo 2D", "imagen"], ["ed_luces", "Luces", "luz"], ["ed_plant", "Plantillas y edición", "inicio"], ["ed_gen", "Generador", "magia"], ["ed_mapas", "Mapas", "guardar"], ["ed_ajustes", "Ajustes del creador", "ajustes"],
+	["ed_herr", "Opciones", "seleccionar"], ["ed_obj", "Objetos", "objeto"], ["ed_props", "Propiedades", "ajustes"],
+	["ed_capas", "Capas", "mapa"], ["ed_terr", "Terreno", "movimiento"], ["ed_amb", "Ambiente", "clima"],
+	["ed_fondo", "Fondo", "imagen"], ["ed_luces", "Luces", "luz"], ["ed_plant", "Plantillas", "inicio"], ["ed_gen", "Generador", "magia"], ["ed_mapas", "Mapas", "guardar"], ["ed_ajustes", "Ajustes", "ajustes"],
 ]
 
 var anclar: bool = true  ## compatibilidad
 var editor: Node = null
-var _barra: PanelContainer
-var _estado: Label
+var _barra: BarraCrea
+var _mapa_id := ""          ## mapa de la biblioteca que se está editando (para Guardar)
+var _dlg: FileDialog
+var _modo_dlg := ""
 var _info: InfoTecnica
 var _vent: Dictionary = {}
 var _raiz_previa: Control = null
@@ -68,17 +72,16 @@ func vincular(ed: Node) -> void:  # (usa await: no devuelve nada)
 	add_child(_info)
 	_info.visible = bool(AjustesCreador.v("ver_info_tecnica"))
 	AjustesCreador.avisador.cambiado.connect(_al_ajuste)
-	editor.mensaje.connect(func(t: String) -> void: _estado.text = t)
+	editor.mensaje.connect(func(t: String) -> void: _barra.poner_estado(t))
+	editor.herramienta_cambiada.connect(_al_herramienta)
 	_t_auto = Timer.new()
 	_t_auto.timeout.connect(_autoguardar)
 	add_child(_t_auto)
 	_al_ajuste("guardado_minutos")
 	# ventanas iniciales
-	for id: String in ["ed_herr", "ed_obj"]:
-		(_vent[id] as Ventana).abrir()
+	(_vent["ed_obj"] as Ventana).abrir()
 	await get_tree().process_frame
-	(_vent["ed_herr"] as Ventana).position = Vector2(8, 52)
-	(_vent["ed_obj"] as Ventana).position = Vector2(get_viewport_rect().size.x - 640, 52)
+	(_vent["ed_obj"] as Ventana).position = Vector2(get_viewport_rect().size.x - 640, ALTO_BARRA + 6.0)
 
 
 func _crear_ventana(d: Array) -> void:
@@ -114,7 +117,9 @@ func _crear_ventana(d: Array) -> void:
 			c.modo = "generador"
 		"ed_mapas":
 			c = VMapas.new()
-			c.abrir_mapa.connect(func(dt: Dictionary, n: String) -> void: abrir_mapa.emit(dt, n))
+			c.abrir_mapa.connect(func(dt: Dictionary, n: String) -> void:
+				_mapa_id = n
+				abrir_mapa.emit(dt, n))
 		"ed_ajustes": c = VAjustes.new()
 	var cont: Control = c
 	if id != "ed_herr" and c.has_method("vincular"):
@@ -126,7 +131,7 @@ func _crear_ventana(d: Array) -> void:
 	sc.add_child(cont)
 	var v := Ventana.crear(id, str(d[1]), sc, str(d[2]))
 	_vent[id] = v
-	v.pos_defecto = Vector2(12 + _vent.size() * 26, 54 + _vent.size() * 22)
+	v.pos_defecto = Vector2(12 + _vent.size() * 26, ALTO_BARRA + 8.0 + _vent.size() * 22)
 	if id == "ed_herr":
 		var pc := c.get_child(0) as PanelContainer
 		pc.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -137,51 +142,197 @@ func _crear_ventana(d: Array) -> void:
 
 
 func _crear_barra() -> void:
-	_barra = PanelContainer.new()
-	_barra.add_theme_stylebox_override("panel", Estilo.caja(Estilo.MADERA if "MADERA" in Estilo else Color("#1a110a"), Estilo.LATON_OSCURO, 2, 3))
-	_barra.position = Vector2(6, 6)
+	_barra = BarraCrea.new()
 	add_child(_barra)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 3)
-	_barra.add_child(h)
-	h.add_child(_menu("Archivo", [["Guardar en la biblioteca", func() -> void: _abrir("ed_mapas")], ["Salir del creador", func() -> void: cerrar_pedido.emit()]]))
-	var ventanas: Array = []
+	var lista: Array = []
 	for d: Array in VENTANAS:
-		var id: String = d[0]
-		ventanas.append([str(d[1]), func() -> void: _abrir(id)])
-	h.add_child(_menu("Ventanas", ventanas))
-	h.add_child(_icono("Deshacer (Ctrl+Z)", "Z", func() -> void: editor.deshacer()))
-	h.add_child(_icono("Rehacer (Ctrl+Y)", "R", func() -> void: editor.rehacer()))
-	h.add_child(_icono("Vista 2D / 3D (Tab)", "2D/3D", func() -> void: editor.alternar_vista()))
-	_estado = Label.new()
-	_estado.add_theme_color_override("font_color", Estilo.PERGAMINO)
-	_estado.add_theme_font_size_override("font_size", 13)
-	_estado.custom_minimum_size = Vector2(0, 0)
-	_estado.clip_text = true
-	_estado.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_estado.position = Vector2(8, 0)
-	h.add_child(_estado)
-	_estado.custom_minimum_size.x = 120
-	_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lista.append([d[0], d[1]])
+	_barra.vincular(editor, lista)
+	_barra.accion.connect(_accion)
+	_barra.abrir_cerrar_ventana.connect(func(id: String) -> void:
+		var v: Ventana = _vent.get(id)
+		if v != null and v.esta_abierta():
+			v.cerrar()
+		else:
+			_abrir(id))
+	_barra.salir_pedido.connect(func() -> void: cerrar_pedido.emit())
 
 
-func _menu(t: String, items: Array) -> MenuButton:
-	var m := MenuButton.new()
-	m.text = t
-	m.flat = false
-	var p := m.get_popup()
-	for i in items.size():
-		p.add_item(str(items[i][0]), i)
-	p.id_pressed.connect(func(i: int) -> void: (items[i][1] as Callable).call())
-	return m
+## Al elegir una herramienta con opciones (materiales, tamaño...) se abre la ventana "Opciones".
+func _al_herramienta(h: String) -> void:
+	if h in ["suelo", "muro", "habitacion", "hueco", "calle", "interior", "imagen", "luz"]:
+		_abrir("ed_herr")
 
 
-func _icono(tip: String, t: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = t
-	b.tooltip_text = tip
-	b.pressed.connect(cb)
-	return b
+func _accion(nombre: String) -> void:
+	match nombre:
+		"nuevo":
+			_autoguardar()
+			_mapa_id = ""
+			abrir_mapa.emit({"suelos": {}, "muros": [], "huecos": [], "objetos": [], "imagenes": [], "luces": [], "caminos": [],
+				"ancho": 32, "alto": 24, "ambiente": {"hora": 18.0, "cielo": "", "niebla": 0.0, "interior": false}}, "")
+		"abrir": _abrir("ed_mapas")
+		"guardar": guardar()
+		"guardar_como": _pedir_nombre("Guardar como", _nombre_actual(), func(n: String) -> void: guardar(n, true))
+		"exportar": _dialogo("exportar")
+		"importar": _dialogo("importar")
+		"optimizar":
+			var esc: Dictionary = editor.datos_escena()
+			editor.mensaje.emit("Optimizado: " + str(OptimizarMapa.informe(esc).get("texto", "")))
+			_autoguardar()
+		"salir": cerrar_pedido.emit()
+		"deshacer": editor.deshacer()
+		"rehacer": editor.rehacer()
+		"copiar": editor.copiar()
+		"pegar": editor.pegar()
+		"duplicar": editor.duplicar()
+		"borrar": editor.borrar()
+		"todo": editor.seleccionar_todo()
+		"vista_2d3d": editor.alternar_vista()
+		"atajos": _ver_atajos()
+
+
+func _nombre_actual() -> String:
+	for m: Variant in BibliotecaMapas.listar():
+		if str((m as Dictionary).get("id", "")) == _mapa_id:
+			return str((m as Dictionary).get("nombre", ""))
+	return "Mapa sin nombre"
+
+
+## Guarda en la biblioteca. Sin nombre ni mapa abierto pregunta el nombre.
+func guardar(nombre: String = "", como_nuevo: bool = false) -> String:
+	if editor == null:
+		return ""
+	if nombre == "" and _mapa_id == "":
+		_pedir_nombre("Guardar mapa", "Mapa sin nombre", func(n: String) -> void: guardar(n, true))
+		return ""
+	var esc: Dictionary = editor.datos_escena()
+	var n := nombre if nombre != "" else _nombre_actual()
+	_mapa_id = BibliotecaMapas.guardar(n, OptimizarMapa.compactar(esc), editor.miniatura(), "" if como_nuevo else _mapa_id)
+	editor.mensaje.emit("Mapa guardado: " + n)
+	if _vent.has("ed_mapas") and (_vent["ed_mapas"] as Ventana).contenido != null:
+		var c: Node = (_vent["ed_mapas"] as Ventana).contenido
+		for h in c.find_children("*", "", true, false):
+			if h.has_method("refrescar") and h.get_script() == VMapas:
+				h.call("refrescar")
+	return _mapa_id
+
+
+func _dialogo(modo: String) -> void:
+	if _dlg == null:
+		_dlg = FileDialog.new()
+		_dlg.access = FileDialog.ACCESS_FILESYSTEM
+		_dlg.use_native_dialog = true
+		_dlg.filters = PackedStringArray(["*.tabmapa ; Mapa de Tabernia"])
+		add_child(_dlg)
+		_dlg.file_selected.connect(func(r: String) -> void:
+			if _modo_dlg == "exportar":
+				exportar_a(r)
+			else:
+				importar_de(r))
+	_modo_dlg = modo
+	_dlg.title = "Exportar mapa" if modo == "exportar" else "Importar mapa"
+	_dlg.file_mode = FileDialog.FILE_MODE_SAVE_FILE if modo == "exportar" else FileDialog.FILE_MODE_OPEN_FILE
+	_dlg.current_file = (_nombre_actual().validate_filename() + ".tabmapa") if modo == "exportar" else ""
+	_dlg.popup_centered(Vector2i(760, 520))
+
+
+## Exporta el mapa que se está editando a un .tabmapa que otra persona puede importar. Devuelve true si se escribió.
+func exportar_a(ruta: String) -> bool:
+	if not ruta.ends_with(".tabmapa"):
+		ruta += ".tabmapa"
+	var r := BibliotecaMapas.exportar("", ruta, editor.datos_escena(), _nombre_actual())
+	editor.mensaje.emit(("Mapa exportado: " + ruta.get_file()) if bool(r.get("ok", false)) else "No se pudo exportar el mapa.")
+	return bool(r.get("ok", false))
+
+
+## Importa un .tabmapa: lo añade a la biblioteca y lo abre. Devuelve el id nuevo o "".
+func importar_de(ruta: String) -> String:
+	var id := BibliotecaMapas.importar(ruta)
+	if id == "":
+		editor.mensaje.emit("Ese archivo no es un mapa de Tabernia.")
+		return ""
+	_mapa_id = id
+	abrir_mapa.emit(BibliotecaMapas.leer(id), id)
+	editor.mensaje.emit("Mapa importado a la biblioteca.")
+	return id
+
+
+# ------------------------------------------------------------------ ventanas auxiliares (nombre, atajos)
+func _pedir_nombre(titulo: String, inicial: String, cb: Callable) -> void:
+	var v: Ventana = Ventana.buscar("ed_nombre")
+	if v != null:
+		_todo_fuera(v)
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 10)
+	caja.custom_minimum_size = Vector2(360, 0)
+	var l := LineEdit.new()
+	l.text = inicial
+	l.placeholder_text = "Nombre del mapa"
+	caja.add_child(l)
+	var ok := Button.new()
+	ok.text = "Guardar"
+	ok.focus_mode = Control.FOCUS_NONE
+	caja.add_child(ok)
+	var m := MarginContainer.new()
+	for k in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + k, 10)
+	m.add_child(caja)
+	v = Ventana.crear("ed_nombre", titulo, m, "guardar")
+	v.liberar_al_cerrar = true
+	v.redimensionable = false
+	var hecho := func() -> void:
+		var n := l.text.strip_edges()
+		if n != "":
+			cb.call(n)
+		v.cerrar()
+	ok.pressed.connect(hecho)
+	l.text_submitted.connect(func(_t: String) -> void: hecho.call())
+	v.position = (get_viewport_rect().size - Vector2(420, 160)) * 0.5
+	v.abrir()
+	l.grab_focus()
+	l.select_all()
+
+
+func _todo_fuera(v: Ventana) -> void:
+	Ventana._todas.erase(v)
+	v.queue_free()
+
+
+func _ver_atajos() -> void:
+	var v: Ventana = Ventana.buscar("ed_atajos")
+	if v == null:
+		var t := RichTextLabel.new()
+		t.bbcode_enabled = true
+		t.fit_content = false
+		t.custom_minimum_size = Vector2(420, 360)
+		t.add_theme_color_override("default_color", Estilo.TINTA)
+		t.add_theme_font_size_override("normal_font_size", 16)
+		t.text = "[b]Herramientas[/b]\nV seleccionar, F suelo, M muro, H habitación, P puerta o ventana, O objeto, I imagen, L luz, C calle, N interior\n\n" \
+			+ "[b]Lo seleccionado[/b]\nG mover, T girar, E escalar. Flechas: empujar. Re Pág y Av Pág: altura. Mayús: fino. Supr: borrar\n\n" \
+			+ "[b]Edición[/b]\nCtrl+Z deshacer, Ctrl+Y rehacer, Ctrl+C copiar, Ctrl+V pegar, Ctrl+D duplicar, Ctrl+A seleccionar todo\n\n" \
+			+ "[b]Mapa[/b]\nRueda: zoom. Botón central o derecho: desplazar (2D) o girar (3D). Tab: 2D / 3D. Ctrl+S guardar, Ctrl+O abrir"
+		v = Ventana.crear("ed_atajos", "Atajos", t, "reglas")
+		v.position = Vector2(get_viewport_rect().size.x * 0.5 - 240, ALTO_BARRA + 20.0)
+	v.abrir()
+
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	var k := ev as InputEventKey
+	if k == null or not k.pressed or k.echo:
+		return
+	var foco := get_viewport().gui_get_focus_owner()
+	if foco is LineEdit or foco is TextEdit or foco is SpinBox:
+		return
+	if (k.ctrl_pressed or k.meta_pressed) and k.keycode == KEY_S:
+		_accion("guardar_como" if k.shift_pressed else "guardar")
+		get_viewport().set_input_as_handled()
+	elif (k.ctrl_pressed or k.meta_pressed) and k.keycode == KEY_O:
+		_accion("abrir")
+		get_viewport().set_input_as_handled()
+	elif k.keycode == KEY_F1:
+		_accion("atajos")
+		get_viewport().set_input_as_handled()
 
 
 func _abrir(id: String) -> void:
@@ -194,9 +345,9 @@ func _abrir(id: String) -> void:
 			var ancho_p := get_viewport_rect().size.x
 			var derecha := id in ["ed_props", "ed_terr", "ed_amb", "ed_gen", "ed_mapas", "ed_ajustes"]
 			var k := _colocadas.size()
-			v.position = Vector2((ancho_p - v.size.x - 8.0 - k * 6.0) if derecha else (8.0 + k * 6.0), 52.0 + k * 6.0)
-		if v.position.y < 48.0:
-			v.position.y = 52.0
+			v.position = Vector2((ancho_p - v.size.x - 8.0 - k * 6.0) if derecha else (8.0 + k * 6.0), ALTO_BARRA + 6.0 + k * 6.0)
+		if v.position.y < ALTO_BARRA:
+			v.position.y = ALTO_BARRA + 4.0
 
 
 func abrir_ventana(id: String) -> void:
@@ -230,4 +381,4 @@ func _process(dt: float) -> void:
 		return
 	_t_estado = 0.0
 	if bool(AjustesCreador.v("ver_rendimiento")):
-		_estado.text = "%d FPS" % Engine.get_frames_per_second()
+		_barra.poner_estado("%d FPS" % Engine.get_frames_per_second())

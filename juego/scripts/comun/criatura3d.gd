@@ -148,6 +148,11 @@ func _vaciar() -> void:
 func _escalar() -> void:
 	var med: Dictionary = _ficha.get("medidas_m", {})
 	var huella := maxf(float(med.get("x", 1.0)), float(med.get("z", 1.0)))
+	# La huella real de la malla manda sobre la de la ficha técnica (algunos modelos miden más de lo que dicen).
+	_modelo.scale = Vector3.ONE
+	var cj := _caja_visual(_modelo)
+	if maxf(cj.size.x, cj.size.z) > 0.05:
+		huella = maxf(cj.size.x, cj.size.z)
 	if huella <= 0.01:
 		huella = 1.0
 	var s := 1.0 / METROS_POR_UNIDAD

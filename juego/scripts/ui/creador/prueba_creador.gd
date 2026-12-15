@@ -147,5 +147,69 @@ func _secuencia() -> void:
 	BibliotecaMapas.borrar(id)
 	var comp := OptimizarMapa.expandir(OptimizarMapa.compactar(editor.datos.duplicate(true)))
 	_ok(comp["objetos"].size() == editor.datos["objetos"].size(), "compactar y expandir conserva objetos")
+	await _barra_y_menus()
 	print("RESULTADO fallos=", _fallos)
 	get_tree().quit()
+
+
+## Barra de arriba (herramientas, menús) y exportar -> importar -> el mismo mapa.
+func _barra_y_menus() -> void:
+	for v: Ventana in Ventana.todas():
+		v.cerrar()
+	await _f(8)
+	var barra: Control = panel.get_node("BarraCreador")
+	_ok(barra != null and barra.get_global_rect().position.y <= 1.0 and barra.size.x >= get_viewport().get_visible_rect().size.x - 2.0, "barra de herramientas fija arriba y a lo ancho")
+	_ok(Ventana.buscar("ed_herr") == null or Ventana.buscar("ed_herr").titulo != "Constructor", "no hay ventana Constructor")
+	var tool_btns: Array = []
+	for b in barra.find_children("*", "Button", true, false):
+		if (b as Button).toggle_mode and (b as Button).icon != null:
+			tool_btns.append(b)
+	_ok(tool_btns.size() >= 10, "diez herramientas en la barra (%d)" % tool_btns.size())
+	for b: Button in tool_btns:
+		_ok(b.size.x >= 36.0 and b.size.y >= 36.0 and b.tooltip_text != "", "icono de al menos 36 px con tooltip: " + b.tooltip_text)
+		break
+	(tool_btns[1] as Button).pressed.emit()
+	await _f(3)
+	_ok(editor.herramienta == "suelo", "pulsar el icono elige la herramienta")
+	(tool_btns[0] as Button).pressed.emit()
+	await _f(3)
+	# menús: capturas con cada uno abierto
+	var menus: Dictionary = {}
+	for m in barra.find_children("*", "MenuButton", true, false):
+		if (m as MenuButton).text.length() > 1:
+			menus[(m as MenuButton).text] = m
+	for n: String in ["Archivo", "Editar", "Ventanas", "Vista", "Ayuda"]:
+		_ok(menus.has(n), "menú " + n)
+		if not menus.has(n):
+			continue
+		var mb: MenuButton = menus[n]
+		mb.show_popup()
+		await _f(6)
+		await _foto("menu_" + n.to_lower())
+		print("  menú %s: %d entradas" % [n, mb.get_popup().item_count])
+		mb.get_popup().hide()
+		await _f(3)
+	# Ayuda > Atajos
+	panel.call("_accion", "atajos")
+	await _f(8)
+	await _foto("menu_atajos")
+	Ventana.buscar("ed_atajos").cerrar()
+	# Exportar e importar: el mismo mapa
+	var antes := JSON.stringify(JSON.parse_string(JSON.stringify(OptimizarMapa.expandir(OptimizarMapa.compactar(editor.datos_escena().duplicate(true)))["mundo"])))
+	var ruta := "user://ida_vuelta.tabmapa"
+	_ok(panel.exportar_a(ruta) and FileAccess.file_exists(ruta), "Archivo > Exportar escribe el .tabmapa")
+	var nid: String = panel.importar_de(ruta)
+	_ok(nid != "", "Archivo > Importar lee el .tabmapa")
+	var despues := JSON.stringify(BibliotecaMapas.leer(nid).get("mundo", {}))
+	_ok(antes == despues, "exportar y luego importar da el mismo mapa (%d / %d bytes)" % [antes.length(), despues.length()])
+	if antes != despues:
+		var k := 0
+		while k < mini(antes.length(), despues.length()) and antes[k] == despues[k]:
+			k += 1
+		print("  difiere en %d: antes=%s despues=%s" % [k, antes.substr(maxi(k - 40, 0), 90), despues.substr(maxi(k - 40, 0), 90)])
+	BibliotecaMapas.borrar(nid)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))
+	# Guardar y Guardar como
+	var gid: String = panel.guardar("prueba_menu", true)
+	_ok(gid != "" and not BibliotecaMapas.leer(gid).is_empty(), "Archivo > Guardar como crea el mapa")
+	BibliotecaMapas.borrar(gid)

@@ -107,6 +107,7 @@ var _ancho_fig: float = 0.9
 var _fig_visible: bool = true
 var _suave: bool = false
 var _dest: Vector3 = Vector3.ZERO
+var _pies_y: float = GROSOR_BASE      ## altura de la superficie de la peana: ahí apoya la criatura
 var _criatura: Node3D = null         ## Criatura3D animada (paquete de recursos) en vez del standee; null = ficha normal
 var _crit_firma: String = ""
 var _pos_ant: Vector3 = Vector3.ZERO
@@ -282,7 +283,7 @@ func _asegurar_criatura() -> void:
 	if firma == "":
 		return
 	var c: Node3D = Criatura3D.new()
-	c.position = Vector3(0.0, GROSOR_BASE, 0.0)
+	c.position = Vector3(0.0, _pies_y, 0.0)
 	add_child(c)
 	if firma.begins_with("ext|"):
 		_cargar_modelo_propio(c, cd, firma)
@@ -401,6 +402,23 @@ func _montar_peana() -> void:
 	_base.visible = false
 
 
+## Altura (en el espacio de la ficha) de lo más alto de la peana ya escalada: la superficie donde pisa la criatura.
+func _techo_peana() -> float:
+	var techo := 0.0
+	for m in _peana.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var t := Transform3D.IDENTITY
+		var a: Node = mi
+		while a != null and a != self:
+			if a is Node3D:
+				t = (a as Node3D).transform * t
+			a = a.get_parent()
+		techo = maxf(techo, (t * mi.get_aabb()).end.y)
+	return techo
+
+
 func _poner_generica() -> void:
 	var n: int = 64
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
@@ -451,10 +469,12 @@ func _distribuir() -> void:
 	var tor := _aro.mesh as TorusMesh
 	tor.outer_radius = r * 0.99
 	tor.inner_radius = r * 0.87
+	_pies_y = GROSOR_BASE
 	if _peana != null:
 		_peana.scale = Vector3.ONE * (r * 0.9 / RADIO_PEANA_M)
 		tor.outer_radius = r * 1.0
 		tor.inner_radius = r * 0.88
+		_pies_y = maxf(_techo_peana(), GROSOR_BASE)
 	(_retrato.mesh as QuadMesh).size = Vector2.ONE * (r * 2.0 * 0.82)
 	# qué se ve según el estilo
 	var ver_retrato: bool = plano or estilo_ficha != "standee"
@@ -463,6 +483,7 @@ func _distribuir() -> void:
 		ver_retrato = false
 		ver_fig = false
 		_criatura.visible = not primera_persona
+		_criatura.position = Vector3(0.0, _pies_y, 0.0)   # de pie sobre la superficie de la peana, centrada
 	_ver_retrato = ver_retrato
 	_retrato.visible = ver_retrato and _peana == null
 	if _mat_peana_ret != null:
@@ -498,7 +519,7 @@ func _distribuir() -> void:
 		_nombre.position = Vector3(0.0, 0.14, tam * 0.5 + 0.3 * e)
 		_estados_txt.position = Vector3(0.0, 0.14, tam * 0.5 + 0.55 * e)
 	else:
-		var tope: float = GROSOR_BASE + 0.02 + _alto_fig if (ver_fig or _criatura != null) else 0.22
+		var tope: float = _pies_y + 0.02 + _alto_fig if (ver_fig or _criatura != null) else 0.22
 		_barra.position = Vector3(0.0, tope + 0.1, 0.0)
 		_nombre.position = Vector3(0.0, tope + 0.26 * e, 0.0)
 		_estados_txt.position = Vector3(0.0, tope + 0.5 * e, 0.0)
@@ -553,7 +574,7 @@ func ojos() -> Vector3:
 
 
 func centro_picking() -> Vector3:
-	var h: float = 0.08 if ((plano or not _fig_visible) and _criatura == null) else GROSOR_BASE + 0.02 + _alto_fig * 0.5
+	var h: float = 0.08 if ((plano or not _fig_visible) and _criatura == null) else _pies_y + 0.02 + _alto_fig * 0.5
 	return position + Vector3(0.0, h, 0.0)
 
 

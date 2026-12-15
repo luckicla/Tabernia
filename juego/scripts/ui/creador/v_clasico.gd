@@ -192,52 +192,9 @@ func _swatch(col: Color) -> Texture2D:
 
 # ------------------------------------------------------------------ construcción
 func _construir_cabecera() -> void:
-	var cab := HBoxContainer.new()
-	cab.add_child(Estilo.titulo("Constructor", 30))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cab.add_child(sp)
-	cab.add_child(_boton("Cerrar", func() -> void: cerrar_pedido.emit()))
-	_col.add_child(cab)
-
-	var vistas := HBoxContainer.new()
-	_b_2d = _boton("Plano 2D", func() -> void:
-		if editor != null and editor.vista != "2d": editor.alternar_vista())
-	_b_3d = _boton("Vista 3D", func() -> void:
-		if editor != null and editor.vista != "3d": editor.alternar_vista())
-	var gv := ButtonGroup.new()
-	for b: Button in [_b_2d, _b_3d]:
-		b.toggle_mode = true
-		b.button_group = gv
-		vistas.add_child(b)
-	_b_2d.button_pressed = true
-	_col.add_child(vistas)
-
-	var rej := GridContainer.new()
-	rej.columns = 4
-	rej.add_theme_constant_override("h_separation", 6)
-	rej.add_theme_constant_override("v_separation", 6)
-	for t: Array in TOOLS:
-		var b := Estilo.boton_icono(t[1], t[2], 46)
-		b.toggle_mode = true
-		b.button_group = _grupo
-		b.pressed.connect(func() -> void:
-			if editor != null: editor.elegir_herramienta(t[0]))
-		_btn_tool[t[0]] = b
-		rej.add_child(b)
-	_col.add_child(rej)
-	_lbl_tool = Estilo.titulo("Seleccionar", 22, Estilo.VINO)
+	## Las herramientas, deshacer y 2D/3D viven en la barra de arriba (barra_creador.gd). Aquí solo van las opciones de la herramienta activa.
+	_lbl_tool = Estilo.titulo("Seleccionar", 24, Estilo.VINO)
 	_col.add_child(_lbl_tool)
-
-	var acc := GridContainer.new()
-	acc.columns = 2
-	_b_deshacer = _boton("Deshacer", func() -> void: editor.deshacer())
-	_b_rehacer = _boton("Rehacer", func() -> void: editor.rehacer())
-	acc.add_child(_b_deshacer)
-	acc.add_child(_b_rehacer)
-	acc.add_child(_boton("Duplicar", func() -> void: editor.duplicar()))
-	acc.add_child(_boton("Borrar", func() -> void: editor.borrar()))
-	_col.add_child(acc)
 	_col.add_child(HSeparator.new())
 
 
@@ -560,17 +517,12 @@ func _al_cambiar_estado() -> void:
 		return
 	_sync = true
 	var h: String = editor.herramienta
-	(_btn_tool[h] as Button).set_pressed_no_signal(true)
 	_lbl_tool.text = NOMBRES.get(h, h)
 	for k: String in _ctx:
 		(_ctx[k] as Control).visible = k == h
 	if h == "habitacion":
 		(_ctx["muro"] as Control).visible = true
 		(_ctx["suelo"] as Control).visible = true
-	_b_deshacer.disabled = not editor.puede_deshacer()
-	_b_rehacer.disabled = not editor.puede_rehacer()
-	_b_2d.set_pressed_no_signal(editor.vista == "2d")
-	_b_3d.set_pressed_no_signal(editor.vista == "3d")
 	(_b_gizmo[editor.gizmo] as Button).set_pressed_no_signal(true)
 	_sync_props()
 	var a: Dictionary = editor.datos.get("ambiente", {})

@@ -8,11 +8,16 @@ extends PanelContainer
 
 signal plegada_cambiada(plegada: bool)
 
+const ALTO_BOTON := 32
+const TAM_TEXTO := 15
+const MARGEN := 6.0
+
 var plegada := false
 var margen_inferior := 0.0     ## sube la barra para dejar sitio a la barra inferior de la partida
 var _caja: HBoxContainer
 var _lista: HBoxContainer
 var _boton_plegar: Button
+var _mas: MenuButton            ## "Más": las ventanas que no caben en una fila se ofrecen aquí (nunca se cortan en el borde)
 var _extras: Array = []        # [{clave, titulo, icono, abrir, abierta, cerrar}]
 var _firma := ""
 var _t := 0.0
@@ -28,14 +33,26 @@ func _ready() -> void:
 	add_child(_caja)
 	_boton_plegar = Button.new()
 	_boton_plegar.focus_mode = Control.FOCUS_NONE
-	_boton_plegar.text = "Ventanas (Tab)"
-	_boton_plegar.add_theme_font_size_override("font_size", 15)
-	_boton_plegar.tooltip_text = "Mostrar u ocultar la barra de ventanas (Tab)"
+	_boton_plegar.text = "▾"
+	_boton_plegar.custom_minimum_size = Vector2(34, ALTO_BOTON)
+	_boton_plegar.add_theme_font_size_override("font_size", 16)
+	_boton_plegar.tooltip_text = "Ocultar o mostrar la barra de ventanas (Tab)"
 	_boton_plegar.pressed.connect(alternar)
 	_caja.add_child(_boton_plegar)
 	_lista = HBoxContainer.new()
-	_lista.add_theme_constant_override("separation", 3)
+	_lista.add_theme_constant_override("separation", 4)
 	_caja.add_child(_lista)
+	_mas = MenuButton.new()
+	_mas.text = "Más ▾"
+	_mas.flat = false
+	_mas.focus_mode = Control.FOCUS_NONE
+	_mas.custom_minimum_size = Vector2(0, ALTO_BOTON)
+	_mas.add_theme_font_size_override("font_size", TAM_TEXTO)
+	_mas.visible = false
+	_mas.set_disable_shortcuts(true)
+	_mas.get_popup().id_pressed.connect(func(i: int) -> void:
+		accionar(str(_mas.get_popup().get_item_metadata(_mas.get_popup().get_item_index(i)))))
+	_caja.add_child(_mas)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_repintar()
 	_poner_plegada(plegada)
@@ -55,20 +72,25 @@ func alternar() -> void:
 func _poner_plegada(p: bool) -> void:
 	plegada = p
 	_lista.visible = not p
-	_boton_plegar.text = "Ventanas (Tab)" if p else "Ocultar (Tab)"
+	_boton_plegar.text = "▴" if p else "▾"
+	_mas.visible = _mas.visible and not p
 	reset_size()
 	_colocar()
 	plegada_cambiada.emit(p)
 
 
+func _pantalla() -> Vector2:
+	return (get_parent() as Control).size if get_parent() is Control else get_viewport_rect().size
+
+
 func _colocar() -> void:
 	if not is_inside_tree():
 		return
-	# Pegada al borde inferior, centrada.
-	var pantalla := (get_parent() as Control).size if get_parent() is Control else get_viewport_rect().size
+	# Pegada al borde inferior, centrada, y nunca más ancha que la pantalla.
 	await get_tree().process_frame
 	size = get_combined_minimum_size()
-	position = Vector2((pantalla.x - size.x) * 0.5, pantalla.y - size.y - 6.0 - margen_inferior)
+	var pantalla := _pantalla()
+	position = Vector2(maxf((pantalla.x - size.x) * 0.5, MARGEN), pantalla.y - size.y - 6.0 - margen_inferior)
 
 
 func _process(delta: float) -> void:
@@ -106,7 +128,8 @@ func _estado(e: Dictionary) -> String:
 
 
 func _calcular_firma() -> String:
-	var s := ""
+	var cima := Ventana.cima()
+	var s := ("%s|%d|" % [cima.id if cima != null else "", int(_pantalla().x)])
 	for e in _entradas():
 		s += "%s=%s;" % [e["clave"], _estado(e)]
 		if e.has("ventana"):
@@ -114,42 +137,112 @@ func _calcular_firma() -> String:
 	return s
 
 
+func _crear_boton(e: Dictionary, estado: String) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.text = _corto(str(e["titulo"]))
+	b.toggle_mode = true
+	b.set_pressed_no_signal(estado != "c")
+	b.custom_minimum_size = Vector2(0, ALTO_BOTON)
+	b.add_theme_font_size_override("font_size", TAM_TEXTO)
+	b.add_theme_constant_override("icon_max_width", 16)
+	b.add_theme_constant_override("h_separation", 5)
+	if e.has("ventana"):
+		var w: Ventana = e["ventana"]
+		if w._icono != null:
+			b.icon = w._icono.texture
+	elif str(e.get("icono", "")) != "" and Catalogo.existe(str(e["icono"])):
+		b.icon = Catalogo.icono(str(e["icono"]))
+	b.tooltip_text = {"c": "Cerrada: pulsa para abrirla", "m": "Minimizada: pulsa para restaurarla", "a": "Abierta: pulsa para traerla al frente o minimizarla",
+		"M": "Maximizada: pulsa para minimizarla"}.get(estado, "") + "\n" + str(e["titulo"]) + "  (clic derecho: cerrar)"
+	if estado == "c":
+		b.modulate = Color(1, 1, 1, 0.7)
+	else:
+		# Ventana abierta: borde de latón claro (la de delante, además, con el borde más grueso).
+		var delante: bool = e.has("ventana") and Ventana.cima() == e["ventana"] and estado != "m"
+		var sb := Estilo.caja(Estilo.VINO, Estilo.LATON_CLARO if delante else Estilo.LATON, 3 if delante else 2, 4)
+		sb.set_content_margin_all(5)
+		sb.content_margin_left = 9
+		sb.content_margin_right = 9
+		b.add_theme_stylebox_override("pressed", sb)
+		b.add_theme_stylebox_override("hover_pressed", sb)
+	b.gui_input.connect(_al_boton.bind(e))
+	return b
+
+
+func _corto(titulo: String) -> String:
+	return {"Crónica de la mesa": "Crónica", "Enlaces entre escenas": "Enlaces", "Terreno y vegetación": "Terreno", "Ambiente, cielo y clima": "Ambiente",
+		"Plantillas y edición": "Plantillas", "Ajustes del creador": "Ajustes", "Fondo 2D": "Fondo"}.get(titulo, titulo)
+
+
 func _repintar() -> void:
 	for c in _lista.get_children():
 		_lista.remove_child(c)
 		c.queue_free()
 	_botones.clear()
+	var todas: Array = []
 	for e in _entradas():
 		var estado := _estado(e)
 		if estado == "x":
 			continue
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		var titulo := str(e["titulo"])
-		titulo = {"Crónica de la mesa": "Crónica", "Enlaces entre escenas": "Enlaces"}.get(titulo, titulo)
-		b.text = titulo if titulo.length() <= 12 else titulo.left(11) + "…"
-		b.toggle_mode = true
-		b.set_pressed_no_signal(estado != "c")
-		b.add_theme_font_size_override("font_size", 15)
-		b.add_theme_constant_override("icon_max_width", 18)
-		b.add_theme_constant_override("h_separation", 4)
-		var icono := ""
-		if e.has("ventana"):
-			var w: Ventana = e["ventana"]
-			if w._icono != null:
-				b.icon = w._icono.texture
-		elif str(e.get("icono", "")) != "" and Catalogo.existe(str(e["icono"])):
-			icono = str(e["icono"])
-			b.icon = Catalogo.icono(icono)
-		b.tooltip_text = {"c": "Cerrada: pulsa para abrirla", "m": "Minimizada: pulsa para restaurarla", "a": "Abierta: pulsa para traerla al frente o minimizarla",
-			"M": "Maximizada: pulsa para minimizarla"}.get(estado, "") + "\n" + str(e["titulo"]) + "  (clic derecho: cerrar)"
-		if estado == "c":
-			b.modulate = Color(1, 1, 1, 0.62)
-		b.gui_input.connect(_al_boton.bind(e))
+		todas.append(e)
+		var b := _crear_boton(e, estado)
 		_lista.add_child(b)
 		_botones[e["clave"]] = b
+	# Reparto: los botones que caben en una fila (con el hueco de "Más"), el resto en el desplegable. Nunca se corta un nombre.
+	var libre := _pantalla().x - 2.0 * MARGEN - 20.0 - _boton_plegar.get_combined_minimum_size().x - 8.0
+	var usado := 0.0
+	var corte := todas.size()
+	var anchos: Array = []
+	for e in todas:
+		anchos.append((_botones[e["clave"]] as Button).get_combined_minimum_size().x + 4.0)
+	var total := 0.0
+	for w: float in anchos:
+		total += w
+	if total > libre:
+		var mas_w := 78.0
+		for i in todas.size():
+			if usado + float(anchos[i]) > libre - mas_w:
+				corte = i
+				break
+			usado += float(anchos[i])
+	var popup := _mas.get_popup()
+	popup.clear()
+	_mas.visible = corte < todas.size() and not plegada
+	var alguna_abierta := false
+	for i in range(corte, todas.size()):
+		var e: Dictionary = todas[i]
+		var b: Button = _botones[e["clave"]]
+		_lista.remove_child(b)
+		b.queue_free()
+		_botones.erase(e["clave"])
+		var estado := _estado(e)
+		popup.add_check_item(str(e["titulo"]), i)
+		var ix := popup.get_item_index(i)
+		popup.set_item_checked(ix, estado != "c")
+		popup.set_item_metadata(ix, str(e["clave"]))
+		alguna_abierta = alguna_abierta or estado != "c"
+	_estilizar_mas(alguna_abierta)
 	reset_size()
 	_colocar()
+
+
+func _estilizar_mas(resaltada: bool) -> void:
+	var sb := Estilo.caja(Estilo.VINO if resaltada else Estilo.LATON_BOTON, Estilo.LATON if resaltada else Estilo.LATON_OSCURO.darkened(0.5), 2, 4)
+	sb.set_content_margin_all(5)
+	sb.content_margin_left = 9
+	sb.content_margin_right = 9
+	_mas.add_theme_stylebox_override("normal", sb)
+	_mas.add_theme_stylebox_override("hover", sb)
+	_mas.add_theme_stylebox_override("pressed", sb)
+	_mas.add_theme_color_override("font_color", Estilo.PERGAMINO if resaltada else Estilo.TINTA)
+	_mas.add_theme_color_override("font_hover_color", Estilo.PERGAMINO if resaltada else Estilo.TINTA)
+	_mas.add_theme_color_override("font_pressed_color", Estilo.PERGAMINO)
+	var p := _mas.get_popup()
+	var fondo := Estilo.caja(Estilo.MADERA, Estilo.LATON, 2, 4)
+	fondo.set_content_margin_all(7)
+	p.add_theme_stylebox_override("panel", fondo)
+	p.add_theme_font_size_override("font_size", 16)
 
 
 func _al_boton(ev: InputEvent, e: Dictionary) -> void:

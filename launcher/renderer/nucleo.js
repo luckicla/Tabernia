@@ -42,19 +42,38 @@
   };
 
   // ------------------------------------------------------------ sonido de madera y pergamino
-  const SONIDOS = { boton: ['boton_0', 'boton_2', 'boton_3'], perg: ['pergamino_1', 'pergamino_3'] };
-  const audios = {};
-  Object.keys(SONIDOS).forEach((t) => { audios[t] = SONIDOS[t].map((n) => { const a = new Audio(`sonidos/${n}.ogg`); a.preload = 'auto'; return a; }); });
+  // Web Audio: sonidos ya decodificados, sin retardo ni distorsión. Un solo sonido cada 90 ms como mucho.
+  const SONIDOS = { boton: ['boton_0', 'boton_2', 'boton_3'], perg: ['boton_0', 'boton_3'] };
+  const FUERZA = { boton: 0.55, perg: 0.3 };
+  let ctx = null;
+  const bufs = {};
+  let ultimo = 0;
+  function prepararAudio() {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    Object.keys(SONIDOS).forEach((t) => {
+      bufs[t] = [];
+      SONIDOS[t].forEach((n) => fetch(`sonidos/${n}.ogg`).then((r) => r.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).then((b) => bufs[t].push(b)).catch(() => {}));
+    });
+  }
+  document.addEventListener('pointerdown', () => prepararAudio(), { once: true, capture: true });
   TAB.sonar = function (tipo, fuerza) {
     if (!TAB.cfg) return;
-    const vol = (TAB.cfg.sonido.general / 100) * (TAB.cfg.sonido.efectos / 100) * (fuerza == null ? 1 : fuerza);
-    if (vol <= 0) return;
-    const lista = audios[tipo || 'boton'];
-    if (!lista) return;
-    const a = lista[Math.floor(Math.random() * lista.length)].cloneNode();
-    a.volume = Math.min(1, vol);
-    a.playbackRate = 0.94 + Math.random() * 0.12;
-    a.play().catch(() => { /* sin permiso de audio todavía */ });
+    prepararAudio();
+    const ahora = performance.now();
+    if (ahora - ultimo < 90) return;
+    const vol = (TAB.cfg.sonido.general / 100) * (TAB.cfg.sonido.efectos / 100) * (FUERZA[tipo || 'boton'] || 0.5) * (fuerza == null ? 1 : fuerza);
+    const lista = bufs[tipo || 'boton'];
+    if (vol <= 0 || !lista || !lista.length) return;
+    ultimo = ahora;
+    if (ctx.state === 'suspended') ctx.resume();
+    const src = ctx.createBufferSource();
+    src.buffer = lista[Math.floor(Math.random() * lista.length)];
+    src.playbackRate.value = 0.97 + Math.random() * 0.06;
+    const g = ctx.createGain();
+    g.gain.value = Math.min(1, vol);
+    src.connect(g).connect(ctx.destination);
+    src.start();
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button, .camp, .opcion, .fondo-mini, .aj-item, .tecla-chip, .menu-item');

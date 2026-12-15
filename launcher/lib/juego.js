@@ -100,9 +100,10 @@ function crear(carpetaDatos, carpetaJuego) {
     const inst = instalado();
     if (!inst) throw new Error('no_instalado');
     const fichaSesion = path.join(carpetaDatos, 'sesion.json');
-    fs.writeFileSync(fichaSesion, JSON.stringify(sesion), { mode: 0o600 });
+    if (sesion) fs.writeFileSync(fichaSesion, JSON.stringify(sesion), { mode: 0o600 });
     const exe = path.join(raiz, inst.version, EJECUTABLE[process.platform]);
-    const args = ['--', '--sesion=' + fichaSesion];
+    const args = sesion ? ['--', '--sesion=' + fichaSesion] : ['--'];
+    (op.extra || []).forEach((a) => args.push(a));
     if (op.ajustes) args.push('--ajustes=' + op.ajustes);
     const hijo = spawn(exe, args, { cwd: path.dirname(exe), detached: !!op.separar, stdio: 'ignore' });
     if (op.separar) hijo.unref();

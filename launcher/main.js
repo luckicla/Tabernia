@@ -193,7 +193,7 @@ ipcMain.handle('juego:instalar', async (_e, info) => {
     return { ok: false, error: e.message };
   }
 });
-ipcMain.handle('juego:jugar', (_e, sesion) => {
+ipcMain.handle('juego:jugar', (_e, sesion, extra) => {
   if (jugando) return { ok: false, error: 'ya_jugando' };
   try {
     const separar = aj.datos().launcher.cerrar_al_jugar;
@@ -202,7 +202,7 @@ ipcMain.handle('juego:jugar', (_e, sesion) => {
       if (saliendo) return;
       mostrarVentana();
       enviar('juego:cerrado', codigo);
-    }, { ajustes: aj.ruta, separar });
+    }, { ajustes: aj.ruta, separar, extra: (Array.isArray(extra) ? extra : []).filter((a) => ['--demo', '--creador', '--jugador'].includes(a)) });
     jugando = true;
     if (ventana) ventana.hide();
     if (separar) setTimeout(() => { if (jugando) { saliendo = true; app.quit(); } }, 1500);

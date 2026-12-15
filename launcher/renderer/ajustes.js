@@ -92,6 +92,7 @@
       const inst = e.instalado;
       return titulo('Juego', 'Dónde se instala el juego y cómo cuidarlo.')
         + fila('Actualizaciones', 'El launcher y el juego se actualizan solos, pero puedes comprobarlo ahora.', '<button class="btn-claro" id="aj-buscar-act">Buscar actualizaciones</button>')
+        + fila('Actualizar solo el juego', 'Descarga ahora la última versión del juego sin tocar el launcher.', '<button class="btn-claro" id="aj-act-juego">Actualizar juego</button>')
         + fila('Versión instalada', inst ? 'Juego ' + inst.version : 'Aún no hay juego instalado: se descarga al entrar a una mesa.', '')
         + fila('Carpeta de instalación', e.carpeta || '', '<button class="btn-claro" id="aj-carpeta">Cambiar</button><button class="btn-claro" id="aj-abrir-carpeta">Abrir</button>')
         + fila('Reinstalar el juego', 'Borra lo instalado y descarga la última versión.', '<button class="btn-claro" id="aj-reinstalar">Reinstalar</button>')
@@ -124,6 +125,20 @@
   }
 
   function enlazar(cuerpo) {
+    const bj = cuerpo.querySelector('#aj-act-juego');
+    if (bj) bj.addEventListener('click', async () => {
+      bj.disabled = true; bj.textContent = 'Buscando...';
+      const r = await window.tab.act.buscar();
+      const inst = (await window.tab.juego.estado()).instalado;
+      if (r.juego && r.juego.version && (!inst || inst.version !== r.juego.version)) {
+        bj.textContent = 'Descargando...';
+        if (TAB.acc.instalarJuego) await TAB.acc.instalarJuego(true);
+        pintar();
+      } else {
+        TAB.aviso('El juego ya está en la última versión' + (inst ? ' (' + inst.version + ').' : '.'), 'ok');
+        bj.disabled = false; bj.textContent = 'Actualizar juego';
+      }
+    });
     const ba = cuerpo.querySelector('#aj-buscar-act');
     if (ba) ba.addEventListener('click', async () => {
       ba.disabled = true; ba.textContent = 'Buscando...';

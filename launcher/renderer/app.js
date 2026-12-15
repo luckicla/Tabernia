@@ -403,6 +403,23 @@
     if (est.ocupado) $('btn-continuar').disabled = true;
   }
 
+  // Abre el juego sin campaña (mesa libre, o el creador de mapas más adelante). Antes lo instala o actualiza.
+  async function jugarLibre(extra) {
+    if (est.ocupado) return;
+    est.ocupado = true;
+    try {
+      est.buscado = await window.tab.juego.buscar(beta());
+      const inst = est.juego && est.juego.instalado;
+      const b = est.buscado;
+      if (!inst || (b && b.version && comparar(b.version, inst.version) > 0)) {
+        if (!(await instalarJuego(false))) return;
+      }
+      const r = await window.tab.juego.jugar(null, extra);
+      if (!r.ok) TAB.aviso('No se ha podido abrir el juego: ' + r.error, 'error');
+    } finally { est.ocupado = false; }
+  }
+  TAB.acc.jugarLibre = jugarLibre;
+
   function pintarNovedades() {
     const el = $('nov-cuerpo');
     if (!el) return;
@@ -497,6 +514,7 @@
     est.app = info;
     TAB.aplicarAjustes(a);
     TAB.ajustes.init();
+    $('btn-libre').addEventListener('click', () => jugarLibre(['--demo']));
     TAB.amigos.init();
     document.querySelectorAll('.v-launcher').forEach((e) => { e.textContent = info.version; });
     window.tab.ajustes.alCambiar((n) => { TAB.aplicarAjustes(n); pintarAtajos(); if (TAB.amigos.estaAbierto()) $('pa-atajo').textContent = TAB.etiquetaCombo(n.controles.amigos); });

@@ -102,6 +102,7 @@ func _aplicar() -> void:
 
 
 func _process(delta: float) -> void:
+	_teclado(delta)
 	_limitar()
 	var k: float = 1.0 - exp(-14.0 * delta)
 	_obj_act = _obj_act.lerp(objetivo, k)
@@ -143,3 +144,23 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_limitar()
 				_obj_act = objetivo
 				_aplicar()
+
+
+## Mover la cámara con WASD/flechas y girar con Q/E (en cualquier modo menos "seguir"), sin escribir en un campo de texto.
+func _teclado(delta: float) -> void:
+	if modo == "seguir" or get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit:
+		return
+	var d := Vector2.ZERO
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): d.y -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): d.y += 1.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): d.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): d.x += 1.0
+	var vel := zoom * 0.9 * (2.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	if d != Vector2.ZERO:
+		var yaw := _yaw_act if _orbital() or modo == "iso" else 0.0
+		var v := Vector2(d.x, d.y).normalized().rotated(-yaw) * vel * delta
+		objetivo += Vector3(v.x, 0.0, v.y)
+		_limitar()
+	if _orbital():
+		if Input.is_key_pressed(KEY_Q): _yaw_libre -= 1.6 * delta; _yaw_dest = _yaw_libre
+		if Input.is_key_pressed(KEY_E): _yaw_libre += 1.6 * delta; _yaw_dest = _yaw_libre

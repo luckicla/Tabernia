@@ -24,7 +24,7 @@ contextBridge.exposeInMainWorld('tab', {
     estado: () => ipcRenderer.invoke('juego:estado'),
     buscar: (beta) => ipcRenderer.invoke('juego:buscar', !!beta),
     instalar: (info) => ipcRenderer.invoke('juego:instalar', info),
-    jugar: (sesion) => ipcRenderer.invoke('juego:jugar', sesion),
+    jugar: (sesion, extra) => ipcRenderer.invoke('juego:jugar', sesion, extra || []),
     reinstalar: () => ipcRenderer.invoke('juego:reinstalar'),
     elegirCarpeta: () => ipcRenderer.invoke('juego:elegir_carpeta'),
     abrirCarpeta: () => ipcRenderer.invoke('juego:abrir_carpeta'),

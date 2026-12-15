@@ -154,10 +154,12 @@
         <div class="camp-portada">${por ? `<img src="${esc(por)}" alt="">` : TAB.ico('campanas', 40)}</div>
         <div class="camp-nombre">${esc(c.nombre)}</div>
         <div class="camp-rol">${c.rol === 'master' ? 'Diriges tú' : 'Juegas'}</div>
-        <button class="btn-claro pequeno">Abrir</button>
+        <div class="camp-botones"><button class="btn-claro pequeno">Abrir</button>${c.rol === 'master' ? '<button class="btn-claro pequeno camp-editar" title="Editar nombre, descripción, portada y reglas">Editar</button><button class="btn-claro pequeno camp-mapas" title="Preparar los mapas de esta campaña en el creador">Mapas</button>' : ''}</div>
       </div>`;
     }).join('');
     l.querySelectorAll('.camp').forEach((el) => el.addEventListener('click', () => abrirCampana(el.dataset.id)));
+    l.querySelectorAll('.camp-editar').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); TAB.acc.editarCampana(b.closest('.camp').dataset.id); }));
+    l.querySelectorAll('.camp-mapas').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); TAB.acc.prepararMapas(b.closest('.camp').dataset.id); }));
   }
 
   async function abrirCampana(id, silencioso) {

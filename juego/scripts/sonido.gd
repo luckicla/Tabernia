@@ -3,6 +3,10 @@ extends Node
 ## Uso: Sonido.tocar("ficha"). Grupos: boton, ficha, soltar, dado, pergamino, dibujo, ping, turno, error, golpe, cura.
 
 var volumen := 0.8
+var volumen_musica := 0.5
+var _musica: Array[AudioStreamPlayer] = []
+var _pista := ""
+var _activa := 0
 var _sonidos := {}
 var _voces: Array[AudioStreamPlayer] = []
 var _siguiente := 0
@@ -26,6 +30,31 @@ func _ready() -> void:
 		add_child(p)
 		_voces.append(p)
 	get_tree().node_added.connect(_al_anadir)
+	for i in 2:
+		var m := AudioStreamPlayer.new()
+		m.volume_db = -80.0
+		add_child(m)
+		_musica.append(m)
+
+
+## Música con fundido cruzado: "hoguera", "tienda", "bazar", "batalla", "batalla_jefe", "menu" o "" para callar.
+func musica(nombre: String) -> void:
+	if nombre == _pista:
+		return
+	_pista = nombre
+	var vieja := _musica[_activa]
+	_activa = 1 - _activa
+	var nueva := _musica[_activa]
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(vieja, "volume_db", -80.0, 2.5)
+	if nombre != "" and ResourceLoader.exists("res://musica/%s.ogg" % nombre):
+		var st = load("res://musica/%s.ogg" % nombre)
+		if st is AudioStreamOggVorbis:
+			st.loop = true
+		nueva.stream = st
+		nueva.volume_db = -80.0
+		nueva.play()
+		tw.tween_property(nueva, "volume_db", linear_to_db(maxf(volumen_musica, 0.001)), 2.5)
 
 
 func tocar(grupo: String, vol := 1.0) -> void:
@@ -43,3 +72,15 @@ func tocar(grupo: String, vol := 1.0) -> void:
 func _al_anadir(n: Node) -> void:
 	if n is BaseButton and not n.has_meta("sin_sonido"):
 		n.pressed.connect(func() -> void: tocar("boton", 0.7))
+
+
+func _exit_tree() -> void:
+	# Suelta los flujos al salir para que Godot no avise de recursos en uso.
+	for p in _musica:
+		p.stop()
+		p.stream = null
+	for p in _voces:
+		p.stop()
+		p.stream = null
+	_sonidos.clear()
+	OS.delay_msec(60)  # deja que el hilo de audio suelte las reproducciones antes de salir

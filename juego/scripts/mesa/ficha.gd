@@ -1,24 +1,14 @@
 extends Node3D
-## Ficha de la mesa: standee con el avatar recortado en círculo, anillo de color en el suelo,
-## nombre y barra de PG. Billboard solo en Y (iso/libre/seguir); tumbada mirando arriba en cenital.
+## Ficha de la mesa: un token plano en el suelo (disco con relieve, anillo del color y el retrato recortado)
+## y, encima, el personaje 2D de pie (standee que gira hacia la cámara). Según `estilo`:
+##   "standee": token (sin retrato) + figura de pie
+##   "incrustado": solo el retrato dentro del token, sin figura
+##   "ambos": token con retrato + figura de pie
+## La figura mide 1,2 casillas de alto (1,8 m con 1 casilla = 1,5 m). En cenital solo se ve el token.
 
-const SHADER_ANILLO := """
-shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
-uniform vec4 color : source_color = vec4(1.0);
-uniform float brillo = 0.0;
-uniform float alfa = 1.0;
-void fragment() {
-	float d = length(UV - vec2(0.5));
-	float fuera = 0.47;
-	float dentro = fuera - (0.05 + brillo * 0.03);
-	float anillo = smoothstep(dentro - 0.012, dentro, d) * (1.0 - smoothstep(fuera, fuera + 0.012, d));
-	float relleno = (1.0 - smoothstep(fuera - 0.01, fuera, d)) * 0.35;
-	vec3 c = mix(vec3(0.05, 0.03, 0.02), mix(color.rgb, vec3(1.0), brillo * 0.35), anillo);
-	ALBEDO = c;
-	ALPHA = max(anillo, relleno) * alfa;
-}
-"""
+const ALTURA_HUMANA: float = 1.2
+const ALTURA_OJOS: float = 1.12
+const GROSOR_BASE: float = 0.09
 
 const SHADER_BARRA := """
 shader_type spatial;
@@ -29,9 +19,15 @@ void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 }
 void fragment() {
-	vec3 lleno = mix(vec3(0.75, 0.12, 0.1), vec3(0.3, 0.7, 0.25), frac);
-	vec3 vacio = vec3(0.08, 0.05, 0.03);
-	ALBEDO = UV.x < frac ? lleno : vacio;
+	vec2 e = vec2(0.035, 0.16);
+	vec2 d = min(UV, 1.0 - UV);
+	bool borde = d.x < e.x * 0.5 || d.y < e.y;
+	float x = clamp((UV.x - e.x * 0.5) / (1.0 - e.x), 0.0, 1.0);
+	vec3 lleno = mix(vec3(0.85, 0.14, 0.1), vec3(0.32, 0.78, 0.27), frac);
+	vec3 vacio = vec3(0.24, 0.1, 0.08);
+	vec3 c = x < frac ? lleno : vacio;
+	if (x < frac && UV.y > 0.55) c *= 1.18;
+	ALBEDO = borde ? vec3(0.02, 0.012, 0.006) : c;
 	ALPHA = alfa;
 }
 """
@@ -39,41 +35,94 @@ void fragment() {
 var id: String = ""
 var datos: Dictionary = {}
 var casilla: Vector2i = Vector2i.ZERO
+var casilla_vis: Vector2i = Vector2i.ZERO   ## casilla por la que pasa ahora (para la niebla) mientras se mueve suave
 var tam: float = 1.0
 var color: Color = Color("c9a56a")
 var plano: bool = false
+var estilo_ficha: String = "ambos":
+	set(v):
+		estilo_ficha = v
+		_distribuir()
+var primera_persona: bool = false:   ## mi ficha vista desde sus propios ojos: sin figura
+	set(v):
+		primera_persona = v
+		_distribuir()
+var altura_fn: Callable = Callable()   ## Callable(x, z) -> float (terreno)
 
-var _anillo: MeshInstance3D = MeshInstance3D.new()
-var _mat_anillo: ShaderMaterial = ShaderMaterial.new()
+var _base: MeshInstance3D = MeshInstance3D.new()
+var _aro: MeshInstance3D = MeshInstance3D.new()
+var _pivote: Node3D = Node3D.new()
+var _retrato: MeshInstance3D = MeshInstance3D.new()
+var _mat_base: StandardMaterial3D = StandardMaterial3D.new()
+var _mat_aro: StandardMaterial3D = StandardMaterial3D.new()
+var _mat_ret: StandardMaterial3D = StandardMaterial3D.new()
 var _sprite: Sprite3D = Sprite3D.new()
 var _nombre: Label3D = Label3D.new()
 var _inicial: Label3D = Label3D.new()
 var _barra: MeshInstance3D = MeshInstance3D.new()
 var _mat_barra: ShaderMaterial = ShaderMaterial.new()
+var _tex_retrato: Texture2D = null   # recortado en círculo
+var _tex_figura: Texture2D = null    # imagen vertical propia (opcional)
 var _alfa: float = 1.0
 var _hover: bool = false
 var _sel: bool = false
 var _tween: Tween = null
 var _tex_propia: bool = false
 var _colocada: bool = false
+var _alto_fig: float = 0.9
+var _ancho_fig: float = 0.9
+var _fig_visible: bool = true
+var _suave: bool = false
+var _dest: Vector3 = Vector3.ZERO
 
 
 func _init(p_id: String = "") -> void:
 	id = p_id
-	var sh := Shader.new()
-	sh.code = SHADER_ANILLO
-	_mat_anillo.shader = sh
-	_mat_anillo.render_priority = 1
-	_anillo.mesh = QuadMesh.new()
-	_anillo.material_override = _mat_anillo
-	_anillo.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	_anillo.position = Vector3(0.0, 0.03, 0.0)
-	add_child(_anillo)
+	_mat_base.albedo_color = Color("4a3020")
+	_mat_base.roughness = 0.72
+	_mat_base.metallic = 0.05
+	_mat_aro.roughness = 0.32
+	_mat_aro.metallic = 0.55
+	_mat_aro.emission_enabled = true
+	_mat_aro.emission_energy_multiplier = 0.45
+	_mat_ret.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_ret.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_ret.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_mat_ret.render_priority = 1
+
+	var cil := CylinderMesh.new()
+	cil.radial_segments = 32
+	cil.rings = 1
+	cil.height = GROSOR_BASE
+	_base.mesh = cil
+	_base.material_override = _mat_base
+	_base.position = Vector3(0.0, GROSOR_BASE * 0.5, 0.0)
+	_base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_base)
+
+	var tor := TorusMesh.new()
+	tor.rings = 32
+	tor.ring_segments = 6
+	_aro.mesh = tor
+	_aro.material_override = _mat_aro
+	_aro.scale = Vector3(1.0, 0.55, 1.0)
+	_aro.position = Vector3(0.0, GROSOR_BASE, 0.0)
+	_aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_aro)
+
+	_pivote.position = Vector3(0.0, GROSOR_BASE + 0.012, 0.0)
+	add_child(_pivote)
+	_retrato.mesh = QuadMesh.new()
+	_retrato.material_override = _mat_ret
+	_retrato.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	_retrato.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pivote.add_child(_retrato)
 
 	_sprite.shaded = false
 	_sprite.transparent = true
 	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	_sprite.double_sided = true
+	_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_sprite)
 
@@ -82,12 +131,15 @@ func _init(p_id: String = "") -> void:
 		l.no_depth_test = true
 		l.shaded = false
 		l.double_sided = true
-		l.outline_modulate = Color.BLACK
+		l.outline_modulate = Color(0.03, 0.02, 0.01, 1.0)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.render_priority = 10
+		l.outline_render_priority = 9
 		add_child(l)
-	_nombre.font_size = 48
-	_nombre.pixel_size = 0.0055
-	_nombre.outline_size = 12
+	_nombre.font_size = 40
+	_nombre.fixed_size = true
+	_nombre.pixel_size = 0.0008
+	_nombre.outline_size = 18
 	_inicial.font_size = 96
 	_inicial.pixel_size = 0.006
 	_inicial.outline_size = 16
@@ -95,9 +147,12 @@ func _init(p_id: String = "") -> void:
 	var sb := Shader.new()
 	sb.code = SHADER_BARRA
 	_mat_barra.shader = sb
+	_mat_barra.render_priority = 5
 	_barra.mesh = QuadMesh.new()
 	_barra.material_override = _mat_barra
 	add_child(_barra)
+	set_process(false)
+	_poner_generica()
 	_distribuir()
 
 
@@ -118,7 +173,8 @@ func aplicar(d: Dictionary, animar: bool) -> void:
 		color = Color.from_string(str(datos["color"]), color)
 	_nombre.text = str(datos.get("nombre", ""))
 	_inicial.text = _nombre.text.left(1).to_upper()
-	_mat_anillo.set_shader_parameter("color", color)
+	_mat_aro.albedo_color = color
+	_mat_aro.emission = color
 	var pgm: float = _num("pg_max", 0.0)
 	_barra.visible = pgm > 0.0
 	if pgm > 0.0:
@@ -132,6 +188,7 @@ func aplicar(d: Dictionary, animar: bool) -> void:
 	_estilo()
 
 
+## Retrato (se recorta en círculo para el token).
 func poner_textura(tex: Texture2D) -> void:
 	if tex == null:
 		_tex_propia = false
@@ -141,8 +198,15 @@ func poner_textura(tex: Texture2D) -> void:
 		if t == null:
 			return
 		_tex_propia = true
-		_sprite.texture = t
+		_tex_retrato = t
+		_mat_ret.albedo_texture = t
 		_inicial.visible = false
+	_distribuir()
+
+
+## Imagen vertical propia para la figura de pie (con transparencia). Sin ella, la figura es el retrato en medallón.
+func poner_figura(tex: Texture2D) -> void:
+	_tex_figura = tex
 	_distribuir()
 
 
@@ -156,7 +220,8 @@ func _poner_generica() -> void:
 			var d: float = Vector2(x + 0.5 - r, y + 0.5 - r).length()
 			var a: float = clampf(r - d, 0.0, 1.0)
 			img.set_pixel(x, y, Color(c.r, c.g, c.b, a))
-	_sprite.texture = ImageTexture.create_from_image(img)
+	_tex_retrato = ImageTexture.create_from_image(img)
+	_mat_ret.albedo_texture = _tex_retrato
 	_inicial.visible = true
 
 
@@ -188,28 +253,45 @@ static func recortar_circulo(tex: Texture2D) -> ImageTexture:
 # ---------- forma ----------
 
 func _distribuir() -> void:
-	var diam: float = tam * 0.88
-	var base: float = 0.08
-	(_anillo.mesh as QuadMesh).size = Vector2(tam, tam)
-	(_barra.mesh as QuadMesh).size = Vector2(tam * 0.8, 0.1)
-	var ancho_tex: float = 64.0
-	if _sprite.texture != null:
-		ancho_tex = float(maxi(_sprite.texture.get_width(), 1))
-	_sprite.pixel_size = diam / ancho_tex
-	if plano:
-		_sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-		_sprite.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-		_sprite.position = Vector3(0.0, 0.06, 0.0)
-		_inicial.position = Vector3(0.0, 0.1, 0.0)
-		_barra.position = Vector3(0.0, 0.12, tam * 0.5 + 0.1)
-		_nombre.position = Vector3(0.0, 0.12, tam * 0.5 + 0.36)
+	var r: float = tam * 0.47
+	var cil := _base.mesh as CylinderMesh
+	cil.bottom_radius = r
+	cil.top_radius = r * 0.93
+	var tor := _aro.mesh as TorusMesh
+	tor.outer_radius = r * 0.99
+	tor.inner_radius = r * 0.87
+	(_retrato.mesh as QuadMesh).size = Vector2.ONE * (r * 2.0 * 0.82)
+	# qué se ve según el estilo
+	var ver_retrato: bool = plano or estilo_ficha != "standee"
+	var ver_fig: bool = not plano and not primera_persona and estilo_ficha != "incrustado"
+	_retrato.visible = ver_retrato
+	_fig_visible = ver_fig
+	_sprite.visible = ver_fig
+	_inicial.visible = _inicial.visible and false
+	# figura
+	var tex: Texture2D = _tex_figura if _tex_figura != null else _tex_retrato
+	_sprite.texture = tex
+	var tw: float = float(maxi(tex.get_width(), 1))
+	var th: float = float(maxi(tex.get_height(), 1))
+	var asp: float = tw / th
+	if _tex_figura != null:
+		_alto_fig = minf(ALTURA_HUMANA * tam, tam * 1.1 / asp)
 	else:
-		_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-		_sprite.rotation_degrees = Vector3.ZERO
-		_sprite.position = Vector3(0.0, base + diam * 0.5, 0.0)
-		_inicial.position = Vector3(0.0, base + diam * 0.5, 0.02)
-		_barra.position = Vector3(0.0, base + diam + 0.1, 0.0)
-		_nombre.position = Vector3(0.0, base + diam + 0.34, 0.0)
+		_alto_fig = minf(ALTURA_HUMANA * tam, tam * 0.9 / asp)
+		_alto_fig = minf(_alto_fig, tam * 0.9)
+	_ancho_fig = _alto_fig * asp
+	_sprite.pixel_size = _alto_fig / th
+	_sprite.position = Vector3(0.0, GROSOR_BASE + 0.02 + _alto_fig * 0.5, 0.0)
+	# etiquetas
+	if plano:
+		_barra.position = Vector3(0.0, 0.14, tam * 0.5 + 0.1)
+		_nombre.position = Vector3(0.0, 0.14, tam * 0.5 + 0.38)
+	else:
+		var tope: float = GROSOR_BASE + 0.02 + _alto_fig if ver_fig else 0.22
+		_barra.position = Vector3(0.0, tope + 0.12, 0.0)
+		_nombre.position = Vector3(0.0, tope + 0.36, 0.0)
+	(_barra.mesh as QuadMesh).size = Vector2(tam * 0.8 + 0.1, 0.13)
+	_inicial.visible = false
 
 
 func poner_plano(p: bool) -> void:
@@ -217,30 +299,51 @@ func poner_plano(p: bool) -> void:
 	_distribuir()
 
 
+## Orienta el retrato del token para que su "arriba" apunte lejos de la cámara (yaw de la cámara).
+func orientar(yaw: float) -> void:
+	_pivote.rotation.y = yaw
+
+
+func _y_en(x: float, z: float) -> float:
+	if altura_fn.is_valid():
+		return float(altura_fn.call(x, z))
+	return 0.0
+
+
 func centro_de(c: Vector2i) -> Vector3:
-	return Vector3(c.x + tam * 0.5, 0.0, c.y + tam * 0.5)
+	var x: float = c.x + tam * 0.5
+	var z: float = c.y + tam * 0.5
+	return Vector3(x, _y_en(x, z), z)
 
 
 func celda_de(p: Vector3) -> Vector2i:
 	return Vector2i(roundi(p.x - tam * 0.5), roundi(p.z - tam * 0.5))
 
 
+func ojos() -> Vector3:
+	return position + Vector3(0.0, ALTURA_OJOS * maxf(tam, 1.0), 0.0)
+
+
 func centro_picking() -> Vector3:
-	var h: float = 0.06 if plano else 0.08 + tam * 0.44
+	var h: float = 0.08 if (plano or not _fig_visible) else GROSOR_BASE + 0.02 + _alto_fig * 0.5
 	return position + Vector3(0.0, h, 0.0)
 
 
 func radio_picking() -> float:
-	return tam * 0.46
+	if plano or not _fig_visible:
+		return tam * 0.46
+	return maxf(tam * 0.46, minf(_alto_fig, _ancho_fig) * 0.5)
 
 
 # ---------- movimiento ----------
 
 func mover_a(c: Vector2i, animar: bool = true) -> void:
 	casilla = c
+	casilla_vis = c
 	datos["x"] = c.x
 	datos["y"] = c.y
 	_colocada = true
+	_suave = false
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	var destino: Vector3 = centro_de(c)
@@ -252,9 +355,41 @@ func mover_a(c: Vector2i, animar: bool = true) -> void:
 
 
 func arrastrar_a(p: Vector3) -> void:
+	_suave = false
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	position = Vector3(p.x, 0.0, p.z)
+	position = Vector3(p.x, _y_en(p.x, p.z), p.z)
+
+
+## Posición libre (andando): se fija tal cual, con la y que dé el llamante.
+func poner_pos(p: Vector3) -> void:
+	_suave = false
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	position = p
+	casilla_vis = celda_de(p)
+
+
+## Movimiento suave hacia una posición recibida por la red (otro jugador andando).
+func ir_suave(p: Vector3) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_dest = p
+	_suave = true
+	casilla_vis = celda_de(p)
+	set_process(true)
+
+
+func _process(dt: float) -> void:
+	if not _suave:
+		set_process(false)
+		return
+	var k: float = 1.0 - exp(-12.0 * dt)
+	position = position.lerp(_dest, k)
+	if position.distance_to(_dest) < 0.004:
+		position = _dest
+		_suave = false
+		set_process(false)
 
 
 # ---------- aspecto ----------
@@ -262,8 +397,11 @@ func arrastrar_a(p: Vector3) -> void:
 func poner_visibilidad(vis: bool, alfa: float) -> void:
 	visible = vis
 	_alfa = alfa
-	_mat_anillo.set_shader_parameter("alfa", alfa)
 	_mat_barra.set_shader_parameter("alfa", alfa)
+	var t := BaseMaterial3D.TRANSPARENCY_ALPHA if alfa < 0.99 else BaseMaterial3D.TRANSPARENCY_DISABLED
+	_mat_base.transparency = t
+	_mat_aro.transparency = t
+	_mat_base.albedo_color.a = alfa
 	_estilo()
 
 
@@ -275,7 +413,9 @@ func resaltar(hover: bool, sel: bool) -> void:
 
 func _estilo() -> void:
 	var brillo: float = 1.0 if _sel else (0.6 if _hover else 0.0)
-	_mat_anillo.set_shader_parameter("brillo", brillo)
+	_mat_aro.albedo_color = Color(color.r, color.g, color.b, _alfa).lerp(Color(1, 1, 1, _alfa), brillo * 0.3)
+	_mat_aro.emission_energy_multiplier = 0.45 + brillo * 1.1
+	_mat_ret.albedo_color = Color(1.0, 1.0, 1.0, _alfa)
 	var m: float = 1.0 + brillo * 0.25
 	_sprite.modulate = Color(m, m, m, _alfa)
 	_nombre.modulate = Color(1.0, 0.95 if _sel else 1.0, 0.8 if _sel else 1.0, _alfa)

@@ -13,8 +13,11 @@ const LATON_OSCURO := Color("8c6d3c")
 const LATON_CLARO := Color("e0c48a")
 const PERGAMINO_CLARO := Color("f4ead2")
 const PERGAMINO_OSCURO := Color("cdb98f")
-const VERDE := Color("4d6b2f")
-const AMBAR := Color("b07a24")
+const VERDE := Color("3f5a25")
+const AMBAR := Color("7a5410")
+## Marrón oscuro opaco para texto desactivado o de ayuda sobre pergamino (contraste mayor de 4,5:1).
+const TINTA_SUAVE := Color("4a3720")
+const LATON_BOTON := Color("b99556")
 
 const ETIQUETA_PESO := 0x77676874  # "wght"
 const RUTA_UI := "res://arte/ui/"
@@ -161,8 +164,8 @@ func boton_icono(clave: String, tooltip: String = "", tam: int = 44) -> Button:
 	b.tooltip_text = tooltip
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_constant_override("icon_max_width", tam - 10)
-	b.add_theme_stylebox_override("normal", _boton_icono_caja(LATON_OSCURO.lightened(0.1), LATON_OSCURO.darkened(0.5)))
-	b.add_theme_stylebox_override("hover", _boton_icono_caja(LATON, LATON_CLARO))
+	b.add_theme_stylebox_override("normal", _boton_icono_caja(LATON_BOTON, LATON_OSCURO.darkened(0.5)))
+	b.add_theme_stylebox_override("hover", _boton_icono_caja(LATON_CLARO, LATON_OSCURO))
 	b.add_theme_stylebox_override("pressed", _boton_icono_caja(VINO, LATON))
 	b.add_theme_stylebox_override("hover_pressed", _boton_icono_caja(VINO.lightened(0.12), LATON_CLARO))
 	return b
@@ -174,13 +177,26 @@ func _boton_icono_caja(fondo: Color, borde: Color) -> StyleBoxFlat:
 	return sb
 
 
+## Sombra y contorno sutiles para texto claro sobre madera o fondos con textura.
+## Se aplica sola cuando el color es claro (luminosidad alta); el texto oscuro sobre pergamino no la necesita.
+func sombrear(l: Label, forzar: bool = false) -> Label:
+	var c: Color = l.get_theme_color("font_color") if l.has_theme_color_override("font_color") else TINTA
+	if forzar or c.get_luminance() > 0.45:
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+		l.add_theme_constant_override("shadow_offset_x", 1)
+		l.add_theme_constant_override("shadow_offset_y", 2)
+		l.add_theme_color_override("font_outline_color", MADERA)
+		l.add_theme_constant_override("outline_size", 3)
+	return l
+
+
 func titulo(texto: String, tam: int = 24, color: Color = TINTA) -> Label:
 	var l := Label.new()
 	l.text = texto
 	l.add_theme_font_override("font", fuente_titulo)
 	l.add_theme_font_size_override("font_size", tam)
 	l.add_theme_color_override("font_color", color)
-	return l
+	return sombrear(l)
 
 
 func etiqueta_versalitas(texto: String, tam: int = 15, color: Color = VINO) -> Label:
@@ -189,7 +205,7 @@ func etiqueta_versalitas(texto: String, tam: int = 15, color: Color = VINO) -> L
 	l.add_theme_font_override("font", fuente_versalitas)
 	l.add_theme_font_size_override("font_size", tam)
 	l.add_theme_color_override("font_color", color)
-	return l
+	return sombrear(l)
 
 
 # ------------------------------------------------------------------ iconos funcionales (formas planas)
@@ -236,10 +252,10 @@ func _crear_tema() -> Theme:
 	t.set_stylebox("panel", "Panel", caja_pergamino())
 
 	# Botones de latón
-	var normal := caja(LATON_OSCURO.lightened(0.12), LATON_OSCURO.darkened(0.5), 2, 4)
-	var hover := caja(LATON, LATON_CLARO.darkened(0.1), 2, 4)
+	var normal := caja(LATON_BOTON, LATON_OSCURO.darkened(0.5), 2, 4)
+	var hover := caja(LATON_CLARO, LATON_OSCURO, 2, 4)
 	var pulsado := caja(VINO, LATON, 2, 4)
-	var desactivado := caja(PERGAMINO_OSCURO, LATON_OSCURO.darkened(0.2), 2, 4)
+	var desactivado := caja(PERGAMINO_OSCURO, LATON_OSCURO.darkened(0.2), 2, 4)  # texto TINTA_SUAVE: 5,9:1
 	var foco := caja(Color(0, 0, 0, 0), VINO, 2, 4)
 	for tipo in ["Button", "OptionButton", "CheckBox", "MenuButton"]:
 		t.set_font("font", tipo, fuente_ui_negrita)
@@ -249,11 +265,11 @@ func _crear_tema() -> Theme:
 		t.set_color("font_pressed_color", tipo, PERGAMINO)
 		t.set_color("font_hover_pressed_color", tipo, PERGAMINO)
 		t.set_color("font_focus_color", tipo, TINTA)
-		t.set_color("font_disabled_color", tipo, Color(TINTA, 0.45))
+		t.set_color("font_disabled_color", tipo, TINTA_SUAVE)
 		t.set_color("icon_normal_color", tipo, Color.WHITE)
 		t.set_color("icon_hover_color", tipo, Color(1.15, 1.15, 1.15))
 		t.set_color("icon_pressed_color", tipo, Color.WHITE)
-		t.set_color("icon_disabled_color", tipo, Color(1, 1, 1, 0.4))
+		t.set_color("icon_disabled_color", tipo, Color(1, 1, 1, 0.55))
 		t.set_color("font_outline_color", tipo, Color(0, 0, 0, 0))
 		t.set_constant("h_separation", tipo, 6)
 	for tipo in ["Button", "OptionButton", "MenuButton"]:
@@ -301,8 +317,8 @@ func _crear_tema() -> Theme:
 	t.set_font("font", "LineEdit", fuente_ui)
 	t.set_font_size("font_size", "LineEdit", 17)
 	t.set_color("font_color", "LineEdit", TINTA)
-	t.set_color("font_uneditable_color", "LineEdit", Color(TINTA, 0.7))
-	t.set_color("font_placeholder_color", "LineEdit", Color(TINTA, 0.5))
+	t.set_color("font_uneditable_color", "LineEdit", TINTA_SUAVE)
+	t.set_color("font_placeholder_color", "LineEdit", Color("5b4630"))
 	t.set_color("caret_color", "LineEdit", VINO)
 	t.set_color("selection_color", "LineEdit", Color(VINO, 0.35))
 	t.set_icon("updown", "SpinBox", _icono_updown())
@@ -341,10 +357,60 @@ func _crear_tema() -> Theme:
 	# Barra de progreso (PG)
 	t.set_stylebox("background", "ProgressBar", caja(MADERA, LATON_OSCURO, 2, 3))
 	t.set_stylebox("fill", "ProgressBar", caja(VINO, VINO, 0, 2))
-	t.set_color("font_color", "ProgressBar", PERGAMINO)
+	t.set_color("font_color", "ProgressBar", PERGAMINO_CLARO)
 	t.set_color("font_outline_color", "ProgressBar", MADERA)
 	t.set_constant("outline_size", "ProgressBar", 3)
 	t.set_font("font", "ProgressBar", fuente_ui_negrita)
+
+	# Pestañas: la elegida es pergamino con tinta; las demás, madera con pergamino.
+	var tab_sel := caja(PERGAMINO_CLARO, LATON_OSCURO, 2, 4)
+	tab_sel.border_width_bottom = 0
+	tab_sel.corner_radius_bottom_left = 0
+	tab_sel.corner_radius_bottom_right = 0
+	tab_sel.content_margin_left = 14
+	tab_sel.content_margin_right = 14
+	tab_sel.content_margin_top = 5
+	tab_sel.content_margin_bottom = 5
+	var tab_no := caja(MADERA_CLARA, LATON_OSCURO, 2, 4)
+	tab_no.corner_radius_bottom_left = 0
+	tab_no.corner_radius_bottom_right = 0
+	tab_no.content_margin_left = 14
+	tab_no.content_margin_right = 14
+	tab_no.content_margin_top = 4
+	tab_no.content_margin_bottom = 4
+	var tab_hover := tab_no.duplicate()
+	tab_hover.bg_color = LATON_OSCURO.darkened(0.25)
+	for tipo in ["TabContainer", "TabBar"]:
+		t.set_stylebox("tab_selected", tipo, tab_sel)
+		t.set_stylebox("tab_unselected", tipo, tab_no)
+		t.set_stylebox("tab_hovered", tipo, tab_hover)
+		t.set_stylebox("tab_focus", tipo, StyleBoxEmpty.new())
+		t.set_stylebox("tab_disabled", tipo, tab_no)
+		t.set_color("font_selected_color", tipo, TINTA)
+		t.set_color("font_unselected_color", tipo, PERGAMINO)
+		t.set_color("font_hovered_color", tipo, PERGAMINO_CLARO)
+		t.set_color("font_disabled_color", tipo, PERGAMINO_OSCURO)
+		t.set_font("font", tipo, fuente_ui_negrita)
+		t.set_font_size("font_size", tipo, 17)
+		t.set_constant("h_separation", tipo, 4)
+	var panel_tabs := StyleBoxFlat.new()
+	panel_tabs.bg_color = Color(PERGAMINO_CLARO, 0.55)
+	panel_tabs.border_color = LATON_OSCURO
+	panel_tabs.set_border_width_all(2)
+	panel_tabs.set_content_margin_all(8)
+	t.set_stylebox("panel", "TabContainer", panel_tabs)
+
+	# Texto de varias líneas (notas)
+	t.set_stylebox("normal", "TextEdit", campo)
+	t.set_stylebox("focus", "TextEdit", campo_foco)
+	t.set_stylebox("read_only", "TextEdit", campo_ro)
+	t.set_font("font", "TextEdit", fuente_texto)
+	t.set_font_size("font_size", "TextEdit", 17)
+	t.set_color("font_color", "TextEdit", TINTA)
+	t.set_color("font_readonly_color", "TextEdit", TINTA_SUAVE)
+	t.set_color("font_placeholder_color", "TextEdit", Color("5b4630"))
+	t.set_color("caret_color", "TextEdit", VINO)
+	t.set_color("selection_color", "TextEdit", Color(VINO, 0.35))
 
 	# Separadores
 	var linea := StyleBoxLine.new()
@@ -375,7 +441,7 @@ func _crear_tema() -> Theme:
 	t.set_font_size("font_size", "PopupMenu", 17)
 	t.set_color("font_color", "PopupMenu", PERGAMINO)
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
-	t.set_color("font_disabled_color", "PopupMenu", Color(PERGAMINO, 0.4))
+	t.set_color("font_disabled_color", "PopupMenu", PERGAMINO_OSCURO)
 	t.set_color("font_separator_color", "PopupMenu", LATON)
 	t.set_constant("v_separation", "PopupMenu", 6)
 	t.set_constant("h_separation", "PopupMenu", 8)

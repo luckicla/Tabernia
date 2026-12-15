@@ -9,11 +9,18 @@ signal marca_creada(d: Dictionary)
 signal ping_creado(c: Vector2)
 signal niebla_cambiada(reveladas: PackedByteArray)
 signal herramienta_cambiada(nombre: String)
+## Mi ficha anda (primera y tercera persona): como mucho 10 veces por segundo. Al soltar sale ficha_movida.
+signal ficha_andando(id: String, pos: Vector3)
 
 const CamaraMesa := preload("res://scripts/mesa/camara.gd")
 const FichaMesa := preload("res://scripts/mesa/ficha.gd")
 const NieblaMesa := preload("res://scripts/mesa/niebla.gd")
 const MarcasMesa := preload("res://scripts/mesa/marcas.gd")
+const CAPA_MUNDO: int = 4          ## colisiones de muros y objetos que crea mundo.gd
+const VEL_ANDAR: float = 2.4       ## casillas por segundo (3,6 m/s)
+const VEL_CORRER: float = 4.6
+const RADIO_CUERPO: float = 0.2
+const ALTO_CUERPO: float = 1.1
 
 const SHADER_SUELO := """
 shader_type spatial;
@@ -65,7 +72,19 @@ var herramienta: String = "seleccionar":
 			marcas.quitar_regla()
 		herramienta = v
 		herramienta_cambiada.emit(v)
-var modo: String = "iso"
+var modo: String = "cenital"
+## El master puede bloquear el movimiento libre (WASD en primera y tercera persona). El master siempre puede andar.
+var movimiento_libre: bool = true
+## Cómo ve cada jugador las fichas en su cliente: "standee", "incrustado" o "ambos".
+var estilo_ficha: String = "ambos":
+	set(v):
+		if not ["standee", "incrustado", "ambos"].has(v):
+			return
+		estilo_ficha = v
+		for f: FichaMesa in fichas.values():
+			f.estilo_ficha = v
+## El Mundo construido (mundo.gd): se detecta solo al añadirlo como hijo; también se puede asignar.
+var mundo: Node = null
 
 var fichas: Dictionary = {}
 var camara: CamaraMesa = CamaraMesa.new()
@@ -90,6 +109,15 @@ var _niebla_cambio: bool = false
 var _ultima_celda: Vector2i = Vector2i(-1, -1)
 var _der_ini: Vector2 = Vector2.ZERO
 var _der_ok: bool = false
+var _cuerpo: CharacterBody3D = CharacterBody3D.new()
+var _andando: bool = false
+var _se_movio: bool = false
+var _ocioso: float = 0.0
+var _t_emit: float = 0.0
+var _ult_emit: Vector3 = Vector3.ZERO
+var _origen_paseo: Vector2i = Vector2i.ZERO
+var _y_paseo: float = 0.0
+var _yaw_vis: float = 99.0
 
 
 func _init() -> void:
@@ -132,14 +160,157 @@ func _init() -> void:
 	_cursor.visible = false
 	add_child(_cursor)
 
+	_cuerpo.collision_layer = 0
+	_cuerpo.collision_mask = CAPA_MUNDO
+	_cuerpo.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	var cap := CapsuleShape3D.new()
+	cap.radius = RADIO_CUERPO
+	cap.height = ALTO_CUERPO
+	var cs := CollisionShape3D.new()
+	cs.shape = cap
+	_cuerpo.add_child(cs)
+	add_child(_cuerpo)
+	camara.altura_fn = Callable(self, "_altura")
 	add_child(camara)
 	configurar(24, 16, null)
-	modo_camara("iso")
+	modo_camara("cenital")
+	child_entered_tree.connect(_al_entrar_hijo)
+
+
+func _al_entrar_hijo(n: Node) -> void:
+	if mundo == null and n.has_method("altura_en") and n.has_method("golpear"):
+		mundo = n
+		_suelo.position.y = -0.03   # el suelo pintado del mundo queda por encima (sin parpadeos)
+
+
+func _altura(x: float, z: float) -> float:
+	if mundo != null and is_instance_valid(mundo):
+		return float(mundo.call("altura_en", x, z))
+	return 0.0
 
 
 func _process(_delta: float) -> void:
-	if modo == "seguir" and fichas.has(mi_ficha):
-		camara.objetivo = (fichas[mi_ficha] as FichaMesa).position
+	var f: FichaMesa = fichas.get(mi_ficha)
+	if f != null:
+		match modo:
+			"seguir":
+				camara.objetivo = f.position
+			"tercera":
+				camara.objetivo = f.position + Vector3(0.0, CamaraMesa.ALTURA_HOMBRO * maxf(f.tam, 1.0), 0.0)
+			"primera":
+				camara.objetivo = f.ojos()
+	var yaw: float = camara.yaw()
+	if absf(yaw - _yaw_vis) > 0.004:
+		_yaw_vis = yaw
+		for g: FichaMesa in fichas.values():
+			g.orientar(yaw)
+
+
+## Posición de la vista en casillas (para "forzar cámara").
+func centro_vista() -> Vector2:
+	return Vector2(camara.objetivo.x, camara.objetivo.z)
+
+
+# ---------- andar por el mapa (primera y tercera persona) ----------
+
+func _teclas() -> Vector2:
+	var foco := get_viewport().gui_get_focus_owner()
+	if foco is LineEdit or foco is TextEdit or foco is SpinBox:
+		return Vector2.ZERO
+	var d := Vector2.ZERO
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): d.y += 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): d.y -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): d.x += 1.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): d.x -= 1.0
+	return d
+
+
+func _puede_andar() -> bool:
+	if not (movimiento_libre or es_master):
+		return false
+	return puede_mover.is_valid() and bool(puede_mover.call(mi_ficha))
+
+
+func _physics_process(dt: float) -> void:
+	if not camara.caminando():
+		return
+	var f: FichaMesa = fichas.get(mi_ficha)
+	if f == null or _arr != null:
+		return
+	var d: Vector2 = _teclas() if _puede_andar() else Vector2.ZERO
+	if d == Vector2.ZERO:
+		if _andando:
+			_ocioso += dt
+			if _ocioso > 0.28:
+				_soltar_paseo(f)
+		return
+	_ocioso = 0.0
+	if not _andando:
+		_andando = true
+		_se_movio = false
+		_origen_paseo = f.casilla
+		_y_paseo = f.position.y
+		_t_emit = 0.1
+		_ult_emit = Vector3(INF, 0.0, 0.0)
+		f.poner_pos(f.position)
+	var dir: Vector3 = (camara.adelante() * d.y + camara.derecha() * d.x).normalized()
+	var vel: float = VEL_CORRER if Input.is_key_pressed(KEY_SHIFT) else VEL_ANDAR
+	_cuerpo.global_position = Vector3(f.position.x, _y_paseo + ALTO_CUERPO * 0.5 + 0.02, f.position.z)
+	_cuerpo.velocity = dir * vel
+	_cuerpo.move_and_slide()
+	var p: Vector3 = _cuerpo.global_position
+	var m: float = RADIO_CUERPO + 0.05
+	var x: float = clampf(p.x, m, float(ancho) - m)
+	var z: float = clampf(p.z, m, float(alto) - m)
+	_y_paseo = lerpf(_y_paseo, _altura(x, z), 1.0 - exp(-18.0 * dt))
+	f.poner_pos(Vector3(x, _y_paseo, z))
+	_t_emit += dt
+	if _t_emit >= 0.1 and f.position.distance_to(_ult_emit) > 0.01:
+		_t_emit = 0.0
+		_ult_emit = f.position
+		_se_movio = true
+		ficha_andando.emit(f.id, f.position)
+
+
+func _soltar_paseo(f: FichaMesa) -> void:
+	_andando = false
+	_ocioso = 0.0
+	var c: Vector2i = _celda_libre(_limitar(f.celda_de(f.position), f.tam), f)
+	f.mover_a(c, true)
+	_refrescar(f)
+	if _se_movio or c != _origen_paseo:
+		ficha_movida.emit(f.id, c)
+	_se_movio = false
+
+
+func _libre_en(c: Vector2i, f: FichaMesa) -> bool:
+	if mundo == null or not is_inside_tree():
+		return true
+	var cap := CapsuleShape3D.new()
+	cap.radius = RADIO_CUERPO
+	cap.height = ALTO_CUERPO
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = CAPA_MUNDO
+	var centro: Vector3 = f.centro_de(c)
+	q.transform = Transform3D(Basis.IDENTITY, centro + Vector3(0.0, ALTO_CUERPO * 0.5 + 0.05, 0.0))
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## La casilla más cercana a la posición actual en la que cabe la ficha (no dentro de un mueble o un muro).
+func _celda_libre(c: Vector2i, f: FichaMesa) -> Vector2i:
+	if _libre_en(c, f):
+		return c
+	var mejor: Vector2i = f.casilla
+	var md: float = INF
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var cc := _limitar(c + Vector2i(dx, dy), f.tam)
+			var dd: float = f.centro_de(cc).distance_to(f.position)
+			if dd < md and _libre_en(cc, f):
+				md = dd
+				mejor = cc
+	return mejor
 
 
 # ---------- API: escena ----------
@@ -150,7 +321,7 @@ func configurar(p_ancho: int, p_alto: int, fondo: Texture2D) -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(ancho, alto)
 	_suelo.mesh = pm
-	_suelo.position = Vector3(ancho * 0.5, 0.0, alto * 0.5)
+	_suelo.position = Vector3(ancho * 0.5, -0.03 if mundo != null else 0.0, alto * 0.5)
 	_mat_suelo.set_shader_parameter("celdas", Vector2(ancho, alto))
 	_mat_suelo.set_shader_parameter("hay_fondo", fondo != null)
 	if fondo != null:
@@ -168,6 +339,9 @@ func poner_ficha(id: String, datos: Dictionary) -> void:
 	_nodo_fichas.add_child(f)
 	fichas[id] = f
 	f.plano = modo == "cenital"
+	f.altura_fn = Callable(self, "_altura")
+	f.estilo_ficha = estilo_ficha
+	f.orientar(camara.yaw())
 	f.aplicar(datos, false)
 	_refrescar(f)
 
@@ -189,6 +363,23 @@ func textura_ficha(id: String, tex: Texture2D) -> void:
 		f.poner_textura(tex)
 
 
+func textura_figura(id: String, tex: Texture2D) -> void:
+	var f: FichaMesa = fichas.get(id)
+	if f != null:
+		f.poner_figura(tex)
+
+
+## Movimiento suave de otra ficha que está andando (llega por la red con ficha_andando).
+func mover_ficha_suave(id: String, pos: Vector3) -> void:
+	var f: FichaMesa = fichas.get(id)
+	if f == null or f == _arr or (id == mi_ficha and _andando):
+		return
+	var antes: Vector2i = f.casilla_vis
+	f.ir_suave(pos)
+	if f.casilla_vis != antes:
+		_refrescar(f)
+
+
 func quitar_ficha(id: String) -> void:
 	var f: FichaMesa = fichas.get(id)
 	if f == null:
@@ -207,7 +398,7 @@ func quitar_ficha(id: String) -> void:
 
 func mover_ficha(id: String, c: Vector2i) -> void:
 	var f: FichaMesa = fichas.get(id)
-	if f == null or f == _arr:
+	if f == null or f == _arr or (id == mi_ficha and _andando):
 		return
 	f.mover_a(c, true)
 	_refrescar(f)
@@ -222,12 +413,23 @@ func seleccionar(id: String) -> void:
 # ---------- API: cámara ----------
 
 func modo_camara(m: String) -> void:
+	if m == "iso":
+		m = "libre"
 	if not CamaraMesa.MODOS.has(m):
 		return
+	var antes: String = modo
+	if _andando:
+		var fa: FichaMesa = fichas.get(mi_ficha)
+		if fa != null:
+			_soltar_paseo(fa)
 	modo = m
+	var mia: FichaMesa = fichas.get(mi_ficha)
+	if mia != null and (antes == "tercera" or antes == "primera") and not (m == "tercera" or m == "primera"):
+		camara.objetivo = Vector3(mia.position.x, 0.0, mia.position.z)
 	camara.poner_modo(m)
 	for f: FichaMesa in fichas.values():
 		f.poner_plano(m == "cenital")
+	_refrescar_todas()
 
 
 func mirar(c: Vector2i) -> void:
@@ -269,7 +471,8 @@ func _refrescar(f: FichaMesa) -> void:
 			alfa = 0.45
 		else:
 			vis = false
-	if not es_master and f.id != mi_ficha and not niebla.esta_revelada(f.casilla):
+	f.primera_persona = modo == "primera" and f.id == mi_ficha
+	if not es_master and f.id != mi_ficha and not niebla.esta_revelada(f.casilla_vis):
 		vis = false
 	f.poner_visibilidad(vis, alfa)
 	_estilo(f)
@@ -290,6 +493,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseButton:
 		var b := ev as InputEventMouseButton
 		if b.button_index == MOUSE_BUTTON_RIGHT:
+			if camara.caminando():
+				return
 			if b.pressed:
 				_der_ini = b.position
 				_der_ok = true
@@ -301,6 +506,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif b.button_index == MOUSE_BUTTON_LEFT:
 			if b.pressed:
 				if b.alt_pressed and (modo == "libre" or modo == "seguir"):
+					return
+				if camara.capturado:
 					return
 				_izq_pulsado(b.position)
 			else:
@@ -373,7 +580,7 @@ func _izq_pulsado(pos: Vector2) -> void:
 		if f != null:
 			seleccionar(f.id)
 			ficha_pulsada.emit(f.id)
-			if p != null and puede_mover.is_valid() and bool(puede_mover.call(f.id)):
+			if p != null and not camara.caminando() and puede_mover.is_valid() and bool(puede_mover.call(f.id)):
 				_arr = f
 				_arr_origen = f.casilla
 				_arr_off = f.position - (p as Vector3)

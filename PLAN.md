@@ -200,3 +200,18 @@ Se mete en el CanvasLayer de la interfaz (ya fija `theme = Estilo.tema`), p. ej.
   - "enlaces" en el mapa: zona de casillas o puerta que lleva a otra escena (datos["enlaces"] = [{casillas, escena_destino, aviso}]);
   - cuando una ficha de jugador entra en un enlace, el master recibe un aviso con "Llevar al grupo a X" o "Ignorar", y puede preparar qué pasa al entrar o salir (momento asociado).
 - Jugadores: clic en cualquier ficha (aliado, enemigo, PNJ) u objeto del mapa abre su ventana de stats. Para enemigos, el jugador ve solo lo que el master haya revelado (por defecto nombre, estado aproximado de salud "ileso / herido / malherido / casi muerto" y estados visibles); el master puede revelar CA, PG o la ficha entera con un clic.
+
+## Fase 0.4.0: campañas completas y mundos enormes (petición del 15 dic, 02:06)
+- Crear y editar campaña:
+  - en el asistente del launcher, el mapa inicial se puede escoger entre fondo del catálogo, mapa del creador (user://mapas/*.json), mundo generado (semilla y tipo) o imagen subida;
+  - "Editar campaña" (menú de la campaña) abre el juego en modo preparación con la sesión, `--creador --sesion=`, con todas las escenas de esa campaña en la nube.
+- Subir imágenes: bucket de Supabase Storage `tab_imagenes` (campana/<uuid>.webp, máx. 8 MB, solo miembros leen y solo el master sube), con migración 005 y políticas. Se suben desde el juego (editor: suelo, cartel, standee, retratos, visor) y desde el launcher (portada, retrato). Se convierten a WebP antes de subir.
+- Pestañas de mapas en el creador y en la vista del master: miniaturas en una tira; doble clic pone ese mapa en grande como mapa de trabajo y de fondo. Varias abiertas a la vez, arrastrables para ordenar, y un clic derecho para duplicar, renombrar, activar para el grupo o borrar.
+- Interiores: un lugar del mapa grande abre su escena interior (enlace); "Crear interior aquí" crea la escena enlazada con plantilla.
+- Cielos editables: preajustes (despejado, atardecer, noche estrellada, tormenta, nevado, niebla espesa, infernal y oscuridad total), más color del cielo, del sol y de la niebla, densidad, nubes y estrellas. Mapas nevados u oscuros: capa de nieve sobre suelos y terreno, y luz ambiental muy baja.
+- Mundos enormes: generador con tipo "archipiélago con isla central y continentes alrededor", hasta 2048x2048 casillas.
+  - Streaming del terreno por chunks alrededor de la cámara (cargar y descargar).
+  - LOD con 4 niveles y faldones, árboles con MultiMesh y distancia de visibilidad, impostores (billboards) para árboles lejanos y agua con un solo plano.
+  - Niebla de distancia para ocultar el límite de dibujado.
+  - Presupuesto de dibujado según Ajustes.calidad (baja: 400 m de vista, sin sombras ni glow).
+  - Medir FPS en la prueba y mantener 60 en calidad media con un PC modesto (iGPU).

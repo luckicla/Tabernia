@@ -1,0 +1,579 @@
+extends RigidBody3D
+## Un dado físico: malla con caras biseladas, forma convexa y números de las caras con Label3D.
+## Tipos: 4, 6, 8, 10, 12, 20. El d100 son dos d10 (uno con decenas: 00..90).
+## Modo visual (reproducción de la tirada de otro): sin colisión, congelado, lo mueve el Lanzador.
+
+const MATERIALES := ["hueso", "resina", "laton", "madera"]
+const NOMBRES_MATERIAL := ["Hueso", "Resina", "Latón", "Madera"]
+const HOJA := "res://arte/ui/ui_iconos_08_texturas_para_los_dados_3d.webp"
+const CASILLA_HOJA := {"hueso": 5, "resina": 11, "laton": 7, "madera": 4}
+const TINTA := {"hueso": "4a1810", "resina": "f0d28a", "laton": "2b1b0e", "madera": "f1dfae"}
+const RADIO := {4: 0.68, 6: 0.56, 8: 0.62, 10: 0.66, 12: 0.64, 20: 0.74}
+const CAPA := 1 << 19
+
+static var _geo_cache := {}
+static var _mat_cache := {}
+static var _tex_cache := {}
+
+var caras: int = 6
+var decenas: bool = false
+var material_id: int = 0
+var visual: bool = false
+var valores: Array = []          ## valor mostrado por cara (o por vértice en d4)
+var normales: Array = []         ## normal de cada cara (local)
+var vertices_d4: PackedVector3Array = PackedVector3Array()
+var etiquetas: Array[Label3D] = []
+var _mallas: MeshInstance3D = MeshInstance3D.new()
+var _mat: StandardMaterial3D
+var _fade: float = 1.0
+var brillo: float = 0.0:
+	set(v):
+		brillo = v
+		if _mat:
+			_mat.emission_enabled = v > 0.01
+			_mat.emission = Color(1.0, 0.82, 0.45)
+			_mat.emission_energy_multiplier = v * 0.35
+var fundido: float = 0.0:
+	set(v):
+		fundido = v
+		_aplicar_fundido()
+var velocidad_previa: float = 0.0
+var tiempo_sonido: float = 0.0
+
+
+# ------------------------------------------------------------------ geometría
+static func _ordenar_cara(idx: Array, verts: PackedVector3Array, normal: Vector3) -> Array:
+	var c := Vector3.ZERO
+	for i in idx:
+		c += verts[i]
+	c /= idx.size()
+	var u := (verts[idx[0]] - c).normalized()
+	var w := normal.cross(u)
+	var lst: Array = []
+	for i in idx:
+		var d := verts[i] - c
+		lst.append([atan2(d.dot(w), d.dot(u)), i])
+	lst.sort_custom(func(a, b): return a[0] < b[0])
+	return lst.map(func(p): return p[1])
+
+
+static func _casco(verts: PackedVector3Array) -> Array:
+	var vistos := {}
+	var res: Array = []
+	var n := verts.size()
+	for i in n:
+		for j in range(i + 1, n):
+			for k in range(j + 1, n):
+				var nn := (verts[j] - verts[i]).cross(verts[k] - verts[i])
+				if nn.length() < 0.0001:
+					continue
+				nn = nn.normalized()
+				var d := nn.dot(verts[i])
+				if d < 0.0:
+					nn = -nn
+					d = -d
+				var ok := true
+				var idx: Array = []
+				for m in n:
+					var e := nn.dot(verts[m]) - d
+					if e > 0.001:
+						ok = false
+						break
+					if absf(e) <= 0.001:
+						idx.append(m)
+				if not ok:
+					continue
+				var clave := ",".join(PackedStringArray(idx.map(func(x): return str(x))))
+				if vistos.has(clave):
+					continue
+				vistos[clave] = true
+				res.append(_ordenar_cara(idx, verts, nn))
+	return res
+
+
+static func _por_normales(verts: PackedVector3Array, normales_: Array) -> Array:
+	var caras_: Array = []
+	for n in normales_:
+		var nn: Vector3 = n.normalized()
+		var mx := -INF
+		for v in verts:
+			mx = maxf(mx, v.dot(nn))
+		var idx: Array = []
+		for i in verts.size():
+			if absf(verts[i].dot(nn) - mx) < 0.001:
+				idx.append(i)
+		caras_.append(_ordenar_cara(idx, verts, nn))
+	return caras_
+
+
+static func poliedro(n: int) -> Dictionary:
+	if _geo_cache.has(n):
+		return _geo_cache[n]
+	var verts := PackedVector3Array()
+	var normales_: Array = []
+	var phi := (1.0 + sqrt(5.0)) / 2.0
+	var lista_caras: Array = []
+	match n:
+		4:
+			verts = PackedVector3Array([Vector3(1, 1, 1), Vector3(1, -1, -1), Vector3(-1, 1, -1), Vector3(-1, -1, 1)])
+			for v in verts:
+				normales_.append(-v)
+		6:
+			for x in [-1, 1]:
+				for y in [-1, 1]:
+					for z in [-1, 1]:
+						verts.append(Vector3(x, y, z))
+			normales_ = [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD]
+		8:
+			verts = PackedVector3Array([Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD])
+			for x in [-1, 1]:
+				for y in [-1, 1]:
+					for z in [-1, 1]:
+						normales_.append(Vector3(x, y, z))
+		12:
+			var a := 1.0 / phi
+			for x in [-1, 1]:
+				for y in [-1, 1]:
+					for z in [-1, 1]:
+						verts.append(Vector3(x, y, z))
+			for s1 in [-1, 1]:
+				for s2 in [-1, 1]:
+					verts.append(Vector3(0, s1 * a, s2 * phi))
+					verts.append(Vector3(s1 * a, s2 * phi, 0))
+					verts.append(Vector3(s2 * phi, 0, s1 * a))
+			for s1 in [-1, 1]:
+				for s2 in [-1, 1]:
+					normales_.append(Vector3(0, s1, s2 * phi))
+					normales_.append(Vector3(s1, s2 * phi, 0))
+					normales_.append(Vector3(s2 * phi, 0, s1))
+		20:
+			for s1 in [-1, 1]:
+				for s2 in [-1, 1]:
+					verts.append(Vector3(0, s1, s2 * phi))
+					verts.append(Vector3(s1, s2 * phi, 0))
+					verts.append(Vector3(s2 * phi, 0, s1))
+			for x in [-1, 1]:
+				for y in [-1, 1]:
+					for z in [-1, 1]:
+						normales_.append(Vector3(x, y, z))
+			var a2 := 1.0 / phi
+			for s1 in [-1, 1]:
+				for s2 in [-1, 1]:
+					normales_.append(Vector3(0, s1 * a2, s2 * phi))
+					normales_.append(Vector3(s1 * a2, s2 * phi, 0))
+					normales_.append(Vector3(s2 * phi, 0, s1 * a2))
+		10:
+			var z0 := 0.12
+			var u0 := Vector3(1, z0, 0)
+			var l0 := Vector3(cos(deg_to_rad(36.0)), -z0, sin(deg_to_rad(36.0)))
+			var u1 := Vector3(cos(deg_to_rad(72.0)), z0, sin(deg_to_rad(72.0)))
+			var nn := (l0 - u0).cross(u1 - u0)
+			var h := nn.dot(u0) / nn.y
+			verts.append(Vector3(0, h, 0))
+			verts.append(Vector3(0, -h, 0))
+			for k in 5:
+				var an := deg_to_rad(72.0 * k)
+				verts.append(Vector3(cos(an), z0, sin(an)))               # 2+k superior
+			for k in 5:
+				var an2 := deg_to_rad(72.0 * k + 36.0)
+				verts.append(Vector3(cos(an2), -z0, sin(an2)))            # 7+k inferior
+			for k in 5:
+				var k1 := (k + 1) % 5
+				lista_caras.append([0, 2 + k, 7 + k, 2 + k1])             # superior k, centro 72k+36
+			for k in 5:
+				var k1 := (k + 1) % 5
+				lista_caras.append([1, 7 + k, 2 + k1, 7 + k1])            # inferior k, centro 72k+72
+	# normalizar al radio 1
+	var mx := 0.0
+	for v in verts:
+		mx = maxf(mx, v.length())
+	for i in verts.size():
+		verts[i] /= mx
+	var cs: Array = []
+	if n == 10:
+		for f in lista_caras:
+			cs.append(_ordenar_cara_plana(f, verts))
+	else:
+		cs = _casco(verts)
+	var r := {"verts": verts, "caras": cs}
+	_geo_cache[n] = r
+	return r
+
+
+static func _ordenar_cara_plana(idx: Array, verts: PackedVector3Array) -> Array:
+	var nn := Vector3.ZERO
+	var c := Vector3.ZERO
+	for i in idx:
+		c += verts[i]
+	c /= idx.size()
+	nn = (verts[idx[1]] - verts[idx[0]]).cross(verts[idx[2]] - verts[idx[0]]).normalized()
+	if nn.dot(c) < 0.0:
+		nn = -nn
+	return _ordenar_cara(idx, verts, nn)
+
+
+static func _normal_cara(f: Array, verts: PackedVector3Array) -> Vector3:
+	var c := Vector3.ZERO
+	for i in f:
+		c += verts[i]
+	c /= f.size()
+	var nn := (verts[f[1]] - verts[f[0]]).cross(verts[f[2]] - verts[f[0]]).normalized()
+	if nn.dot(c) < 0.0:
+		nn = -nn
+	return nn
+
+
+static func _poli(st: SurfaceTool, pts: Array, centro_ref: Vector3) -> void:
+	# Añade un polígono convexo con normal plana, orientado hacia fuera.
+	var c := Vector3.ZERO
+	for p in pts:
+		c += p
+	c /= pts.size()
+	var nn: Vector3 = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized()
+	if nn.dot(c - centro_ref) > 0.0:
+		# Godot trata como frontal el sentido horario visto desde fuera
+		pts = pts.duplicate()
+		pts.reverse()
+	else:
+		nn = -nn
+	for i in range(1, pts.size() - 1):
+		for p in [pts[0], pts[i], pts[i + 1]]:
+			st.set_normal(nn)
+			st.add_vertex(p)
+
+
+static func malla(n: int, escala: float) -> ArrayMesh:
+	var g := poliedro(n)
+	var verts: PackedVector3Array = g["verts"]
+	var cs: Array = g["caras"]
+	var k := 0.86 if n != 4 else 0.82
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# vértices recortados: para cada cara y cada vértice
+	var ins := {}   # "cara_vert" -> Vector3
+	for fi in cs.size():
+		var f: Array = cs[fi]
+		var c := Vector3.ZERO
+		for i in f:
+			c += verts[i]
+		c /= f.size()
+		var pts: Array = []
+		for i in f:
+			var p := c + (verts[i] - c) * k
+			ins["%d_%d" % [fi, i]] = p * escala
+			pts.append(p * escala)
+		_poli(st, pts, Vector3.ZERO)
+	# aristas
+	var aristas := {}
+	for fi in cs.size():
+		var f: Array = cs[fi]
+		for j in f.size():
+			var a: int = f[j]
+			var b: int = f[(j + 1) % f.size()]
+			var clave := "%d_%d" % [mini(a, b), maxi(a, b)]
+			if not aristas.has(clave):
+				aristas[clave] = []
+			aristas[clave].append([fi, a, b])
+	for clave in aristas:
+		var l: Array = aristas[clave]
+		if l.size() != 2:
+			continue
+		var f1: int = l[0][0]
+		var f2: int = l[1][0]
+		var a: int = l[0][1]
+		var b: int = l[0][2]
+		_poli(st, [ins["%d_%d" % [f1, a]], ins["%d_%d" % [f1, b]], ins["%d_%d" % [f2, b]], ins["%d_%d" % [f2, a]]], Vector3.ZERO)
+	# esquinas
+	for vi in verts.size():
+		var pts: Array = []
+		var angs: Array = []
+		var eje := verts[vi].normalized()
+		var ref := eje.cross(Vector3.UP if absf(eje.y) < 0.9 else Vector3.RIGHT).normalized()
+		var w := eje.cross(ref)
+		for fi in cs.size():
+			if (cs[fi] as Array).has(vi):
+				var p: Vector3 = ins["%d_%d" % [fi, vi]]
+				var d := p - eje * p.dot(eje)
+				angs.append([atan2(d.dot(w), d.dot(ref)), p])
+		if angs.size() < 3:
+			continue
+		angs.sort_custom(func(x, y): return x[0] < y[0])
+		pts = angs.map(func(x): return x[1])
+		_poli(st, pts, Vector3.ZERO)
+	return st.commit()
+
+
+# ------------------------------------------------------------------ materiales
+static func liberar_cache() -> void:
+	_mat_cache.clear()
+	_tex_cache.clear()
+
+
+static func _textura(nombre: String) -> Texture2D:
+	if _tex_cache.has(nombre):
+		return _tex_cache[nombre]
+	var t: Texture2D = null
+	if ResourceLoader.exists(HOJA):
+		var hoja := load(HOJA) as Texture2D
+		var im := hoja.get_image()
+		if im.is_compressed():
+			im.decompress()
+		im.convert(Image.FORMAT_RGBA8)
+		var c: int = int(CASILLA_HOJA[nombre]) - 1
+		var tam := im.get_width() / 4
+		var ins := int(tam * 0.14)
+		var r := Rect2i((c % 4) * tam + ins, (c / 4) * tam + ins, tam - 2 * ins, tam - 2 * ins)
+		var rec := im.get_region(r)
+		rec.generate_mipmaps()
+		t = ImageTexture.create_from_image(rec)
+	_tex_cache[nombre] = t
+	return t
+
+
+static func material_base(id: int) -> StandardMaterial3D:
+	if _mat_cache.has(id):
+		return _mat_cache[id]
+	var nombre: String = MATERIALES[id]
+	var m := StandardMaterial3D.new()
+	var t := _textura(nombre)
+	m.albedo_texture = t
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * 1.1
+	match nombre:
+		"hueso":
+			m.albedo_color = Color(1.0, 0.97, 0.9)
+			m.roughness = 0.5
+			m.metallic_specular = 0.5
+		"resina":
+			m.albedo_color = Color(1.0, 0.55, 0.55)
+			m.roughness = 0.16
+			m.metallic_specular = 0.8
+			m.clearcoat_enabled = true
+			m.clearcoat = 0.8
+			m.clearcoat_roughness = 0.1
+			if t == null:
+				m.albedo_color = Color("7a1f22")
+		"laton":
+			m.albedo_color = Color(1.0, 0.95, 0.8)
+			m.metallic = 0.55
+			m.roughness = 0.34
+		"madera":
+			m.albedo_color = Color(1.0, 0.95, 0.9)
+			m.roughness = 0.55
+	_mat_cache[id] = m
+	return m
+
+
+# ------------------------------------------------------------------ montaje
+func configurar(p_caras: int, p_decenas: bool, p_material: int, p_visual: bool, escala: float = 1.0) -> void:
+	caras = p_caras
+	decenas = p_decenas
+	material_id = clampi(p_material, 0, MATERIALES.size() - 1)
+	visual = p_visual
+	var radio: float = RADIO[caras] * escala
+	var g := poliedro(caras)
+	var verts: PackedVector3Array = g["verts"]
+	var cs: Array = g["caras"]
+	_mat = material_base(material_id).duplicate()
+	_mallas.mesh = malla(caras, radio)
+	_mallas.material_override = _mat
+	_mallas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Ajustes.calidad == "alta" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_mallas)
+	if not visual:
+		var sh := ConvexPolygonShape3D.new()
+		var pts := PackedVector3Array()
+		for v in verts:
+			pts.append(v * radio * 0.97)
+		sh.points = pts
+		var cuerpo := CollisionShape3D.new()
+		cuerpo.shape = sh
+		add_child(cuerpo)
+		var pm := PhysicsMaterial.new()
+		pm.bounce = 0.32
+		pm.friction = 0.7
+		physics_material_override = pm
+		mass = 0.12
+		gravity_scale = 14.0
+		linear_damp = 0.25
+		angular_damp = 0.9
+		continuous_cd = true
+		can_sleep = true
+		contact_monitor = true
+		max_contacts_reported = 6
+		collision_layer = CAPA
+		collision_mask = CAPA
+	else:
+		freeze = true
+		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		collision_layer = 0
+		collision_mask = 0
+	_asignar_valores(verts, cs)
+	_poner_numeros(verts, cs, radio)
+
+
+func _asignar_valores(verts: PackedVector3Array, cs: Array) -> void:
+	normales = []
+	for f in cs:
+		normales.append(_normal_cara(f, verts))
+	valores = []
+	if caras == 4:
+		for i in 4:
+			valores.append(i + 1)
+		return
+	if caras == 10:
+		valores.resize(10)
+		var base := [0, 2, 4, 6, 8]
+		for k in 5:
+			valores[k] = base[k]
+			valores[5 + (k + 2) % 5] = 9 - base[k]
+		return
+	valores.resize(cs.size())
+	valores.fill(0)
+	var sig := 1
+	for i in cs.size():
+		if valores[i] != 0:
+			continue
+		var op := -1
+		for j in cs.size():
+			if j != i and (normales[j] as Vector3).dot(normales[i]) < -0.99:
+				op = j
+		valores[i] = sig
+		valores[op] = caras + 1 - sig
+		sig += 1
+
+
+func _etiqueta(texto: String, pos: Vector3, normal: Vector3, arriba: Vector3, tam: float) -> void:
+	var l := Label3D.new()
+	l.text = texto
+	l.font = Estilo.fuente_titulo if Estilo.fuente_titulo else null
+	l.font_size = 96
+	l.pixel_size = tam / 96.0
+	l.outline_size = 0
+	l.modulate = Color(TINTA[MATERIALES[material_id]])
+	l.double_sided = false
+	l.shaded = true
+	l.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var z := normal.normalized()
+	var y := (arriba - z * arriba.dot(z)).normalized()
+	var x := y.cross(z)
+	l.transform = Transform3D(Basis(x, y, z), pos + z * 0.004)
+	add_child(l)
+	etiquetas.append(l)
+
+
+func _poner_numeros(verts: PackedVector3Array, cs: Array, radio: float) -> void:
+	for fi in cs.size():
+		var f: Array = cs[fi]
+		var c := Vector3.ZERO
+		for i in f:
+			c += verts[i]
+		c /= f.size()
+		var nrm: Vector3 = normales[fi]
+		# radio inscrito de la cara (distancia mínima del centro a los puntos medios de aristas)
+		var ri := INF
+		for j in f.size():
+			var m: Vector3 = (verts[f[j]] + verts[f[(j + 1) % f.size()]]) * 0.5
+			ri = minf(ri, (m - c).length())
+		ri *= radio
+		if caras == 4:
+			for i in f:
+				var v: Vector3 = verts[i]
+				var hacia := (v - c).normalized()
+				var pos := (c + (v - c) * 0.58) * radio
+				_etiqueta(str(valores[i]), pos, nrm, hacia, ri * 0.62)
+			continue
+		var arriba: Vector3 = (verts[f[0]] - c).normalized()
+		var centro := c * radio
+		if caras == 10:
+			# la cometa: el apice es el vértice 0 o 1 de la lista; el número va un poco hacia el anillo
+			var apice: Vector3 = verts[0] if f.has(0) else verts[1]
+			arriba = (apice - c).normalized()
+			centro = (c - arriba * (apice - c).length() * 0.12) * radio
+		var txt := str(valores[fi])
+		var tam := ri * 0.95
+		if caras == 6:
+			tam = ri * 1.3
+		if caras == 10:
+			tam = ri * 0.85
+			if decenas:
+				txt = "%02d" % (valores[fi] * 10) if valores[fi] > 0 else "00"
+				tam = ri * 0.62
+		elif caras == 20 or caras == 8:
+			tam = ri * 0.72
+		elif caras == 12:
+			tam = ri * 0.62
+		if (caras != 10 or not decenas) and (txt == "6" or txt == "9"):
+			txt += "."
+		if caras == 20 and txt.length() == 2:
+			tam *= 0.9
+		_etiqueta(txt, centro, nrm, arriba, tam)
+
+
+# ------------------------------------------------------------------ lectura
+## Valor leído del dado con la orientación actual (global). d10: el 0 vale 10 salvo con decenas.
+func valor_arriba() -> int:
+	return _valor(global_transform.basis)
+
+
+func _valor(b: Basis) -> int:
+	if caras == 4:
+		var g := poliedro(4)
+		var mejor := -INF
+		var vi := 0
+		for i in 4:
+			var y: float = (b * (g["verts"][i] as Vector3)).y
+			if y > mejor:
+				mejor = y
+				vi = i
+		return int(valores[vi])
+	var mejor2 := -INF
+	var fi := 0
+	for i in normales.size():
+		var y2: float = (b * (normales[i] as Vector3)).y
+		if y2 > mejor2:
+			mejor2 = y2
+			fi = i
+	var v: int = int(valores[fi])
+	if caras == 10:
+		return v if decenas else (10 if v == 0 else v)
+	return v
+
+
+## Valor numérico de este dado para sumar: decenas valen 0,10..90.
+func valor_suma() -> int:
+	var v := valor_arriba()
+	if decenas:
+		return v * 10
+	return v
+
+
+## Cuanto de "plana" queda la cara de arriba (1 = perfectamente horizontal). Para detectar dados ladeados.
+func planitud() -> float:
+	if caras == 4:
+		var g := poliedro(4)
+		var mejor := -INF
+		for i in 4:
+			mejor = maxf(mejor, (global_transform.basis * (g["verts"][i] as Vector3)).y)
+		return mejor
+	var m := -INF
+	for n in normales:
+		m = maxf(m, (global_transform.basis * (n as Vector3)).y)
+	return m
+
+
+func _aplicar_fundido() -> void:
+	if _mat == null:
+		return
+	if fundido > 0.0:
+		_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var c := _mat.albedo_color
+		c.a = 1.0 - fundido
+		_mat.albedo_color = c
+	for l in etiquetas:
+		var cl := l.modulate
+		cl.a = 1.0 - fundido
+		l.modulate = cl
+		l.visible = fundido < 0.98
+	_mallas.visible = fundido < 0.99

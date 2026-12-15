@@ -20,7 +20,7 @@ func _ready() -> void:
 		# Mesa de prueba sin servidor (para probar el juego sin el launcher).
 		demo = true
 		valida = true
-		usuario = {"id": "yo", "nombre": "Master"}
+		usuario = {"id": "j1", "nombre": "Lira"} if args.has("--jugador") else {"id": "yo", "nombre": "Master"}
 		campana = {"id": "demo", "nombre": "Mesa de prueba", "rol": "jugador" if args.has("--jugador") else "master"}
 		return
 	for a in args:
@@ -64,7 +64,7 @@ func _cabeceras() -> PackedStringArray:
 ## Petición a la API de Supabase. Devuelve el JSON, o null si falla.
 func api(metodo: int, ruta: String, cuerpo = null) -> Variant:
 	if demo:
-		return await _demo(ruta)
+		return await _demo(ruta, cuerpo, metodo)
 	var h := HTTPRequest.new()
 	h.timeout = 20.0
 	add_child(h)
@@ -138,12 +138,122 @@ func _mirar_token() -> void:
 		expira = int(d.get("expires_at", Time.get_unix_time_from_system() + 3600))
 
 
-func _demo(ruta: String) -> Variant:
+# ------------------------------------------------------------------ demo (sin servidor)
+const Prep := preload("res://scripts/preparacion.gd")
+var _demo_escenas: Array = []   # [{id, nombre, datos, activa, preparada, orden}]
+
+
+func _demo_fichas() -> Dictionary:
+	return {
+		"e1": {"x": 12, "y": 6, "tipo": "enemigo", "nombre": "Trasgo guerrero", "color": "#7a1f22", "pg": 7, "pg_max": 10, "ca": 15, "estados": [], "oculto": false,
+			"mult_dano": 1.0, "tam": 1, "bestiario": "goblin-warrior", "revelado": ["ca"]},
+		"e2": {"x": 14, "y": 7, "tipo": "enemigo", "nombre": "Ogro", "color": "#7a1f22", "pg": 59, "pg_max": 68, "ca": 11, "estados": ["derribado"], "oculto": false,
+			"mult_dano": 1.0, "tam": 2, "bestiario": "ogre"},
+		"e3": {"x": 9, "y": 10, "tipo": "pnj", "nombre": "Tabernero", "color": "#8fb6e0", "pg": 9, "pg_max": 9, "ca": 10, "estados": [], "oculto": false, "mult_dano": 1.0, "tam": 1}}
+
+
+func _demo_iniciar() -> void:
+	if not _demo_escenas.is_empty():
+		return
+	var d1 := Prep.escena_vacia(24, 16)
+	d1["fichas"] = _demo_fichas()
+	d1["preparado"]["notas"] = "Los bandidos entran cuando suene la campana."
+	var enc := Prep.crear_encuentro(d1, "Emboscada de bandidos")
+	for i in 3:
+		Prep.anadir_ficha(d1, enc, {"nombre": "Trasgo %d" % (i + 1), "pg": 10, "pg_max": 10, "ca": 15, "x": 18 + i, "y": 4, "bestiario": "goblin-warrior"})
+	Prep.anadir_ficha(d1, enc, {"nombre": "Ogro bruto", "pg": 68, "pg_max": 68, "ca": 11, "tam": 2, "x": 19, "y": 9, "bestiario": "ogre"})
+	Prep.anadir_imagen(d1, "Mapa de la región", "res://arte/fondo_taberna.webp")
+	Prep.anadir_texto(d1, "Entrada de los bandidos", "La puerta trasera estalla en astillas. Cuatro figuras entran con las espadas en alto.")
+	Prep.anadir_tirada(d1, "Percepción del guardia", "1d20+3")
+	d1["enlaces"] = [{"id": "en_demo1", "nombre": "Puerta al camino", "casillas": [[22, 8], [22, 9]], "escena_destino": "esc2", "aviso": "Salen de la taberna."}]
+	var d2 := Prep.escena_vacia(32, 20)
+	d2["fichas"] = {}
+	d2["enlaces"] = [{"id": "en_demo2", "nombre": "Vuelta a la taberna", "casillas": [[1, 10]], "escena_destino": "esc1", "aviso": ""}]
+	_demo_escenas = [
+		{"id": "esc1", "nombre": "Taberna del Cuervo", "datos": d1, "activa": true, "preparada": false, "orden": 1},
+		{"id": "esc2", "nombre": "Camino del bosque", "datos": d2, "activa": false, "preparada": true, "orden": 2},
+	]
+
+
+func _demo_escena(id: String) -> Dictionary:
+	for e in _demo_escenas:
+		if str(e["id"]) == id:
+			return e
+	return {}
+
+
+func _demo_fila(e: Dictionary, con_datos: bool, para_jugador: bool = false) -> Dictionary:
+	var r := {"id": e["id"], "nombre": e["nombre"], "orden": e["orden"], "activa": e["activa"], "preparada": e["preparada"]}
+	if con_datos:
+		var d: Dictionary = (e["datos"] as Dictionary).duplicate(true)
+		r["datos"] = Prep.datos_para_jugadores(d) if para_jugador else d
+	return r
+
+
+func _demo(ruta: String, cuerpo = null, metodo: int = 0) -> Variant:
 	await get_tree().process_frame
+	_demo_iniciar()
+	var para_jugador := not es_master()
+	if ruta.contains("/rpc/"):
+		var fn := ruta.get_slice("/rpc/", 1)
+		var a: Dictionary = cuerpo if typeof(cuerpo) == TYPE_DICTIONARY else {}
+		match fn:
+			"tab_escena_activa":
+				for e in _demo_escenas:
+					if bool(e["activa"]):
+						return [_demo_fila(e, true, para_jugador)]
+			"tab_activar_escena":
+				for e in _demo_escenas:
+					e["activa"] = str(e["id"]) == str(a.get("p_escena", ""))
+					e["preparada"] = not e["activa"]
+				return {}
+			"tab_crear_escena":
+				var id := "esc%d" % (_demo_escenas.size() + 1)
+				var datos_n = a.get("p_datos")
+				var e := {"id": id, "nombre": str(a.get("p_nombre", "Escena nueva")), "datos": datos_n if typeof(datos_n) == TYPE_DICTIONARY else Prep.escena_vacia(),
+					"activa": false, "preparada": true, "orden": _demo_escenas.size() + 1}
+				_demo_escenas.append(e)
+				return _demo_fila(e, false)
+			"tab_borrar_escena":
+				var e2 := _demo_escena(str(a.get("p_escena", "")))
+				if not e2.is_empty() and not bool(e2["activa"]):
+					_demo_escenas.erase(e2)
+				return {}
+			"tab_ordenar_escenas":
+				var ids: Array = a.get("p_ids", [])
+				for e3 in _demo_escenas:
+					var k := ids.find(e3["id"])
+					e3["orden"] = k + 1 if k >= 0 else ids.size() + int(e3["orden"])
+				return {}
+			"tab_guardar_escena":
+				var e4 := _demo_escena(str(a.get("p_escena", "")))
+				if not e4.is_empty() and typeof(a.get("p_datos")) == TYPE_DICTIONARY:
+					e4["datos"] = (a["p_datos"] as Dictionary).duplicate(true)
+				return {}
+			"tab_mover_ficha":
+				return {}
+		return {}
 	if ruta.contains("tab_escenas"):
-		return [{"id": "", "nombre": "Prueba", "datos": {"v": 2, "ancho": 24, "alto": 16, "fichas": {
-			"e1": {"x": 12, "y": 6, "tipo": "enemigo", "nombre": "Trasgo", "color": "#7a1f22", "pg": 7, "pg_max": 7, "ca": 15, "estados": [], "oculto": false, "mult_dano": 1.0, "tam": 1},
-			"e2": {"x": 14, "y": 7, "tipo": "enemigo", "nombre": "Ogro", "color": "#7a1f22", "pg": 59, "pg_max": 59, "ca": 11, "estados": ["derribado"], "oculto": true, "mult_dano": 1.0, "tam": 2}}}}]
+		if metodo == HTTPClient.METHOD_PATCH:
+			var rid := RegEx.create_from_string("[?&]id=eq\\.([^&]+)").search(ruta)
+			if rid and typeof(cuerpo) == TYPE_DICTIONARY:
+				var e5 := _demo_escena(rid.get_string(1))
+				if not e5.is_empty() and (cuerpo as Dictionary).has("nombre"):
+					e5["nombre"] = cuerpo["nombre"]
+			return {}
+		if ruta.contains("activa=eq.true"):
+			for e in _demo_escenas:
+				if bool(e["activa"]):
+					return [_demo_fila(e, true)]
+		var m := RegEx.create_from_string("[?&]id=eq\\.([^&]+)").search(ruta)
+		if m:
+			var e6 := _demo_escena(m.get_string(1))
+			return [_demo_fila(e6, true)] if not e6.is_empty() else []
+		var lista: Array = []
+		for e in _demo_escenas:
+			lista.append(_demo_fila(e, false))
+		lista.sort_custom(func(x, y): return int(x["orden"]) < int(y["orden"]))
+		return lista
 	if ruta.contains("tab_miembros"):
 		return [{"usuario": "yo", "rol": "master"}, {"usuario": "j1", "rol": "jugador"}, {"usuario": "j2", "rol": "jugador"}, {"usuario": "j3", "rol": "jugador"}]
 	if ruta.contains("tab_perfiles"):

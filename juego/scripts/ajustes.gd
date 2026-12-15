@@ -37,4 +37,5 @@ func aplicar() -> void:
 	var sonido := get_node_or_null("/root/Sonido")
 	if sonido:
 		sonido.volumen = general * float(s.get("efectos", 80)) / 100.0
+		sonido.volumen_musica = general * float(s.get("musica", 60)) / 100.0 * 0.6
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(general, 0.001)))

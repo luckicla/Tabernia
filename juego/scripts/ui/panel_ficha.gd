@@ -7,6 +7,13 @@ signal cambiado(id: String, datos: Dictionary)
 signal dano(id: String, cantidad: int, tipo: String)
 signal curar(id: String, cantidad: int)
 signal borrar(id: String)
+## La ventana que contiene este panel se abre al oír esto (mostrar() lo emite siempre).
+signal pedir_abrir()
+## El master pide la ficha completa de la criatura (si viene del bestiario).
+signal abrir_ficha(id: String)
+
+## true cuando vive dentro de una Ventana (sin marco propio).
+var en_ventana := false
 
 const ESTADOS := [
 	["agarrado", "Agarrado"], ["apresado", "Apresado"], ["asustado", "Asustado"],
@@ -43,14 +50,25 @@ var _tipo_dano: OptionButton
 var _fila_master: Control
 var _fila_dano: Control
 var _boton_borrar: Button
+var _fila_revelar: Control
+var _revelar: Dictionary = {}
+var _boton_completa: Button
+
+
+## Lo llama Ventana.crear(): quita el marco propio.
+func para_ventana() -> void:
+	en_ventana = true
 
 
 func _ready() -> void:
-	custom_minimum_size.x = 320
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	add_child(col)
-	add_theme_stylebox_override("panel", _caja_compacta())
+	if en_ventana:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		custom_minimum_size.x = 320
+		add_theme_stylebox_override("panel", _caja_compacta())
 
 	_nombre = LineEdit.new()
 	_nombre.placeholder_text = "Nombre"
@@ -115,6 +133,26 @@ func _ready() -> void:
 	_oculto.tooltip_text = "Los jugadores no ven esta ficha"
 	_oculto.toggled.connect(func(_b): _emitir())
 	f_tipo.add_child(_oculto)
+
+	_fila_revelar = VBoxContainer.new()
+	col.add_child(_fila_revelar)
+	_fila_revelar.add_child(Estilo.etiqueta_versalitas("Mostrar a los jugadores", 16))
+	var f_rev := HBoxContainer.new()
+	f_rev.add_theme_constant_override("separation", 8)
+	_fila_revelar.add_child(f_rev)
+	for r in [["ca", "CA", "Los jugadores ven su clase de armadura"], ["pg", "PG", "Los jugadores ven sus puntos de golpe exactos"], ["ficha", "Ficha", "Los jugadores pueden abrir su ficha completa"]]:
+		var cb := CheckBox.new()
+		cb.text = r[1]
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			cb.add_theme_color_override(c, Estilo.TINTA)
+		cb.tooltip_text = r[2]
+		cb.toggled.connect(func(_b): _emitir())
+		f_rev.add_child(cb)
+		_revelar[r[0]] = cb
+	_boton_completa = Button.new()
+	_boton_completa.text = "Abrir ficha completa"
+	_boton_completa.pressed.connect(func(): abrir_ficha.emit(_id))
+	_fila_revelar.add_child(_boton_completa)
 
 	col.add_child(Estilo.etiqueta_versalitas("Estados", 16))
 	var cuadricula := GridContainer.new()
@@ -237,6 +275,9 @@ func mostrar(id: String, datos: Dictionary, editable: bool) -> void:
 	_mult.value = float(datos.get("mult_dano", 1.0))
 	_oculto.button_pressed = bool(datos.get("oculto", false))
 	_agot.value = float(datos.get("agotamiento", 0))
+	var rev: Array = datos.get("revelado", []) if typeof(datos.get("revelado")) == TYPE_ARRAY else []
+	for k in _revelar:
+		(_revelar[k] as CheckBox).set_pressed_no_signal(rev.has(k))
 	var activos: Array = datos.get("estados", [])
 	for k in _estados:
 		(_estados[k] as Button).set_pressed_no_signal(activos.has(k))
@@ -244,6 +285,7 @@ func mostrar(id: String, datos: Dictionary, editable: bool) -> void:
 	_aplicar_permisos()
 	_pintar_barra()
 	visible = true
+	pedir_abrir.emit()
 
 
 func ocultar() -> void:
@@ -262,6 +304,8 @@ func _aplicar_permisos() -> void:
 	for k in _estados:
 		(_estados[k] as Button).disabled = not _editable
 	_fila_master.visible = _editable
+	_fila_revelar.visible = _editable and str(_datos.get("tipo", "pnj")) != "pj"
+	_boton_completa.visible = str(_datos.get("bestiario", "")) != ""
 	_tipo.visible = _editable
 	_oculto.visible = _editable
 	_fila_dano.visible = _editable
@@ -294,6 +338,12 @@ func _emitir() -> void:
 	_datos["oculto"] = _oculto.button_pressed
 	_datos["agotamiento"] = int(_agot.value)
 	_datos["estados"] = estados
+	var rev: Array = []
+	for k in _revelar:
+		if (_revelar[k] as CheckBox).button_pressed:
+			rev.append(k)
+	_datos["revelado"] = rev
+	_fila_revelar.visible = str(_datos["tipo"]) != "pj"
 	_pintar_barra()
 	cambiado.emit(_id, _datos.duplicate(true))
 

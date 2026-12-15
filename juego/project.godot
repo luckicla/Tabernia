@@ -17,6 +17,11 @@ Ajustes="*res://scripts/ajustes.gd"
 Estilo="*res://scripts/estilo.gd"
 Catalogo="*res://scripts/catalogo.gd"
 Sonido="*res://scripts/sonido.gd"
+Recursos="*res://scripts/recursos.gd"
+
+[gui]
+
+timers/tooltip_delay_sec=0.12
 
 [display]
 

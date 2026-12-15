@@ -17,14 +17,32 @@ var _orden: Array = []
 var _turno := 0
 var _ronda := 1
 var _nombres: Dictionary = {}
+## true cuando vive dentro de una Ventana (sin marco propio ni título; lo pone la ventana).
+var en_ventana := false
+
 var _lista: VBoxContainer
 var _etq_ronda: Label
 var _pie: HBoxContainer
 
 
+## Lo llama Ventana.crear(): quita el marco y el título propios.
+func para_ventana() -> void:
+	en_ventana = true
+	if is_node_ready():
+		_aplicar_marco()
+
+
+func _aplicar_marco() -> void:
+	if en_ventana:
+		custom_minimum_size.x = 0
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		custom_minimum_size.x = 260
+		add_theme_stylebox_override("panel", Estilo.caja_pergamino())
+
+
 func _ready() -> void:
-	custom_minimum_size.x = 260
-	add_theme_stylebox_override("panel", Estilo.caja_pergamino())
+	_aplicar_marco()
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	add_child(col)
@@ -32,8 +50,11 @@ func _ready() -> void:
 	col.add_child(cab)
 	var t := Estilo.titulo("Iniciativa", 26)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.visible = not en_ventana
 	cab.add_child(t)
 	_etq_ronda = Estilo.etiqueta_versalitas("Ronda 1", 17)
+	if en_ventana:
+		_etq_ronda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cab.add_child(_etq_ronda)
 	col.add_child(HSeparator.new())
 	_lista = VBoxContainer.new()
@@ -143,7 +164,7 @@ func _fila(i: int) -> Control:
 		vl.text = str(int(e.get("valor", 0)))
 		vl.add_theme_font_override("font", Estilo.fuente_titulo)
 		vl.add_theme_font_size_override("font_size", 22)
-		vl.add_theme_color_override("font_color", Estilo.LATON if activo else Estilo.VINO)
+		vl.add_theme_color_override("font_color", Estilo.LATON_CLARO if activo else Estilo.VINO)
 		h.add_child(vl)
 	return p
 

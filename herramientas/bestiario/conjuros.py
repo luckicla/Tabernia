@@ -1,0 +1,47 @@
+"""Nombres de conjuros (SRD 5.2) en español y notas de las listas de conjuros."""
+
+CONJUROS = {
+ "Acid Arrow": "Flecha ácida", "Animal Friendship": "Amistad animal", "Animal Messenger": "Mensajero animal",
+ "Animate Dead": "Animar a los muertos", "Augury": "Augurio", "Bless": "Bendición", "Calm Emotions": "Calmar emociones",
+ "Chain Lightning": "Relámpago encadenado", "Charm Monster": "Hechizar monstruo", "Charm Person": "Hechizar persona",
+ "Clairvoyance": "Clarividencia", "Command": "Orden imperiosa", "Commune": "Comunión", "Cone of Cold": "Cono de frío",
+ "Confusion": "Confusión", "Control Water": "Controlar el agua", "Control Weather": "Controlar el clima",
+ "Counterspell": "Contraconjuro", "Create Food and Water": "Crear comida y agua", "Create Undead": "Crear no muertos",
+ "Creation": "Creación", "Cure Wounds": "Curar heridas", "Dancing Lights": "Luces danzantes", "Darkness": "Oscuridad",
+ "Detect Evil and Good": "Detectar el bien y el mal", "Detect Magic": "Detectar magia", "Detect Thoughts": "Detectar pensamientos",
+ "Dimension Door": "Puerta dimensional", "Disguise Self": "Disfrazarse", "Dispel Evil and Good": "Disipar el bien y el mal",
+ "Dispel Magic": "Disipar magia", "Dominate Person": "Dominar persona", "Dream": "Sueño", "Druidcraft": "Arte druídico",
+ "Elementalism": "Elementalismo", "Entangle": "Enredar", "Etherealness": "Etereidad", "Faerie Fire": "Fuego feérico",
+ "Fear": "Miedo", "Find Familiar": "Encontrar familiar", "Finger of Death": "Dedo de la muerte", "Fireball": "Bola de fuego",
+ "Flame Strike": "Golpe de llamas", "Fly": "Volar", "Fog Cloud": "Nube de niebla", "Gaseous Form": "Forma gaseosa", "Geas": "Geas",
+ "Greater Restoration": "Restablecimiento mayor", "Guiding Bolt": "Rayo guía", "Harm": "Dañar", "Healing Word": "Palabra de curación",
+ "Heroes' Feast": "Festín de héroes", "Hold Monster": "Inmovilizar monstruo", "Hold Person": "Inmovilizar persona",
+ "Hypnotic Pattern": "Patrón hipnótico", "Ice Knife": "Daga de hielo", "Ice Storm": "Tormenta de hielo", "Identify": "Identificar",
+ "Insect Plague": "Plaga de insectos", "Invisibility": "Invisibilidad", "Legend Lore": "Conocimiento de leyendas",
+ "Lesser Restoration": "Restablecimiento menor", "Light": "Luz", "Lightning Bolt": "Relámpago", "Locate Object": "Localizar objeto",
+ "Longstrider": "Zancada larga", "Mage Armor": "Armadura de mago", "Mage Hand": "Mano de mago", "Magic Missile": "Proyectil mágico",
+ "Major Image": "Imagen mayor", "Mind Blank": "Mente en blanco", "Mind Spike": "Púa mental", "Minor Illusion": "Ilusión menor",
+ "Mirror Image": "Imagen reflejada", "Misty Step": "Paso brumoso", "Modify Memory": "Modificar memoria", "Moonbeam": "Rayo de luna",
+ "Pass without Trace": "Pasar sin dejar rastro", "Phantasmal Killer": "Asesino fantasmal", "Plane Shift": "Cambio de plano",
+ "Power Word Kill": "Palabra de poder: matar", "Power Word Stun": "Palabra de poder: aturdir", "Prestidigitation": "Prestidigitación",
+ "Project Image": "Proyectar imagen", "Raise Dead": "Revivir a los muertos", "Ray of Sickness": "Rayo nauseabundo",
+ "Remove Curse": "Quitar maldición", "Resurrection": "Resurrección", "Sanctuary": "Santuario", "Scorching Ray": "Rayo abrasador",
+ "Scrying": "Escudriñar", "Sending": "Enviar", "Shapechange": "Cambiar de forma", "Shatter": "Estallar", "Shield": "Escudo",
+ "Sleep": "Dormir", "Slow": "Lentificar", "Speak with Animals": "Hablar con los animales", "Speak with Dead": "Hablar con los muertos",
+ "Spirit Guardians": "Guardianes espirituales", "Spiritual Weapon": "Arma espiritual", "Telekinesis": "Telequinesis",
+ "Teleport": "Teletransporte", "Thaumaturgy": "Taumaturgia", "Thunderwave": "Ola atronadora", "Tongues": "Lenguas",
+ "True Seeing": "Visión verdadera", "Unseen Servant": "Sirviente invisible", "Vitriolic Sphere": "Esfera vitriólica",
+ "Wall of Fire": "Muro de fuego", "Wall of Ice": "Muro de hielo", "Water Breathing": "Respirar bajo el agua", "Web": "Telaraña",
+ "Wind Walk": "Caminar sobre el viento", "Word of Recall": "Palabra de regreso", "Zone of Truth": "Zona de verdad",
+}
+
+NOTAS = {
+ "Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell":
+    "solo forma de bestia o humanoide, sin puntos de golpe temporales por el conjuro y sin concentración ni puntos de golpe temporales para mantenerlo",
+ "Self only": "solo sobre sí mismo", "Included in AC": "ya incluido en la CA",
+ "Can replace one Fireball": "puede sustituir una Bola de fuego", "Can create wine instead of water": "puede crear vino en lugar de agua",
+ "Lasts 24 hours; ends early if the dryad casts the spell again": "dura 24 horas; termina antes si la dríada vuelve a lanzarlo",
+ "24-hour duration": "duración de 24 horas", "Self only, and the hag leaves no tracks while Invisible": "solo sobre sí misma, y la bruja no deja rastro mientras es invisible",
+ "Can appear as a Large or Medium biped": "puede aparecer como un bípedo Grande o Mediano",
+ "Cast before combat": "lanzado antes del combate", "Cast twice": "lanzado dos veces",
+}

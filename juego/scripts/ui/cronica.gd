@@ -6,27 +6,38 @@ signal escrito(texto: String)
 
 const DADOS := [4, 6, 8, 10, 12, 20, 100]  # el d20 lleva icono
 
+## true cuando vive dentro de una Ventana (sin marco propio ni título).
+var en_ventana := false
+
 var _registro: RichTextLabel
 var _entrada: LineEdit
+
+
+## Lo llama Ventana.crear(): quita el marco y el título propios.
+func para_ventana() -> void:
+	en_ventana = true
 
 
 func _ready() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	add_child(col)
-	var sb := Estilo.caja_pergamino()
-	sb.content_margin_left = 26
-	sb.content_margin_right = 26
-	sb.content_margin_top = 20
-	sb.content_margin_bottom = 20
-	add_theme_stylebox_override("panel", sb)
-	col.add_child(Estilo.titulo("Crónica de la mesa", 24))
+	if en_ventana:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		var sb := Estilo.caja_pergamino()
+		sb.content_margin_left = 26
+		sb.content_margin_right = 26
+		sb.content_margin_top = 20
+		sb.content_margin_bottom = 20
+		add_theme_stylebox_override("panel", sb)
+		col.add_child(Estilo.titulo("Crónica de la mesa", 24))
 	_registro = RichTextLabel.new()
 	_registro.bbcode_enabled = true
 	_registro.scroll_following = true
 	_registro.selection_enabled = true
 	_registro.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_registro.custom_minimum_size = Vector2(240, 50)
+	_registro.custom_minimum_size = Vector2(0 if en_ventana else 240, 50)
 	col.add_child(_registro)
 
 	var dados := HBoxContainer.new()

@@ -103,3 +103,31 @@ Libertad total con reglas opcionales: cada ayuda de reglas se puede usar, sugeri
 3. Launcher: pantalla de ajustes completa (gráficos, sonido, controles, cuenta, carpeta, beta) que el juego lee por `--ajustes=`; hoja de personaje D&D 2024 por campaña.
 4. Bestiario SRD 5.2.1, daño por tipo con resistencias, libreta del master, reglas de la mesa, avisos de 20 y 1.
 5. Dados 3D con física, efectos, clima, música.
+
+## API del constructor (para trabajar en paralelo)
+
+Datos dentro de la escena: `datos["mundo"]` (si falta, escena plana como ahora):
+```
+{ "suelos": {"x,y": "<material>"},                       # casillas pintadas
+  "muros": [ {"a":[x,y], "b":[x,y], "mat":"<material>", "alto":3.0, "grosor":0.25} ],   # puntos en esquinas de casilla
+  "huecos": [ {"muro":i, "t":0.5, "tipo":"puerta|ventana|arco", "ancho":1.0, "abierta":false} ],
+  "objetos": [ {"uid":"..", "modelo":"<id>", "pos":[x,y,z], "rot":grados_y, "esc":1.0, "oculto":false} ],
+  "imagenes": [ {"uid":"..", "url":"..", "modo":"suelo|cartel|standee", "pos":[x,y,z], "rot":0, "tam":[w,h]} ],
+  "luces": [ {"uid":"..", "pos":[x,y,z], "color":"#ffb070", "energia":1.5, "radio":6, "parpadeo":true} ],
+  "terreno": { "activo":false, "res":1, "alturas":"<base64 float32, (ancho+1)*(alto+1)>", "capas":"<base64 u8 RGBA por vértice: hierba,tierra,roca,nieve>", "agua":-0.5 },
+  "caminos": [ {"puntos":[[x,y],...], "mat":"<material>", "ancho":2.0} ],
+  "ambiente": { "hora":18.0, "cielo":"<hdri id>", "niebla":0.0, "interior":false } }
+```
+Unidades: 1 casilla = 1 unidad Godot = 1.5 m.
+
+Autoload `Recursos` (scripts/recursos.gd), datos en `res://recursos/catalogo.json` (si no existe el paquete, todo devuelve null y el juego sigue):
+- `material(id) -> Material` (StandardMaterial3D PBR con triplanar opcional), `materiales(categoria) -> Array[Dictionary]` ({id,nombre,categoria,miniatura})
+- `modelo(id) -> PackedScene`, `modelos(categoria) -> Array[Dictionary]`, `categorias_modelos()`, `categorias_materiales()`
+- `miniatura(id) -> Texture2D`, `cielo(id) -> Environment/Sky`
+- Categorías de materiales: suelo, muro, tejado, camino, terreno. De modelos: muebles, contenedores, luces, cocina, decoracion, armas, herramientas, naturaleza, arquitectura.
+
+Piezas:
+- `scripts/mundo/mundo.gd` (Node3D): `construir(m: Dictionary)`, `actualizar_parte(tipo, indice)`, `altura_en(x, z) -> float`, señal `objeto_pulsado(uid)`. Lo usa la mesa para jugar y el editor para editar. Muros con mesh de caja texturizada en coordenadas de mundo (UV por metros), huecos recortan el muro.
+- `scripts/mundo/terreno.gd`: malla del terreno con shader de 4 capas por pendiente/altura y pintura, agua, `generar(semilla, opciones)` (montañas, ríos, bosques MultiMesh con modelos de naturaleza, caminos y aldeas), herramientas de pincel (subir, bajar, alisar, aplanar, pintar capa).
+- `scripts/mundo/caminos.gd`: caminos con curva que se pegan al terreno.
+- `scripts/mundo/editor.gd` + `scripts/ui/editor_panel.gd`: modo construcción del master (tecla B o botón): vista 2D (cenital ortográfica con cuadrícula) y 3D (libre) cambiables con Tab, herramientas suelo/muro/puerta/objeto/imagen/luz/terreno/camino/generar, catálogo por categorías con miniaturas y búsqueda, gizmo mover/girar/escalar, duplicar (Ctrl+D), borrar (Supr), deshacer/rehacer (Ctrl+Z/Y), señal `cambiado(mundo)`.

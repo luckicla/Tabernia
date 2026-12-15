@@ -320,6 +320,7 @@
     const h = textoJuego(progreso);
     const d = $('det-juego'); if (d) d.innerHTML = h;
     const c = $('cont-estado'); if (c) c.innerHTML = h;
+    ['creador-estado', 'libre-estado'].forEach((id) => { const e = $(id); if (e) e.innerHTML = est.ocupado ? h : ''; });
   }
 
   async function instalarJuego(forzar) {
@@ -420,6 +421,9 @@
   async function jugarLibre(extra) {
     if (est.ocupado) return;
     est.ocupado = true;
+    const quien = extra.includes('--creador') ? 'el creador de mapas' : 'la mesa libre';
+    TAB.aviso('Abriendo ' + quien + '... La primera vez descarga los recursos 3D y tarda unos minutos.', 'ok');
+    document.querySelectorAll('#btn-creador, #btn-libre').forEach((b) => { b.disabled = true; });
     try {
       est.buscado = await window.tab.juego.buscar(beta());
       const inst = est.juego && est.juego.instalado;
@@ -430,7 +434,11 @@
       await asegurarRecursos();
       const r = await window.tab.juego.jugar(null, extra);
       if (!r.ok) TAB.aviso('No se ha podido abrir el juego: ' + r.error, 'error');
-    } finally { est.ocupado = false; }
+    } finally {
+      est.ocupado = false;
+      document.querySelectorAll('#btn-creador, #btn-libre').forEach((b) => { b.disabled = false; });
+      pintarJuego();
+    }
   }
   TAB.acc.jugarLibre = jugarLibre;
 

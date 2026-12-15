@@ -1475,6 +1475,10 @@ func _izq_pulsado(ev: InputEventMouseButton) -> void:
 				_añadir_hueco(int(m["i"]), _t_hueco(m, p_hueco_ancho))
 				mundo.actualizar_parte("muros")
 				_emitir()
+			elif (datos.get("muros", []) as Array).is_empty():
+				mensaje.emit("No hay ningún muro. Las puertas y ventanas se abren en un muro: dibuja uno primero con la herramienta Muro.")
+			else:
+				mensaje.emit("Haz clic justo encima de un muro para abrir el hueco.")
 		"objeto":
 			if p_modelo_id != "":
 				_antes()

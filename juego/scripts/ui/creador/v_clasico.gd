@@ -265,7 +265,7 @@ func _construir_contextos() -> void:
 
 	# --- hueco
 	var hu := _ctx_nuevo("hueco")
-	hu.add_child(_etq("Pasa el ratón por un muro y haz clic. Clic derecho quita el hueco.", 14, true))
+	hu.add_child(_etq("Las puertas, ventanas y arcos se abren EN UN MURO: primero dibuja un muro con la herramienta Muro (o pon una plantilla). Luego pasa el ratón por el muro y haz clic donde quieras el hueco. Clic derecho lo quita.", 14, true))
 	hu.add_child(_fila("Tipo", _opcion([["puerta", "Puerta"], ["ventana", "Ventana"], ["arco", "Arco"]], "puerta", func(v: Variant) -> void: editor.p_hueco_tipo = str(v))))
 	hu.add_child(_fila("Ancho (m)", _spin(0.5, 4.0, 0.1, 1.2, func(v: float) -> void: editor.p_hueco_ancho = v)))
 

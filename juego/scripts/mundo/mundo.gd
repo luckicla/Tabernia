@@ -110,7 +110,7 @@ func construir(m: Dictionary, p_ancho: int = -1, p_alto: int = -1) -> void:
 	if p_alto > 0:
 		alto = p_alto
 	# El terreno va antes que los objetos: sus colisiones dependen de la altura del suelo. "terreno" ya construye el bosque.
-	for t in ["suelos", "muros", "terreno", "caminos", "objetos", "imagenes", "luces", "ambiente"]:
+	for t in ["terreno", "suelos", "muros", "caminos", "objetos", "imagenes", "luces", "ambiente"]:
 		actualizar_parte(t)
 	_construir_extras()
 
@@ -128,6 +128,9 @@ func actualizar_parte(tipo: String, indice: int = -1) -> void:
 		"terreno":
 			_parte_terreno()
 			_parte_bosque()
+			# El suelo pintado se apoya en el terreno: si cambia el relieve, se recoloca.
+			if not datos.get("suelos", {}).is_empty():
+				_construir_suelos()
 		"caminos": _parte_caminos()
 		"bosque": _parte_bosque()
 		"ambiente": _aplicar_ambiente()
@@ -402,6 +405,13 @@ func _colision_objeto(id: String, n: Node3D, bb: AABB) -> void:
 const Y_SUELO := 0.0
 
 
+## Altura de una esquina del suelo pintado: sobre el terreno, un poco por encima de él (si no, raya con el terreno).
+func _y_suelo(x: float, z: float, sobre_terreno: bool) -> float:
+	if not sobre_terreno:
+		return Y_SUELO
+	return altura_en(x, z) + 0.12
+
+
 func _construir_suelos() -> void:
 	_n_suelos.mesh = null
 	var suelos: Dictionary = datos.get("suelos", {})
@@ -417,6 +427,7 @@ func _construir_suelos() -> void:
 			por_mat[mid] = []
 		(por_mat[mid] as Array).append(Vector2i(int(p[0]), int(p[1])))
 	var mesh := ArrayMesh.new()
+	var sobre_terreno := _terreno != null and is_instance_valid(_terreno) and _terreno.is_inside_tree()
 	for mid: String in por_mat:
 		var celdas: Array = por_mat[mid]
 		celdas.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
@@ -426,13 +437,14 @@ func _construir_suelos() -> void:
 		while i < celdas.size():
 			var c0: Vector2i = celdas[i]
 			var j := i
-			while j + 1 < celdas.size() and (celdas[j + 1] as Vector2i).y == c0.y and (celdas[j + 1] as Vector2i).x == (celdas[j] as Vector2i).x + 1:
+			# Sobre terreno cada casilla va a su altura (no se juntan en tiras); en suelo plano se juntan para ahorrar.
+			while not sobre_terreno and j + 1 < celdas.size() and (celdas[j + 1] as Vector2i).y == c0.y and (celdas[j + 1] as Vector2i).x == (celdas[j] as Vector2i).x + 1:
 				j += 1
 			var x1 := float(c0.x)
 			var x2 := float((celdas[j] as Vector2i).x + 1)
 			var z1 := float(c0.y)
 			var z2 := z1 + 1.0
-			_cara(st, [Vector3(x1, Y_SUELO, z1), Vector3(x2, Y_SUELO, z1), Vector3(x2, Y_SUELO, z2), Vector3(x1, Y_SUELO, z2)], Vector3.UP,
+			_cara(st, [Vector3(x1, _y_suelo(x1, z1, sobre_terreno), z1), Vector3(x2, _y_suelo(x2, z1, sobre_terreno), z1), Vector3(x2, _y_suelo(x2, z2, sobre_terreno), z2), Vector3(x1, _y_suelo(x1, z2, sobre_terreno), z2)], Vector3.UP,
 				[Vector2(x1, z1) * U2M, Vector2(x2, z1) * U2M, Vector2(x2, z2) * U2M, Vector2(x1, z2) * U2M])
 			i = j + 1
 		st.generate_tangents()

@@ -336,3 +336,44 @@ Fuente: `arte/generado/modelos/` (30 objetos, `peana.glb`, `bandeja_dados.glb`, 
 2. La bandeja de la interfaz (`bandeja_dados.gd`) ya tiene botones d2 y d3. `bandeja_dados.glb` no se usa todavía como objeto 3D en el tablero (la bandeja del juego es un panel de interfaz); si se quiere, colocarla como objeto del mundo con `Recursos.instanciar("bandeja_dados")`.
 3. Tiradas de otros jugadores: `cuerpos` ahora lleva `"t"` (tipo de pieza) y d100 de una pieza es un cuerpo con `c = 100`; las trayectorias viejas siguen valiendo.
 4. Fichas: `ficha.gd` usa `peana.glb` solo si hay paquete; nada que hacer.
+
+## Fase 0.5.0: pedido de Armen del 15 dic, 05:12 (NO PERDER NADA)
+
+### Errores a arreglar
+- E1 Música: la quiso quitar, PERO en los mapas sí le gusta. Volver a poner música de ambiente SOLO en los mapas (por escena, elegida por el master; pistas de juego/musica de Vesperial recuperables del commit anterior a 0.4.1) con AJUSTES de volumen de música en el launcher y dentro del juego.
+- E2 En los mapas grandes (terreno, mundo generado) no hay cuadrícula donde poner a los personajes. Tiene que haberla siempre que se quiera.
+- E3 En las vistas 3D (libre, tercera, primera) se pierde por completo la cuadrícula. No debe pasar: cuadrícula visible y pegada al terreno en todas las vistas (con interruptor).
+- E4 Al hacer scroll en la tira de escenas (pestañas de mapas) también se hace scroll o zoom en el fondo. La interfaz debe consumir la rueda.
+- E5 Las pestañas de escenas tienen que poder cerrarse y volver a abrirse desde el menú de abajo (barra de ventanas), como las demás ventanas.
+- E6 Al añadir un estado a un personaje, la ficha vuelve al punto de salida (spawn), por lo menos en la mesa libre.
+- E7 Los dados se buguean bastante al tirarlos (física: atraviesan, tiemblan, se quedan de canto o salen volando).
+- E8 Mundos grandes: colisiones mal y generación con poco sentido en 3D (en 2D cuadra, en 3D es "bastante loco"): montañas, ríos, bosques y aldeas deben tener lógica geográfica creíble en 3D.
+
+### Peticiones
+- P1 Dados en la bandeja: botones con la imagen del modelo 3D de cada dado (miniatura renderizada del GLB), no con texto.
+- P2 Master en partida con herramientas tipo motor 3D: gizmo con ejes X, Y y Z para mover, rotar y escalar (redimensionar), con encaje a la cuadrícula, sobre cualquier cosa de la escena: objetos, paredes, enemigos, fichas, luces...
+- P3 Menú de opciones MUY extenso para el master abajo (barra inferior con todo); para el jugador, uno más básico centrado en sus personajes.
+- P4 Enemigos:
+  - unos cuantos prehechos con modelo, usando el bestiario y los modelos de criaturas;
+  - creador de enemigos más simple en el propio launcher: subir modelo 3D o imagen 2D, crear sus ataques, habilidades y estadísticas siguiendo las normas de D&D 2024, con vista previa 3D;
+  - guardado por usuario o campaña y usable en partida.
+- P5 El master escoge el fondo de cada escena (catálogo, subido o generado) y mueve cosas de la misma escena (paredes, objetos, etc.).
+- P6 Seleccionar varios jugadores o fichas a la vez (rectángulo de selección y Mayús o Ctrl+clic) y llevarlos todos juntos de un sitio a otro, arrastrando o mandándolos a un punto.
+- P7 Antes de crear la partida, vista previa en 2D del mapa generado (semilla aleatoria o elegida), en el asistente del launcher.
+- P8 Creador de mapas MUCHO más completo:
+  - mismo sistema de ventanas que el juego; cada cosa separada en su panel o ventana, no todo en una pestaña; menús desplegables;
+  - MUCHÍSIMAS herramientas de creación de mundos para mundos enormes: terreno, agua, ríos, caminos, dispersión de vegetación y rocas, poblados, acantilados, cuevas…;
+  - colisiones bien;
+  - vista 3D y 2D, con cambio de fondo en 2D;
+  - efectos de lluvia, nieve, etc.;
+  - iluminación realista (también sobre los fondos 2D);
+  - optimización;
+  - cielos personalizados subiendo imagen o HDRI, además de los preajustes;
+  - objetos como en Garry's Mod: menú con categorías; un clic y el objeto aparece con el gizmo X, Y, Z para colocarlo, rotarlo y escalarlo;
+  - lámparas, antorchas y velas que ya vienen con su luz; luces sueltas por separado;
+  - camas, mesas y muchas más cosas.
+- P9 Pedir a ChatGPT un ZIP con MUCHOS modelos 3D:
+  - criaturas con animaciones (reposo, andar, atacar, recibir daño, morir) y texturas PBR;
+  - un dragón MUY grande animado (reposo y más);
+  - muchos objetos (camas, mesas, lámparas con su luz…) con muchas más texturas.
+  Prompt dado en el chat.

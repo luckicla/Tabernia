@@ -49,7 +49,7 @@ Tabernia tiene que ir en PCs MUY modestos: un **Intel N95 (gráfica integrada UH
 
 **LO PRIMERO: lee RELEVO.md** (15 dic, 20:00). Tiene la lista completa de lo que falta, cómo publicar y cómo probar. Publicado: juego 0.6.5, launcher 0.4.4. Hay trabajo a medias de los dados en la rama `wip-dados`. Armen NO quiere subagentes largos ni varios a la vez: tareas cortas y publicar cada una.
 
- (fin de la segunda sesión, 15 dic 2026)
+Estado anterior (fin de la segunda sesión, 15 dic 2026, ya superado):
 
 Publicado: launcher 0.4.0 y juego 0.5.0 (15 dic). Migraciones 001-007 (006 criaturas, 007 libreta). Paquete de recursos con Poly Haven, ambientCG, ASTRA (arte/generado/modelos) y ChatGPT (arte/generado/chatgpt: 92 criaturas animadas, 258 objetos, 106 materiales, 12 cielos, 12 fondos), unos 1,2 GB. Pendiente: texturas de la libreta (prompt dado), segunda hoja de interfaz, interfaz del master con prueba automática, hoja de personaje 2024, reglas opcionales, importar hojas. Ver PLAN.md, Fase 0.5.0 y APIs.
 **Lee PLAN.md**: tiene la arquitectura, las APIs de cada pieza, los datos de escena v2 (`mundo`, `encuentros`, `preparado`, `enlaces`, `opciones`) y las fases pendientes.

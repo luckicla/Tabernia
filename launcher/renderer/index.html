@@ -28,6 +28,7 @@
     <nav class="nav" id="nav">
       <button class="nav-btn" data-vista="inicio"><i class="ico" style="--c:0;--f:0"></i><span>Inicio</span></button>
       <button class="nav-btn" data-vista="campanas"><i class="ico" style="--c:1;--f:0"></i><span>Campañas</span></button>
+      <button class="nav-btn" data-vista="creador"><i class="ico" style="--c:2;--f:3"></i><span>Creador de mapas</span></button>
       <button class="nav-btn" data-vista="ajustes"><i class="ico" style="--c:3;--f:0"></i><span>Ajustes</span></button>
     </nav>
     <div class="relleno"></div>
@@ -48,8 +49,8 @@
           <div id="continuar" class="continuar"></div>
           <div class="pergamino bloque" id="libre">
             <div class="etiqueta">Sin campaña</div>
-            <p>Crea mapas en 2D y 3D con suelos, muros, muebles, luces, terreno y montañas, o abre una mesa de prueba solo para ti y muévete libremente.</p>
-            <div class="cont-botones"><button class="btn-rojo" id="btn-creador">Creador de mapas</button><button class="btn-claro" id="btn-libre">Mesa libre</button></div>
+            <p>Abre una mesa de prueba solo para ti: muévete libremente y prueba las herramientas del master y los dados sin conexión.</p>
+            <div class="cont-botones"><button class="btn-claro" id="btn-libre">Mesa libre</button></div>
           </div>
           <div class="pergamino bloque" id="novedades">
             <div class="etiqueta">Novedades de la última versión</div>
@@ -106,6 +107,25 @@
             </div>
           </div>
           <div id="det-juego" class="det-juego"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Creador de mapas -->
+    <section id="vista-creador" class="vista oculto">
+      <div class="creador">
+        <div class="continuar con-portada creador-portada">
+          <div class="cont-txt">
+            <div class="etiqueta claro">Creador de mapas</div>
+            <h2 class="gotica">Construye tus mundos</h2>
+            <p class="cont-desc">Dibuja primero en 2D y míralo levantarse en 3D: suelos con texturas reales, muros, puertas, muebles, luces y antorchas, cielo y hora del día. Esculpe montañas, ríos y bosques, o genera un mundo entero con una semilla.</p>
+            <div class="cont-botones"><button class="btn-rojo grande brillo" id="btn-creador">Abrir el creador</button></div>
+            <div class="cont-sub">Los mapas se guardan en tu PC y luego los usas en cualquier campaña. Para editar los mapas de una campaña, ábrela y pulsa B en la mesa (si diriges tú).</div>
+          </div>
+        </div>
+        <div class="pergamino bloque">
+          <div class="etiqueta">Atajos del creador</div>
+          <p>Tab: cambiar entre plano 2D y vista 3D. V, F, M, H, P, O, I, L: herramientas. G, T, E: mover, girar, escalar. R o Mayús+rueda: girar. Ctrl+D: duplicar. Supr: borrar. Ctrl+Z / Ctrl+Y: deshacer y rehacer.</p>
         </div>
       </div>
     </section>

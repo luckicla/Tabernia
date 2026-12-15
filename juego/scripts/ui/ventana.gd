@@ -275,6 +275,7 @@ func _construir(icono_clave: String) -> void:
 	sb.content_margin_bottom = 4
 	_barra.add_theme_stylebox_override("panel", sb)
 	_barra.mouse_filter = Control.MOUSE_FILTER_STOP
+	_barra.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	_barra.gui_input.connect(_al_barra)
 	col.add_child(_barra)
 	var fila := HBoxContainer.new()

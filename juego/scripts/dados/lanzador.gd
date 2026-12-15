@@ -576,6 +576,13 @@ func _terminada(t: Tirada) -> void:
 	t.espera = maxf(tiempo_resultado, 0.8)
 	for d in t.dados:
 		_brillar(d)
+		var dd := d as Dado
+		var n := dd.valor_arriba()
+		var txt := ("%02d" % (n * 10)) if dd.decenas else str(n % 10 if int(t.terminos[0]["c"]) == 100 and dd.caras == 10 else n)
+		var cn := Color("f6e3b4")
+		if dd.caras_logicas == 20 and (n == 20 or n == 1):
+			cn = Color("a6e39a") if n == 20 else Color("ff9080")
+		dd.mostrar_numero(txt, cn)
 	var natural := ""
 	if t.terminos.size() == 1 and t.terminos[0]["n"] == 1 and t.terminos[0]["c"] == 20:
 		if t.resultados[0] == 20:
@@ -604,6 +611,7 @@ func _brillar(d: Dado) -> void:
 func _crear_aviso() -> void:
 	_aviso = Control.new()
 	_aviso.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_aviso.anchor_bottom = 0.58        # en el tercio de arriba: no tapa los dados del centro
 	_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_aviso.visible = false
 	_capa.add_child(_aviso)
@@ -620,12 +628,12 @@ func _crear_aviso() -> void:
 	caja.add_child(_aviso_nombre)
 	var pila := Control.new()
 	pila.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pila.custom_minimum_size = Vector2(520, 270)
+	pila.custom_minimum_size = Vector2(520, 200)
 	caja.add_child(pila)
-	_aviso_glow = _etiqueta_aviso(230)
+	_aviso_glow = _etiqueta_aviso(170)
 	_aviso_glow.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pila.add_child(_aviso_glow)
-	_aviso_num = _etiqueta_aviso(230)
+	_aviso_num = _etiqueta_aviso(170)
 	_aviso_num.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pila.add_child(_aviso_num)
 	_aviso_sub = _etiqueta_aviso(30)

@@ -94,6 +94,41 @@ func _ready() -> void:
 	vh._b_despegar.pressed.emit()
 	await _f(10)
 	_ok(not vh.acoplada and vh._barra.visible and vh.size.x < 500.0, "se despega y recupera su tamaño")
+	print("== escena desde una imagen")
+	var mapa := Image.create(1400, 910, false, Image.FORMAT_RGB8)
+	mapa.fill(Color(0.3, 0.5, 0.3))
+	mapa.fill_rect(Rect2i(0, 0, 700, 455), Color(0.6, 0.3, 0.2))
+	mapa.save_png("/tmp/mapa_prueba.png")
+	var n_esc: int = _main._escenas.size()
+	var vi: Ventana = EscenaImagen.abrir("/tmp/mapa_prueba.png", _main._crear_escena_imagen)
+	await _f(20)
+	var ei: EscenaImagen = vi.contenido
+	_ok(ei.casillas() == Vector2i(20, 13), "70 píxeles por casilla: 20 x 13 (%s)" % ei.casillas())
+	ei._ancho.value = 28
+	_ok(absf(ei._px.value - 50.0) < 1.0 and ei.casillas() == Vector2i(28, 18), "28 a lo ancho: 50 píxeles, 28 x 18 (%s)" % ei.casillas())
+	await _foto("escena_imagen")
+	ei._crear.pressed.emit()
+	await get_tree().create_timer(2.0).timeout
+	_ok(_main._escenas.size() == n_esc + 1 and int(_main.datos["ancho"]) == 28 and int(_main.datos["alto"]) == 18 and str(_main.datos.get("fondo", "")).begins_with("file://"), "se crea, se abre y tiene su fondo y su cuadrícula (%sx%s)" % [_main.datos["ancho"], _main.datos["alto"]])
+	await _foto("escena_imagen_hecha")
+	await _main._abrir_mapa("esc1")
+	await _f(30)
+	print("== imagen y modelo de un enemigo")
+	await _main._poner_imagen_ficha("e1", "/tmp/mapa_prueba.png")
+	var fe: Dictionary = _main.datos["fichas"]["e1"]
+	_ok(str(fe["imagen"]).begins_with("file://") and (fe["criatura3d"] as Dictionary).is_empty(), "el enemigo lleva la imagen elegida y no vuelve el modelo del bestiario")
+	_main._elegir_modelo_ficha("e1")
+	await _f(40)
+	var vm: Ventana = Ventana.buscar("modelo_ficha")
+	_ok(vm != null and vm.contenido.num_items_visibles() >= 40, "el navegador de modelos enseña las criaturas (%d)" % (vm.contenido.num_items_visibles() if vm != null else 0))
+	if vm != null:
+		var navm: Navegador = vm.contenido
+		navm.elegir("huargo_v2" if not navm._item("huargo_v2").is_empty() else navm._items[0]["id"])
+		await _f(10)
+		await _foto("modelos")
+		navm.accion.emit("usar", navm.actual())
+		await _f(10)
+		_ok(str((_main.datos["fichas"]["e1"]["criatura3d"] as Dictionary).get("id", "")) != "", "se le cambia el modelo en partida (%s)" % str(_main.datos["fichas"]["e1"]["criatura3d"]))
 	print("== modo sencillo del master")
 	var pf = _main._panel
 	_main._al_pulsar_ficha("e1")
@@ -150,9 +185,62 @@ func _ready() -> void:
 	_main._abrir_editor()
 	await _f(20)
 	await _foto("creador")
+	var no: Navegador = _main._editor_capa.get_child(0).ventana("ed_obj").contenido.find_children("*", "HBoxContainer", true, false).filter(func(x: Node) -> bool: return x is Navegador)[0]
+	_ok(no._arbol.visible and no._arbol.get_root().get_child_count() >= 12, "objetos: categorías a la vista (%d)" % no._arbol.get_root().get_child_count())
+	var todo := no.num_items_visibles()
+	no.poner_categoria("Naturaleza", "Árboles")
+	_ok(no.num_items_visibles() >= 8 and no.num_items_visibles() < 20, "Naturaleza > Árboles: %d de %d" % [no.num_items_visibles(), todo])
+	no.elegir("roble_naturaleza_v1" if not no._item("roble_naturaleza_v1").is_empty() else str(no._items.filter(func(i: Dictionary) -> bool: return str(i["nombre"]) == "Roble")[0]["id"]))
+	await _f(20)
+	_ok(no._fila_var.visible, "las variantes se eligen en la vista previa")
+	await _foto("objetos")
+	no._busqueda.text = "arbol muerto"
+	no._llenar()
+	_ok(no.num_items_visibles() == 1, "el buscador encuentra sin tildes y en todo (%d)" % no.num_items_visibles())
+	no._busqueda.text = ""
+	no.poner_categoria("")
 	await _ventanas("creador")
 	var ed = _main.editor
 	var panel = _main._editor_capa.get_child(0)
+	print("== cambiar el tamaño desde todos los lados")
+	var vo: Ventana = panel.ventana("ed_obj")
+	for b in vo._bordes.get_children():
+		vo.position = Vector2(300, 120)
+		vo.size = Vector2(800, 420)
+		await _f(2)
+		var l: Vector2i = b.lado
+		var r0 := Rect2(vo.position, vo.size)
+		var g0: Vector2 = b.get_global_rect().get_center()
+		for paso: Array in [[true, g0], [null, g0 + Vector2(l) * 30.0], [false, g0 + Vector2(l) * 30.0]]:
+			if paso[0] == null:
+				var mm := InputEventMouseMotion.new()
+				mm.global_position = paso[1]
+				b._gui_input(mm)
+			else:
+				var mb := InputEventMouseButton.new()
+				mb.button_index = MOUSE_BUTTON_LEFT
+				mb.pressed = paso[0]
+				mb.global_position = paso[1]
+				b._gui_input(mb)
+		var r1 := Rect2(vo.position, vo.size)
+		_ok((r1.size - r0.size - Vector2(absi(l.x), absi(l.y)) * 30.0).length() < 1.5 and (r1.position - r0.position - Vector2(mini(l.x, 0), mini(l.y, 0)) * 30.0).length() < 1.5, "lado %s: %s -> %s" % [l, r0, r1])
+	print("== clic derecho en una luz: sus ajustes")
+	for v in Ventana.todas():
+		if (v as Ventana).get_parent() == Ventana._raiz:
+			(v as Ventana).cerrar()
+	await get_tree().create_timer(0.4).timeout
+	(ed.datos["luces"] as Array).append({"uid": "l_prueba", "pos": [12.0, 1.0, 8.0], "color": "#ffaa55", "energia": 2.0, "radio": 6.0, "parpadeo": false})
+	ed.mundo.actualizar_parte("luces")
+	await _f(10)
+	var pl: Vector2 = ed._cam.unproject_position(Vector3(12, 1, 8))
+	ed.elegir_herramienta("luz")
+	_boton(ed, "_boton", MOUSE_BUTTON_RIGHT, true, pl)
+	_boton(ed, "_boton", MOUSE_BUTTON_RIGHT, false, pl)
+	await _f(20)
+	_ok(ed.sel_tipo == "luces" and panel.ventana("ed_props").esta_abierta() and (ed.datos["luces"] as Array).any(func(x: Dictionary) -> bool: return x["uid"] == "l_prueba"), "se elige y se abren sus propiedades, sin borrarla")
+	ed.set_prop("energia", 5.0)
+	_ok(float(ed.sel_dict().get("energia", 0)) == 5.0, "y se le cambia la intensidad")
+	await _foto("luz_props")
 	print("== clic derecho en el creador")
 	for v in Ventana.todas():
 		if (v as Ventana).get_parent() == Ventana._raiz:

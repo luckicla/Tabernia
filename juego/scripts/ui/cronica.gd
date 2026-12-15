@@ -34,10 +34,6 @@ func _ready() -> void:
 		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	else:
 		var sb := Estilo.caja_pergamino()
-		sb.content_margin_left = 26
-		sb.content_margin_right = 26
-		sb.content_margin_top = 20
-		sb.content_margin_bottom = 20
 		add_theme_stylebox_override("panel", sb)
 		col.add_child(Estilo.titulo("Crónica de la mesa", 24))
 	_registro = RichTextLabel.new()

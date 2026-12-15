@@ -30,7 +30,10 @@ func construir(definicion: Array) -> void:
 			var bv := EstiloBarra.boton_menu(str(g["t"]), str(g.get("tip", "")), str(g.get("icono", "")))
 			bv.toggle_mode = true
 			bv.pressed.connect(func() -> void:
-				alternar_ventana(str(g["ventana"]))
+				if Ventana.buscar(str(g["ventana"])) != null:
+					alternar_ventana(str(g["ventana"]))
+				else:
+					elegido.emit(id)      # esa ventana no existe aquí (p. ej. Escenas sin campaña): que decida la pantalla
 				_refrescar_botones())
 			add_child(bv)
 			_botones[id] = bv

@@ -51,6 +51,7 @@ var fundido: float = 0.0:
 		fundido = v
 		_aplicar_fundido()
 var velocidad_previa: float = 0.0
+var _cartel: Label3D = null
 var tiempo_sonido: float = 0.0
 
 
@@ -475,6 +476,48 @@ func _recoger_mallas(n: Node, xf: Transform3D, out: Array) -> void:
 		_recoger_mallas(c, t, out)
 
 
+## Forma de choque exacta: el poliedro que forman las caras numeradas, sin los cientos de puntos del bisel (con ellos el dado se
+## quedaba apoyado en un canto o temblaba). Vacío si no son bastantes caras (moneda) o son demasiadas (el de 100).
+func _poliedro_de_caras(pts: PackedVector3Array) -> PackedVector3Array:
+	var res := PackedVector3Array()
+	var ns: Array = []
+	for c in _datos_caras()[tipo]["caras"]:
+		ns.append(Vector3(c["n"][0], c["n"][1], c["n"][2]).normalized())
+	if ns.size() < 4 or ns.size() > 24:
+		return res
+	var ds := PackedFloat32Array()
+	for n: Vector3 in ns:
+		var m := -INF
+		for p in pts:
+			m = maxf(m, n.dot(p))
+		ds.append(m)
+	for i in ns.size():
+		for j in range(i + 1, ns.size()):
+			for k in range(j + 1, ns.size()):
+				var a: Vector3 = ns[i]
+				var b: Vector3 = ns[j]
+				var c: Vector3 = ns[k]
+				var det := a.dot(b.cross(c))
+				if absf(det) < 0.02:
+					continue
+				var v := (b.cross(c) * ds[i] + c.cross(a) * ds[j] + a.cross(b) * ds[k]) / det
+				var dentro := true
+				for q in ns.size():
+					if (ns[q] as Vector3).dot(v) > ds[q] + 0.004:
+						dentro = false
+						break
+				if not dentro:
+					continue
+				var nuevo := true
+				for r in res:
+					if r.distance_to(v) < 0.012:
+						nuevo = false
+						break
+				if nuevo:
+					res.append(v)
+	return res if res.size() >= 4 else PackedVector3Array()
+
+
 func _configurar_glb(escala: float) -> void:
 	var r := _recursos()
 	_mallas.free()
@@ -513,9 +556,10 @@ func _configurar_glb(escala: float) -> void:
 						var h := Vector3i(roundi(q.x * 2000.0), roundi(q.y * 2000.0), roundi(q.z * 2000.0))
 						if not vistos.has(h):
 							vistos[h] = true
-							pts.append(q * 0.98)
+							pts.append(q)
+			var limpio := _poliedro_de_caras(pts)
 			var sh := ConvexPolygonShape3D.new()
-			sh.points = pts
+			sh.points = limpio if not limpio.is_empty() else pts
 			_hull_cache[clave] = sh
 		var cuerpo := CollisionShape3D.new()
 		cuerpo.shape = _hull_cache[clave]
@@ -741,7 +785,30 @@ func planitud() -> float:
 	return m
 
 
+## El número que ha salido, flotando sobre el dado: se lee desde cualquier cámara y sin buscar la cara.
+func mostrar_numero(texto: String, color: Color) -> void:
+	if _cartel == null:
+		_cartel = Label3D.new()
+		_cartel.top_level = true
+		_cartel.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_cartel.no_depth_test = true
+		_cartel.fixed_size = true
+		_cartel.pixel_size = 0.0017
+		_cartel.font = Estilo.fuente_titulo
+		_cartel.font_size = 92
+		_cartel.outline_size = 30
+		_cartel.outline_modulate = Color(0.08, 0.04, 0.02, 0.95)
+		_cartel.render_priority = 5
+		_cartel.outline_render_priority = 4
+		add_child(_cartel)
+	_cartel.text = texto
+	_cartel.modulate = color
+	_cartel.global_position = global_position + Vector3(0.0, float(RADIO.get(caras, 0.7)) * 1.5 + 0.55, 0.0)
+
+
 func _aplicar_fundido() -> void:
+	if _cartel != null:
+		_cartel.visible = fundido < 0.5
 	if _mats.is_empty():
 		return
 	if fundido > 0.0:

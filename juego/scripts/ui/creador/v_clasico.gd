@@ -54,7 +54,6 @@ var _sync: bool = false
 func _ready() -> void:
 	theme = Estilo.tema   # dentro de un CanvasLayer el tema global no se hereda
 	var sb := Estilo.caja_pergamino()
-	sb.set_content_margin_all(26)
 	add_theme_stylebox_override("panel", sb)
 	custom_minimum_size = Vector2(350, 0)
 	if anclar:

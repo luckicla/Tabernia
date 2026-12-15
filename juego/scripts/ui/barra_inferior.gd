@@ -24,7 +24,7 @@ static func definicion_master() -> Array:
 			["win:escenas", "Tira de escenas"], ["win:preparacion", "Preparación"], ["win:enlaces", "Enlaces entre escenas"], ["construir", "Construir el mapa"],
 			["-", "Escenas"],
 			["nueva_escena", "Nueva escena", "sub", [
-				["nueva:blanco", "En blanco"],
+				["nueva:blanco", "En blanco"], ["nueva:imagen", "Desde una imagen..."],
 				["nueva_plantilla", "Desde plantilla", "sub", [["nueva:plantilla:taberna", "Taberna"], ["nueva:plantilla:mazmorra", "Mazmorra"], ["nueva:plantilla:casa", "Casa"],
 					["nueva:plantilla:cueva", "Cueva"], ["nueva:plantilla:torre", "Torre"], ["nueva:plantilla:calle_aldea", "Calle de aldea"], ["nueva:plantilla:plaza", "Plaza"]]],
 				["biblioteca", "Desde la biblioteca de mapas", "sub", []],

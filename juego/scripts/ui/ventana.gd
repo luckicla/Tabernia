@@ -16,7 +16,7 @@ signal abierta
 
 const ARCHIVO := "user://ventanas.json"
 const IMAN := 14.0
-const ALTO_PIE := 18
+const GROSOR_BORDE := 6.0         ## franja de cada lado desde la que se cambia el tamaño (en las esquinas, más)
 const DURACION := 0.16
 
 static var _todas: Array = []
@@ -55,7 +55,7 @@ var maximizada := false
 var _rect_previo := Rect2()
 var _b_cerrar: TextureButton
 var _cuerpo: PanelContainer
-var _pie: PanelContainer
+var _bordes: Control
 var _desplazamiento: ScrollContainer
 var _arrastrando := false
 var _desfase := Vector2.ZERO
@@ -377,33 +377,19 @@ func _construir(icono_clave: String) -> void:
 	# Cuerpo de pergamino
 	_cuerpo = PanelContainer.new()
 	var pg := Estilo.caja_pergamino()
-	pg.content_margin_left = 30
-	pg.content_margin_right = 30
-	pg.content_margin_top = 30
-	pg.content_margin_bottom = 28
+	pg.set_content_margin_all(12)
 	_cuerpo.add_theme_stylebox_override("panel", pg)
 	_cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_cuerpo)
 	if contenido != null:
 		_poner_contenido(contenido)
 
-	# Pie con el agarre de redimensionado
-	_pie = PanelContainer.new()
-	var spie := Estilo.caja_madera()
-	spie.content_margin_top = 1
-	spie.content_margin_bottom = 1
-	_pie.add_theme_stylebox_override("panel", spie)
-	col.add_child(_pie)
-	var fp := HBoxContainer.new()
-	_pie.add_child(fp)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.custom_minimum_size.y = ALTO_PIE
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fp.add_child(sp)
-	var agarre := Agarre.new()
-	agarre.ventana = self
-	fp.add_child(agarre)
+	# cambiar de tamaño desde los cuatro lados y las cuatro esquinas
+	_bordes = Control.new()
+	_bordes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bordes)
+	for l: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+		_bordes.add_child(Borde.new(self, l))
 
 	if contenido != null and compacta:
 		contenido.minimum_size_changed.connect(reajustar)
@@ -436,9 +422,6 @@ func _construir_compacta(col: VBoxContainer) -> void:
 	_cuerpo = PanelContainer.new()
 	_cuerpo.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	col.add_child(_cuerpo)
-	_pie = PanelContainer.new()
-	_pie.visible = false
-	col.add_child(_pie)
 	if contenido != null:
 		_poner_contenido(contenido)
 		contenido.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -659,7 +642,6 @@ func alternar_maximizada() -> void:
 
 func _aplicar_minimizada() -> void:
 	_cuerpo.visible = not minimizada
-	_pie.visible = not minimizada
 	if minimizada:
 		_alto_previo = size.y
 		custom_minimum_size.y = 0
@@ -764,7 +746,6 @@ var _restaurada := false
 
 func _aplicar_minimizada_inicial() -> void:
 	_cuerpo.visible = false
-	_pie.visible = false
 	custom_minimum_size.y = 0
 	size.y = 0
 	_b_min.modulate = Color(1, 1, 1, 0.75)
@@ -967,7 +948,6 @@ func desacoplar() -> void:
 
 func _vestir_acoplada() -> void:
 	_barra.visible = not acoplada
-	_pie.visible = not acoplada
 	if contenido is FlowContainer:
 		(contenido as FlowContainer).alignment = FlowContainer.ALIGNMENT_CENTER if acoplada else FlowContainer.ALIGNMENT_BEGIN
 	if _b_despegar == null:
@@ -1046,45 +1026,62 @@ class Asa extends Control:
 			draw_circle(Vector2(c.x + (float(i) - 2.0) * 7.0, c.y), 1.8, Estilo.LATON)
 
 
-# ------------------------------------------------------------------ agarre de la esquina
-class Agarre extends Control:
-	var ventana: Ventana
-	var _activo := false
-	var _sobre := false
-	var _inicio := Vector2.ZERO
-	var _tam_inicial := Vector2.ZERO
+# ------------------------------------------------------------------ bordes para cambiar el tamaño
+## Mueve los lados que dice `lado` (-1 izquierda o arriba, 1 derecha o abajo) hasta el ratón, sin salir de la zona útil ni bajar del mínimo.
+func _estirar(desde: Rect2, lado: Vector2i, d: Vector2) -> void:
+	var mn := tam_min.max(get_combined_minimum_size())
+	var pant := _pantalla()
+	var sup := _arriba()
+	var a := desde.position
+	var b := desde.end
+	if lado.x < 0:
+		a.x = clampf(a.x + d.x, 0.0, b.x - mn.x)
+	elif lado.x > 0:
+		b.x = clampf(b.x + d.x, a.x + mn.x, maxf(pant.x, a.x + mn.x))
+	if lado.y < 0:
+		a.y = clampf(a.y + d.y, sup, b.y - mn.y)
+	elif lado.y > 0:
+		b.y = clampf(b.y + d.y, a.y + mn.y, maxf(sup + pant.y, a.y + mn.y))
+	position = a
+	size = b - a
 
-	func _init() -> void:
-		custom_minimum_size = Vector2(22, ALTO_PIE)
+
+class Borde extends Control:
+	var ventana: Ventana
+	var lado: Vector2i
+	var _ini := Vector2.INF
+	var _rect := Rect2()
+
+	func _init(v: Ventana, l: Vector2i) -> void:
+		ventana = v
+		lado = l
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		mouse_default_cursor_shape = Control.CURSOR_FDIAGSIZE
-		tooltip_text = "Arrastra para cambiar el tamaño"
+		mouse_default_cursor_shape = Control.CURSOR_VSIZE if l.x == 0 else (Control.CURSOR_HSIZE if l.y == 0 else (Control.CURSOR_FDIAGSIZE if l.x == l.y else Control.CURSOR_BDIAGSIZE))
+		var g := Ventana.GROSOR_BORDE
+		var e := g * 2.4 if l.x != 0 and l.y != 0 else g
+		anchor_left = 1.0 if l.x > 0 else 0.0
+		anchor_right = 0.0 if l.x < 0 else 1.0
+		anchor_top = 1.0 if l.y > 0 else 0.0
+		anchor_bottom = 0.0 if l.y < 0 else 1.0
+		# la franja queda a caballo del borde: un poco por fuera y otro poco por dentro
+		offset_left = -e * 0.5 if l.x > 0 else (-g if l.x < 0 else 0.0)
+		offset_right = e * 0.5 if l.x < 0 else (g if l.x > 0 else 0.0)
+		offset_top = -e * 0.5 if l.y > 0 else (-g if l.y < 0 else 0.0)
+		offset_bottom = e * 0.5 if l.y < 0 else (g if l.y > 0 else 0.0)
 
 	func _gui_input(ev: InputEvent) -> void:
-		if ventana == null or not ventana.redimensionable:
-			return
 		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			_activo = (ev as InputEventMouseButton).pressed
-			if _activo:
-				_inicio = (ev as InputEventMouseButton).global_position
-				_tam_inicial = ventana.size
+			if (ev as InputEventMouseButton).pressed:
+				_ini = (ev as InputEventMouseButton).global_position
+				_rect = Rect2(ventana.position, ventana.size)
 				ventana.traer_al_frente()
-			else:
+			elif _ini != Vector2.INF:
+				_ini = Vector2.INF
 				ventana._guardar()
-		elif ev is InputEventMouseMotion and _activo:
-			var d := (ev as InputEventMouseMotion).global_position - _inicio
-			ventana.redimensionar_a(_tam_inicial + d)
+			accept_event()
+		elif ev is InputEventMouseMotion and _ini != Vector2.INF:
+			ventana._estirar(_rect, lado, (ev as InputEventMouseMotion).global_position - _ini)
+			accept_event()
 
-	func _draw() -> void:
-		# Asa de redimensionar: pieza de la hoja, iluminada al pasar el ratón.
-		var t := Ventana._pieza("asa_hl" if (_sobre or _activo) else "asa")
-		var l := minf(size.y, 20.0)
-		draw_texture_rect(t, Rect2(size.x - l - 2.0, size.y - l, l, l), false)
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_MOUSE_ENTER:
-			_sobre = true
-			queue_redraw()
-		elif what == NOTIFICATION_MOUSE_EXIT:
-			_sobre = false
-			queue_redraw()
+	func _process(_dt: float) -> void:
+		visible = ventana.redimensionable and not ventana.minimizada and not ventana.maximizada and not ventana.acoplada and not ventana.fijada

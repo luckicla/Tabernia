@@ -1,6 +1,9 @@
 class_name Navegador
 extends HBoxContainer
-## Navegador común: búsqueda, categorías, rejilla de miniaturas y panel de vista previa a la derecha
+## Navegador común: a la izquierda, categorías con sus subcategorías y cuántas cosas hay en cada una; en el centro, buscador (busca
+## en todo, sin tildes) y rejilla de miniaturas; a la derecha, vista previa. Las variantes de un mismo objeto salen como una sola
+## miniatura y se eligen en la vista previa.
+## Items: además de lo de abajo, "sub" (subcategoría) y "variantes": [ids] (la primera es el propio id).
 ## (miniatura grande o vista 3D girable en un SubViewport). Lo usan el catálogo de objetos y el navegador de mapas.
 ## Uso:
 ##   var n := Navegador.new(); n.construir_3d = func(id) -> Node3D: ...; n.clic_activa = true
@@ -24,7 +27,11 @@ var _items: Array = []
 var _cats: Array = []
 var _cat: String = ""
 var _busqueda: LineEdit
-var _fila_cats: HFlowContainer
+var _arbol: Tree
+var _sub: String = ""
+var _fila_var: HBoxContainer
+var _cuenta: Label
+var _var_de: Dictionary = {}      # id base -> id de la variante elegida
 var _lista: ItemList
 var _foto: TextureRect
 var _vp_cont: SubViewportContainer
@@ -57,6 +64,27 @@ func para_ventana() -> void:
 
 
 func _ready() -> void:
+	_arbol = Tree.new()
+	_arbol.custom_minimum_size = Vector2(196, 0)
+	_arbol.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_arbol.hide_root = true
+	_arbol.focus_mode = Control.FOCUS_NONE
+	_arbol.visible = false
+	_arbol.add_theme_stylebox_override("panel", Estilo.caja(Estilo.PERGAMINO_CLARO, Estilo.LATON_OSCURO, 2, 3))
+	for c: String in ["font_color", "font_hovered_color", "font_disabled_color"]:
+		_arbol.add_theme_color_override(c, Estilo.TINTA)
+	_arbol.add_theme_color_override("font_selected_color", Estilo.PERGAMINO)
+	_arbol.add_theme_color_override("font_hovered_selected_color", Estilo.PERGAMINO)
+	_arbol.add_theme_font_override("font", Estilo.fuente_ui)
+	for c: String in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
+		_arbol.add_theme_stylebox_override(c, Estilo.caja(Estilo.VINO, Estilo.LATON, 1, 3))
+	_arbol.add_theme_stylebox_override("hovered", Estilo.caja(Color(Estilo.LATON, 0.35), Color(0, 0, 0, 0), 0, 3))
+	_arbol.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	_arbol.add_theme_color_override("guide_color", Color(Estilo.LATON_OSCURO, 0.35))
+	_arbol.add_theme_font_size_override("font_size", 14)
+	_arbol.add_theme_constant_override("icon_max_width", 22)
+	_arbol.item_selected.connect(_al_categoria)
+	add_child(_arbol)
 	var izq := VBoxContainer.new()
 	izq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	izq.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -67,16 +95,16 @@ func _ready() -> void:
 	_busqueda.clear_button_enabled = true
 	_busqueda.text_changed.connect(func(_t: String) -> void: _llenar())
 	izq.add_child(_busqueda)
-	_fila_cats = HFlowContainer.new()
-	_fila_cats.add_theme_constant_override("h_separation", 4)
-	_fila_cats.add_theme_constant_override("v_separation", 4)
-	izq.add_child(_fila_cats)
+	_cuenta = Label.new()
+	_cuenta.add_theme_font_size_override("font_size", 14)
+	_cuenta.add_theme_color_override("font_color", Estilo.VINO)
+	izq.add_child(_cuenta)
 	_lista = ItemList.new()
 	_estilizar(_lista)
 	_lista.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_lista.custom_minimum_size = Vector2(300, 220)
+	_lista.custom_minimum_size = Vector2(130, 90)
 	_lista.item_selected.connect(_al_elegir)
-	_lista.item_activated.connect(func(i: int) -> void: activado.emit(str(_lista.get_item_metadata(i))))
+	_lista.item_activated.connect(func(i: int) -> void: activado.emit(_elegida(str(_lista.get_item_metadata(i)))))
 	_lista.gui_input.connect(_al_lista)
 	_lista.set_drag_forwarding(_datos_arrastre, Callable(), Callable())
 	izq.add_child(_lista)
@@ -88,16 +116,17 @@ func _ready() -> void:
 	add_child(der)
 	var marco := PanelContainer.new()
 	marco.add_theme_stylebox_override("panel", Estilo.caja(Color(0.12, 0.09, 0.06), Estilo.LATON_OSCURO, 2, 3))
-	marco.custom_minimum_size = Vector2(240, 210)
+	marco.custom_minimum_size = Vector2(200, 110)
+	marco.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	der.add_child(marco)
 	_foto = TextureRect.new()
 	_foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_foto.custom_minimum_size = Vector2(230, 200)
+	_foto.custom_minimum_size = Vector2(120, 100)
 	marco.add_child(_foto)
 	_vp_cont = SubViewportContainer.new()
 	_vp_cont.stretch = true
-	_vp_cont.custom_minimum_size = Vector2(230, 200)
+	_vp_cont.custom_minimum_size = Vector2(120, 100)
 	_vp_cont.visible = false
 	_vp_cont.gui_input.connect(_al_vista_3d)
 	marco.add_child(_vp_cont)
@@ -127,6 +156,10 @@ func _ready() -> void:
 	_nombre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_nombre.custom_minimum_size.x = 220
 	der.add_child(_nombre)
+	_fila_var = HBoxContainer.new()
+	_fila_var.add_theme_constant_override("separation", 4)
+	_fila_var.visible = false
+	der.add_child(_fila_var)
 	_detalle = Label.new()
 	_detalle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detalle.add_theme_font_size_override("font_size", 14)
@@ -157,6 +190,7 @@ func _ready() -> void:
 	_botones.add_theme_constant_override("separation", 4)
 	der.add_child(_botones)
 	_hacer_botones()
+	_hacer_categorias()
 	_llenar()
 
 
@@ -196,8 +230,9 @@ func _poner_tam(v: int) -> void:
 func poner_items(items: Array, categorias: Array = []) -> void:
 	_items = items
 	_cats = categorias
-	if _cat != "" and not _cats.has(_cat) and _cat != "favoritas":
+	if _cat != "" and _cat != "favoritas" and not items.any(func(i: Dictionary) -> bool: return str(i.get("categoria", "")) == _cat):
 		_cat = ""
+		_sub = ""
 	if is_node_ready():
 		_hacer_categorias()
 		_llenar()
@@ -223,55 +258,154 @@ func _hacer_botones() -> void:
 
 
 func _hacer_categorias() -> void:
-	for h in _fila_cats.get_children():
-		_fila_cats.remove_child(h)
-		h.queue_free()
-	var todas: Array = [["", "Todo"]]
+	var cuentas := {}          # cat -> {"n": total, "subs": {sub: n}}
+	var favs := 0
+	for it: Dictionary in _items:
+		var c := str(it.get("categoria", ""))
+		if bool(it.get("favorito", false)):
+			favs += 1
+		if c == "":
+			continue
+		if not cuentas.has(c):
+			cuentas[c] = {"n": 0, "subs": {}}
+		cuentas[c]["n"] += 1
+		var s := str(it.get("sub", ""))
+		if s != "":
+			cuentas[c]["subs"][s] = int(cuentas[c]["subs"].get(s, 0)) + 1
+	_arbol.visible = cuentas.size() > 1
+	var abiertas := {}
+	if _arbol.get_root() != null:
+		for h in _arbol.get_root().get_children():
+			if not h.collapsed:
+				abiertas[str(h.get_metadata(0)[0])] = true
+	_arbol.set_block_signals(true)
+	_arbol.clear()
+	var raiz := _arbol.create_item()
+	_rama(raiz, "Todo", "buscar", _items.size(), ["", ""])
 	if con_favoritos:
-		todas.append(["favoritas", "Favoritas"])
-	for c: Variant in _cats:
-		todas.append([str(c), str(c).capitalize()])
-	if todas.size() <= 2 and not con_favoritos:
+		_rama(raiz, "Favoritos", "concentracion", favs, ["favoritas", ""])
+	var orden: Array = _cats.filter(func(c: Variant) -> bool: return cuentas.has(str(c)))
+	for c: String in cuentas:
+		if not orden.has(c):
+			orden.append(c)
+	for c: Variant in orden:
+		var r := _rama(raiz, str(c).capitalize() if str(c) == str(c).to_lower() else str(c), Categorias.icono(str(c)), int(cuentas[str(c)]["n"]), [str(c), ""])
+		var subs: Array = (cuentas[str(c)]["subs"] as Dictionary).keys()
+		subs.sort_custom(func(x: String, y: String) -> bool: return y.begins_with("Otr") or (not x.begins_with("Otr") and x.naturalnocasecmp_to(y) < 0))
+		if subs.size() > 1:
+			for s: String in subs:
+				_rama(r, s, "", int(cuentas[str(c)]["subs"][s]), [str(c), s])
+		r.collapsed = not (abiertas.has(str(c)) or str(c) == _cat)
+	_arbol.set_block_signals(false)
+
+
+func _rama(padre: TreeItem, texto: String, icono: String, n: int, meta: Array) -> TreeItem:
+	var t := _arbol.create_item(padre)
+	t.set_text(0, "%s  (%d)" % [texto, n])
+	t.set_metadata(0, meta)
+	if icono != "" and Catalogo.existe(icono):
+		t.set_icon(0, Catalogo.icono(icono))
+		t.set_icon_max_width(0, 22)
+	if meta == [_cat, _sub]:
+		t.select(0)
+	return t
+
+
+func _al_categoria() -> void:
+	var t := _arbol.get_selected()
+	if t == null:
 		return
-	var grupo := ButtonGroup.new()
-	for t: Array in todas:
-		var b := Button.new()
-		b.text = str(t[1])
-		b.toggle_mode = true
-		b.button_group = grupo
-		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 13)
-		b.button_pressed = str(t[0]) == _cat
-		b.pressed.connect(func() -> void:
-			_cat = str(t[0])
-			_llenar())
-		_fila_cats.add_child(b)
+	var m: Array = t.get_metadata(0)
+	_cat = str(m[0])
+	_sub = str(m[1])
+	if _sub == "" and _cat != "":       # abrir una categoría enseña sus subcategorías y recoge las demás
+		for h in _arbol.get_root().get_children():
+			h.collapsed = h != t
+	_busqueda.clear()
+	_llenar()
+
+
+## Elige una categoría por código.
+func poner_categoria(cat: String, sub: String = "") -> void:
+	_cat = cat
+	_sub = sub
+	_hacer_categorias()
+	_llenar()
 
 
 func _llenar() -> void:
 	if _lista == null:
 		return
 	_lista.clear()
-	var q := _busqueda.text.strip_edges().to_lower()
+	var q := Categorias.llano(_busqueda.text.strip_edges())
 	for it: Dictionary in _items:
-		if _cat == "favoritas":
+		if q != "":
+			# el buscador mira en todo: nombre, categoría y subcategoría
+			var donde := Categorias.llano("%s %s %s %s" % [it.get("nombre", ""), it.get("categoria", ""), it.get("sub", ""), it.get("id", "")])
+			var ok := true
+			for pal in q.split(" ", false):
+				ok = ok and donde.contains(pal)
+			if not ok:
+				continue
+		elif _cat == "favoritas":
 			if not bool(it.get("favorito", false)):
 				continue
-		elif _cat != "" and str(it.get("categoria", "")) != _cat and q == "":
+		elif _cat != "" and (str(it.get("categoria", "")) != _cat or (_sub != "" and str(it.get("sub", "")) != _sub)):
 			continue
-		if q != "" and not (str(it.get("nombre", "")).to_lower().contains(q) or str(it.get("id", "")).to_lower().contains(q)):
-			continue
-		var tex: Texture2D = it.get("miniatura")
-		var i := _lista.add_item(str(it.get("nombre", it.get("id", ""))), tex)
+		var nv: int = (it.get("variantes", []) as Array).size()
+		var i := _lista.add_item(str(it.get("nombre", it.get("id", ""))), it.get("miniatura"))
 		_lista.set_item_metadata(i, str(it.get("id", "")))
-		_lista.set_item_tooltip(i, str(it.get("nombre", "")))
-		if str(it.get("id", "")) == _actual:
+		_lista.set_item_tooltip(i, str(it.get("nombre", "")) + ("\n%d variantes: elígelas a la derecha" % nv if nv > 1 else ""))
+		if str(it.get("id", "")) == _base_de(_actual):
 			_lista.select(i)
+	_cuenta.text = ("%d resultados en todo" % _lista.item_count) if q != "" else ("%s  ·  %d" % ["Todo" if _cat == "" else (("Favoritos" if _cat == "favoritas" else _cat) + (" > " + _sub if _sub != "" else "")), _lista.item_count])
+	_cuenta.visible = _arbol.visible
+
+
+## id base (el de la miniatura) de un objeto o de una de sus variantes.
+func _base_de(id: String) -> String:
+	for it: Dictionary in _items:
+		if str(it.get("id", "")) == id or (it.get("variantes", []) as Array).has(id):
+			return str(it.get("id", ""))
+	return id
+
+
+## Lo que hay que colocar al pulsar una miniatura: la variante elegida.
+func _elegida(base: String) -> String:
+	return str(_var_de.get(base, base))
+
+
+func _pintar_variantes() -> void:
+	for h in _fila_var.get_children():
+		_fila_var.remove_child(h)
+		h.queue_free()
+	var base := _base_de(_actual)
+	var vs: Array = _item(base).get("variantes", [])
+	_fila_var.visible = vs.size() > 1
+	if vs.size() < 2:
+		return
+	var l := Label.new()
+	l.text = "Variante"
+	_fila_var.add_child(l)
+	for i in vs.size():
+		var b := Button.new()
+		b.text = str(i + 1)
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size.x = 34
+		b.button_pressed = str(vs[i]) == _actual
+		b.pressed.connect(func() -> void:
+			_var_de[base] = str(vs[i])
+			_actual = str(vs[i])
+			_pintar_variantes()
+			_mostrar_vista()
+			elegido.emit(_actual))
+		_fila_var.add_child(b)
 
 
 func _item(id: String) -> Dictionary:
 	for it: Dictionary in _items:
-		if str(it.get("id", "")) == id:
+		if str(it.get("id", "")) == id or (it.get("variantes", []) as Array).has(id):
 			return it
 	return {}
 
@@ -285,12 +419,13 @@ func elegir(id: String) -> void:
 	_detalle.text = str(it.get("detalle", ""))
 	_foto.texture = it.get("miniatura_grande", it.get("miniatura"))
 	_b_fav.button_pressed = bool(it.get("favorito", false))
+	_pintar_variantes()
 	_mostrar_vista()
 	elegido.emit(id)
 
 
 func _al_elegir(i: int) -> void:
-	elegir(str(_lista.get_item_metadata(i)))
+	elegir(_elegida(str(_lista.get_item_metadata(i))))
 	if clic_activa:
 		if arrastrable:
 			_clic_pendiente = true    # se activa al soltar el botón sin haber arrastrado (ver _al_lista)
@@ -307,7 +442,7 @@ func _al_lista(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion:
 		var i := _lista.get_item_at_position((ev as InputEventMouseMotion).position, true)
 		if i >= 0:
-			var id := str(_lista.get_item_metadata(i))
+			var id := _elegida(str(_lista.get_item_metadata(i)))
 			if id != _actual:
 				_actual = id
 				var it := _item(id)
@@ -315,6 +450,7 @@ func _al_lista(ev: InputEvent) -> void:
 				_detalle.text = str(it.get("detalle", ""))
 				_foto.texture = it.get("miniatura_grande", it.get("miniatura"))
 				_b_fav.button_pressed = bool(it.get("favorito", false))
+				_pintar_variantes()
 				_mostrar_vista()
 
 
@@ -325,7 +461,7 @@ func _datos_arrastre(pos: Vector2) -> Variant:
 	var i := _lista.get_item_at_position(pos, true)
 	if i < 0:
 		return null
-	var id := str(_lista.get_item_metadata(i))
+	var id := _elegida(str(_lista.get_item_metadata(i)))
 	_clic_pendiente = false     # esto es un arrastre, no un clic
 	n_arrastres += 1
 	var it := _item(id)

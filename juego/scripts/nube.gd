@@ -73,13 +73,13 @@ static func a_webp(ruta_local: String) -> PackedByteArray:
 	return imagen_a_webp(im)
 
 
-static func imagen_a_webp(im: Image) -> PackedByteArray:
+static func imagen_a_webp(im: Image, max_lado: int = MAX_LADO) -> PackedByteArray:
 	var img := im.duplicate() as Image
 	if img.is_compressed():
 		img.decompress()
 	var m := maxi(img.get_width(), img.get_height())
-	if m > MAX_LADO:
-		var k := float(MAX_LADO) / float(m)
+	if m > max_lado:
+		var k := float(max_lado) / float(m)
 		img.resize(maxi(1, roundi(img.get_width() * k)), maxi(1, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
 	if img.get_format() != Image.FORMAT_RGBA8 and img.get_format() != Image.FORMAT_RGB8:
 		img.convert(Image.FORMAT_RGBA8)

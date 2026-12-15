@@ -22,7 +22,7 @@ const LATON_BOTON := Color("b99556")
 const ETIQUETA_PESO := 0x77676874  # "wght"
 const RUTA_UI := "res://arte/ui/"
 const TAM_MARCO := 288
-const MARGEN_MARCO := 38
+const MARGEN_PERGAMINO := 14      ## aire entre el borde de un panel de pergamino y lo que lleva dentro
 
 var fuente_titulo: Font    ## Grenze Gotisch (títulos)
 var fuente_texto: Font     ## Alegreya (lectura, crónica)
@@ -139,19 +139,20 @@ func _imagen(nombre: String) -> Image:
 
 func _preparar_texturas() -> void:
 	var s := TAM_MARCO
-	var marco := _imagen("ui_marco_panel.webp")
-	marco.resize(s, s, Image.INTERPOLATE_LANCZOS)
 	# Pergamino del catálogo, aclarado para que el texto se lea, bajo el marco.
 	var perg := _imagen("ui_textura_pergamino.webp")
 	perg.resize(s, s, Image.INTERPOLATE_LANCZOS)
 	var velo := Image.create(s, s, false, Image.FORMAT_RGBA8)
 	velo.fill(Color(PERGAMINO, 0.8))
 	perg.blend_rect(velo, Rect2i(0, 0, s, s), Vector2i.ZERO)
-	var lienzo := Image.create(s, s, false, Image.FORMAT_RGBA8)
-	var d := 10
-	lienzo.blend_rect(perg, Rect2i(d, d, s - 2 * d, s - 2 * d), Vector2i(d, d))
-	lienzo.blend_rect(marco, Rect2i(0, 0, s, s), Vector2i.ZERO)
-	tex_pergamino = ImageTexture.create_from_image(lienzo)
+	# sin marco decorado (Armen no lo quiere): pergamino liso con un filo fino de latón
+	for g: Array in [[0, LATON_OSCURO], [1, LATON]]:
+		var i: int = g[0]
+		perg.fill_rect(Rect2i(i, i, s - 2 * i, 1), g[1])
+		perg.fill_rect(Rect2i(i, s - 1 - i, s - 2 * i, 1), g[1])
+		perg.fill_rect(Rect2i(i, i, 1, s - 2 * i), g[1])
+		perg.fill_rect(Rect2i(s - 1 - i, i, 1, s - 2 * i), g[1])
+	tex_pergamino = ImageTexture.create_from_image(perg)
 
 	# Madera oscurecida con un filo de latón.
 	var m := 128
@@ -174,8 +175,8 @@ func _preparar_texturas() -> void:
 func caja_pergamino() -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex_pergamino
-	sb.set_texture_margin_all(MARGEN_MARCO)
-	sb.set_content_margin_all(MARGEN_MARCO - 6)
+	sb.set_texture_margin_all(3)
+	sb.set_content_margin_all(MARGEN_PERGAMINO)
 	return sb
 
 

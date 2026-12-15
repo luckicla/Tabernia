@@ -33,6 +33,10 @@ const TIPOS_FICHA := [["pj", "Jugador"], ["pnj", "PNJ"], ["enemigo", "Enemigo"]]
 ## Modo sencillo (por defecto): del personaje solo se ve el retrato, el nombre, Oculto y Borrar. Lo demás, con "Todas las opciones".
 var sencillo := true
 signal modo_sencillo_pedido(activo: bool)
+signal cambiar_imagen(id: String)
+signal cambiar_modelo(id: String)
+
+var _fila_aspecto: HBoxContainer
 
 var _avanzado: Array[Control] = []
 var _b_modo: Button
@@ -232,6 +236,17 @@ func _ready() -> void:
 	for c in col.get_children():
 		if c != _nombre and c != f_tipo:
 			_avanzado.append(c)
+	_fila_aspecto = HBoxContainer.new()
+	_fila_aspecto.add_theme_constant_override("separation", 6)
+	col.add_child(_fila_aspecto)
+	for t: Array in [["Imagen...", "Pon una imagen tuya a esta ficha", func() -> void: cambiar_imagen.emit(_id)], ["Modelo 3D...", "Elige el modelo 3D de esta ficha", func() -> void: cambiar_modelo.emit(_id)]]:
+		var ba := Button.new()
+		ba.text = t[0]
+		ba.tooltip_text = t[1]
+		ba.focus_mode = Control.FOCUS_NONE
+		ba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ba.pressed.connect(t[2])
+		_fila_aspecto.add_child(ba)
 	_b_modo = Button.new()
 	_b_modo.focus_mode = Control.FOCUS_NONE
 	_b_modo.pressed.connect(func() -> void: modo_sencillo_pedido.emit(not sencillo))
@@ -246,10 +261,6 @@ func _ready() -> void:
 
 func _caja_compacta() -> StyleBoxTexture:
 	var sb := Estilo.caja_pergamino()
-	sb.content_margin_left = 26
-	sb.content_margin_right = 26
-	sb.content_margin_top = 22
-	sb.content_margin_bottom = 22
 	return sb
 
 
@@ -327,6 +338,7 @@ func _aplicar_permisos() -> void:
 	_fila_dano.visible = _editable
 	_boton_borrar.visible = _editable
 	_b_modo.visible = _editable
+	_fila_aspecto.visible = _editable and str(_datos.get("tipo", "pnj")) != "pj"     # la foto de un jugador la cambia él
 	_b_modo.text = "Todas las opciones" if sencillo else "Modo sencillo"
 	_b_modo.tooltip_text = "Puntos de golpe, armadura, estados, daño..." if sencillo else "Deja solo el nombre y lo básico"
 	for c in _avanzado:

@@ -53,6 +53,16 @@ func _guion() -> void:
 		tipos = filtro.split(",")
 	mesa.camara.zoom = 6.0
 	mesa.camara.objetivo = Vector3(12, 0, 8)
+	if "--varios" in OS.get_cmdline_user_args():
+		for f: String in ["1d4+1d6+1d8+1d10+1d12+1d20", "1d100", "8d6+4"]:
+			ultima = {}
+			await _tirar(f)
+			await get_tree().create_timer(0.5).timeout
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("/tmp/varios_%s.png" % f.replace("+", "_"))
+			print("varios ", f, " ", ultima.get("resultados"))
+		get_tree().quit()
+		return
 	if "--caida" in OS.get_cmdline_user_args():
 		# dados cayendo de cada material: /tmp/caida_<material>.png
 		for m in 4:

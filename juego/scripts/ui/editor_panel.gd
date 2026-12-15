@@ -84,6 +84,7 @@ func vincular(ed: Node) -> void:  # (usa await: no devuelve nada)
 	AjustesCreador.avisador.cambiado.connect(_al_ajuste)
 	editor.mensaje.connect(func(t: String) -> void: _barra_v.poner_estado(t))
 	editor.herramienta_cambiada.connect(_al_herramienta)
+	editor.editar_pedido.connect(func() -> void: _abrir("ed_props"))
 	_t_auto = Timer.new()
 	_t_auto.timeout.connect(_autoguardar)
 	add_child(_t_auto)
@@ -94,7 +95,8 @@ func vincular(ed: Node) -> void:  # (usa await: no devuelve nada)
 	# ventanas iniciales
 	(_vent["ed_obj"] as Ventana).abrir()
 	await get_tree().process_frame
-	(_vent["ed_obj"] as Ventana).position = Vector2(get_viewport_rect().size.x - 640, ARRIBA + 6.0)
+	(_vent["ed_obj"] as Ventana).position = Vector2(get_viewport_rect().size.x - (_vent["ed_obj"] as Ventana).size.x - 8.0, ARRIBA if get_viewport_rect().size.x >= 1460.0 else 172.0)
+	(_vent["ed_obj"] as Ventana)._reencajar()
 
 
 ## Añade una ventana de fuera (la tira de escenas de la partida): sale en el menú Ventanas y arranca abierta bajo la barra, sin tapar nada.
@@ -155,19 +157,26 @@ func _crear_ventana(d: Array) -> void:
 		c.vincular(editor)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.custom_minimum_size = Vector2(380, 420)
+	sc.custom_minimum_size = Vector2(260, 140)
 	cont.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if id in ["ed_obj", "ed_mapas", "ed_herr", "ed_capas"]:
+		cont.size_flags_vertical = Control.SIZE_EXPAND_FILL      # llenan la ventana al agrandarla
 	sc.add_child(cont)
 	var v := Ventana.crear(id, str(d[1]), sc, str(d[2]))
 	_vent[id] = v
+	v.tam_defecto = Vector2(440, 500)
+	v.tam_min = Vector2(290, 200)
+	v.custom_minimum_size = v.tam_min
 	v.pos_defecto = Vector2(12 + _vent.size() * 26, ARRIBA + 8.0 + _vent.size() * 22)
 	if id == "ed_herr":
 		var pc := c.get_child(0) as PanelContainer
 		pc.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		pc.custom_minimum_size = Vector2(350, 470)
+		pc.custom_minimum_size = Vector2(250, 120)
 		pc.call("vincular", editor)
 	if id == "ed_obj":
-		v.custom_minimum_size = Vector2(620, 460)
+		v.tam_min = Vector2(560, 300)
+		v.custom_minimum_size = v.tam_min
+		v.tam_defecto = Vector2(800, 540)
 
 
 func _crear_barra() -> void:
@@ -175,7 +184,7 @@ func _crear_barra() -> void:
 	_barra.vincular(editor)
 	_barra.accion.connect(_accion)
 	_barra.salir_pedido.connect(func() -> void: cerrar_pedido.emit())
-	var vh := Ventana.crear_herramientas("ed_herramientas", _barra.herramientas, 624.0, 8.0, 644.0)
+	var vh := Ventana.crear_herramientas("ed_herramientas", _barra.herramientas, 624.0, 8.0, 816.0)
 	_vent["ed_herramientas"] = vh
 	vh.abrir()
 
@@ -349,7 +358,7 @@ func _ver_atajos() -> void:
 		t.text = "[b]Herramientas[/b]\nV seleccionar, F suelo, M muro, H habitación, P puerta o ventana, O objeto, I imagen, L luz, C calle, N interior\n\n" \
 			+ "[b]Lo seleccionado[/b]\nG mover, T girar, E escalar. Flechas: empujar. Re Pág y Av Pág: altura. Mayús: fino. Supr: borrar\n\n" \
 			+ "[b]Edición[/b]\nCtrl+Z deshacer, Ctrl+Y rehacer, Ctrl+C copiar, Ctrl+V pegar, Ctrl+D duplicar, Ctrl+A seleccionar todo\n\n" \
-			+ "[b]Mapa[/b]\nRueda: zoom. Clic derecho: quitar lo que pone la herramienta (baja el terreno, borra el suelo...). Botón central: desplazar (2D) o girar (3D); con Mayús, desplazar en 3D. Tab: 2D / 3D. Ctrl+S guardar, Ctrl+O abrir"
+			+ "[b]Mapa[/b]\nRueda: zoom. Clic derecho sobre un objeto, una luz, un muro o una puerta: sus ajustes. Con un pincel: quita lo que pone (baja el terreno, borra el suelo...). Botón central: desplazar (2D) o girar (3D); con Mayús, desplazar en 3D. Tab: 2D / 3D. Ctrl+S guardar, Ctrl+O abrir"
 		v = Ventana.crear("ed_atajos", "Atajos", t, "reglas")
 		v.position = Vector2(get_viewport_rect().size.x * 0.5 - 240, ARRIBA + 20.0)
 	v.abrir()

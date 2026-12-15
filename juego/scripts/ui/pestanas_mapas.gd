@@ -165,7 +165,7 @@ func _ready() -> void:
 	_scroll.add_child(_fila)
 	_mas = Button.new()
 	_mas.text = "+\nNueva escena"
-	_mas.tooltip_text = "Escena nueva: en blanco, plantilla, biblioteca, importar un .tabmap o mundo generado"
+	_mas.tooltip_text = "Escena nueva: en blanco, desde una imagen, plantilla, biblioteca, importar un .tabmap o mundo generado"
 	_mas.custom_minimum_size = Vector2(TAB_ANCHO, TAB_ALTO)
 	_mas.focus_mode = Control.FOCUS_NONE
 	_mas.add_theme_font_override("font", Estilo.fuente_ui_negrita)
@@ -211,6 +211,7 @@ func _crear_menus() -> void:
 	_menu_nuevo = PopupMenu.new()
 	_estilo_menu(_menu_nuevo)
 	_menu_nuevo.add_item("En blanco", 0)
+	_menu_nuevo.add_item("Desde una imagen...", 2)
 	var sp := PopupMenu.new()
 	sp.name = "Plantilla"
 	_estilo_menu(sp)
@@ -245,7 +246,9 @@ func _crear_menus() -> void:
 		if i == 0:
 			nueva.emit({"tipo": "blanco", "nombre": "Mapa nuevo"})
 		elif i == 1:
-			nueva.emit({"tipo": "importar"}))
+			nueva.emit({"tipo": "importar"})
+		elif i == 2:
+			nueva.emit({"tipo": "imagen"}))
 	add_child(_menu_nuevo)
 
 	_menu = PopupMenu.new()

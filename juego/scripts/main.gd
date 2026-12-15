@@ -336,18 +336,7 @@ func _foto_de(p: Dictionary, si_no: String = "") -> String:
 
 
 func _pedir_foto() -> void:
-	var dlg := FileDialog.new()
-	dlg.access = FileDialog.ACCESS_FILESYSTEM
-	dlg.use_native_dialog = true
-	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	dlg.title = "Elige tu foto"
-	dlg.filters = PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp ; Imágenes"])
-	add_child(dlg)
-	dlg.file_selected.connect(func(r: String) -> void:
-		dlg.queue_free()
-		_cambiar_foto(r))
-	dlg.canceled.connect(dlg.queue_free)
-	dlg.popup_centered(Vector2i(760, 520))
+	_elegir_archivo_imagen("Elige tu foto", _cambiar_foto)
 
 
 ## Recorta la imagen al cuadrado del centro, la sube a la carpeta del usuario, la guarda en su perfil y avisa a la mesa.
@@ -1840,6 +1829,8 @@ func _crear_interfaz() -> void:
 	_panel.dano.connect(_al_danar)
 	_panel.curar.connect(_al_curar)
 	_panel.borrar.connect(_al_borrar)
+	_panel.cambiar_imagen.connect(_cambiar_imagen_ficha)
+	_panel.cambiar_modelo.connect(_elegir_modelo_ficha)
 	_panel.modo_sencillo_pedido.connect(func(v: bool) -> void: Ajustes.poner("master", "modo_sencillo", v))
 	_panel.abrir_ficha.connect(func(id: String) -> void: _abrir_ficha_criatura(id, true))
 
@@ -2107,6 +2098,9 @@ func _pest_nueva(op: Dictionary) -> void:
 		"importar":
 			_pedir_importar_mapa()
 			return
+		"imagen":
+			_pedir_escena_imagen()
+			return
 		"plantilla":
 			d = _escena_de_plantilla(str(op.get("plantilla", "taberna")))
 		"generado":
@@ -2119,6 +2113,110 @@ func _pest_nueva(op: Dictionary) -> void:
 	await _refrescar_escenas()
 	if typeof(fila) == TYPE_DICTIONARY and str((fila as Dictionary).get("id", "")) != "":
 		await _abrir_mapa(str(fila["id"]))
+
+
+## Elige una imagen y abre la ventana donde se decide el tamaño de la casilla.
+func _pedir_escena_imagen() -> void:
+	_elegir_archivo_imagen("Imagen de la escena", func(ruta: String) -> void:
+		if EscenaImagen.abrir(ruta, _crear_escena_imagen) == null:
+			_avisar("No se puede leer esa imagen. Prueba con un PNG, JPG o WebP."))
+
+
+func _crear_escena_imagen(nombre: String, im: Image, ancho: int, alto: int) -> void:
+	var ref := await _guardar_imagen(im, EscenaImagen.MAX_LADO)
+	if ref == "":
+		_avisar("No se ha podido subir la imagen. Comprueba la conexión e inténtalo otra vez.")
+		return
+	var d := Prep.escena_vacia(ancho, alto, ref)
+	var fila = await Sesion.rpc_sb("tab_crear_escena", {"p_campana": str(Sesion.campana.get("id", "")), "p_nombre": nombre if nombre != "" else "Escena nueva", "p_datos": d})
+	await _refrescar_escenas()
+	if typeof(fila) == TYPE_DICTIONARY and str((fila as Dictionary).get("id", "")) != "":
+		await _abrir_mapa(str(fila["id"]))
+
+
+## Sube una imagen ya cargada a la campaña (o la guarda en local sin conexión) y devuelve su referencia; "" si falla.
+func _guardar_imagen(im: Image, max_lado: int = 2048) -> String:
+	if Nube.hay_nube():
+		var b := Nube.imagen_a_webp(im, max_lado)
+		return await Nube.subir_bytes(b, Nube.carpeta_campana())
+	var local := "user://img_%d.webp" % Time.get_ticks_usec()
+	return "file://" + ProjectSettings.globalize_path(local) if im.save_webp(local, true, 0.9) == OK else ""
+
+
+func _elegir_archivo_imagen(titulo: String, cb: Callable) -> void:
+	var dlg := FileDialog.new()
+	dlg.access = FileDialog.ACCESS_FILESYSTEM
+	dlg.use_native_dialog = true
+	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dlg.title = titulo
+	dlg.filters = PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp ; Imágenes"])
+	add_child(dlg)
+	dlg.file_selected.connect(func(r: String) -> void:
+		dlg.queue_free()
+		cb.call(r))
+	dlg.canceled.connect(dlg.queue_free)
+	dlg.popup_centered(Vector2i(760, 520))
+
+
+# ------------------------------------------------------------------ aspecto de una ficha (imagen o modelo 3D), en partida
+func _cambiar_imagen_ficha(id: String) -> void:
+	_elegir_archivo_imagen("Imagen de la ficha", func(ruta: String) -> void: _poner_imagen_ficha(id, ruta))
+
+
+func _poner_imagen_ficha(id: String, ruta: String) -> void:
+	var im := Image.load_from_file(ruta)
+	if im == null or im.is_empty():
+		_avisar("No se puede leer esa imagen. Prueba con un PNG, JPG o WebP.")
+		return
+	var ref := await _guardar_imagen(im, 1024)
+	if ref == "" or not datos["fichas"].has(id):
+		_avisar("No se ha podido subir la imagen. Inténtalo otra vez.")
+		return
+	# con imagen propia no hay modelo: {} (vacío, no ausente) evita que vuelva solo el del bestiario
+	_aplicar_aspecto(id, {"imagen": ref, "criatura3d": {}, "figura": ""})
+
+
+## Navegador con las criaturas 3D del paquete, por categorías y con vista girable.
+func _elegir_modelo_ficha(id: String) -> void:
+	if not Recursos.disponible():
+		_avisar("Faltan los recursos 3D: descárgalos desde el launcher.")
+		return
+	var previa := Ventana.buscar("modelo_ficha")
+	if previa != null:
+		Ventana._todas.erase(previa)
+		previa.queue_free()
+	var nav := Navegador.new()
+	nav.construir_3d = func(m: String) -> Node3D: return mundo.crear_modelo(m)
+	var items: Array = preload("res://scripts/ui/creador/v_objetos.gd").lista_items(mundo, [], func(_c: Color) -> Texture2D: return Catalogo.icono("enemigo"), "Criaturas")
+	for it: Dictionary in items:
+		it["categoria"] = it["sub"]
+		it["sub"] = ""
+	nav.poner_items(items)
+	nav.poner_botones([["usar", "Usar este modelo"]])
+	var v := Ventana.crear("modelo_ficha", "Modelo 3D de " + str(datos["fichas"].get(id, {}).get("nombre", "la ficha")), nav, "enemigo")
+	v.liberar_al_cerrar = true
+	v.recordar = false
+	v.tam_min = Vector2(560, 360)
+	v.tam_defecto = Vector2(860, 560)
+	var usar := func(m: String) -> void:
+		var dm: Dictionary = Recursos.datos_modelo(m)
+		if dm.has("criatura"):
+			_aplicar_aspecto(id, {"criatura3d": {"id": str(dm["criatura"]), "v": int(dm.get("variante", 1))}})
+			v.cerrar()
+	nav.accion.connect(func(_n: String, m: String) -> void: usar.call(m))
+	nav.activado.connect(usar)
+	v.abrir()
+	v.centrar()
+
+
+func _aplicar_aspecto(id: String, cambios: Dictionary) -> void:
+	if not datos["fichas"].has(id):
+		return
+	(datos["fichas"][id] as Dictionary).merge(cambios, true)
+	_texturas.erase(id)
+	_poner_ficha_datos(id, datos["fichas"][id])
+	_enviar_ficha(id)
+	_panel.mostrar(id, datos["fichas"][id], true)
 
 
 # ------------------------------------------------------------------ plantillas e interiores
@@ -2444,10 +2542,6 @@ func _avisar_enlace(quien: String, e: Dictionary) -> void:
 		return
 	var caja := PanelContainer.new()
 	var sb := Estilo.caja_pergamino()
-	sb.content_margin_left = 24
-	sb.content_margin_right = 24
-	sb.content_margin_top = 20
-	sb.content_margin_bottom = 20
 	caja.add_theme_stylebox_override("panel", sb)
 	caja.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := VBoxContainer.new()
@@ -3373,6 +3467,7 @@ func _barra_accion(id: String) -> void:
 			"plantilla": _pest_nueva({"tipo": "plantilla", "plantilla": pn[2], "nombre": pn[2].replace("_", " ").capitalize()})
 			"generado": _pest_nueva({"tipo": "generado", "generado": pn[2], "semilla": randi() % 1000000, "nombre": "Mundo " + pn[2].replace("_", " ")})
 			"importar": _pedir_importar_mapa()
+			"imagen": _pedir_escena_imagen()
 		return
 	if id.begins_with("cielo:"):
 		var pre := id.substr(6)

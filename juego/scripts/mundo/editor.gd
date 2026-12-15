@@ -1449,7 +1449,50 @@ func _quitar_rio_cercano() -> void:
 	sync_terreno()
 
 
+## Lo que hay bajo el ratón: [tipo, índice] de un objeto, imagen, luz, hueco, lago o muro; [] si no hay nada.
+func _bajo_raton(mp: Vector2) -> Array:
+	var h: Dictionary = mundo.golpear(_cam.project_ray_origin(mp), _cam.project_ray_normal(mp))
+	if not h.is_empty() and h["tipo"] in ["objetos", "imagenes", "luces"]:
+		var i := _indice_de(h["tipo"], h["uid"])
+		if i >= 0:
+			return [h["tipo"], i]
+	# las luces son pequeñas: vale acercarse en pantalla
+	var ls: Array = datos.get("luces", [])
+	var mejor := -1
+	var md := 26.0
+	for k in ls.size():
+		var pl: Array = (ls[k] as Dictionary).get("pos", [0, 0, 0])
+		var v := Vector3(float(pl[0]), float(pl[1]), float(pl[2]))
+		if not _cam.is_position_behind(v):
+			var d := _cam.unproject_position(v).distance_to(mp)
+			if d < md:
+				md = d
+				mejor = k
+	if mejor >= 0:
+		return ["luces", mejor]
+	if _hover_ok:
+		for k in (datos["huecos"] as Array).size():
+			if _pos_hueco(datos["huecos"][k]).distance_to(Vector3(_hover.x, 0, _hover.z)) < maxf(float(datos["huecos"][k]["ancho"]) * MundoScript.M2U * 0.5, 0.3):
+				return ["huecos", k]
+		var m := _muro_cercano(_hover, 0.4)
+		if not m.is_empty():
+			return ["muros", int(m["i"])]
+	return []
+
+
+## Clic derecho sobre algo del mapa: lo elige y pide abrir sus ajustes (la ventana Propiedades).
+signal editar_pedido
+
+
 func _clic_derecho(_mp: Vector2) -> void:
+	if herramienta in ["seleccionar", "objeto", "imagen", "luz"]:
+		var q := _bajo_raton(_mp)
+		if not q.is_empty():
+			if herramienta != "seleccionar":
+				elegir_herramienta("seleccionar")
+			seleccionar(str(q[0]), int(q[1]))
+			editar_pedido.emit()
+			return
 	match herramienta:
 		"calle":
 			if not _calle_pts.is_empty():
@@ -1469,14 +1512,6 @@ func _clic_derecho(_mp: Vector2) -> void:
 				terminar_rio()
 			else:
 				_quitar_rio_cercano()
-		"objeto", "imagen", "luz":
-			var o := _cam.project_ray_origin(_mp)
-			var h: Dictionary = mundo.golpear(o, _cam.project_ray_normal(_mp))
-			if not h.is_empty() and h["tipo"] in ["objetos", "imagenes", "luces"]:
-				var k := _indice_de(h["tipo"], h["uid"])
-				if k >= 0 and not bool(((datos[h["tipo"]] as Array)[k] as Dictionary).get("bloq", false)):
-					seleccionar(h["tipo"], k)
-					borrar()
 		"lago", "niebla_zona":
 			var clave := "lagos" if herramienta == "lago" else "zonas_niebla"
 			var lista: Array = datos.get(clave, [])

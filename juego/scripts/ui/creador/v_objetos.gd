@@ -1,5 +1,5 @@
 extends "res://scripts/ui/creador/base.gd"
-## Catálogo de objetos al estilo Garry's Mod: categorías, buscador, rejilla de miniaturas grandes y vista previa 3D.
+## Catálogo de objetos al estilo Garry's Mod: categorías y subcategorías (comun/categorias.gd), buscador, rejilla de miniaturas grandes y vista previa 3D.
 ## Un clic crea el objeto delante de la cámara, ya seleccionado con el gizmo; arrastrar una miniatura al mapa lo coloca donde se suelta (R o rueda giran, Alt = sin encaje).
 
 const Nav := preload("res://scripts/ui/navegador.gd")
@@ -26,22 +26,39 @@ func _construir() -> void:
 
 
 func _cargar() -> void:
-	var fav: Array = AjustesCreador.v("cat_favoritas")
+	nav.poner_items(lista_items(editor.mundo, AjustesCreador.v("cat_favoritas"), swatch), Categorias.ORDEN.map(func(o: Array) -> String: return o[0]))
+
+
+## Todo el catálogo listo para un Navegador: clasificado y con las variantes juntas. `solo` limita a una categoría ("Criaturas").
+static func lista_items(mundo: Node, fav: Array, color: Callable, solo: String = "") -> Array:
 	var items: Array = []
-	var cats: Array = []
-	for c: Variant in editor.mundo.categorias_modelos():
+	var por_nombre := {}
+	for c: Variant in mundo.categorias_modelos():
 		if str(c) == "sistema":
 			continue
-		cats.append(str(c))
-		for e: Variant in editor.mundo.catalogo_modelos(str(c)):
+		for e: Variant in mundo.catalogo_modelos(str(c)):
 			var d := e as Dictionary
 			var id := str(d.get("id", ""))
-			var tex: Texture2D = editor.mundo.miniatura(id)
+			var nv: Array = Categorias.variante(str(d.get("nombre", id)))
+			var cs: Array = Categorias.de_objeto(str(nv[0]), str(c))
+			if solo != "" and str(cs[0]) != solo:
+				continue
+			var clave := "%s|%s" % [c, nv[0]]
+			if int(nv[1]) > 1 and por_nombre.has(clave):
+				(por_nombre[clave]["variantes"] as Array).append(id)
+				por_nombre[clave]["favorito"] = bool(por_nombre[clave]["favorito"]) or fav.has(id)
+				continue
+			var tex: Texture2D = mundo.miniatura(id)
 			if tex == null:
-				tex = swatch(editor.mundo.color_respaldo("obj_" + id))
-			items.append({"id": id, "nombre": str(d.get("nombre", id)), "categoria": str(c), "miniatura": tex, "favorito": fav.has(id),
-				"detalle": "Categoría: %s%s" % [str(c).capitalize(), ("\nAutor: " + str(d.get("autor", ""))) if d.has("autor") else ""]})
-	nav.poner_items(items, cats)
+				tex = color.call(mundo.color_respaldo("obj_" + id))
+			var it := {"id": id, "nombre": str(nv[0]), "categoria": str(cs[0]), "sub": str(cs[1]), "miniatura": tex, "favorito": fav.has(id), "variantes": [id],
+				"detalle": "%s > %s%s" % [cs[0], cs[1], ("\nAutor: " + str(d.get("autor", ""))) if d.has("autor") else ""]}
+			por_nombre[clave] = it
+			items.append(it)
+	# los modelos sencillos (low-poly) al final: primero los buenos
+	var buenos: Array = items.filter(func(i: Dictionary) -> bool: return not str(i["nombre"]).contains("low-poly"))
+	buenos.append_array(items.filter(func(i: Dictionary) -> bool: return str(i["nombre"]).contains("low-poly")))
+	return buenos
 
 
 func _accion(nombre: String, id: String) -> void:

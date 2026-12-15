@@ -41,35 +41,20 @@ Capturas de ejemplo de todas las pantallas (estilo taberna, 15 artboards): https
 | Estilo | Taberna de fantasía D&D: madera oscura `#1a110a`, pergamino `#eadcbc`, latón `#c9a56a`, vino `#7a1f22`, tinta `#2b1b0e`. Títulos en **Grenze Gotisch**, textos en **Alegreya / Alegreya Sans / Alegreya SC**. Nada de aspecto "vibecodeado" |
 | Arte | Lo genera él con ChatGPT a partir de `arte/prompts/` |
 
-## 4. Estado actual (fin de la primera sesión)
+## 4. Estado actual (fin de la segunda sesión, 15 dic 2026)
 
-Repo: `luckicla/Tabernia` (público). Web: https://luckicla.github.io/Tabernia/
+Publicado: launcher 0.2.6 y juego 0.3.0; paquete de recursos 3D `recursos-v202612150051` (536 MB); migraciones 001-004 aplicadas.
+**Lee PLAN.md**: tiene la arquitectura, las APIs de cada pieza, los datos de escena v2 (`mundo`, `encuentros`, `preparado`, `enlaces`, `opciones`) y las fases pendientes.
 
-```
-launcher/   Electron. main.js (ventanas, login Discord, juego, autoactualización), preload.js,
-            lib/juego.js (busca releases juego-v*, descarga, instala en userData/juego, arranca con --sesion=),
-            renderer/ (index.html, app.js, estilo.css, config.js, img/ con logo, icono y fondos)
-juego/      Godot. scripts/sesion.gd (autoload: lee la sesión del launcher, API de Supabase, avatares, renueva token),
-            scripts/tiempo_real.gd (Realtime por WebSocket, protocolo Phoenix vsn 1.0.0),
-            scripts/tablero.gd (cuadrícula 64 px, fichas con avatar recortado en círculo, arrastrar y encajar, cámara),
-            scripts/main.gd (carga escena y miembros, fichas, crónica, dados, chat), arte/fondo_taberna.webp
-supabase/   001_base.sql (tablas tab_*, RLS, funciones tab_*). Se aplica solo con scripts/supabase.mjs
-web/        página de descarga
-arte/prompts/   prompts de ChatGPT, lista_completa.csv (cada pieza con su archivo y su casilla en la hoja)
-arte/generado/  todo el arte ya generado en WebP: fondos/ (222 de 250), hojas/ (16 de objetos, 16 de mapa, 8 de iconos;
-                cuadrícula 4x4 de 256 px por pieza), interfaz/ (logo, emblema, icono, fondos, texturas, marco)
-.github/workflows/  launcher.yml, juego.yml, web.yml, supabase.yml
-```
+Juego (juego/):
+- Autoloads: Sesion (con `--demo` sin servidor), Ajustes (lee `--ajustes=` del launcher), Estilo, Catalogo (iconos), Sonido (efectos y música de Vesperial), Recursos (paquete .pck aparte, `--recursos=`).
+- Piezas: main.gd (orquestador), mesa/ (mesa 3D, cámaras cenital/libre/seguir/tercera/primera, fichas con token y standee, niebla, marcas), mundo/ (mundo, editor, terreno, generador, caminos, ambiente), dados/ (dados físicos), ui/ (ventanas estilo WoW, barras, crónica, iniciativa, panel de ficha, criaturas, bestiario, preparación, enlaces, barra de ventanas, editor).
+- Modo creador: `-- --creador` (mapas locales en user://mapas). Pruebas: escenas/prueba_*.tscn.
+- Comprobar sin compilar: godot 4.4.1 headless (descárgalo de GitHub) e import; capturas con xvfb-run (ver PLAN.md).
 
-Funciona (compilado y publicado, aún sin probar a fondo por usuarios reales):
-- Launcher: entrar con Discord, perfil, campañas (crear, código ABC-123, abrir), amigos por usuario de Discord (solicitudes), presencia (en la taberna / en la mesa), invitaciones con carta para aceptar, descarga e instalación del juego, autoactualización. Logo, icono y fondos ya puestos (v0.1.1).
-- Juego: tablero 24x16 con el fondo de la taberna, fichas de los jugadores con su foto de Discord, moverlas en tiempo real (cada uno la suya, el master todas; se guarda la posición), dados d4-d100 y fórmulas, chat.
-- Base de datos aplicada. Discord activado en Supabase (a mano, en el panel), URL de vuelta `http://localhost:47821/**` añadida.
+Launcher: ajustes completos, asistente de campañas, menús de clic derecho, panel de amigos (Mayús derecha), invitación por enlace web/protocolo tabernia://, Mesa libre, pestaña Creador de mapas, actualizar launcher y juego por separado, descarga del paquete de recursos.
 
-Datos de configuración:
-- App de Discord "Tabernia": Client ID `1581831463312302082`, redirect `https://lrexctfwxiuebrnzwyha.supabase.co/auth/v1/callback`.
-- Secretos del repo: `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN` (token "Tabernia GitHub": solo el proyecto vesperal-online, Database y Auth config en lectura/escritura; **no** tiene `project_admin_write`, por eso el script no puede tocar la config de Auth y avisa sin fallar), `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` (este último ya no vale, se regeneró; no se usa).
-- Publicación: subir `launcher/package.json` publica `v<versión>` (es la release "latest": de ahí lee el autoactualizador, proveedor generic). Subir `juego/version.txt` publica `juego-v<versión>` con `make_latest: false` (muy importante, o rompería la autoactualización del launcher). Con guion = beta.
+Arte pendiente que debe pasar Armen (prompts dados en el chat): dos hojas de interfaz estilo WoW antiguo (botones de ventana pequeños, botones y marcos nine-patch) y un zip de cursores (16 esquemas x 16 cursores, con cursores.json y hotspots). La interfaz debe ser antigua estilo WoW, nada moderno.
 
 ## 5. Cosas a saber (trampas)
 
@@ -81,14 +66,7 @@ Datos de configuración:
 - Al crear tokens de Supabase y formularios del panel, el Chrome de Armen autorrellena con datos de vesperal-online: revisa los campos.
 - Modelos 3D: si hacen falta (dados, miniaturas), pídeselos a él.
 
-## 6. Siguientes fases (en orden propuesto)
+## 6. Siguientes fases
 
-1. Que los amigos prueben el launcher y la mesa; arreglar lo que falle.
-2. Interfaz del juego con el arte (marco, pergamino, iconos de las hojas `ui_iconos_*`), tipografías.
-3. Hoja de personaje (tabla `tab_personajes`, datos jsonb versionados) en launcher y juego, retrato, ficha del tablero desde el retrato, tarjeta al pasar el ratón.
-4. Dados 3D con física (Jolt) y trayectoria compartida.
-5. Escenas: crear escena Y×X, elegir fondo del catálogo (`arte/generado/fondos`), subir imagen y calibrar cuadrícula, objetos desde las hojas.
-6. Vista de master: iniciativa, enemigos y bestiario SRD, daño y estados, libreta, reglas de la mesa (automático / sugerir / apagado), decisiones de 20 y 1.
-7. Editor del mapa del mundo (portar el Atlas de Aventuras a Godot) con caminos de casillas y sellos de `mapa_*`.
-8. Importar hoja (PDF, foto, D&D Beyond), perspectivas 3D, efectos, clima, música.
-9. Arte pesado fuera del ejecutable: paquete de recursos descargable aparte por el launcher (para que una actualización de código no vuelva a bajar todo el arte).
+Lista completa y detallada en PLAN.md. Orden: interfaz antigua con las hojas de Armen y cursores; interfaz del master más clara con prueba automática de cada herramienta; fase 0.4.0 (campañas completas, Storage de imágenes, pestañas de mapas, interiores, cielos, mundos enormes optimizados); personajes, hoja 2024 y libretas; reglas opcionales; importar hojas.
+Trabajo eficiente: subagentes Sonnet en paralelo con archivos separados y el integrador al final; publicar cada parte en cuanto funcione.

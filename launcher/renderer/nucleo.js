@@ -43,8 +43,8 @@
 
   // ------------------------------------------------------------ sonido de madera y pergamino
   // Web Audio: sonidos ya decodificados, sin retardo ni distorsión. Un solo sonido cada 90 ms como mucho.
-  const SONIDOS = { boton: ['boton_0', 'boton_2', 'boton_3'], perg: ['boton_0', 'boton_3'] };
-  const FUERZA = { boton: 0.55, perg: 0.3 };
+  const SONIDOS = { boton: ['boton_0', 'boton_1', 'boton_2'], perg: ['perg_0'], abrir: ['abrir_0'] };
+  const FUERZA = { boton: 0.6, perg: 0.5, abrir: 0.35 };
   let ctx = null;
   const bufs = {};
   let ultimo = 0;

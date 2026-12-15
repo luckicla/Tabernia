@@ -1,0 +1,5882 @@
+[
+  {
+    "archivo": "criaturas/trasgo_v1.glb",
+    "nombre": "Trasgo",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1184,
+    "medidas_m": {
+      "x": 0.64183,
+      "y": 1.0,
+      "z": 0.328558
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_trasgo_v1.png",
+    "tamano_dnd": "Pequeño"
+  },
+  {
+    "archivo": "criaturas/trasgo_v2.glb",
+    "nombre": "Trasgo",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1184,
+    "medidas_m": {
+      "x": 0.64183,
+      "y": 1.0,
+      "z": 0.328558
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_trasgo_v2.png",
+    "tamano_dnd": "Pequeño"
+  },
+  {
+    "archivo": "criaturas/kobold_v1.glb",
+    "nombre": "Kobold",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1400,
+    "medidas_m": {
+      "x": 0.504738,
+      "y": 1.0,
+      "z": 0.77782
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_kobold_v1.png",
+    "tamano_dnd": "Pequeño"
+  },
+  {
+    "archivo": "criaturas/kobold_v2.glb",
+    "nombre": "Kobold",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1400,
+    "medidas_m": {
+      "x": 0.504738,
+      "y": 1.0,
+      "z": 0.77782
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_kobold_v2.png",
+    "tamano_dnd": "Pequeño"
+  },
+  {
+    "archivo": "criaturas/bandido_humano_v1.glb",
+    "nombre": "Bandido humano",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1416,
+    "medidas_m": {
+      "x": 1.083894,
+      "y": 1.8,
+      "z": 0.71766
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_bandido_humano_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/bandido_humano_v2.glb",
+    "nombre": "Bandido humano",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1416,
+    "medidas_m": {
+      "x": 1.083894,
+      "y": 1.8,
+      "z": 0.71766
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_bandido_humano_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/cultista_encapuchado_v1.glb",
+    "nombre": "Cultista encapuchado",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1502,
+    "medidas_m": {
+      "x": 0.962834,
+      "y": 1.8,
+      "z": 0.68411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_cultista_encapuchado_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/cultista_encapuchado_v2.glb",
+    "nombre": "Cultista encapuchado",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1502,
+    "medidas_m": {
+      "x": 0.962834,
+      "y": 1.8,
+      "z": 0.68411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_cultista_encapuchado_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/caballero_v1.glb",
+    "nombre": "Caballero",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1356,
+    "medidas_m": {
+      "x": 1.189254,
+      "y": 1.8,
+      "z": 0.757046
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_caballero_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/caballero_v2.glb",
+    "nombre": "Caballero",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1356,
+    "medidas_m": {
+      "x": 1.189254,
+      "y": 1.8,
+      "z": 0.757046
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_caballero_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/arquero_elfico_v1.glb",
+    "nombre": "Arquero élfico",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1316,
+    "medidas_m": {
+      "x": 0.998999,
+      "y": 1.8,
+      "z": 0.843948
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_arquero_elfico_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/arquero_elfico_v2.glb",
+    "nombre": "Arquero élfico",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1316,
+    "medidas_m": {
+      "x": 0.998999,
+      "y": 1.8,
+      "z": 0.843948
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_arquero_elfico_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/mago_v1.glb",
+    "nombre": "Mago",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1606,
+    "medidas_m": {
+      "x": 0.859855,
+      "y": 1.8,
+      "z": 0.610941
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_mago_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/mago_v2.glb",
+    "nombre": "Mago",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1606,
+    "medidas_m": {
+      "x": 0.859855,
+      "y": 1.8,
+      "z": 0.610941
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_mago_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/clerigo_v1.glb",
+    "nombre": "Clérigo",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1900,
+    "medidas_m": {
+      "x": 1.284286,
+      "y": 1.8,
+      "z": 0.821312
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_clerigo_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/clerigo_v2.glb",
+    "nombre": "Clérigo",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1900,
+    "medidas_m": {
+      "x": 1.284286,
+      "y": 1.8,
+      "z": 0.821312
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_clerigo_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/esqueleto_guerrero_v1.glb",
+    "nombre": "Esqueleto guerrero",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1528,
+    "medidas_m": {
+      "x": 1.313385,
+      "y": 1.8,
+      "z": 0.691912
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_esqueleto_guerrero_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/esqueleto_guerrero_v2.glb",
+    "nombre": "Esqueleto guerrero",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1528,
+    "medidas_m": {
+      "x": 1.313385,
+      "y": 1.8,
+      "z": 0.691912
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_esqueleto_guerrero_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/esqueleto_arquero_v1.glb",
+    "nombre": "Esqueleto arquero",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1476,
+    "medidas_m": {
+      "x": 1.016943,
+      "y": 1.8,
+      "z": 0.813139
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_esqueleto_arquero_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/esqueleto_arquero_v2.glb",
+    "nombre": "Esqueleto arquero",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1476,
+    "medidas_m": {
+      "x": 1.016943,
+      "y": 1.8,
+      "z": 0.813139
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_esqueleto_arquero_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/zombi_v1.glb",
+    "nombre": "Zombi",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1042,
+    "medidas_m": {
+      "x": 1.016943,
+      "y": 1.8,
+      "z": 0.609476
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_zombi_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/zombi_v2.glb",
+    "nombre": "Zombi",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1042,
+    "medidas_m": {
+      "x": 1.016943,
+      "y": 1.8,
+      "z": 0.609476
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_zombi_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/necrofago_v1.glb",
+    "nombre": "Necrófago",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1250,
+    "medidas_m": {
+      "x": 0.998999,
+      "y": 1.8,
+      "z": 0.679986
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_necrofago_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/necrofago_v2.glb",
+    "nombre": "Necrófago",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1250,
+    "medidas_m": {
+      "x": 0.998999,
+      "y": 1.8,
+      "z": 0.679986
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_necrofago_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/orco_guerrero_v1.glb",
+    "nombre": "Orco guerrero",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1772,
+    "medidas_m": {
+      "x": 1.496291,
+      "y": 1.8,
+      "z": 0.789123
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_orco_guerrero_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/orco_guerrero_v2.glb",
+    "nombre": "Orco guerrero",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1772,
+    "medidas_m": {
+      "x": 1.496291,
+      "y": 1.8,
+      "z": 0.789123
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_orco_guerrero_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/gnoll_v1.glb",
+    "nombre": "Gnoll",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1516,
+    "medidas_m": {
+      "x": 0.908529,
+      "y": 1.8,
+      "z": 0.606419
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_gnoll_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/gnoll_v2.glb",
+    "nombre": "Gnoll",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1516,
+    "medidas_m": {
+      "x": 0.908529,
+      "y": 1.8,
+      "z": 0.606419
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_gnoll_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/hombre_lagarto_v1.glb",
+    "nombre": "Hombre lagarto",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1400,
+    "medidas_m": {
+      "x": 0.908529,
+      "y": 1.8,
+      "z": 1.307681
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_hombre_lagarto_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/hombre_lagarto_v2.glb",
+    "nombre": "Hombre lagarto",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1400,
+    "medidas_m": {
+      "x": 0.908529,
+      "y": 1.8,
+      "z": 1.307681
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_hombre_lagarto_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/lobo_v1.glb",
+    "nombre": "Lobo",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1622,
+    "medidas_m": {
+      "x": 0.582692,
+      "y": 1.021715,
+      "z": 1.8
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_lobo_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/lobo_v2.glb",
+    "nombre": "Lobo",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1622,
+    "medidas_m": {
+      "x": 0.582692,
+      "y": 1.021715,
+      "z": 1.8
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_lobo_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/huargo_v1.glb",
+    "nombre": "Huargo",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1802,
+    "medidas_m": {
+      "x": 0.947644,
+      "y": 1.896987,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_huargo_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/huargo_v2.glb",
+    "nombre": "Huargo",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1802,
+    "medidas_m": {
+      "x": 0.947644,
+      "y": 1.896987,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_huargo_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/oso_v1.glb",
+    "nombre": "Oso",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1702,
+    "medidas_m": {
+      "x": 1.255255,
+      "y": 2.333218,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_oso_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/oso_v2.glb",
+    "nombre": "Oso",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1702,
+    "medidas_m": {
+      "x": 1.255255,
+      "y": 2.333218,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_oso_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/jabali_gigante_v1.glb",
+    "nombre": "Jabalí gigante",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1538,
+    "medidas_m": {
+      "x": 1.2437,
+      "y": 2.489629,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_jabali_gigante_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/jabali_gigante_v2.glb",
+    "nombre": "Jabalí gigante",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1538,
+    "medidas_m": {
+      "x": 1.2437,
+      "y": 2.489629,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_jabali_gigante_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/arana_gigante_v1.glb",
+    "nombre": "Araña gigante",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1328,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.407172,
+      "z": 2.696687
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_arana_gigante_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/arana_gigante_v2.glb",
+    "nombre": "Araña gigante",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1328,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.407172,
+      "z": 2.696687
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_arana_gigante_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/rata_gigante_v1.glb",
+    "nombre": "Rata gigante",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1842,
+    "medidas_m": {
+      "x": 0.291289,
+      "y": 0.525385,
+      "z": 1.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_rata_gigante_v1.png",
+    "tamano_dnd": "Pequeño"
+  },
+  {
+    "archivo": "criaturas/rata_gigante_v2.glb",
+    "nombre": "Rata gigante",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1842,
+    "medidas_m": {
+      "x": 0.291289,
+      "y": 0.525385,
+      "z": 1.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_rata_gigante_v2.png",
+    "tamano_dnd": "Pequeño"
+  },
+  {
+    "archivo": "criaturas/murcielago_gigante_v1.glb",
+    "nombre": "Murciélago gigante",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1222,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.357761,
+      "z": 1.241211
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_murcielago_gigante_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/murcielago_gigante_v2.glb",
+    "nombre": "Murciélago gigante",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1222,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.357761,
+      "z": 1.241211
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_murcielago_gigante_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/ogro_v1.glb",
+    "nombre": "Ogro",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1256,
+    "medidas_m": {
+      "x": 2.003563,
+      "y": 3.0,
+      "z": 1.217684
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_ogro_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/ogro_v2.glb",
+    "nombre": "Ogro",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1256,
+    "medidas_m": {
+      "x": 2.003563,
+      "y": 3.0,
+      "z": 1.217684
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_ogro_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/trol_v1.glb",
+    "nombre": "Trol",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1240,
+    "medidas_m": {
+      "x": 1.853908,
+      "y": 3.0,
+      "z": 1.228256
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_trol_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/trol_v2.glb",
+    "nombre": "Trol",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1240,
+    "medidas_m": {
+      "x": 1.853908,
+      "y": 3.0,
+      "z": 1.228256
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_trol_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/osgo_v1.glb",
+    "nombre": "Osgo",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1684,
+    "medidas_m": {
+      "x": 1.235186,
+      "y": 1.8,
+      "z": 0.814682
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_osgo_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/osgo_v2.glb",
+    "nombre": "Osgo",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1684,
+    "medidas_m": {
+      "x": 1.235186,
+      "y": 1.8,
+      "z": 0.814682
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_osgo_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/minotauro_v1.glb",
+    "nombre": "Minotauro",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1696,
+    "medidas_m": {
+      "x": 2.072922,
+      "y": 3.0,
+      "z": 1.30415
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_minotauro_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/minotauro_v2.glb",
+    "nombre": "Minotauro",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1696,
+    "medidas_m": {
+      "x": 2.072922,
+      "y": 3.0,
+      "z": 1.30415
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_minotauro_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/manticora_v1.glb",
+    "nombre": "Mantícora",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 2852,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.543785,
+      "z": 2.068551
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_manticora_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/manticora_v2.glb",
+    "nombre": "Mantícora",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 2852,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.543785,
+      "z": 2.068551
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_manticora_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/grifo_v1.glb",
+    "nombre": "Grifo",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 2714,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.259039,
+      "z": 1.548411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_grifo_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/grifo_v2.glb",
+    "nombre": "Grifo",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 2714,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.259039,
+      "z": 1.548411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_grifo_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/hipogrifo_v1.glb",
+    "nombre": "Hipogrifo",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 2562,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.259039,
+      "z": 1.548411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_hipogrifo_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/hipogrifo_v2.glb",
+    "nombre": "Hipogrifo",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 2562,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.259039,
+      "z": 1.548411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_hipogrifo_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/basilisco_v1.glb",
+    "nombre": "Basilisco",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 2902,
+    "medidas_m": {
+      "x": 0.52596,
+      "y": 1.052863,
+      "z": 1.8
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_basilisco_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/basilisco_v2.glb",
+    "nombre": "Basilisco",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 2902,
+    "medidas_m": {
+      "x": 0.52596,
+      "y": 1.052863,
+      "z": 1.8
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_basilisco_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/mimico_cofre_v1.glb",
+    "nombre": "Mímico cofre",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 988,
+    "medidas_m": {
+      "x": 1.716167,
+      "y": 1.780126,
+      "z": 1.8
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_mimico_cofre_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/mimico_cofre_v2.glb",
+    "nombre": "Mímico cofre",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 988,
+    "medidas_m": {
+      "x": 1.716167,
+      "y": 1.780126,
+      "z": 1.8
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_mimico_cofre_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/golem_de_piedra_v1.glb",
+    "nombre": "Gólem de piedra",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 690,
+    "medidas_m": {
+      "x": 2.899784,
+      "y": 3.0,
+      "z": 1.279077
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_golem_de_piedra_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/golem_de_piedra_v2.glb",
+    "nombre": "Gólem de piedra",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 690,
+    "medidas_m": {
+      "x": 2.899784,
+      "y": 3.0,
+      "z": 1.279077
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_golem_de_piedra_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/golem_de_hierro_v1.glb",
+    "nombre": "Gólem de hierro",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 676,
+    "medidas_m": {
+      "x": 2.987966,
+      "y": 3.0,
+      "z": 1.328666
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_golem_de_hierro_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/golem_de_hierro_v2.glb",
+    "nombre": "Gólem de hierro",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 676,
+    "medidas_m": {
+      "x": 2.987966,
+      "y": 3.0,
+      "z": 1.328666
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_golem_de_hierro_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/elemental_de_fuego_v1.glb",
+    "nombre": "Elemental de fuego",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 2054,
+    "medidas_m": {
+      "x": 2.496358,
+      "y": 3.0,
+      "z": 1.161929
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_elemental_de_fuego_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/elemental_de_fuego_v2.glb",
+    "nombre": "Elemental de fuego",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 2054,
+    "medidas_m": {
+      "x": 2.496358,
+      "y": 3.0,
+      "z": 1.161929
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_elemental_de_fuego_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/elemental_de_tierra_v1.glb",
+    "nombre": "Elemental de tierra",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 990,
+    "medidas_m": {
+      "x": 2.666746,
+      "y": 3.0,
+      "z": 1.243591
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_elemental_de_tierra_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/elemental_de_tierra_v2.glb",
+    "nombre": "Elemental de tierra",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 990,
+    "medidas_m": {
+      "x": 2.666746,
+      "y": 3.0,
+      "z": 1.243591
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_elemental_de_tierra_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/espectro_v1.glb",
+    "nombre": "Espectro",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 996,
+    "medidas_m": {
+      "x": 1.018052,
+      "y": 1.8,
+      "z": 0.814161
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_espectro_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/espectro_v2.glb",
+    "nombre": "Espectro",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 996,
+    "medidas_m": {
+      "x": 1.018052,
+      "y": 1.8,
+      "z": 0.814161
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_espectro_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/vampiro_v1.glb",
+    "nombre": "Vampiro",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1196,
+    "medidas_m": {
+      "x": 0.998999,
+      "y": 1.8,
+      "z": 0.71766
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_vampiro_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/vampiro_v2.glb",
+    "nombre": "Vampiro",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1196,
+    "medidas_m": {
+      "x": 0.998999,
+      "y": 1.8,
+      "z": 0.71766
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_vampiro_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/liche_v1.glb",
+    "nombre": "Liche",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1662,
+    "medidas_m": {
+      "x": 0.962834,
+      "y": 1.8,
+      "z": 0.68411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_liche_v1.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/liche_v2.glb",
+    "nombre": "Liche",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1662,
+    "medidas_m": {
+      "x": 0.962834,
+      "y": 1.8,
+      "z": 0.68411
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_liche_v2.png",
+    "tamano_dnd": "Mediano"
+  },
+  {
+    "archivo": "criaturas/contemplador_v1.glb",
+    "nombre": "Contemplador",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 3020,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 2.375701,
+      "z": 1.616331
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_contemplador_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/contemplador_v2.glb",
+    "nombre": "Contemplador",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 3020,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 2.375701,
+      "z": 1.616331
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_contemplador_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/gigante_de_las_colinas_v1.glb",
+    "nombre": "Gigante de las colinas",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1460,
+    "medidas_m": {
+      "x": 4.069114,
+      "y": 6.0,
+      "z": 2.47304
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_gigante_de_las_colinas_v1.png",
+    "tamano_dnd": "Enorme"
+  },
+  {
+    "archivo": "criaturas/gigante_de_las_colinas_v2.glb",
+    "nombre": "Gigante de las colinas",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1460,
+    "medidas_m": {
+      "x": 4.069114,
+      "y": 6.0,
+      "z": 2.47304
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_gigante_de_las_colinas_v2.png",
+    "tamano_dnd": "Enorme"
+  },
+  {
+    "archivo": "criaturas/gigante_de_escarcha_v1.glb",
+    "nombre": "Gigante de escarcha",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 1652,
+    "medidas_m": {
+      "x": 4.045837,
+      "y": 6.0,
+      "z": 2.173617
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_gigante_de_escarcha_v1.png",
+    "tamano_dnd": "Enorme"
+  },
+  {
+    "archivo": "criaturas/gigante_de_escarcha_v2.glb",
+    "nombre": "Gigante de escarcha",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 1652,
+    "medidas_m": {
+      "x": 4.045837,
+      "y": 6.0,
+      "z": 2.173617
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_gigante_de_escarcha_v2.png",
+    "tamano_dnd": "Enorme"
+  },
+  {
+    "archivo": "criaturas/hidra_de_cinco_cabezas_v1.glb",
+    "nombre": "Hidra de cinco cabezas",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 6114,
+    "medidas_m": {
+      "x": 4.579945,
+      "y": 3.85469,
+      "z": 6.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_hidra_de_cinco_cabezas_v1.png",
+    "tamano_dnd": "Enorme"
+  },
+  {
+    "archivo": "criaturas/hidra_de_cinco_cabezas_v2.glb",
+    "nombre": "Hidra de cinco cabezas",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 6114,
+    "medidas_m": {
+      "x": 4.579945,
+      "y": 3.85469,
+      "z": 6.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_hidra_de_cinco_cabezas_v2.png",
+    "tamano_dnd": "Enorme"
+  },
+  {
+    "archivo": "criaturas/dragon_rojo_joven_v1.glb",
+    "nombre": "Dragón rojo joven",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 3592,
+    "medidas_m": {
+      "x": 3.057367,
+      "y": 1.625239,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_dragon_rojo_joven_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/dragon_rojo_joven_v2.glb",
+    "nombre": "Dragón rojo joven",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 3592,
+    "medidas_m": {
+      "x": 3.057367,
+      "y": 1.625239,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_dragon_rojo_joven_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/dragon_verde_joven_v1.glb",
+    "nombre": "Dragón verde joven",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 3592,
+    "medidas_m": {
+      "x": 3.057367,
+      "y": 1.625239,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_dragon_verde_joven_v1.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/dragon_verde_joven_v2.glb",
+    "nombre": "Dragón verde joven",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 3592,
+    "medidas_m": {
+      "x": 3.057367,
+      "y": 1.625239,
+      "z": 3.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear"
+    ],
+    "preview": "previews/criaturas_dragon_verde_joven_v2.png",
+    "tamano_dnd": "Grande"
+  },
+  {
+    "archivo": "criaturas/dragon_rojo_anciano_v1.glb",
+    "nombre": "Dragón rojo anciano",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 20166,
+    "medidas_m": {
+      "x": 15.047133,
+      "y": 7.998773,
+      "z": 17.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear",
+      "rugir",
+      "aliento_fuego",
+      "aterrizar"
+    ],
+    "preview": "previews/criaturas_dragon_rojo_anciano_v1.png",
+    "tamano_dnd": "Gargantuesco"
+  },
+  {
+    "archivo": "criaturas/dragon_rojo_anciano_v2.glb",
+    "nombre": "Dragón rojo anciano",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 20166,
+    "medidas_m": {
+      "x": 15.047133,
+      "y": 7.998773,
+      "z": 17.0
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir",
+      "volar",
+      "planear",
+      "rugir",
+      "aliento_fuego",
+      "aterrizar"
+    ],
+    "preview": "previews/criaturas_dragon_rojo_anciano_v2.png",
+    "tamano_dnd": "Gargantuesco"
+  },
+  {
+    "archivo": "criaturas/kraken_v1.glb",
+    "nombre": "Kraken",
+    "categoria": "Criaturas",
+    "variante": 1,
+    "triangulos": 4400,
+    "medidas_m": {
+      "x": 15.0,
+      "y": 6.458205,
+      "z": 14.436329
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_kraken_v1.png",
+    "tamano_dnd": "Gargantuesco"
+  },
+  {
+    "archivo": "criaturas/kraken_v2.glb",
+    "nombre": "Kraken",
+    "categoria": "Criaturas",
+    "variante": 2,
+    "triangulos": 4400,
+    "medidas_m": {
+      "x": 15.0,
+      "y": 6.458205,
+      "z": 14.436329
+    },
+    "animaciones": [
+      "reposo",
+      "andar",
+      "correr",
+      "atacar",
+      "atacar_2",
+      "recibir_golpe",
+      "morir"
+    ],
+    "preview": "previews/criaturas_kraken_v2.png",
+    "tamano_dnd": "Gargantuesco"
+  },
+  {
+    "archivo": "objetos/dormitorio/cama_sencilla_v1.glb",
+    "nombre": "Cama sencilla",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 604,
+    "medidas_m": {
+      "x": 1.115724,
+      "y": 1.034,
+      "z": 2.16
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_cama_sencilla_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/cama_sencilla_v2.glb",
+    "nombre": "Cama sencilla",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 604,
+    "medidas_m": {
+      "x": 1.115724,
+      "y": 1.034,
+      "z": 2.16
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_cama_sencilla_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/cama_doble_con_dosel_v1.glb",
+    "nombre": "Cama doble con dosel",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 1004,
+    "medidas_m": {
+      "x": 2.21752,
+      "y": 2.405,
+      "z": 2.492605
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_cama_doble_con_dosel_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/cama_doble_con_dosel_v2.glb",
+    "nombre": "Cama doble con dosel",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 1004,
+    "medidas_m": {
+      "x": 2.21752,
+      "y": 2.405,
+      "z": 2.492605
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_cama_doble_con_dosel_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/litera_v1.glb",
+    "nombre": "Litera",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 1000,
+    "medidas_m": {
+      "x": 1.167081,
+      "y": 2.177,
+      "z": 2.16
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_litera_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/litera_v2.glb",
+    "nombre": "Litera",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 1000,
+    "medidas_m": {
+      "x": 1.167081,
+      "y": 2.177,
+      "z": 2.16
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_litera_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/catre_v1.glb",
+    "nombre": "Catre",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 508,
+    "medidas_m": {
+      "x": 0.888196,
+      "y": 0.873,
+      "z": 2.16
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_catre_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/catre_v2.glb",
+    "nombre": "Catre",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 508,
+    "medidas_m": {
+      "x": 0.888196,
+      "y": 0.873,
+      "z": 2.16
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_catre_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/cuna_v1.glb",
+    "nombre": "Cuna",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 1032,
+    "medidas_m": {
+      "x": 0.816,
+      "y": 0.9935,
+      "z": 1.262
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_cuna_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/cuna_v2.glb",
+    "nombre": "Cuna",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 1032,
+    "medidas_m": {
+      "x": 0.816,
+      "y": 0.9935,
+      "z": 1.262
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_cuna_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/arcon_a_los_pies_v1.glb",
+    "nombre": "Arcón a los pies",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 120,
+    "medidas_m": {
+      "x": 1.278,
+      "y": 0.55,
+      "z": 0.6621
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_arcon_a_los_pies_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/arcon_a_los_pies_v2.glb",
+    "nombre": "Arcón a los pies",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 120,
+    "medidas_m": {
+      "x": 1.278,
+      "y": 0.55,
+      "z": 0.6621
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_arcon_a_los_pies_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/mesilla_v1.glb",
+    "nombre": "Mesilla",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 188,
+    "medidas_m": {
+      "x": 0.604,
+      "y": 0.612,
+      "z": 0.5281
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_mesilla_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/mesilla_v2.glb",
+    "nombre": "Mesilla",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 188,
+    "medidas_m": {
+      "x": 0.604,
+      "y": 0.612,
+      "z": 0.5281
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_mesilla_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/armario_v1.glb",
+    "nombre": "Armario",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 224,
+    "medidas_m": {
+      "x": 1.47,
+      "y": 2.1645,
+      "z": 0.7686
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_armario_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/armario_v2.glb",
+    "nombre": "Armario",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 224,
+    "medidas_m": {
+      "x": 1.47,
+      "y": 2.1645,
+      "z": 0.7686
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_armario_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/tocador_con_espejo_v1.glb",
+    "nombre": "Tocador con espejo",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 628,
+    "medidas_m": {
+      "x": 1.337,
+      "y": 1.773,
+      "z": 0.6501
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_tocador_con_espejo_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/tocador_con_espejo_v2.glb",
+    "nombre": "Tocador con espejo",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 628,
+    "medidas_m": {
+      "x": 1.337,
+      "y": 1.773,
+      "z": 0.6501
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_tocador_con_espejo_v2.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/biombo_v1.glb",
+    "nombre": "Biombo",
+    "categoria": "Dormitorio",
+    "variante": 1,
+    "triangulos": 216,
+    "medidas_m": {
+      "x": 2.027235,
+      "y": 1.814,
+      "z": 0.377486
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_biombo_v1.png"
+  },
+  {
+    "archivo": "objetos/dormitorio/biombo_v2.glb",
+    "nombre": "Biombo",
+    "categoria": "Dormitorio",
+    "variante": 2,
+    "triangulos": 216,
+    "medidas_m": {
+      "x": 2.027235,
+      "y": 1.814,
+      "z": 0.377486
+    },
+    "animaciones": [],
+    "preview": "previews/dormitorio_biombo_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/mesa_redonda_v1.glb",
+    "nombre": "Mesa redonda",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 324,
+    "medidas_m": {
+      "x": 1.528,
+      "y": 0.859,
+      "z": 1.528
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_mesa_redonda_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/mesa_redonda_v2.glb",
+    "nombre": "Mesa redonda",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 324,
+    "medidas_m": {
+      "x": 1.528,
+      "y": 0.859,
+      "z": 1.528
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_mesa_redonda_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/mesa_larga_v1.glb",
+    "nombre": "Mesa larga",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 2.62,
+      "y": 0.808,
+      "z": 0.998
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_mesa_larga_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/mesa_larga_v2.glb",
+    "nombre": "Mesa larga",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 2.62,
+      "y": 0.808,
+      "z": 0.998
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_mesa_larga_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/mesa_pequena_v1.glb",
+    "nombre": "Mesa pequeña",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 0.789,
+      "y": 0.808,
+      "z": 0.67864
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_mesa_pequena_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/mesa_pequena_v2.glb",
+    "nombre": "Mesa pequeña",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 0.789,
+      "y": 0.808,
+      "z": 0.67864
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_mesa_pequena_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/silla_v1.glb",
+    "nombre": "Silla",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 704,
+    "medidas_m": {
+      "x": 0.528,
+      "y": 1.064,
+      "z": 0.505986
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_silla_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/silla_v2.glb",
+    "nombre": "Silla",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 704,
+    "medidas_m": {
+      "x": 0.528,
+      "y": 1.064,
+      "z": 0.505986
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_silla_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/taburete_v1.glb",
+    "nombre": "Taburete",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 144,
+    "medidas_m": {
+      "x": 0.55238,
+      "y": 0.672191,
+      "z": 0.526
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_taburete_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/taburete_v2.glb",
+    "nombre": "Taburete",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 144,
+    "medidas_m": {
+      "x": 0.55238,
+      "y": 0.672191,
+      "z": 0.526
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_taburete_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/banco_v1.glb",
+    "nombre": "Banco",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 1.853,
+      "y": 0.488,
+      "z": 0.505986
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_banco_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/banco_v2.glb",
+    "nombre": "Banco",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 1.853,
+      "y": 0.488,
+      "z": 0.505986
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_banco_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/barra_de_bar_v1.glb",
+    "nombre": "Barra de bar",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 836,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.126,
+      "z": 1.0485
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_barra_de_bar_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/barra_de_bar_v2.glb",
+    "nombre": "Barra de bar",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 836,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.126,
+      "z": 1.0485
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_barra_de_bar_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/estanteria_de_botellas_v1.glb",
+    "nombre": "Estantería de botellas",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 1764,
+    "medidas_m": {
+      "x": 1.621,
+      "y": 1.879,
+      "z": 0.471
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_estanteria_de_botellas_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/estanteria_de_botellas_v2.glb",
+    "nombre": "Estantería de botellas",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 1764,
+    "medidas_m": {
+      "x": 1.621,
+      "y": 1.879,
+      "z": 0.471
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_estanteria_de_botellas_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/jarras_v1.glb",
+    "nombre": "Jarras",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 624,
+    "medidas_m": {
+      "x": 0.661,
+      "y": 0.217,
+      "z": 0.242777
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_jarras_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/jarras_v2.glb",
+    "nombre": "Jarras",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 624,
+    "medidas_m": {
+      "x": 0.661,
+      "y": 0.217,
+      "z": 0.242777
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_jarras_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/platos_v1.glb",
+    "nombre": "Platos",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 784,
+    "medidas_m": {
+      "x": 0.614,
+      "y": 0.042,
+      "z": 0.63
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_platos_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/platos_v2.glb",
+    "nombre": "Platos",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 784,
+    "medidas_m": {
+      "x": 0.614,
+      "y": 0.042,
+      "z": 0.63
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_platos_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/cubiertos_v1.glb",
+    "nombre": "Cubiertos",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 180,
+    "medidas_m": {
+      "x": 0.16,
+      "y": 0.018,
+      "z": 0.2345
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_cubiertos_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/cubiertos_v2.glb",
+    "nombre": "Cubiertos",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 180,
+    "medidas_m": {
+      "x": 0.16,
+      "y": 0.018,
+      "z": 0.2345
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_cubiertos_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/barril_v1.glb",
+    "nombre": "Barril",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 1052,
+    "medidas_m": {
+      "x": 0.875908,
+      "y": 1.004242,
+      "z": 0.875908
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_barril_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/barril_v2.glb",
+    "nombre": "Barril",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 1052,
+    "medidas_m": {
+      "x": 0.875908,
+      "y": 1.004242,
+      "z": 0.875908
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_barril_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/barril_tumbado_v1.glb",
+    "nombre": "Barril tumbado",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 1052,
+    "medidas_m": {
+      "x": 0.875908,
+      "y": 0.875908,
+      "z": 1.004243
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_barril_tumbado_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/barril_tumbado_v2.glb",
+    "nombre": "Barril tumbado",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 1052,
+    "medidas_m": {
+      "x": 0.875908,
+      "y": 0.875908,
+      "z": 1.004243
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_barril_tumbado_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/tonel_con_grifo_v1.glb",
+    "nombre": "Tonel con grifo",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 584,
+    "medidas_m": {
+      "x": 0.992675,
+      "y": 1.022,
+      "z": 1.114
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_tonel_con_grifo_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/tonel_con_grifo_v2.glb",
+    "nombre": "Tonel con grifo",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 584,
+    "medidas_m": {
+      "x": 0.992675,
+      "y": 1.022,
+      "z": 1.114
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_tonel_con_grifo_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/cajas_v1.glb",
+    "nombre": "Cajas",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 360,
+    "medidas_m": {
+      "x": 1.407,
+      "y": 1.223,
+      "z": 0.751
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_cajas_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/cajas_v2.glb",
+    "nombre": "Cajas",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 360,
+    "medidas_m": {
+      "x": 1.407,
+      "y": 1.223,
+      "z": 0.751
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_cajas_v2.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/sacos_de_grano_v1.glb",
+    "nombre": "Sacos de grano",
+    "categoria": "Comedor y taberna",
+    "variante": 1,
+    "triangulos": 348,
+    "medidas_m": {
+      "x": 1.458,
+      "y": 0.687,
+      "z": 0.686528
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_sacos_de_grano_v1.png"
+  },
+  {
+    "archivo": "objetos/comedor_y_taberna/sacos_de_grano_v2.glb",
+    "nombre": "Sacos de grano",
+    "categoria": "Comedor y taberna",
+    "variante": 2,
+    "triangulos": 348,
+    "medidas_m": {
+      "x": 1.458,
+      "y": 0.687,
+      "z": 0.686528
+    },
+    "animaciones": [],
+    "preview": "previews/comedor_y_taberna_sacos_de_grano_v2.png"
+  },
+  {
+    "archivo": "objetos/cocina/fogon_de_piedra_v1.glb",
+    "nombre": "Fogón de piedra",
+    "categoria": "Cocina",
+    "variante": 1,
+    "triangulos": 516,
+    "medidas_m": {
+      "x": 1.311,
+      "y": 0.9705,
+      "z": 0.974
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_fogon_de_piedra_v1.png"
+  },
+  {
+    "archivo": "objetos/cocina/fogon_de_piedra_v2.glb",
+    "nombre": "Fogón de piedra",
+    "categoria": "Cocina",
+    "variante": 2,
+    "triangulos": 516,
+    "medidas_m": {
+      "x": 1.311,
+      "y": 0.9705,
+      "z": 0.974
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_fogon_de_piedra_v2.png"
+  },
+  {
+    "archivo": "objetos/cocina/caldero_v1.glb",
+    "nombre": "Caldero",
+    "categoria": "Cocina",
+    "variante": 1,
+    "triangulos": 560,
+    "medidas_m": {
+      "x": 1.016,
+      "y": 0.730418,
+      "z": 0.856
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_caldero_v1.png"
+  },
+  {
+    "archivo": "objetos/cocina/caldero_v2.glb",
+    "nombre": "Caldero",
+    "categoria": "Cocina",
+    "variante": 2,
+    "triangulos": 560,
+    "medidas_m": {
+      "x": 1.016,
+      "y": 0.730418,
+      "z": 0.856
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_caldero_v2.png"
+  },
+  {
+    "archivo": "objetos/cocina/horno_de_pan_v1.glb",
+    "nombre": "Horno de pan",
+    "categoria": "Cocina",
+    "variante": 1,
+    "triangulos": 368,
+    "medidas_m": {
+      "x": 1.794,
+      "y": 2.155,
+      "z": 1.625
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_horno_de_pan_v1.png"
+  },
+  {
+    "archivo": "objetos/cocina/horno_de_pan_v2.glb",
+    "nombre": "Horno de pan",
+    "categoria": "Cocina",
+    "variante": 2,
+    "triangulos": 368,
+    "medidas_m": {
+      "x": 1.794,
+      "y": 2.155,
+      "z": 1.625
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_horno_de_pan_v2.png"
+  },
+  {
+    "archivo": "objetos/cocina/mesa_de_cocina_v1.glb",
+    "nombre": "Mesa de cocina",
+    "categoria": "Cocina",
+    "variante": 1,
+    "triangulos": 824,
+    "medidas_m": {
+      "x": 1.784,
+      "y": 1.107,
+      "z": 0.88822
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_mesa_de_cocina_v1.png"
+  },
+  {
+    "archivo": "objetos/cocina/mesa_de_cocina_v2.glb",
+    "nombre": "Mesa de cocina",
+    "categoria": "Cocina",
+    "variante": 2,
+    "triangulos": 824,
+    "medidas_m": {
+      "x": 1.784,
+      "y": 1.107,
+      "z": 0.88822
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_mesa_de_cocina_v2.png"
+  },
+  {
+    "archivo": "objetos/cocina/ristra_de_ajos_v1.glb",
+    "nombre": "Ristra de ajos",
+    "categoria": "Cocina",
+    "variante": 1,
+    "triangulos": 1364,
+    "medidas_m": {
+      "x": 0.199984,
+      "y": 0.942,
+      "z": 0.195961
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_ristra_de_ajos_v1.png"
+  },
+  {
+    "archivo": "objetos/cocina/ristra_de_ajos_v2.glb",
+    "nombre": "Ristra de ajos",
+    "categoria": "Cocina",
+    "variante": 2,
+    "triangulos": 1364,
+    "medidas_m": {
+      "x": 0.199984,
+      "y": 0.942,
+      "z": 0.195961
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_ristra_de_ajos_v2.png"
+  },
+  {
+    "archivo": "objetos/cocina/colgador_de_cazos_v1.glb",
+    "nombre": "Colgador de cazos",
+    "categoria": "Cocina",
+    "variante": 1,
+    "triangulos": 1152,
+    "medidas_m": {
+      "x": 1.174,
+      "y": 0.6345,
+      "z": 0.205
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_colgador_de_cazos_v1.png"
+  },
+  {
+    "archivo": "objetos/cocina/colgador_de_cazos_v2.glb",
+    "nombre": "Colgador de cazos",
+    "categoria": "Cocina",
+    "variante": 2,
+    "triangulos": 1152,
+    "medidas_m": {
+      "x": 1.174,
+      "y": 0.6345,
+      "z": 0.205
+    },
+    "animaciones": [],
+    "preview": "previews/cocina_colgador_de_cazos_v2.png"
+  },
+  {
+    "archivo": "objetos/luces/farol_de_pared_v1.glb",
+    "nombre": "Farol de pared",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 320,
+    "medidas_m": {
+      "x": 0.394,
+      "y": 0.749,
+      "z": 0.559107
+    },
+    "animaciones": [],
+    "preview": "previews/luces_farol_de_pared_v1.png",
+    "luz": [
+      0.0,
+      0.227,
+      0.108947
+    ]
+  },
+  {
+    "archivo": "objetos/luces/farol_de_pared_v2.glb",
+    "nombre": "Farol de pared",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 320,
+    "medidas_m": {
+      "x": 0.394,
+      "y": 0.749,
+      "z": 0.559107
+    },
+    "animaciones": [],
+    "preview": "previews/luces_farol_de_pared_v2.png",
+    "luz": [
+      0.0,
+      0.227,
+      0.108947
+    ]
+  },
+  {
+    "archivo": "objetos/luces/farol_de_pie_v1.glb",
+    "nombre": "Farol de pie",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 436,
+    "medidas_m": {
+      "x": 0.438,
+      "y": 2.214,
+      "z": 0.438
+    },
+    "animaciones": [],
+    "preview": "previews/luces_farol_de_pie_v1.png",
+    "luz": [
+      0.0,
+      1.692,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/farol_de_pie_v2.glb",
+    "nombre": "Farol de pie",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 436,
+    "medidas_m": {
+      "x": 0.438,
+      "y": 2.214,
+      "z": 0.438
+    },
+    "animaciones": [],
+    "preview": "previews/luces_farol_de_pie_v2.png",
+    "luz": [
+      0.0,
+      1.692,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/lampara_de_aceite_de_mesa_v1.glb",
+    "nombre": "Lámpara de aceite de mesa",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 284,
+    "medidas_m": {
+      "x": 0.43413,
+      "y": 0.221,
+      "z": 0.274
+    },
+    "animaciones": [],
+    "preview": "previews/luces_lampara_de_aceite_de_mesa_v1.png",
+    "luz": [
+      0.208935,
+      0.236,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/lampara_de_aceite_de_mesa_v2.glb",
+    "nombre": "Lámpara de aceite de mesa",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 284,
+    "medidas_m": {
+      "x": 0.43413,
+      "y": 0.221,
+      "z": 0.274
+    },
+    "animaciones": [],
+    "preview": "previews/luces_lampara_de_aceite_de_mesa_v2.png",
+    "luz": [
+      0.208935,
+      0.236,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/lampara_de_arana_con_velas_v1.glb",
+    "nombre": "Lámpara de araña con velas",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 1960,
+    "medidas_m": {
+      "x": 1.252831,
+      "y": 1.41323,
+      "z": 1.269289
+    },
+    "animaciones": [],
+    "preview": "previews/luces_lampara_de_arana_con_velas_v1.png",
+    "luz": [
+      0.533415,
+      0.362,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/lampara_de_arana_con_velas_v2.glb",
+    "nombre": "Lámpara de araña con velas",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 1960,
+    "medidas_m": {
+      "x": 1.252831,
+      "y": 1.41323,
+      "z": 1.269289
+    },
+    "animaciones": [],
+    "preview": "previews/luces_lampara_de_arana_con_velas_v2.png",
+    "luz": [
+      0.533415,
+      0.362,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/vela_v1.glb",
+    "nombre": "Vela",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 164,
+    "medidas_m": {
+      "x": 0.242,
+      "y": 0.322,
+      "z": 0.242
+    },
+    "animaciones": [],
+    "preview": "previews/luces_vela_v1.png",
+    "luz": [
+      0.0,
+      0.344,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/vela_v2.glb",
+    "nombre": "Vela",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 164,
+    "medidas_m": {
+      "x": 0.242,
+      "y": 0.322,
+      "z": 0.242
+    },
+    "animaciones": [],
+    "preview": "previews/luces_vela_v2.png",
+    "luz": [
+      0.0,
+      0.344,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/candelabro_v1.glb",
+    "nombre": "Candelabro",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 1324,
+    "medidas_m": {
+      "x": 0.806,
+      "y": 1.529,
+      "z": 0.33
+    },
+    "animaciones": [],
+    "preview": "previews/luces_candelabro_v1.png",
+    "luz": [
+      0.0,
+      1.548,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/candelabro_v2.glb",
+    "nombre": "Candelabro",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 1324,
+    "medidas_m": {
+      "x": 0.806,
+      "y": 1.529,
+      "z": 0.33
+    },
+    "animaciones": [],
+    "preview": "previews/luces_candelabro_v2.png",
+    "luz": [
+      0.0,
+      1.548,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/antorcha_de_suelo_v1.glb",
+    "nombre": "Antorcha de suelo",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 344,
+    "medidas_m": {
+      "x": 0.364,
+      "y": 1.76,
+      "z": 0.364
+    },
+    "animaciones": [],
+    "preview": "previews/luces_antorcha_de_suelo_v1.png",
+    "luz": [
+      0.0,
+      1.821,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/antorcha_de_suelo_v2.glb",
+    "nombre": "Antorcha de suelo",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 344,
+    "medidas_m": {
+      "x": 0.364,
+      "y": 1.76,
+      "z": 0.364
+    },
+    "animaciones": [],
+    "preview": "previews/luces_antorcha_de_suelo_v2.png",
+    "luz": [
+      0.0,
+      1.821,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/brasero_v1.glb",
+    "nombre": "Brasero",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 1328,
+    "medidas_m": {
+      "x": 0.824049,
+      "y": 0.535163,
+      "z": 0.824049
+    },
+    "animaciones": [],
+    "preview": "previews/luces_brasero_v1.png",
+    "luz": [
+      0.0,
+      0.609184,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/brasero_v2.glb",
+    "nombre": "Brasero",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 1328,
+    "medidas_m": {
+      "x": 0.824049,
+      "y": 0.535163,
+      "z": 0.824049
+    },
+    "animaciones": [],
+    "preview": "previews/luces_brasero_v2.png",
+    "luz": [
+      0.0,
+      0.609184,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/hoguera_v1.glb",
+    "nombre": "Hoguera",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 1016,
+    "medidas_m": {
+      "x": 1.342427,
+      "y": 0.357009,
+      "z": 1.341031
+    },
+    "animaciones": [],
+    "preview": "previews/luces_hoguera_v1.png",
+    "luz": [
+      -0.001219,
+      0.423,
+      -0.00589
+    ]
+  },
+  {
+    "archivo": "objetos/luces/hoguera_v2.glb",
+    "nombre": "Hoguera",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 1016,
+    "medidas_m": {
+      "x": 1.342427,
+      "y": 0.357009,
+      "z": 1.341031
+    },
+    "animaciones": [],
+    "preview": "previews/luces_hoguera_v2.png",
+    "luz": [
+      -0.001219,
+      0.423,
+      -0.00589
+    ]
+  },
+  {
+    "archivo": "objetos/luces/linterna_de_calle_v1.glb",
+    "nombre": "Linterna de calle",
+    "categoria": "Luces",
+    "variante": 1,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 0.907,
+      "y": 2.63375,
+      "z": 0.386
+    },
+    "animaciones": [],
+    "preview": "previews/luces_linterna_de_calle_v1.png",
+    "luz": [
+      -0.2565,
+      1.921,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/luces/linterna_de_calle_v2.glb",
+    "nombre": "Linterna de calle",
+    "categoria": "Luces",
+    "variante": 2,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 0.907,
+      "y": 2.63375,
+      "z": 0.386
+    },
+    "animaciones": [],
+    "preview": "previews/luces_linterna_de_calle_v2.png",
+    "luz": [
+      -0.2565,
+      1.921,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/escritorio_v1.glb",
+    "nombre": "Escritorio",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 908,
+    "medidas_m": {
+      "x": 1.628755,
+      "y": 1.076,
+      "z": 0.814368
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_escritorio_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/escritorio_v2.glb",
+    "nombre": "Escritorio",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 908,
+    "medidas_m": {
+      "x": 1.628755,
+      "y": 1.076,
+      "z": 0.814368
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_escritorio_v2.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/atril_con_libro_v1.glb",
+    "nombre": "Atril con libro",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 344,
+    "medidas_m": {
+      "x": 0.769,
+      "y": 1.252,
+      "z": 0.573
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_atril_con_libro_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/atril_con_libro_v2.glb",
+    "nombre": "Atril con libro",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 344,
+    "medidas_m": {
+      "x": 0.769,
+      "y": 1.252,
+      "z": 0.573
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_atril_con_libro_v2.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/estanteria_de_libros_v1.glb",
+    "nombre": "Estantería de libros",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 2428,
+    "medidas_m": {
+      "x": 1.485,
+      "y": 2.048,
+      "z": 0.48
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_estanteria_de_libros_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/estanteria_de_libros_v2.glb",
+    "nombre": "Estantería de libros",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 2428,
+    "medidas_m": {
+      "x": 1.485,
+      "y": 2.048,
+      "z": 0.48
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_estanteria_de_libros_v2.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/globo_terraqueo_antiguo_v1.glb",
+    "nombre": "Globo terráqueo antiguo",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 1804,
+    "medidas_m": {
+      "x": 0.991453,
+      "y": 1.597,
+      "z": 0.874607
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_globo_terraqueo_antiguo_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/globo_terraqueo_antiguo_v2.glb",
+    "nombre": "Globo terráqueo antiguo",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 1804,
+    "medidas_m": {
+      "x": 0.991453,
+      "y": 1.597,
+      "z": 0.874607
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_globo_terraqueo_antiguo_v2.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/mesa_de_alquimia_v1.glb",
+    "nombre": "Mesa de alquimia",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 2128,
+    "medidas_m": {
+      "x": 1.71785,
+      "y": 1.641921,
+      "z": 0.914
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_mesa_de_alquimia_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/mesa_de_alquimia_v2.glb",
+    "nombre": "Mesa de alquimia",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 2128,
+    "medidas_m": {
+      "x": 1.71785,
+      "y": 1.641921,
+      "z": 0.914
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_mesa_de_alquimia_v2.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/caldero_magico_v1.glb",
+    "nombre": "Caldero mágico",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 1244,
+    "medidas_m": {
+      "x": 1.016,
+      "y": 1.023878,
+      "z": 0.856
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_caldero_magico_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/caldero_magico_v2.glb",
+    "nombre": "Caldero mágico",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 1244,
+    "medidas_m": {
+      "x": 1.016,
+      "y": 1.023878,
+      "z": 0.856
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_caldero_magico_v2.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/cristal_magico_en_pedestal_v1.glb",
+    "nombre": "Cristal mágico en pedestal",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 484,
+    "medidas_m": {
+      "x": 0.772981,
+      "y": 1.896137,
+      "z": 0.724
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_cristal_magico_en_pedestal_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/cristal_magico_en_pedestal_v2.glb",
+    "nombre": "Cristal mágico en pedestal",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 484,
+    "medidas_m": {
+      "x": 0.772981,
+      "y": 1.896137,
+      "z": 0.724
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_cristal_magico_en_pedestal_v2.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/circulo_runico_de_suelo_v1.glb",
+    "nombre": "Círculo rúnico de suelo",
+    "categoria": "Estudio y magia",
+    "variante": 1,
+    "triangulos": 1596,
+    "medidas_m": {
+      "x": 2.97,
+      "y": 0.05,
+      "z": 2.97
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_circulo_runico_de_suelo_v1.png"
+  },
+  {
+    "archivo": "objetos/estudio_y_magia/circulo_runico_de_suelo_v2.glb",
+    "nombre": "Círculo rúnico de suelo",
+    "categoria": "Estudio y magia",
+    "variante": 2,
+    "triangulos": 1596,
+    "medidas_m": {
+      "x": 2.97,
+      "y": 0.05,
+      "z": 2.97
+    },
+    "animaciones": [],
+    "preview": "previews/estudio_y_magia_circulo_runico_de_suelo_v2.png"
+  },
+  {
+    "archivo": "objetos/templo/altar_v1.glb",
+    "nombre": "Altar",
+    "categoria": "Templo",
+    "variante": 1,
+    "triangulos": 756,
+    "medidas_m": {
+      "x": 1.91,
+      "y": 1.1325,
+      "z": 1.0
+    },
+    "animaciones": [],
+    "preview": "previews/templo_altar_v1.png"
+  },
+  {
+    "archivo": "objetos/templo/altar_v2.glb",
+    "nombre": "Altar",
+    "categoria": "Templo",
+    "variante": 2,
+    "triangulos": 756,
+    "medidas_m": {
+      "x": 1.91,
+      "y": 1.1325,
+      "z": 1.0
+    },
+    "animaciones": [],
+    "preview": "previews/templo_altar_v2.png"
+  },
+  {
+    "archivo": "objetos/templo/banco_de_iglesia_v1.glb",
+    "nombre": "Banco de iglesia",
+    "categoria": "Templo",
+    "variante": 1,
+    "triangulos": 728,
+    "medidas_m": {
+      "x": 2.728,
+      "y": 1.064,
+      "z": 0.595
+    },
+    "animaciones": [],
+    "preview": "previews/templo_banco_de_iglesia_v1.png"
+  },
+  {
+    "archivo": "objetos/templo/banco_de_iglesia_v2.glb",
+    "nombre": "Banco de iglesia",
+    "categoria": "Templo",
+    "variante": 2,
+    "triangulos": 728,
+    "medidas_m": {
+      "x": 2.728,
+      "y": 1.064,
+      "z": 0.595
+    },
+    "animaciones": [],
+    "preview": "previews/templo_banco_de_iglesia_v2.png"
+  },
+  {
+    "archivo": "objetos/templo/pila_bautismal_v1.glb",
+    "nombre": "Pila bautismal",
+    "categoria": "Templo",
+    "variante": 1,
+    "triangulos": 356,
+    "medidas_m": {
+      "x": 0.932,
+      "y": 1.167,
+      "z": 0.932
+    },
+    "animaciones": [],
+    "preview": "previews/templo_pila_bautismal_v1.png"
+  },
+  {
+    "archivo": "objetos/templo/pila_bautismal_v2.glb",
+    "nombre": "Pila bautismal",
+    "categoria": "Templo",
+    "variante": 2,
+    "triangulos": 356,
+    "medidas_m": {
+      "x": 0.932,
+      "y": 1.167,
+      "z": 0.932
+    },
+    "animaciones": [],
+    "preview": "previews/templo_pila_bautismal_v2.png"
+  },
+  {
+    "archivo": "objetos/templo/estatua_de_dios_v1.glb",
+    "nombre": "Estatua de dios",
+    "categoria": "Templo",
+    "variante": 1,
+    "triangulos": 1756,
+    "medidas_m": {
+      "x": 1.014,
+      "y": 2.44,
+      "z": 0.956
+    },
+    "animaciones": [],
+    "preview": "previews/templo_estatua_de_dios_v1.png"
+  },
+  {
+    "archivo": "objetos/templo/estatua_de_dios_v2.glb",
+    "nombre": "Estatua de dios",
+    "categoria": "Templo",
+    "variante": 2,
+    "triangulos": 1756,
+    "medidas_m": {
+      "x": 1.014,
+      "y": 2.44,
+      "z": 0.956
+    },
+    "animaciones": [],
+    "preview": "previews/templo_estatua_de_dios_v2.png"
+  },
+  {
+    "archivo": "objetos/templo/vidriera_v1.glb",
+    "nombre": "Vidriera",
+    "categoria": "Templo",
+    "variante": 1,
+    "triangulos": 384,
+    "medidas_m": {
+      "x": 1.48,
+      "y": 2.22,
+      "z": 0.0
+    },
+    "animaciones": [],
+    "preview": "previews/templo_vidriera_v1.png"
+  },
+  {
+    "archivo": "objetos/templo/vidriera_v2.glb",
+    "nombre": "Vidriera",
+    "categoria": "Templo",
+    "variante": 2,
+    "triangulos": 384,
+    "medidas_m": {
+      "x": 1.48,
+      "y": 2.22,
+      "z": 0.0
+    },
+    "animaciones": [],
+    "preview": "previews/templo_vidriera_v2.png"
+  },
+  {
+    "archivo": "objetos/templo/campana_v1.glb",
+    "nombre": "Campana",
+    "categoria": "Templo",
+    "variante": 1,
+    "triangulos": 420,
+    "medidas_m": {
+      "x": 1.058,
+      "y": 1.265,
+      "z": 1.058
+    },
+    "animaciones": [],
+    "preview": "previews/templo_campana_v1.png"
+  },
+  {
+    "archivo": "objetos/templo/campana_v2.glb",
+    "nombre": "Campana",
+    "categoria": "Templo",
+    "variante": 2,
+    "triangulos": 420,
+    "medidas_m": {
+      "x": 1.058,
+      "y": 1.265,
+      "z": 1.058
+    },
+    "animaciones": [],
+    "preview": "previews/templo_campana_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/celda_con_barrotes_v1.glb",
+    "nombre": "Celda con barrotes",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 464,
+    "medidas_m": {
+      "x": 3.079,
+      "y": 2.414,
+      "z": 0.316
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_celda_con_barrotes_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/celda_con_barrotes_v2.glb",
+    "nombre": "Celda con barrotes",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 464,
+    "medidas_m": {
+      "x": 3.079,
+      "y": 2.414,
+      "z": 0.316
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_celda_con_barrotes_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/grilletes_de_pared_v1.glb",
+    "nombre": "Grilletes de pared",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 984,
+    "medidas_m": {
+      "x": 1.066,
+      "y": 0.8385,
+      "z": 0.17964
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_grilletes_de_pared_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/grilletes_de_pared_v2.glb",
+    "nombre": "Grilletes de pared",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 984,
+    "medidas_m": {
+      "x": 1.066,
+      "y": 0.8385,
+      "z": 0.17964
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_grilletes_de_pared_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/potro_de_tortura_v1.glb",
+    "nombre": "Potro de tortura",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 1068,
+    "medidas_m": {
+      "x": 2.018,
+      "y": 1.051,
+      "z": 1.133
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_potro_de_tortura_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/potro_de_tortura_v2.glb",
+    "nombre": "Potro de tortura",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 1068,
+    "medidas_m": {
+      "x": 2.018,
+      "y": 1.051,
+      "z": 1.133
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_potro_de_tortura_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/jaula_v1.glb",
+    "nombre": "Jaula",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 1304,
+    "medidas_m": {
+      "x": 1.02,
+      "y": 2.1929,
+      "z": 1.02
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_jaula_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/jaula_v2.glb",
+    "nombre": "Jaula",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 1304,
+    "medidas_m": {
+      "x": 1.02,
+      "y": 2.1929,
+      "z": 1.02
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_jaula_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/ataud_v1.glb",
+    "nombre": "Ataúd",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 64,
+    "medidas_m": {
+      "x": 0.876852,
+      "y": 0.515,
+      "z": 2.118
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_ataud_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/ataud_v2.glb",
+    "nombre": "Ataúd",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 64,
+    "medidas_m": {
+      "x": 0.876852,
+      "y": 0.515,
+      "z": 2.118
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_ataud_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/sarcofago_v1.glb",
+    "nombre": "Sarcófago",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 1768,
+    "medidas_m": {
+      "x": 1.122,
+      "y": 1.287849,
+      "z": 2.385
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_sarcofago_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/sarcofago_v2.glb",
+    "nombre": "Sarcófago",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 1768,
+    "medidas_m": {
+      "x": 1.122,
+      "y": 1.287849,
+      "z": 2.385
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_sarcofago_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/monton_de_huesos_v1.glb",
+    "nombre": "Montón de huesos",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 1144,
+    "medidas_m": {
+      "x": 0.743256,
+      "y": 0.366,
+      "z": 0.553565
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_monton_de_huesos_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/monton_de_huesos_v2.glb",
+    "nombre": "Montón de huesos",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 1144,
+    "medidas_m": {
+      "x": 0.743256,
+      "y": 0.366,
+      "z": 0.553565
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_monton_de_huesos_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/calavera_v1.glb",
+    "nombre": "Calavera",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 328,
+    "medidas_m": {
+      "x": 0.228,
+      "y": 0.2765,
+      "z": 0.23714
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_calavera_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/calavera_v2.glb",
+    "nombre": "Calavera",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 328,
+    "medidas_m": {
+      "x": 0.228,
+      "y": 0.2765,
+      "z": 0.23714
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_calavera_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/telaranas_v1.glb",
+    "nombre": "Telarañas",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 180,
+    "medidas_m": {
+      "x": 2.0,
+      "y": 2.0,
+      "z": 0.0
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_telaranas_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/telaranas_v2.glb",
+    "nombre": "Telarañas",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 180,
+    "medidas_m": {
+      "x": 2.0,
+      "y": 2.0,
+      "z": 0.0
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_telaranas_v2.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/trampa_de_pinchos_v1.glb",
+    "nombre": "Trampa de pinchos",
+    "categoria": "Mazmorra",
+    "variante": 1,
+    "triangulos": 748,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 0.735,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_trampa_de_pinchos_v1.png"
+  },
+  {
+    "archivo": "objetos/mazmorra/trampa_de_pinchos_v2.glb",
+    "nombre": "Trampa de pinchos",
+    "categoria": "Mazmorra",
+    "variante": 2,
+    "triangulos": 748,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 0.735,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/mazmorra_trampa_de_pinchos_v2.png"
+  },
+  {
+    "archivo": "objetos/tesoro/cofre_cerrado_v1.glb",
+    "nombre": "Cofre cerrado",
+    "categoria": "Tesoro",
+    "variante": 1,
+    "triangulos": 1148,
+    "medidas_m": {
+      "x": 0.984,
+      "y": 0.780883,
+      "z": 0.6776
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_cofre_cerrado_v1.png"
+  },
+  {
+    "archivo": "objetos/tesoro/cofre_cerrado_v2.glb",
+    "nombre": "Cofre cerrado",
+    "categoria": "Tesoro",
+    "variante": 2,
+    "triangulos": 1148,
+    "medidas_m": {
+      "x": 0.984,
+      "y": 0.780883,
+      "z": 0.6776
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_cofre_cerrado_v2.png"
+  },
+  {
+    "archivo": "objetos/tesoro/cofre_abierto_con_oro_v1.glb",
+    "nombre": "Cofre abierto con oro",
+    "categoria": "Tesoro",
+    "variante": 1,
+    "triangulos": 2432,
+    "medidas_m": {
+      "x": 0.984,
+      "y": 1.012971,
+      "z": 1.069903
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_cofre_abierto_con_oro_v1.png"
+  },
+  {
+    "archivo": "objetos/tesoro/cofre_abierto_con_oro_v2.glb",
+    "nombre": "Cofre abierto con oro",
+    "categoria": "Tesoro",
+    "variante": 2,
+    "triangulos": 2432,
+    "medidas_m": {
+      "x": 0.984,
+      "y": 1.012971,
+      "z": 1.069903
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_cofre_abierto_con_oro_v2.png"
+  },
+  {
+    "archivo": "objetos/tesoro/monton_de_monedas_v1.glb",
+    "nombre": "Montón de monedas",
+    "categoria": "Tesoro",
+    "variante": 1,
+    "triangulos": 2448,
+    "medidas_m": {
+      "x": 0.43657,
+      "y": 0.028754,
+      "z": 0.340987
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_monton_de_monedas_v1.png"
+  },
+  {
+    "archivo": "objetos/tesoro/monton_de_monedas_v2.glb",
+    "nombre": "Montón de monedas",
+    "categoria": "Tesoro",
+    "variante": 2,
+    "triangulos": 2448,
+    "medidas_m": {
+      "x": 0.43657,
+      "y": 0.028754,
+      "z": 0.340987
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_monton_de_monedas_v2.png"
+  },
+  {
+    "archivo": "objetos/tesoro/pila_de_lingotes_v1.glb",
+    "nombre": "Pila de lingotes",
+    "categoria": "Tesoro",
+    "variante": 1,
+    "triangulos": 120,
+    "medidas_m": {
+      "x": 0.407,
+      "y": 0.236,
+      "z": 0.224
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_pila_de_lingotes_v1.png"
+  },
+  {
+    "archivo": "objetos/tesoro/pila_de_lingotes_v2.glb",
+    "nombre": "Pila de lingotes",
+    "categoria": "Tesoro",
+    "variante": 2,
+    "triangulos": 120,
+    "medidas_m": {
+      "x": 0.407,
+      "y": 0.236,
+      "z": 0.224
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_pila_de_lingotes_v2.png"
+  },
+  {
+    "archivo": "objetos/tesoro/corona_v1.glb",
+    "nombre": "Corona",
+    "categoria": "Tesoro",
+    "variante": 1,
+    "triangulos": 720,
+    "medidas_m": {
+      "x": 0.282,
+      "y": 0.12809,
+      "z": 0.269621
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_corona_v1.png"
+  },
+  {
+    "archivo": "objetos/tesoro/corona_v2.glb",
+    "nombre": "Corona",
+    "categoria": "Tesoro",
+    "variante": 2,
+    "triangulos": 720,
+    "medidas_m": {
+      "x": 0.282,
+      "y": 0.12809,
+      "z": 0.269621
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_corona_v2.png"
+  },
+  {
+    "archivo": "objetos/tesoro/caliz_v1.glb",
+    "nombre": "Cáliz",
+    "categoria": "Tesoro",
+    "variante": 1,
+    "triangulos": 328,
+    "medidas_m": {
+      "x": 0.19,
+      "y": 0.322,
+      "z": 0.19
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_caliz_v1.png"
+  },
+  {
+    "archivo": "objetos/tesoro/caliz_v2.glb",
+    "nombre": "Cáliz",
+    "categoria": "Tesoro",
+    "variante": 2,
+    "triangulos": 328,
+    "medidas_m": {
+      "x": 0.19,
+      "y": 0.322,
+      "z": 0.19
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_caliz_v2.png"
+  },
+  {
+    "archivo": "objetos/tesoro/gemas_v1.glb",
+    "nombre": "Gemas",
+    "categoria": "Tesoro",
+    "variante": 1,
+    "triangulos": 220,
+    "medidas_m": {
+      "x": 0.215518,
+      "y": 0.077922,
+      "z": 0.212085
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_gemas_v1.png"
+  },
+  {
+    "archivo": "objetos/tesoro/gemas_v2.glb",
+    "nombre": "Gemas",
+    "categoria": "Tesoro",
+    "variante": 2,
+    "triangulos": 220,
+    "medidas_m": {
+      "x": 0.215518,
+      "y": 0.077922,
+      "z": 0.212085
+    },
+    "animaciones": [],
+    "preview": "previews/tesoro_gemas_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/expositor_de_armas_v1.glb",
+    "nombre": "Expositor de armas",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 1.573,
+      "y": 1.905,
+      "z": 0.498431
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_expositor_de_armas_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/expositor_de_armas_v2.glb",
+    "nombre": "Expositor de armas",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 644,
+    "medidas_m": {
+      "x": 1.573,
+      "y": 1.905,
+      "z": 0.498431
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_expositor_de_armas_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/espada_v1.glb",
+    "nombre": "Espada",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 132,
+    "medidas_m": {
+      "x": 0.34,
+      "y": 1.094,
+      "z": 0.1
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_espada_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/espada_v2.glb",
+    "nombre": "Espada",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 132,
+    "medidas_m": {
+      "x": 0.34,
+      "y": 1.094,
+      "z": 0.1
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_espada_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/hacha_v1.glb",
+    "nombre": "Hacha",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 196,
+    "medidas_m": {
+      "x": 0.452,
+      "y": 0.883,
+      "z": 0.122
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_hacha_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/hacha_v2.glb",
+    "nombre": "Hacha",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 196,
+    "medidas_m": {
+      "x": 0.452,
+      "y": 0.883,
+      "z": 0.122
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_hacha_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/lanza_v1.glb",
+    "nombre": "Lanza",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 132,
+    "medidas_m": {
+      "x": 0.168,
+      "y": 1.905,
+      "z": 0.168
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_lanza_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/lanza_v2.glb",
+    "nombre": "Lanza",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 132,
+    "medidas_m": {
+      "x": 0.168,
+      "y": 1.905,
+      "z": 0.168
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_lanza_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/arco_v1.glb",
+    "nombre": "Arco",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 136,
+    "medidas_m": {
+      "x": 0.060831,
+      "y": 1.192113,
+      "z": 0.230515
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_arco_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/arco_v2.glb",
+    "nombre": "Arco",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 136,
+    "medidas_m": {
+      "x": 0.060831,
+      "y": 1.192113,
+      "z": 0.230515
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_arco_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/escudo_redondo_v1.glb",
+    "nombre": "Escudo redondo",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 544,
+    "medidas_m": {
+      "x": 0.864,
+      "y": 0.864,
+      "z": 0.1654
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_escudo_redondo_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/escudo_redondo_v2.glb",
+    "nombre": "Escudo redondo",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 544,
+    "medidas_m": {
+      "x": 0.864,
+      "y": 0.864,
+      "z": 0.1654
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_escudo_redondo_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/escudo_de_cometa_v1.glb",
+    "nombre": "Escudo de cometa",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 60,
+    "medidas_m": {
+      "x": 0.67,
+      "y": 1.256,
+      "z": 0.1592
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_escudo_de_cometa_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/escudo_de_cometa_v2.glb",
+    "nombre": "Escudo de cometa",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 60,
+    "medidas_m": {
+      "x": 0.67,
+      "y": 1.256,
+      "z": 0.1592
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_escudo_de_cometa_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/maniqui_con_armadura_v1.glb",
+    "nombre": "Maniquí con armadura",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 672,
+    "medidas_m": {
+      "x": 1.006,
+      "y": 1.932,
+      "z": 0.714
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_maniqui_con_armadura_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/maniqui_con_armadura_v2.glb",
+    "nombre": "Maniquí con armadura",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 672,
+    "medidas_m": {
+      "x": 1.006,
+      "y": 1.932,
+      "z": 0.714
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_maniqui_con_armadura_v2.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/diana_de_tiro_v1.glb",
+    "nombre": "Diana de tiro",
+    "categoria": "Armas y armaduras",
+    "variante": 1,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 1.120962,
+      "y": 1.768468,
+      "z": 0.718853
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_diana_de_tiro_v1.png"
+  },
+  {
+    "archivo": "objetos/armas_y_armaduras/diana_de_tiro_v2.glb",
+    "nombre": "Diana de tiro",
+    "categoria": "Armas y armaduras",
+    "variante": 2,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 1.120962,
+      "y": 1.768468,
+      "z": 0.718853
+    },
+    "animaciones": [],
+    "preview": "previews/armas_y_armaduras_diana_de_tiro_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/pozo_v1.glb",
+    "nombre": "Pozo",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 2048,
+    "medidas_m": {
+      "x": 2.461565,
+      "y": 3.0525,
+      "z": 2.131
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_pozo_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/pozo_v2.glb",
+    "nombre": "Pozo",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 2048,
+    "medidas_m": {
+      "x": 2.461565,
+      "y": 3.0525,
+      "z": 2.131
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_pozo_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/carreta_v1.glb",
+    "nombre": "Carreta",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 1516,
+    "medidas_m": {
+      "x": 2.08,
+      "y": 1.4805,
+      "z": 3.566954
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_carreta_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/carreta_v2.glb",
+    "nombre": "Carreta",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 1516,
+    "medidas_m": {
+      "x": 2.08,
+      "y": 1.4805,
+      "z": 3.566954
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_carreta_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/carro_v1.glb",
+    "nombre": "Carro",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 2276,
+    "medidas_m": {
+      "x": 2.127993,
+      "y": 2.185009,
+      "z": 4.40693
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_carro_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/carro_v2.glb",
+    "nombre": "Carro",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 2276,
+    "medidas_m": {
+      "x": 2.127993,
+      "y": 2.185009,
+      "z": 4.40693
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_carro_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/valla_de_madera_v1.glb",
+    "nombre": "Valla de madera",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 84,
+    "medidas_m": {
+      "x": 2.976,
+      "y": 1.46,
+      "z": 0.248
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_valla_de_madera_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/valla_de_madera_v2.glb",
+    "nombre": "Valla de madera",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 84,
+    "medidas_m": {
+      "x": 2.976,
+      "y": 1.46,
+      "z": 0.248
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_valla_de_madera_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/valla_de_piedra_v1.glb",
+    "nombre": "Valla de piedra",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 756,
+    "medidas_m": {
+      "x": 2.995,
+      "y": 1.345,
+      "z": 0.441
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_valla_de_piedra_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/valla_de_piedra_v2.glb",
+    "nombre": "Valla de piedra",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 756,
+    "medidas_m": {
+      "x": 2.995,
+      "y": 1.345,
+      "z": 0.441
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_valla_de_piedra_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/puerta_de_verja_v1.glb",
+    "nombre": "Puerta de verja",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 620,
+    "medidas_m": {
+      "x": 3.167,
+      "y": 2.716,
+      "z": 0.351
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_puerta_de_verja_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/puerta_de_verja_v2.glb",
+    "nombre": "Puerta de verja",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 620,
+    "medidas_m": {
+      "x": 3.167,
+      "y": 2.716,
+      "z": 0.351
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_puerta_de_verja_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/establo_v1.glb",
+    "nombre": "Establo",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 984,
+    "medidas_m": {
+      "x": 4.773839,
+      "y": 3.991,
+      "z": 4.908
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_establo_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/establo_v2.glb",
+    "nombre": "Establo",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 984,
+    "medidas_m": {
+      "x": 4.773839,
+      "y": 3.991,
+      "z": 4.908
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_establo_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/abrevadero_v1.glb",
+    "nombre": "Abrevadero",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 152,
+    "medidas_m": {
+      "x": 2.282,
+      "y": 0.6045,
+      "z": 0.948
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_abrevadero_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/abrevadero_v2.glb",
+    "nombre": "Abrevadero",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 152,
+    "medidas_m": {
+      "x": 2.282,
+      "y": 0.6045,
+      "z": 0.948
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_abrevadero_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/puesto_de_mercado_v1.glb",
+    "nombre": "Puesto de mercado",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 2060,
+    "medidas_m": {
+      "x": 2.999,
+      "y": 2.922471,
+      "z": 1.968622
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_puesto_de_mercado_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/puesto_de_mercado_v2.glb",
+    "nombre": "Puesto de mercado",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 2060,
+    "medidas_m": {
+      "x": 2.999,
+      "y": 2.922471,
+      "z": 1.968622
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_puesto_de_mercado_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/tienda_de_campana_v1.glb",
+    "nombre": "Tienda de campaña",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 636,
+    "medidas_m": {
+      "x": 3.21986,
+      "y": 2.168416,
+      "z": 3.484942
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_tienda_de_campana_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/tienda_de_campana_v2.glb",
+    "nombre": "Tienda de campaña",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 636,
+    "medidas_m": {
+      "x": 3.21986,
+      "y": 2.168416,
+      "z": 3.484942
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_tienda_de_campana_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/monton_de_lena_v1.glb",
+    "nombre": "Montón de leña",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 1280,
+    "medidas_m": {
+      "x": 1.437763,
+      "y": 1.076354,
+      "z": 1.194
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_monton_de_lena_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/monton_de_lena_v2.glb",
+    "nombre": "Montón de leña",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 1280,
+    "medidas_m": {
+      "x": 1.437763,
+      "y": 1.076354,
+      "z": 1.194
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_monton_de_lena_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/espantapajaros_v1.glb",
+    "nombre": "Espantapájaros",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 1.970512,
+      "y": 2.115,
+      "z": 0.7
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_espantapajaros_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/espantapajaros_v2.glb",
+    "nombre": "Espantapájaros",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 1.970512,
+      "y": 2.115,
+      "z": 0.7
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_espantapajaros_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/poste_indicador_v1.glb",
+    "nombre": "Poste indicador",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 136,
+    "medidas_m": {
+      "x": 1.642,
+      "y": 2.236,
+      "z": 0.2092
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_poste_indicador_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/poste_indicador_v2.glb",
+    "nombre": "Poste indicador",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 136,
+    "medidas_m": {
+      "x": 1.642,
+      "y": 2.236,
+      "z": 0.2092
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_poste_indicador_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/banco_de_parque_v1.glb",
+    "nombre": "Banco de parque",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 896,
+    "medidas_m": {
+      "x": 1.927,
+      "y": 1.064,
+      "z": 0.505986
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_banco_de_parque_v1.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/banco_de_parque_v2.glb",
+    "nombre": "Banco de parque",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 896,
+    "medidas_m": {
+      "x": 1.927,
+      "y": 1.064,
+      "z": 0.505986
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_banco_de_parque_v2.png"
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/farola_v1.glb",
+    "nombre": "Farola",
+    "categoria": "Exterior y aldea",
+    "variante": 1,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 0.907,
+      "y": 2.63375,
+      "z": 0.386
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_farola_v1.png",
+    "luz": [
+      -0.2565,
+      1.921,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/exterior_y_aldea/farola_v2.glb",
+    "nombre": "Farola",
+    "categoria": "Exterior y aldea",
+    "variante": 2,
+    "triangulos": 588,
+    "medidas_m": {
+      "x": 0.907,
+      "y": 2.63375,
+      "z": 0.386
+    },
+    "animaciones": [],
+    "preview": "previews/exterior_y_aldea_farola_v2.png",
+    "luz": [
+      -0.2565,
+      1.921,
+      -0.0
+    ]
+  },
+  {
+    "archivo": "objetos/naturaleza/roble_v1.glb",
+    "nombre": "Roble",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 2304,
+    "medidas_m": {
+      "x": 6.206431,
+      "y": 6.235606,
+      "z": 6.94365
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_roble_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/roble_v2.glb",
+    "nombre": "Roble",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 2304,
+    "medidas_m": {
+      "x": 6.206431,
+      "y": 6.235606,
+      "z": 6.94365
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_roble_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/pino_v1.glb",
+    "nombre": "Pino",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 1128,
+    "medidas_m": {
+      "x": 4.084859,
+      "y": 7.724,
+      "z": 4.188854
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_pino_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/pino_v2.glb",
+    "nombre": "Pino",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 1128,
+    "medidas_m": {
+      "x": 4.084859,
+      "y": 7.724,
+      "z": 4.188854
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_pino_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/abeto_nevado_v1.glb",
+    "nombre": "Abeto nevado",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 1436,
+    "medidas_m": {
+      "x": 4.084859,
+      "y": 7.864,
+      "z": 4.188854
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_abeto_nevado_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/abeto_nevado_v2.glb",
+    "nombre": "Abeto nevado",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 1436,
+    "medidas_m": {
+      "x": 4.084859,
+      "y": 7.864,
+      "z": 4.188854
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_abeto_nevado_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/sauce_v1.glb",
+    "nombre": "Sauce",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 2192,
+    "medidas_m": {
+      "x": 6.279214,
+      "y": 6.235606,
+      "z": 6.686846
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_sauce_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/sauce_v2.glb",
+    "nombre": "Sauce",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 2192,
+    "medidas_m": {
+      "x": 6.279214,
+      "y": 6.235606,
+      "z": 6.686846
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_sauce_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/arbol_muerto_v1.glb",
+    "nombre": "Árbol muerto",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 960,
+    "medidas_m": {
+      "x": 4.381304,
+      "y": 5.324573,
+      "z": 4.390573
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_arbol_muerto_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/arbol_muerto_v2.glb",
+    "nombre": "Árbol muerto",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 960,
+    "medidas_m": {
+      "x": 4.381304,
+      "y": 5.324573,
+      "z": 4.390573
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_arbol_muerto_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/arbusto_v1.glb",
+    "nombre": "Arbusto",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 714,
+    "medidas_m": {
+      "x": 1.641557,
+      "y": 0.912995,
+      "z": 1.542994
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_arbusto_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/arbusto_v2.glb",
+    "nombre": "Arbusto",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 714,
+    "medidas_m": {
+      "x": 1.641557,
+      "y": 0.912995,
+      "z": 1.542994
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_arbusto_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/helechos_v1.glb",
+    "nombre": "Helechos",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 1008,
+    "medidas_m": {
+      "x": 1.411778,
+      "y": 0.615924,
+      "z": 1.411778
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_helechos_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/helechos_v2.glb",
+    "nombre": "Helechos",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 1008,
+    "medidas_m": {
+      "x": 1.411778,
+      "y": 0.615924,
+      "z": 1.411778
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_helechos_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/flores_v1.glb",
+    "nombre": "Flores",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 864,
+    "medidas_m": {
+      "x": 1.079058,
+      "y": 0.497783,
+      "z": 0.883248
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_flores_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/flores_v2.glb",
+    "nombre": "Flores",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 864,
+    "medidas_m": {
+      "x": 1.079058,
+      "y": 0.497783,
+      "z": 0.883248
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_flores_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/setas_v1.glb",
+    "nombre": "Setas",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 1344,
+    "medidas_m": {
+      "x": 0.900171,
+      "y": 0.405264,
+      "z": 0.931249
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_setas_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/setas_v2.glb",
+    "nombre": "Setas",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 1344,
+    "medidas_m": {
+      "x": 0.900171,
+      "y": 0.405264,
+      "z": 0.931249
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_setas_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/tocon_v1.glb",
+    "nombre": "Tocón",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 232,
+    "medidas_m": {
+      "x": 1.771817,
+      "y": 0.733,
+      "z": 1.817382
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_tocon_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/tocon_v2.glb",
+    "nombre": "Tocón",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 232,
+    "medidas_m": {
+      "x": 1.771817,
+      "y": 0.733,
+      "z": 1.817382
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_tocon_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/tronco_caido_v1.glb",
+    "nombre": "Tronco caído",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 216,
+    "medidas_m": {
+      "x": 3.66834,
+      "y": 1.01644,
+      "z": 1.289045
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_tronco_caido_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/tronco_caido_v2.glb",
+    "nombre": "Tronco caído",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 216,
+    "medidas_m": {
+      "x": 3.66834,
+      "y": 1.01644,
+      "z": 1.289045
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_tronco_caido_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/roca_pequena_v1.glb",
+    "nombre": "Roca pequeña",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 90,
+    "medidas_m": {
+      "x": 0.691045,
+      "y": 0.499296,
+      "z": 0.546843
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_roca_pequena_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/roca_pequena_v2.glb",
+    "nombre": "Roca pequeña",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 90,
+    "medidas_m": {
+      "x": 0.691045,
+      "y": 0.499296,
+      "z": 0.546843
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_roca_pequena_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/roca_grande_v1.glb",
+    "nombre": "Roca grande",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 90,
+    "medidas_m": {
+      "x": 4.244103,
+      "y": 3.18004,
+      "z": 3.49544
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_roca_grande_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/roca_grande_v2.glb",
+    "nombre": "Roca grande",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 90,
+    "medidas_m": {
+      "x": 4.244103,
+      "y": 3.18004,
+      "z": 3.49544
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_roca_grande_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/acantilado_v1.glb",
+    "nombre": "Acantilado",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 312,
+    "medidas_m": {
+      "x": 4.5,
+      "y": 4.5,
+      "z": 1.669077
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_acantilado_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/acantilado_v2.glb",
+    "nombre": "Acantilado",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 312,
+    "medidas_m": {
+      "x": 4.5,
+      "y": 4.5,
+      "z": 1.669077
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_acantilado_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/estalagmita_v1.glb",
+    "nombre": "Estalagmita",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 86,
+    "medidas_m": {
+      "x": 1.014459,
+      "y": 2.078,
+      "z": 1.030109
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_estalagmita_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/estalagmita_v2.glb",
+    "nombre": "Estalagmita",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 86,
+    "medidas_m": {
+      "x": 1.014459,
+      "y": 2.078,
+      "z": 1.030109
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_estalagmita_v2.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/cristales_de_cueva_v1.glb",
+    "nombre": "Cristales de cueva",
+    "categoria": "Naturaleza",
+    "variante": 1,
+    "triangulos": 352,
+    "medidas_m": {
+      "x": 1.608763,
+      "y": 2.058939,
+      "z": 2.188348
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_cristales_de_cueva_v1.png"
+  },
+  {
+    "archivo": "objetos/naturaleza/cristales_de_cueva_v2.glb",
+    "nombre": "Cristales de cueva",
+    "categoria": "Naturaleza",
+    "variante": 2,
+    "triangulos": 352,
+    "medidas_m": {
+      "x": 1.608763,
+      "y": 2.058939,
+      "z": 2.188348
+    },
+    "animaciones": [],
+    "preview": "previews/naturaleza_cristales_de_cueva_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_de_piedra_v1.glb",
+    "nombre": "Pared de piedra",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 1372,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.341
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_de_piedra_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_de_piedra_v2.glb",
+    "nombre": "Pared de piedra",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 1372,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.341
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_de_piedra_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_de_madera_v1.glb",
+    "nombre": "Pared de madera",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 252,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.352
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_de_madera_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_de_madera_v2.glb",
+    "nombre": "Pared de madera",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 252,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.352
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_de_madera_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_de_ladrillo_v1.glb",
+    "nombre": "Pared de ladrillo",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 2268,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.341
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_de_ladrillo_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_de_ladrillo_v2.glb",
+    "nombre": "Pared de ladrillo",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 2268,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.341
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_de_ladrillo_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_con_ventana_v1.glb",
+    "nombre": "Pared con ventana",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 1136,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.448
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_con_ventana_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_con_ventana_v2.glb",
+    "nombre": "Pared con ventana",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 1136,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.448
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_con_ventana_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_con_puerta_v1.glb",
+    "nombre": "Pared con puerta",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 904,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.446
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_con_puerta_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/pared_con_puerta_v2.glb",
+    "nombre": "Pared con puerta",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 904,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.446
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_pared_con_puerta_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/esquina_v1.glb",
+    "nombre": "Esquina",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 504,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 3.0,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_esquina_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/esquina_v2.glb",
+    "nombre": "Esquina",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 504,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 3.0,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_esquina_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/columna_v1.glb",
+    "nombre": "Columna",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 716,
+    "medidas_m": {
+      "x": 1.0,
+      "y": 3.0,
+      "z": 1.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_columna_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/columna_v2.glb",
+    "nombre": "Columna",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 716,
+    "medidas_m": {
+      "x": 1.0,
+      "y": 3.0,
+      "z": 1.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_columna_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/suelo_de_losa_v1.glb",
+    "nombre": "Suelo de losa",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 252,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 0.15,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_suelo_de_losa_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/suelo_de_losa_v2.glb",
+    "nombre": "Suelo de losa",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 252,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 0.15,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_suelo_de_losa_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/suelo_de_madera_v1.glb",
+    "nombre": "Suelo de madera",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 96,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 0.15,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_suelo_de_madera_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/suelo_de_madera_v2.glb",
+    "nombre": "Suelo de madera",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 96,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 0.15,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_suelo_de_madera_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/escalera_v1.glb",
+    "nombre": "Escalera",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 504,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_escalera_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/escalera_v2.glb",
+    "nombre": "Escalera",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 504,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 1.5
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_escalera_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/rampa_v1.glb",
+    "nombre": "Rampa",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 8,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 3.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_rampa_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/rampa_v2.glb",
+    "nombre": "Rampa",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 8,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 3.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_rampa_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/tejado_de_paja_v1.glb",
+    "nombre": "Tejado de paja",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 840,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.5,
+      "z": 3.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_tejado_de_paja_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/tejado_de_paja_v2.glb",
+    "nombre": "Tejado de paja",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 840,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.5,
+      "z": 3.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_tejado_de_paja_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/tejado_de_tejas_v1.glb",
+    "nombre": "Tejado de tejas",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 2240,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.5,
+      "z": 3.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_tejado_de_tejas_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/tejado_de_tejas_v2.glb",
+    "nombre": "Tejado de tejas",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 2240,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 1.5,
+      "z": 3.0
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_tejado_de_tejas_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/arco_v1.glb",
+    "nombre": "Arco",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 436,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.684
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_arco_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/arco_v2.glb",
+    "nombre": "Arco",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 436,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.684
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_arco_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/puerta_de_castillo_v1.glb",
+    "nombre": "Puerta de castillo",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 1080,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.3505
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_puerta_de_castillo_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/puerta_de_castillo_v2.glb",
+    "nombre": "Puerta de castillo",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 1080,
+    "medidas_m": {
+      "x": 3.0,
+      "y": 3.0,
+      "z": 0.3505
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_puerta_de_castillo_v2.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/almena_v1.glb",
+    "nombre": "Almena",
+    "categoria": "Arquitectura modular",
+    "variante": 1,
+    "triangulos": 84,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 0.629
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_almena_v1.png"
+  },
+  {
+    "archivo": "objetos/arquitectura_modular/almena_v2.glb",
+    "nombre": "Almena",
+    "categoria": "Arquitectura modular",
+    "variante": 2,
+    "triangulos": 84,
+    "medidas_m": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 0.629
+    },
+    "animaciones": [],
+    "preview": "previews/arquitectura_modular_almena_v2.png"
+  }
+]

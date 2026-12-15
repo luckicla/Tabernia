@@ -8,6 +8,7 @@ config/name="Tabernia"
 config/description="Rol online con tus amigos."
 run/main_scene="res://escenas/main.tscn"
 config/icon="res://icono.png"
+config/windows_native_icon="res://icono.ico"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [autoload]

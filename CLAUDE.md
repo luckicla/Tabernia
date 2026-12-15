@@ -43,7 +43,7 @@ Capturas de ejemplo de todas las pantallas (estilo taberna, 15 artboards): https
 
 ## 4. Estado actual (fin de la segunda sesión, 15 dic 2026)
 
-Publicado: launcher 0.2.6 y juego 0.3.0; paquete de recursos 3D `recursos-v202612150051` (536 MB); migraciones 001-004 aplicadas.
+Publicado: launcher 0.3.0 y juego 0.4.0; paquete de recursos 3D `recursos-v202612150339` (726 MB, con los modelos y dados de ASTRA de arte/generado/modelos); migraciones 001-005 aplicadas (005: Storage tab_imagenes). Cursores (4 esquemas + 32 especiales) y botones de ventana antiguos ya puestos; falta la segunda hoja de interfaz (botones grandes, barras de título, pestañas, marcos) y las criaturas 3D de ASTRA (prompt dado).
 **Lee PLAN.md**: tiene la arquitectura, las APIs de cada pieza, los datos de escena v2 (`mundo`, `encuentros`, `preparado`, `enlaces`, `opciones`) y las fases pendientes.
 
 Juego (juego/):

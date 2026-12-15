@@ -91,8 +91,7 @@
       const e = ex || {};
       const inst = e.instalado;
       return titulo('Juego', 'Dónde se instala el juego y cómo cuidarlo.')
-        + fila('Actualizaciones', 'El launcher y el juego se actualizan solos, pero puedes comprobarlo ahora.', '<button class="btn-claro" id="aj-buscar-act">Buscar actualizaciones</button>')
-        + fila('Actualizar solo el juego', 'Descarga ahora la última versión del juego sin tocar el launcher.', '<button class="btn-claro" id="aj-act-juego">Actualizar juego</button>')
+        + fila('Actualizar el juego', 'Descarga ahora la última versión del juego sin tocar el launcher.', '<button class="btn-claro" id="aj-act-juego">Actualizar juego</button>')
         + fila('Versión instalada', inst ? 'Juego ' + inst.version : 'Aún no hay juego instalado: se descarga al entrar a una mesa.', '')
         + fila('Carpeta de instalación', e.carpeta || '', '<button class="btn-claro" id="aj-carpeta">Cambiar</button><button class="btn-claro" id="aj-abrir-carpeta">Abrir</button>')
         + fila('Reinstalar el juego', 'Borra lo instalado y descarga la última versión.', '<button class="btn-claro" id="aj-reinstalar">Reinstalar</button>')
@@ -103,6 +102,7 @@
       const l = a.launcher;
       const linux = TAB.est.app.plataforma === 'linux';
       return titulo('Launcher')
+        + fila('Actualizar el launcher', 'Versión ' + TAB.est.app.version + '. Se actualiza solo, pero puedes comprobarlo ahora.', '<button class="btn-claro" id="aj-buscar-act">Buscar actualización</button>')
         + fila('Arrancar con Windows', linux ? 'Solo está disponible en Windows.' : 'Abre el launcher al encender el PC.', interruptor('launcher', 'arrancar_con_windows', l.arrancar_con_windows, linux))
         + fila('Minimizar a la bandeja', 'Al minimizar, el launcher se queda junto al reloj.', interruptor('launcher', 'minimizar_a_bandeja', l.minimizar_a_bandeja))
         + fila('Cerrar el launcher al jugar', 'Libera memoria en PCs modestos. Tus amigos te verán desconectado.', interruptor('launcher', 'cerrar_al_jugar', l.cerrar_al_jugar))
@@ -143,12 +143,9 @@
     if (ba) ba.addEventListener('click', async () => {
       ba.disabled = true; ba.textContent = 'Buscando...';
       const r = await window.tab.act.buscar();
-      ba.disabled = false; ba.textContent = 'Buscar actualizaciones';
-      const inst = (await window.tab.juego.estado()).instalado;
-      const nuevoJuego = r.juego && r.juego.version && (!inst || inst.version !== r.juego.version);
+      ba.disabled = false; ba.textContent = 'Buscar actualización';
       if (r.launcher) TAB.aviso('Hay un launcher nuevo (' + r.launcher + '). Se está descargando y se instalará al cerrar.', 'ok');
-      if (nuevoJuego) { TAB.aviso('Hay una versión nueva del juego (' + r.juego.version + '). Se instalará al entrar a una mesa.', 'ok'); if (TAB.acc.recomprobarJuego) TAB.acc.recomprobarJuego(); }
-      if (!r.launcher && !nuevoJuego) TAB.aviso(r.error ? 'No he podido comprobarlo. Mira tu conexión.' : 'Lo tienes todo al día (launcher ' + r.actual + ').', r.error ? 'error' : 'info');
+      else TAB.aviso(r.error ? 'No he podido comprobarlo. Mira tu conexión.' : 'El launcher está al día (' + r.actual + ').', r.error ? 'error' : 'ok');
     });
     cuerpo.querySelectorAll('input[type=checkbox][data-s]').forEach((i) => i.addEventListener('change', async () => {
       await guardar({ [i.dataset.s]: { [i.dataset.k]: i.checked } });

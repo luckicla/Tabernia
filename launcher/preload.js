@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('tab', {
     ruta: () => ipcRenderer.invoke('ajustes:ruta'),
     alCambiar: (cb) => on('ajustes:cambio', cb),
   },
+  recursos: { asegurar: () => ipcRenderer.invoke('recursos:asegurar') },
   juego: {
     estado: () => ipcRenderer.invoke('juego:estado'),
     buscar: (beta) => ipcRenderer.invoke('juego:buscar', !!beta),

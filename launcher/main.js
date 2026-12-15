@@ -211,6 +211,17 @@ ipcMain.handle('juego:jugar', (_e, sesion, extra) => {
     return { ok: false, error: e.message };
   }
 });
+// Paquete de recursos 3D: se baja una vez (y al cambiar de versión) antes de abrir el juego. Si falla, el juego abre igual.
+ipcMain.handle('recursos:asegurar', async () => {
+  try {
+    const inst = juego.recursosInstalados();
+    const info = await juego.buscarRecursos();
+    if (!info || (inst && inst.version === info.version)) return { ok: true, version: inst && inst.version };
+    enviar('juego:progreso', { fase: 'recursos', progreso: 0 });
+    const r = await juego.instalarRecursos(info, (p) => enviar('juego:progreso', { fase: 'recursos', progreso: p }));
+    return { ok: true, version: r && r.version, nueva: true };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('juego:reinstalar', () => {
   if (jugando) return { ok: false, error: 'ya_jugando' };
   try { juego.borrar(); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }

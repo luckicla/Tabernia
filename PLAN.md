@@ -134,3 +134,69 @@ Piezas:
 
 ## Creador de mapas desde el launcher (petición del 15 dic)
 Botón "Creador de mapas" en el launcher: lanza el juego con `--creador` (sin campaña: mapas locales en userData/mapas/*.json, se pueden importar a una campaña) o con `--creador --sesion=...` desde el menú de una campaña ("Editar mapas": escenas de esa campaña en la nube). El juego, con `--creador`, abre directamente el editor (scripts/mundo/editor.gd) a pantalla completa con su lista de mapas.
+
+## Interfaz del master más intuitiva (petición del 15 dic, después de integrar 0.3.0)
+Revisión completa de la barra y herramientas del master:
+- barra horizontal arriba; sin nombres visibles pero con tooltip rápido (0.12 s) que explica la herramienta y su atajo; agrupados por uso (Mover y mirar / Medir y marcar / Niebla y luz / Criaturas / Escena / Sesión);
+- ayuda contextual en una franja inferior que explica la herramienta activa y sus atajos;
+- atajos de teclado visibles;
+- cursor según la herramienta;
+- confirmación visual de cada acción;
+- probar cada herramienta con entrada simulada (InputEvent) y arreglar las que fallen.
+
+## API de preparación (escenas preparadas, encuentros y momentos)
+
+Piezas: `supabase/004_preparacion.sql` (sin aplicar aún), `scripts/preparacion.gd` (lógica estática sobre `datos`), `scripts/ui/panel_preparacion.gd` (panel del master), `scripts/ui/visor_imagen.gd` (imagen grande), prueba en `escenas/prueba_preparacion.tscn`.
+
+### Base de datos (004)
+- `tab_escenas` gana `orden int`, `activa bool`, `preparada bool` (nunca las dos a la vez; solo una activa por campaña). La más antigua de cada campaña queda activa; una escena que sea la primera de su campaña nace activa (trigger), las demás preparadas al final.
+- RLS: el master lee y escribe todo (`tab_escenas_master`, sin cambios); un jugador solo lee la escena `activa` de su campaña. `tab_mover_ficha` de un jugador solo vale en la activa.
+- Funciones (solo master): `tab_crear_escena(p_campana, p_nombre, p_datos default null) -> tab_escenas`, `tab_activar_escena(p_escena)` (la anterior pasa a preparada), `tab_borrar_escena(p_escena)` (error `escena_activa` si es la activa), `tab_ordenar_escenas(p_campana, p_ids uuid[])`. Renombrar y duplicar: `update nombre` directo (PATCH) y `tab_crear_escena` con `Preparacion.duplicar_datos(datos)`.
+- `tab_escena_activa(p_campana) -> (id, nombre, datos, orden)`: a un jugador le quita `encuentros` y `preparado` del jsonb (una política no puede ocultar claves). Los jugadores deben cargar con esta función (`Sesion.rpc_sb`), no con select directo.
+- Carga en main.gd: master `tab_escenas?campana=eq.<id>&activa=eq.true&select=id,nombre,datos`; la lista para el panel `tab_escenas?campana=eq.<id>&select=id,nombre,activa,preparada,orden&order=orden.asc`. Hoy `_cargar()` pide `order=actualizado.asc&limit=1`: cambiarlo.
+- El evento `estado` (master a quien entra) debe llevar `Preparacion.datos_para_jugadores(datos)`, no `datos`.
+
+### Datos
+`datos["encuentros"]` y `datos["preparado"]` como en la petición; extras en el encuentro: `visibles` (bool). Al activar, cada ficha se copia a `datos["fichas"]` con su mismo id y `"encuentro": <id>`. `Preparacion.asegurar(datos)` crea las claves que falten.
+
+### Eventos del canal nuevos (main.gd debe manejarlos en `_al_recibir`)
+- `escena {id}`: el master la manda tras `tab_activar_escena`; los jugadores recargan con `tab_escena_activa` y hacen `_aplicar_todo()`.
+- `mostrar_imagen {url, titulo}`: `visor.mostrar(url, titulo)` (visor en un CanvasLayer alto, p. ej. layer 10).
+- `cronica {texto}`: `_apuntar(texto)` (bbcode ya escapado).
+- `sonido {grupo}`: `Sonido.tocar(grupo)`.
+- `musica {nombre}`: `Sonido.musica(nombre)` ("" = silencio).
+- Reutiliza los de siempre: `ficha {id,datos}`, `quitar {id}`, `iniciativa {...}`, `niebla {...}`, `mundo {mundo}` (la hora va dentro de `datos["mundo"]["ambiente"]["hora"]`), `tirada {texto}`.
+
+### Preparacion (static, `const Prep := preload("res://scripts/preparacion.gd")`)
+Todas las que cambian algo modifican `datos` en su sitio y devuelven `Array` de eventos `{"evento": String, "datos": Dictionary}` (a veces con `"local": true`: aplicar solo en tu PC, no enviar).
+- General: `asegurar(d) -> Dictionary`, `datos_para_jugadores(d)`, `escena_vacia(ancho, alto, fondo) -> Dictionary`, `duplicar_datos(d)`, `nombre_copia(nombre, existentes)`, `nuevo_id(prefijo)`.
+- Encuentros: `crear_encuentro(d, nombre) -> id`, `duplicar_encuentro`, `borrar_encuentro(d, id) -> Array`, `buscar_encuentro(d, id)`, `anadir_ficha(d, enc, ficha) -> id`, `quitar_ficha`, `poner_en_casilla(d, enc, ficha, x, y)`, `fantasmas(d, enc) -> {"fantasma:<id>": ficha oculta}`, `es_fantasma(id)`.
+- Ciclo: `activar_encuentro(d, enc, visibles, tirar_iniciativa) -> Array` (ficha*, iniciativa?, sonido rugido), `revelar_encuentro`, `retirar_encuentro` (quitar*, iniciativa), `terminar_encuentro` (iniciativa, musica hoguera si ya no hay combate), `reabrir_encuentro`.
+- Preparado: `anadir_imagen/anadir_texto/anadir_tirada`, `quitar_de(d, lista, id)`, `mostrar_imagen(url, titulo)`, `texto_a_cronica(titulo, texto)`, `tirar_guardada(formula, etiqueta, quien) -> Dictionary`.
+- Momentos: `crear_momento`, `ejecutar_momento(d, id) -> Array`, `ejecutar_accion(d, accion)`, `cambiar_hora(d, hora)`, `cambiar_niebla(d, "revelar|tapar|activar|desactivar", rect)`. Acciones: `encuentro`, `hora`, `musica`, `imagen`, `niebla`, `texto`, `sonido`.
+
+### PanelPreparacion (`extends PanelContainer`, solo para el master)
+Se mete en el CanvasLayer de la interfaz (ya fija `theme = Estilo.tema`), p. ej. anclado al centro izquierda con ancho 640. Botón o tecla "P" llama a `panel.alternar()`.
+- Funciones: `vincular(datos: Dictionary, previa := false)` (llamar al cargar y cada vez que cambie la escena que se ve; `previa` = escena preparada vista solo por el master: se puede montar pero no ejecutar), `poner_escenas(lista: Array[{id,nombre,activa,preparada,orden}], viendo_id)`, `abrir()`, `cerrar_panel()`, `alternar()`, `esta_abierto()`, `colocando() -> bool`, `casilla_pulsada(c: Vector2i) -> bool`; propiedad `nombre_master`.
+- Señales de escenas: `escena_nueva(nombre)`, `escena_duplicada(id)`, `escena_renombrada(id, nombre)`, `escena_borrada(id)`, `escenas_ordenadas(ids)`, `escena_previsualizar(id)` ("" = volver a la activa), `escena_activar(id)`.
+- Señales de datos: `cambiado()` (marcar `_sucio`), `eventos(lista)`, `fantasmas_cambiados(fantasmas)`, `modo_colocar(encuentro_id, ficha_id)`, `cerrado()`.
+
+### Integración en main.gd (resumen)
+1. `eventos(lista)`: por cada `ev`, aplicar en local (para `ficha`/`quitar`/`iniciativa`/`niebla`/`mundo`/`tirada` basta `_al_recibir(ev.evento, ev.datos)`; `sonido`, `musica`, `mostrar_imagen`, `cronica` igual con sus manejadores nuevos) y, si no trae `"local": true`, `tr.enviar(ev.evento, ev.datos)`. Después `_cambiado()`.
+2. `fantasmas_cambiados(f)`: quitar de la mesa los ids `fantasma:*` anteriores (`mesa.quitar_ficha`) y poner los nuevos con `mesa.poner_ficha(id, ficha)` (van `oculto`: la mesa ya los pinta a media opacidad para el master). Con `{}` se retiran todos. No deben guardarse ni entrar en `datos["fichas"]`.
+3. `_al_pulsar_casilla(c, b)`: al principio, `if _prep.colocando() and _prep.casilla_pulsada(c): return`.
+4. Escenas: `escena_nueva/duplicada/renombrada/borrada/ordenadas` -> `Sesion.rpc_sb("tab_crear_escena" | "tab_borrar_escena" | "tab_ordenar_escenas")` o PATCH del nombre, y recargar la lista con `poner_escenas`. `escena_previsualizar(id)`: guardar antes la actual, leer `datos` de esa escena (`escena_id = id`, `datos = _migrar(...)`), `_aplicar_todo()`, `panel.vincular(datos, id != escena_activa_id)` y NO enviar nada a los jugadores (mientras `previa`, `tr.enviar` de cambios de ficha/niebla/mundo/marca debe suspenderse). `escena_activar(id)`: `rpc_sb("tab_activar_escena", {p_escena: id})`, cargar esa escena, `tr.enviar("escena", {"id": id})`, `vincular(datos, false)`.
+5. Tras cargar o cambiar de escena: `Prep.asegurar(datos)` y `panel.vincular(datos)`. Al guardar, `tab_guardar_escena` ya guarda `encuentros` y `preparado` dentro de `datos`.
+
+### VisorImagen (`extends Control`)
+`var v := VisorImagen.new(); capa_alta.add_child(v); v.mostrar(url, titulo)` (http(s) por `Sesion.imagen`, o `res://`); `cerrar_visor()`; señal `cerrado()`. Se cierra con su botón, Escape o pulsando fuera. Los jugadores lo abren al recibir `mostrar_imagen`.
+
+## Integración 0.3.0 + peticiones del 15 dic (01:56)
+- Barra de ventanas (tipo barra de tareas, plegable, se pone o se quita con un botón o la tecla Tab):
+  - lista todas las ventanas abiertas o cerradas (iniciativa, crónica, ficha, bestiario, preparación, criaturas abiertas, editor, dados, notas) para abrirlas o traerlas al frente;
+  - todas las ventanas tienen minimizar, maximizar/restaurar, redimensionar y cerrar, y se pueden volver a abrir desde esa barra.
+- El master maneja varios mapas a la vez:
+  - pestañas de escena arriba: la activa de los jugadores marcada y las preparadas para previsualizar o editar sin que los jugadores las vean;
+  - "enlaces" en el mapa: zona de casillas o puerta que lleva a otra escena (datos["enlaces"] = [{casillas, escena_destino, aviso}]);
+  - cuando una ficha de jugador entra en un enlace, el master recibe un aviso con "Llevar al grupo a X" o "Ignorar", y puede preparar qué pasa al entrar o salir (momento asociado).
+- Jugadores: clic en cualquier ficha (aliado, enemigo, PNJ) u objeto del mapa abre su ventana de stats. Para enemigos, el jugador ve solo lo que el master haya revelado (por defecto nombre, estado aproximado de salud "ileso / herido / malherido / casi muerto" y estados visibles); el master puede revelar CA, PG o la ficha entera con un clic.

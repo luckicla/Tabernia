@@ -305,6 +305,7 @@
   function textoJuego(progreso) {
     const inst = est.juego && est.juego.instalado;
     const b = est.buscado;
+    if (progreso && progreso.fase === 'recursos') { const q = Math.round((progreso.progreso || 0) * 100); return `Descargando mapas, muebles y texturas 3D (solo la primera vez)... ${q}%<div class="barra-prog"><div style="width:${q}%"></div></div>`; }
     if (typeof progreso === 'number') return `Descargando el juego... ${Math.round(progreso * 100)}%<div class="barra-prog"><div style="width:${Math.round(progreso * 100)}%"></div></div>`;
     if (b && b.error === 'sin_versiones' && !inst) return 'El juego todavía no tiene ninguna versión publicada.';
     if (b && b.error && !inst) return 'No he podido mirar si hay versión del juego (sin conexión con GitHub).';
@@ -346,6 +347,7 @@
         if (!r.ok) { TAB.aviso('No se ha podido instalar el juego: ' + r.error, 'error'); return; }
         est.juego = await window.tab.juego.estado();
       }
+      await asegurarRecursos();
       const { data } = await sb.auth.getSession();
       const s = data.session;
       if (!s) { TAB.aviso('Se ha cerrado la sesión. Vuelve a entrar.', 'error'); return salir(); }
@@ -403,6 +405,13 @@
     if (est.ocupado) $('btn-continuar').disabled = true;
   }
 
+  async function asegurarRecursos() {
+    const r = await window.tab.recursos.asegurar();
+    pintarJuego();
+    if (!r.ok) TAB.aviso('No se han podido bajar los recursos 3D; el juego abrirá sin ellos.', 'error');
+    else if (r.nueva) TAB.aviso('Recursos 3D listos.', 'ok');
+  }
+
   // Abre el juego sin campaña (mesa libre, o el creador de mapas más adelante). Antes lo instala o actualiza.
   async function jugarLibre(extra) {
     if (est.ocupado) return;
@@ -414,6 +423,7 @@
       if (!inst || (b && b.version && comparar(b.version, inst.version) > 0)) {
         if (!(await instalarJuego(false))) return;
       }
+      await asegurarRecursos();
       const r = await window.tab.juego.jugar(null, extra);
       if (!r.ok) TAB.aviso('No se ha podido abrir el juego: ' + r.error, 'error');
     } finally { est.ocupado = false; }
@@ -515,6 +525,7 @@
     TAB.aplicarAjustes(a);
     TAB.ajustes.init();
     $('btn-libre').addEventListener('click', () => jugarLibre(['--demo']));
+    $('btn-creador').addEventListener('click', () => jugarLibre(['--creador']));
     TAB.amigos.init();
     document.querySelectorAll('.v-launcher').forEach((e) => { e.textContent = info.version; });
     window.tab.ajustes.alCambiar((n) => { TAB.aplicarAjustes(n); pintarAtajos(); if (TAB.amigos.estaAbierto()) $('pa-atajo').textContent = TAB.etiquetaCombo(n.controles.amigos); });

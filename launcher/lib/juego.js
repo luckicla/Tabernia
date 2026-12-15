@@ -5,6 +5,7 @@ const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
 const AdmZip = require('adm-zip');
+const crypto = require('crypto');
 
 const REPO = 'luckicla/Tabernia';
 const PREFIJO = 'juego-v';
@@ -94,6 +95,52 @@ function crear(carpetaDatos, carpetaJuego) {
     return instalado();
   }
 
+  // ---------------------------------------------------------- paquete de recursos 3D (release recursos-v*, aparte del juego)
+  const carpetaRecursos = path.join(carpetaDatos, 'recursos');
+  const pck = path.join(carpetaRecursos, 'recursos.pck');
+  function recursosInstalados() {
+    try { return fs.existsSync(pck) ? JSON.parse(fs.readFileSync(path.join(carpetaRecursos, 'instalado.json'), 'utf8')) : null; } catch (e) { return null; }
+  }
+  async function buscarRecursos() {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=40`, { headers: { 'User-Agent': UA, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) return null;
+      const rel = (await r.json()).filter((x) => String(x.tag_name).startsWith('recursos-v') && !x.draft)
+        .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))[0];
+      const a = rel && rel.assets.find((x) => x.name === 'recursos.json');
+      if (!a) return null;
+      const j = await (await fetch(a.browser_download_url, { headers: { 'User-Agent': UA } })).json();
+      return j && j.url && j.version ? j : null;
+    } catch (e) { return null; }
+  }
+  async function instalarRecursos(info, progreso) {
+    fs.mkdirSync(carpetaRecursos, { recursive: true });
+    const tmp = pck + '.descarga';
+    const r = await fetch(info.url, { headers: { 'User-Agent': UA } });
+    if (!r.ok || !r.body) throw new Error('descarga_' + r.status);
+    const total = Number(r.headers.get('content-length')) || info.tamano || 0;
+    const out = fs.createWriteStream(tmp);
+    const h = crypto.createHash('sha256');
+    let hecho = 0, ultimo = 0;
+    const lector = r.body.getReader();
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      hecho += value.length;
+      const b = Buffer.from(value);
+      h.update(b);
+      if (!out.write(b)) await new Promise((res) => out.once('drain', res));
+      const ahora = Date.now();
+      if (ahora - ultimo > 250) { ultimo = ahora; progreso(total ? hecho / total : 0); }
+    }
+    await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
+    if (info.sha256 && h.digest('hex') !== String(info.sha256).toLowerCase()) { fs.rmSync(tmp, { force: true }); throw new Error('recursos_corruptos'); }
+    fs.renameSync(tmp, pck);
+    fs.writeFileSync(path.join(carpetaRecursos, 'instalado.json'), JSON.stringify({ version: info.version, fecha: new Date().toISOString() }));
+    progreso(1);
+    return recursosInstalados();
+  }
+
   // opciones: { ajustes: ruta del ajustes.json, separar: true para que el juego siga vivo aunque se cierre el launcher }
   function jugar(sesion, alCerrar, opciones) {
     const op = opciones || {};
@@ -105,6 +152,7 @@ function crear(carpetaDatos, carpetaJuego) {
     const args = sesion ? ['--', '--sesion=' + fichaSesion] : ['--'];
     (op.extra || []).forEach((a) => args.push(a));
     if (op.ajustes) args.push('--ajustes=' + op.ajustes);
+    if (fs.existsSync(pck)) args.push('--recursos=' + pck);
     const hijo = spawn(exe, args, { cwd: path.dirname(exe), detached: !!op.separar, stdio: 'ignore' });
     if (op.separar) hijo.unref();
     hijo.on('exit', (code) => {
@@ -141,7 +189,7 @@ function crear(carpetaDatos, carpetaJuego) {
     return c.tam;
   }
 
-  return { instalado, buscar, instalar, jugar, borrar, cache, borrarCache, cambiarCarpeta, raiz: () => raiz };
+  return { recursosInstalados, buscarRecursos, instalarRecursos, instalado, buscar, instalar, jugar, borrar, cache, borrarCache, cambiarCarpeta, raiz: () => raiz };
 }
 
 module.exports = { crear, comparar };

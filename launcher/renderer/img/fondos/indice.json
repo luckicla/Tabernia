@@ -1,0 +1,1778 @@
+[
+{
+"archivo": "fondo_001_taberna_rustica_de_pueblo_con_barra_y_ch_normal.webp",
+"nombre": "Taberna rústica de pueblo con barra y chimenea (normal)",
+"tema": "taberna rústica de pueblo con barra y chimenea",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_002_taberna_rustica_de_pueblo_con_barra_y_ch_noche.webp",
+"nombre": "Taberna rústica de pueblo con barra y chimenea (noche)",
+"tema": "taberna rústica de pueblo con barra y chimenea",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_003_taberna_rustica_de_pueblo_con_barra_y_ch_abandonado.webp",
+"nombre": "Taberna rústica de pueblo con barra y chimenea (abandonado)",
+"tema": "taberna rústica de pueblo con barra y chimenea",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_004_taberna_rustica_de_pueblo_con_barra_y_ch_tras_pelea.webp",
+"nombre": "Taberna rústica de pueblo con barra y chimenea (tras_pelea)",
+"tema": "taberna rústica de pueblo con barra y chimenea",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_005_taberna_rustica_de_pueblo_con_barra_y_ch_pixel.webp",
+"nombre": "Taberna rústica de pueblo con barra y chimenea (pixel)",
+"tema": "taberna rústica de pueblo con barra y chimenea",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_006_posada_pasillo_y_tres_habitaciones_del_p_normal.webp",
+"nombre": "Posada: pasillo y tres habitaciones del piso de arriba (normal)",
+"tema": "posada: pasillo y tres habitaciones del piso de arriba",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_007_posada_pasillo_y_tres_habitaciones_del_p_noche.webp",
+"nombre": "Posada: pasillo y tres habitaciones del piso de arriba (noche)",
+"tema": "posada: pasillo y tres habitaciones del piso de arriba",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_008_posada_pasillo_y_tres_habitaciones_del_p_abandonado.webp",
+"nombre": "Posada: pasillo y tres habitaciones del piso de arriba (abandonado)",
+"tema": "posada: pasillo y tres habitaciones del piso de arriba",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_009_posada_pasillo_y_tres_habitaciones_del_p_tras_pelea.webp",
+"nombre": "Posada: pasillo y tres habitaciones del piso de arriba (tras_pelea)",
+"tema": "posada: pasillo y tres habitaciones del piso de arriba",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_010_posada_pasillo_y_tres_habitaciones_del_p_pixel.webp",
+"nombre": "Posada: pasillo y tres habitaciones del piso de arriba (pixel)",
+"tema": "posada: pasillo y tres habitaciones del piso de arriba",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_011_herreria_y_tienda_de_armas_normal.webp",
+"nombre": "Herrería y tienda de armas (normal)",
+"tema": "herrería y tienda de armas",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_012_herreria_y_tienda_de_armas_noche.webp",
+"nombre": "Herrería y tienda de armas (noche)",
+"tema": "herrería y tienda de armas",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_013_herreria_y_tienda_de_armas_abandonado.webp",
+"nombre": "Herrería y tienda de armas (abandonado)",
+"tema": "herrería y tienda de armas",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_014_herreria_y_tienda_de_armas_tras_pelea.webp",
+"nombre": "Herrería y tienda de armas (tras_pelea)",
+"tema": "herrería y tienda de armas",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_015_herreria_y_tienda_de_armas_pixel.webp",
+"nombre": "Herrería y tienda de armas (pixel)",
+"tema": "herrería y tienda de armas",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_016_tienda_de_alquimista_llena_de_estanteria_normal.webp",
+"nombre": "Tienda de alquimista llena de estanterías (normal)",
+"tema": "tienda de alquimista llena de estanterías",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_017_tienda_de_alquimista_llena_de_estanteria_noche.webp",
+"nombre": "Tienda de alquimista llena de estanterías (noche)",
+"tema": "tienda de alquimista llena de estanterías",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_018_tienda_de_alquimista_llena_de_estanteria_abandonado.webp",
+"nombre": "Tienda de alquimista llena de estanterías (abandonado)",
+"tema": "tienda de alquimista llena de estanterías",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_019_tienda_de_alquimista_llena_de_estanteria_tras_pelea.webp",
+"nombre": "Tienda de alquimista llena de estanterías (tras_pelea)",
+"tema": "tienda de alquimista llena de estanterías",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_020_tienda_de_alquimista_llena_de_estanteria_pixel.webp",
+"nombre": "Tienda de alquimista llena de estanterías (pixel)",
+"tema": "tienda de alquimista llena de estanterías",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_021_casa_de_campesinos_de_una_sola_sala_normal.webp",
+"nombre": "Casa de campesinos de una sola sala (normal)",
+"tema": "casa de campesinos de una sola sala",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_022_casa_de_campesinos_de_una_sola_sala_noche.webp",
+"nombre": "Casa de campesinos de una sola sala (noche)",
+"tema": "casa de campesinos de una sola sala",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_023_casa_de_campesinos_de_una_sola_sala_abandonado.webp",
+"nombre": "Casa de campesinos de una sola sala (abandonado)",
+"tema": "casa de campesinos de una sola sala",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_024_casa_de_campesinos_de_una_sola_sala_tras_pelea.webp",
+"nombre": "Casa de campesinos de una sola sala (tras_pelea)",
+"tema": "casa de campesinos de una sola sala",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_025_casa_de_campesinos_de_una_sola_sala_pixel.webp",
+"nombre": "Casa de campesinos de una sola sala (pixel)",
+"tema": "casa de campesinos de una sola sala",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_026_salon_de_una_mansion_noble_normal.webp",
+"nombre": "Salón de una mansión noble (normal)",
+"tema": "salón de una mansión noble",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_027_salon_de_una_mansion_noble_noche.webp",
+"nombre": "Salón de una mansión noble (noche)",
+"tema": "salón de una mansión noble",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_028_salon_de_una_mansion_noble_abandonado.webp",
+"nombre": "Salón de una mansión noble (abandonado)",
+"tema": "salón de una mansión noble",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_029_salon_de_una_mansion_noble_tras_pelea.webp",
+"nombre": "Salón de una mansión noble (tras_pelea)",
+"tema": "salón de una mansión noble",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_030_salon_de_una_mansion_noble_pixel.webp",
+"nombre": "Salón de una mansión noble (pixel)",
+"tema": "salón de una mansión noble",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_031_salon_del_trono_de_un_castillo_normal.webp",
+"nombre": "Salón del trono de un castillo (normal)",
+"tema": "salón del trono de un castillo",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_032_salon_del_trono_de_un_castillo_noche.webp",
+"nombre": "Salón del trono de un castillo (noche)",
+"tema": "salón del trono de un castillo",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_033_salon_del_trono_de_un_castillo_abandonado.webp",
+"nombre": "Salón del trono de un castillo (abandonado)",
+"tema": "salón del trono de un castillo",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_034_salon_del_trono_de_un_castillo_tras_pelea.webp",
+"nombre": "Salón del trono de un castillo (tras_pelea)",
+"tema": "salón del trono de un castillo",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_035_salon_del_trono_de_un_castillo_pixel.webp",
+"nombre": "Salón del trono de un castillo (pixel)",
+"tema": "salón del trono de un castillo",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_036_biblioteca_arcana_de_dos_alturas_normal.webp",
+"nombre": "Biblioteca arcana de dos alturas (normal)",
+"tema": "biblioteca arcana de dos alturas",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_037_biblioteca_arcana_de_dos_alturas_noche.webp",
+"nombre": "Biblioteca arcana de dos alturas (noche)",
+"tema": "biblioteca arcana de dos alturas",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_038_biblioteca_arcana_de_dos_alturas_abandonado.webp",
+"nombre": "Biblioteca arcana de dos alturas (abandonado)",
+"tema": "biblioteca arcana de dos alturas",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_039_biblioteca_arcana_de_dos_alturas_tras_pelea.webp",
+"nombre": "Biblioteca arcana de dos alturas (tras_pelea)",
+"tema": "biblioteca arcana de dos alturas",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_040_biblioteca_arcana_de_dos_alturas_pixel.webp",
+"nombre": "Biblioteca arcana de dos alturas (pixel)",
+"tema": "biblioteca arcana de dos alturas",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_041_laboratorio_en_lo_alto_de_una_torre_de_m_normal.webp",
+"nombre": "Laboratorio en lo alto de una torre de mago (normal)",
+"tema": "laboratorio en lo alto de una torre de mago",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_042_laboratorio_en_lo_alto_de_una_torre_de_m_noche.webp",
+"nombre": "Laboratorio en lo alto de una torre de mago (noche)",
+"tema": "laboratorio en lo alto de una torre de mago",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_043_laboratorio_en_lo_alto_de_una_torre_de_m_abandonado.webp",
+"nombre": "Laboratorio en lo alto de una torre de mago (abandonado)",
+"tema": "laboratorio en lo alto de una torre de mago",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_044_laboratorio_en_lo_alto_de_una_torre_de_m_tras_pelea.webp",
+"nombre": "Laboratorio en lo alto de una torre de mago (tras_pelea)",
+"tema": "laboratorio en lo alto de una torre de mago",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_045_laboratorio_en_lo_alto_de_una_torre_de_m_pixel.webp",
+"nombre": "Laboratorio en lo alto de una torre de mago (pixel)",
+"tema": "laboratorio en lo alto de una torre de mago",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_046_templo_luminoso_con_bancos_y_altar_normal.webp",
+"nombre": "Templo luminoso con bancos y altar (normal)",
+"tema": "templo luminoso con bancos y altar",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_047_templo_luminoso_con_bancos_y_altar_noche.webp",
+"nombre": "Templo luminoso con bancos y altar (noche)",
+"tema": "templo luminoso con bancos y altar",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_048_templo_luminoso_con_bancos_y_altar_abandonado.webp",
+"nombre": "Templo luminoso con bancos y altar (abandonado)",
+"tema": "templo luminoso con bancos y altar",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_049_templo_luminoso_con_bancos_y_altar_tras_pelea.webp",
+"nombre": "Templo luminoso con bancos y altar (tras_pelea)",
+"tema": "templo luminoso con bancos y altar",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_050_templo_luminoso_con_bancos_y_altar_pixel.webp",
+"nombre": "Templo luminoso con bancos y altar (pixel)",
+"tema": "templo luminoso con bancos y altar",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_051_capilla_de_una_secta_oscura_normal.webp",
+"nombre": "Capilla de una secta oscura (normal)",
+"tema": "capilla de una secta oscura",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_052_capilla_de_una_secta_oscura_noche.webp",
+"nombre": "Capilla de una secta oscura (noche)",
+"tema": "capilla de una secta oscura",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_053_capilla_de_una_secta_oscura_abandonado.webp",
+"nombre": "Capilla de una secta oscura (abandonado)",
+"tema": "capilla de una secta oscura",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_054_capilla_de_una_secta_oscura_tras_pelea.webp",
+"nombre": "Capilla de una secta oscura (tras_pelea)",
+"tema": "capilla de una secta oscura",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_055_capilla_de_una_secta_oscura_pixel.webp",
+"nombre": "Capilla de una secta oscura (pixel)",
+"tema": "capilla de una secta oscura",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_056_cripta_con_nichos_y_sarcofagos_normal.webp",
+"nombre": "Cripta con nichos y sarcófagos (normal)",
+"tema": "cripta con nichos y sarcófagos",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_057_cripta_con_nichos_y_sarcofagos_noche.webp",
+"nombre": "Cripta con nichos y sarcófagos (noche)",
+"tema": "cripta con nichos y sarcófagos",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_058_cripta_con_nichos_y_sarcofagos_abandonado.webp",
+"nombre": "Cripta con nichos y sarcófagos (abandonado)",
+"tema": "cripta con nichos y sarcófagos",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_059_cripta_con_nichos_y_sarcofagos_tras_pelea.webp",
+"nombre": "Cripta con nichos y sarcófagos (tras_pelea)",
+"tema": "cripta con nichos y sarcófagos",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_060_cripta_con_nichos_y_sarcofagos_pixel.webp",
+"nombre": "Cripta con nichos y sarcófagos (pixel)",
+"tema": "cripta con nichos y sarcófagos",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_061_mazmorra_con_pasillo_y_celdas_normal.webp",
+"nombre": "Mazmorra con pasillo y celdas (normal)",
+"tema": "mazmorra con pasillo y celdas",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_062_mazmorra_con_pasillo_y_celdas_noche.webp",
+"nombre": "Mazmorra con pasillo y celdas (noche)",
+"tema": "mazmorra con pasillo y celdas",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_063_mazmorra_con_pasillo_y_celdas_abandonado.webp",
+"nombre": "Mazmorra con pasillo y celdas (abandonado)",
+"tema": "mazmorra con pasillo y celdas",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_064_mazmorra_con_pasillo_y_celdas_tras_pelea.webp",
+"nombre": "Mazmorra con pasillo y celdas (tras_pelea)",
+"tema": "mazmorra con pasillo y celdas",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_065_mazmorra_con_pasillo_y_celdas_pixel.webp",
+"nombre": "Mazmorra con pasillo y celdas (pixel)",
+"tema": "mazmorra con pasillo y celdas",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_066_cuartel_de_la_guardia_de_la_ciudad_normal.webp",
+"nombre": "Cuartel de la guardia de la ciudad (normal)",
+"tema": "cuartel de la guardia de la ciudad",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_067_cuartel_de_la_guardia_de_la_ciudad_noche.webp",
+"nombre": "Cuartel de la guardia de la ciudad (noche)",
+"tema": "cuartel de la guardia de la ciudad",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_068_cuartel_de_la_guardia_de_la_ciudad_abandonado.webp",
+"nombre": "Cuartel de la guardia de la ciudad (abandonado)",
+"tema": "cuartel de la guardia de la ciudad",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_069_cuartel_de_la_guardia_de_la_ciudad_tras_pelea.webp",
+"nombre": "Cuartel de la guardia de la ciudad (tras_pelea)",
+"tema": "cuartel de la guardia de la ciudad",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_070_cuartel_de_la_guardia_de_la_ciudad_pixel.webp",
+"nombre": "Cuartel de la guardia de la ciudad (pixel)",
+"tema": "cuartel de la guardia de la ciudad",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_071_cocina_grande_de_castillo_normal.webp",
+"nombre": "Cocina grande de castillo (normal)",
+"tema": "cocina grande de castillo",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_072_cocina_grande_de_castillo_noche.webp",
+"nombre": "Cocina grande de castillo (noche)",
+"tema": "cocina grande de castillo",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_073_cocina_grande_de_castillo_abandonado.webp",
+"nombre": "Cocina grande de castillo (abandonado)",
+"tema": "cocina grande de castillo",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_074_cocina_grande_de_castillo_tras_pelea.webp",
+"nombre": "Cocina grande de castillo (tras_pelea)",
+"tema": "cocina grande de castillo",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_075_cocina_grande_de_castillo_pixel.webp",
+"nombre": "Cocina grande de castillo (pixel)",
+"tema": "cocina grande de castillo",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_076_bodega_de_taberna_con_barriles_normal.webp",
+"nombre": "Bodega de taberna con barriles (normal)",
+"tema": "bodega de taberna con barriles",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_077_bodega_de_taberna_con_barriles_noche.webp",
+"nombre": "Bodega de taberna con barriles (noche)",
+"tema": "bodega de taberna con barriles",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_078_bodega_de_taberna_con_barriles_abandonado.webp",
+"nombre": "Bodega de taberna con barriles (abandonado)",
+"tema": "bodega de taberna con barriles",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_079_bodega_de_taberna_con_barriles_tras_pelea.webp",
+"nombre": "Bodega de taberna con barriles (tras_pelea)",
+"tema": "bodega de taberna con barriles",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_080_bodega_de_taberna_con_barriles_pixel.webp",
+"nombre": "Bodega de taberna con barriles (pixel)",
+"tema": "bodega de taberna con barriles",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_081_casa_de_banos_con_piscinas_normal.webp",
+"nombre": "Casa de baños con piscinas (normal)",
+"tema": "casa de baños con piscinas",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_082_casa_de_banos_con_piscinas_noche.webp",
+"nombre": "Casa de baños con piscinas (noche)",
+"tema": "casa de baños con piscinas",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_083_casa_de_banos_con_piscinas_abandonado.webp",
+"nombre": "Casa de baños con piscinas (abandonado)",
+"tema": "casa de baños con piscinas",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_084_casa_de_banos_con_piscinas_tras_pelea.webp",
+"nombre": "Casa de baños con piscinas (tras_pelea)",
+"tema": "casa de baños con piscinas",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_085_casa_de_banos_con_piscinas_pixel.webp",
+"nombre": "Casa de baños con piscinas (pixel)",
+"tema": "casa de baños con piscinas",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_086_teatro_con_escenario_y_butacas_normal.webp",
+"nombre": "Teatro con escenario y butacas (normal)",
+"tema": "teatro con escenario y butacas",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_088_teatro_con_escenario_y_butacas_abandonado.webp",
+"nombre": "Teatro con escenario y butacas (abandonado)",
+"tema": "teatro con escenario y butacas",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_089_teatro_con_escenario_y_butacas_tras_pelea.webp",
+"nombre": "Teatro con escenario y butacas (tras_pelea)",
+"tema": "teatro con escenario y butacas",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_090_teatro_con_escenario_y_butacas_pixel.webp",
+"nombre": "Teatro con escenario y butacas (pixel)",
+"tema": "teatro con escenario y butacas",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_091_guarida_del_gremio_de_ladrones_normal.webp",
+"nombre": "Guarida del gremio de ladrones (normal)",
+"tema": "guarida del gremio de ladrones",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_092_guarida_del_gremio_de_ladrones_noche.webp",
+"nombre": "Guarida del gremio de ladrones (noche)",
+"tema": "guarida del gremio de ladrones",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_093_guarida_del_gremio_de_ladrones_abandonado.webp",
+"nombre": "Guarida del gremio de ladrones (abandonado)",
+"tema": "guarida del gremio de ladrones",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_094_guarida_del_gremio_de_ladrones_tras_pelea.webp",
+"nombre": "Guarida del gremio de ladrones (tras_pelea)",
+"tema": "guarida del gremio de ladrones",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_095_guarida_del_gremio_de_ladrones_pixel.webp",
+"nombre": "Guarida del gremio de ladrones (pixel)",
+"tema": "guarida del gremio de ladrones",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_096_sala_de_banquetes_normal.webp",
+"nombre": "Sala de banquetes (normal)",
+"tema": "sala de banquetes",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_097_sala_de_banquetes_noche.webp",
+"nombre": "Sala de banquetes (noche)",
+"tema": "sala de banquetes",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_098_sala_de_banquetes_abandonado.webp",
+"nombre": "Sala de banquetes (abandonado)",
+"tema": "sala de banquetes",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_099_sala_de_banquetes_tras_pelea.webp",
+"nombre": "Sala de banquetes (tras_pelea)",
+"tema": "sala de banquetes",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_100_sala_de_banquetes_pixel.webp",
+"nombre": "Sala de banquetes (pixel)",
+"tema": "sala de banquetes",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_101_cueva_natural_con_estalagmitas_normal.webp",
+"nombre": "Cueva natural con estalagmitas (normal)",
+"tema": "cueva natural con estalagmitas",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_102_cueva_natural_con_estalagmitas_noche.webp",
+"nombre": "Cueva natural con estalagmitas (noche)",
+"tema": "cueva natural con estalagmitas",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_103_cueva_natural_con_estalagmitas_abandonado.webp",
+"nombre": "Cueva natural con estalagmitas (abandonado)",
+"tema": "cueva natural con estalagmitas",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_104_cueva_natural_con_estalagmitas_tras_pelea.webp",
+"nombre": "Cueva natural con estalagmitas (tras_pelea)",
+"tema": "cueva natural con estalagmitas",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_105_cueva_natural_con_estalagmitas_pixel.webp",
+"nombre": "Cueva natural con estalagmitas (pixel)",
+"tema": "cueva natural con estalagmitas",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_106_mina_enana_abandonada_con_railes_normal.webp",
+"nombre": "Mina enana abandonada con raíles (normal)",
+"tema": "mina enana abandonada con raíles",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_107_mina_enana_abandonada_con_railes_noche.webp",
+"nombre": "Mina enana abandonada con raíles (noche)",
+"tema": "mina enana abandonada con raíles",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_108_mina_enana_abandonada_con_railes_abandonado.webp",
+"nombre": "Mina enana abandonada con raíles (abandonado)",
+"tema": "mina enana abandonada con raíles",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_109_mina_enana_abandonada_con_railes_tras_pelea.webp",
+"nombre": "Mina enana abandonada con raíles (tras_pelea)",
+"tema": "mina enana abandonada con raíles",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_110_mina_enana_abandonada_con_railes_pixel.webp",
+"nombre": "Mina enana abandonada con raíles (pixel)",
+"tema": "mina enana abandonada con raíles",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_111_cloacas_de_la_ciudad_normal.webp",
+"nombre": "Cloacas de la ciudad (normal)",
+"tema": "cloacas de la ciudad",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_112_cloacas_de_la_ciudad_noche.webp",
+"nombre": "Cloacas de la ciudad (noche)",
+"tema": "cloacas de la ciudad",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_113_cloacas_de_la_ciudad_abandonado.webp",
+"nombre": "Cloacas de la ciudad (abandonado)",
+"tema": "cloacas de la ciudad",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_114_cloacas_de_la_ciudad_tras_pelea.webp",
+"nombre": "Cloacas de la ciudad (tras_pelea)",
+"tema": "cloacas de la ciudad",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_115_cloacas_de_la_ciudad_pixel.webp",
+"nombre": "Cloacas de la ciudad (pixel)",
+"tema": "cloacas de la ciudad",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_116_rio_subterraneo_con_orillas_de_piedra_normal.webp",
+"nombre": "Río subterráneo con orillas de piedra (normal)",
+"tema": "río subterráneo con orillas de piedra",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_117_rio_subterraneo_con_orillas_de_piedra_noche.webp",
+"nombre": "Río subterráneo con orillas de piedra (noche)",
+"tema": "río subterráneo con orillas de piedra",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_118_rio_subterraneo_con_orillas_de_piedra_abandonado.webp",
+"nombre": "Río subterráneo con orillas de piedra (abandonado)",
+"tema": "río subterráneo con orillas de piedra",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_119_rio_subterraneo_con_orillas_de_piedra_tras_pelea.webp",
+"nombre": "Río subterráneo con orillas de piedra (tras_pelea)",
+"tema": "río subterráneo con orillas de piedra",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_120_rio_subterraneo_con_orillas_de_piedra_pixel.webp",
+"nombre": "Río subterráneo con orillas de piedra (pixel)",
+"tema": "río subterráneo con orillas de piedra",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_121_caverna_de_cristales_brillantes_normal.webp",
+"nombre": "Caverna de cristales brillantes (normal)",
+"tema": "caverna de cristales brillantes",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_122_caverna_de_cristales_brillantes_noche.webp",
+"nombre": "Caverna de cristales brillantes (noche)",
+"tema": "caverna de cristales brillantes",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_123_caverna_de_cristales_brillantes_abandonado.webp",
+"nombre": "Caverna de cristales brillantes (abandonado)",
+"tema": "caverna de cristales brillantes",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_124_caverna_de_cristales_brillantes_tras_pelea.webp",
+"nombre": "Caverna de cristales brillantes (tras_pelea)",
+"tema": "caverna de cristales brillantes",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_125_caverna_de_cristales_brillantes_pixel.webp",
+"nombre": "Caverna de cristales brillantes (pixel)",
+"tema": "caverna de cristales brillantes",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_126_guarida_de_dragon_con_tesoro_normal.webp",
+"nombre": "Guarida de dragón con tesoro (normal)",
+"tema": "guarida de dragón con tesoro",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_127_guarida_de_dragon_con_tesoro_noche.webp",
+"nombre": "Guarida de dragón con tesoro (noche)",
+"tema": "guarida de dragón con tesoro",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_128_guarida_de_dragon_con_tesoro_abandonado.webp",
+"nombre": "Guarida de dragón con tesoro (abandonado)",
+"tema": "guarida de dragón con tesoro",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_129_guarida_de_dragon_con_tesoro_tras_pelea.webp",
+"nombre": "Guarida de dragón con tesoro (tras_pelea)",
+"tema": "guarida de dragón con tesoro",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_130_guarida_de_dragon_con_tesoro_pixel.webp",
+"nombre": "Guarida de dragón con tesoro (pixel)",
+"tema": "guarida de dragón con tesoro",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_131_caverna_de_hongos_gigantes_de_la_infraos_normal.webp",
+"nombre": "Caverna de hongos gigantes de la Infraoscuridad (normal)",
+"tema": "caverna de hongos gigantes de la Infraoscuridad",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_132_caverna_de_hongos_gigantes_de_la_infraos_noche.webp",
+"nombre": "Caverna de hongos gigantes de la Infraoscuridad (noche)",
+"tema": "caverna de hongos gigantes de la Infraoscuridad",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_133_caverna_de_hongos_gigantes_de_la_infraos_abandonado.webp",
+"nombre": "Caverna de hongos gigantes de la Infraoscuridad (abandonado)",
+"tema": "caverna de hongos gigantes de la Infraoscuridad",
+"variante": "abandonado",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_135_caverna_de_hongos_gigantes_de_la_infraos_pixel.webp",
+"nombre": "Caverna de hongos gigantes de la Infraoscuridad (pixel)",
+"tema": "caverna de hongos gigantes de la Infraoscuridad",
+"variante": "pixel",
+"grupo": "Interior",
+"estilo": "pixel"
+},
+{
+"archivo": "fondo_136_templo_enano_excavado_en_la_roca_normal.webp",
+"nombre": "Templo enano excavado en la roca (normal)",
+"tema": "templo enano excavado en la roca",
+"variante": "normal",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_137_templo_enano_excavado_en_la_roca_noche.webp",
+"nombre": "Templo enano excavado en la roca (noche)",
+"tema": "templo enano excavado en la roca",
+"variante": "noche",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_139_templo_enano_excavado_en_la_roca_tras_pelea.webp",
+"nombre": "Templo enano excavado en la roca (tras_pelea)",
+"tema": "templo enano excavado en la roca",
+"variante": "tras_pelea",
+"grupo": "Interior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_141_camino_de_tierra_que_cruza_un_bosque_dia.webp",
+"nombre": "Camino de tierra que cruza un bosque (dia)",
+"tema": "camino de tierra que cruza un bosque",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_142_camino_de_tierra_que_cruza_un_bosque_noche.webp",
+"nombre": "Camino de tierra que cruza un bosque (noche)",
+"tema": "camino de tierra que cruza un bosque",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_143_camino_de_tierra_que_cruza_un_bosque_invierno.webp",
+"nombre": "Camino de tierra que cruza un bosque (invierno)",
+"tema": "camino de tierra que cruza un bosque",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_144_camino_de_tierra_que_cruza_un_bosque_tormenta.webp",
+"nombre": "Camino de tierra que cruza un bosque (tormenta)",
+"tema": "camino de tierra que cruza un bosque",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_145_camino_de_tierra_que_cruza_un_bosque_tinta.webp",
+"nombre": "Camino de tierra que cruza un bosque (tinta)",
+"tema": "camino de tierra que cruza un bosque",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_146_claro_del_bosque_con_ruinas_cubiertas_de_dia.webp",
+"nombre": "Claro del bosque con ruinas cubiertas de musgo (dia)",
+"tema": "claro del bosque con ruinas cubiertas de musgo",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_147_claro_del_bosque_con_ruinas_cubiertas_de_noche.webp",
+"nombre": "Claro del bosque con ruinas cubiertas de musgo (noche)",
+"tema": "claro del bosque con ruinas cubiertas de musgo",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_148_claro_del_bosque_con_ruinas_cubiertas_de_invierno.webp",
+"nombre": "Claro del bosque con ruinas cubiertas de musgo (invierno)",
+"tema": "claro del bosque con ruinas cubiertas de musgo",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_173_playa_con_un_barco_naufragado_invierno.webp",
+"nombre": "Playa con un barco naufragado (invierno)",
+"tema": "playa con un barco naufragado",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_174_playa_con_un_barco_naufragado_tormenta.webp",
+"nombre": "Playa con un barco naufragado (tormenta)",
+"tema": "playa con un barco naufragado",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_175_playa_con_un_barco_naufragado_tinta.webp",
+"nombre": "Playa con un barco naufragado (tinta)",
+"tema": "playa con un barco naufragado",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_176_oasis_en_el_desierto_dia.webp",
+"nombre": "Oasis en el desierto (dia)",
+"tema": "oasis en el desierto",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_177_oasis_en_el_desierto_noche.webp",
+"nombre": "Oasis en el desierto (noche)",
+"tema": "oasis en el desierto",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_178_oasis_en_el_desierto_invierno.webp",
+"nombre": "Oasis en el desierto (invierno)",
+"tema": "oasis en el desierto",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_179_oasis_en_el_desierto_tormenta.webp",
+"nombre": "Oasis en el desierto (tormenta)",
+"tema": "oasis en el desierto",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_180_oasis_en_el_desierto_tinta.webp",
+"nombre": "Oasis en el desierto (tinta)",
+"tema": "oasis en el desierto",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_181_paso_de_montana_estrecho_dia.webp",
+"nombre": "Paso de montaña estrecho (dia)",
+"tema": "paso de montaña estrecho",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_182_paso_de_montana_estrecho_noche.webp",
+"nombre": "Paso de montaña estrecho (noche)",
+"tema": "paso de montaña estrecho",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_183_paso_de_montana_estrecho_invierno.webp",
+"nombre": "Paso de montaña estrecho (invierno)",
+"tema": "paso de montaña estrecho",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_184_paso_de_montana_estrecho_tormenta.webp",
+"nombre": "Paso de montaña estrecho (tormenta)",
+"tema": "paso de montaña estrecho",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_185_paso_de_montana_estrecho_tinta.webp",
+"nombre": "Paso de montaña estrecho (tinta)",
+"tema": "paso de montaña estrecho",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_186_pantano_con_pasarelas_de_madera_dia.webp",
+"nombre": "Pantano con pasarelas de madera (dia)",
+"tema": "pantano con pasarelas de madera",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_187_pantano_con_pasarelas_de_madera_noche.webp",
+"nombre": "Pantano con pasarelas de madera (noche)",
+"tema": "pantano con pasarelas de madera",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_188_pantano_con_pasarelas_de_madera_invierno.webp",
+"nombre": "Pantano con pasarelas de madera (invierno)",
+"tema": "pantano con pasarelas de madera",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_189_pantano_con_pasarelas_de_madera_tormenta.webp",
+"nombre": "Pantano con pasarelas de madera (tormenta)",
+"tema": "pantano con pasarelas de madera",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_190_pantano_con_pasarelas_de_madera_tinta.webp",
+"nombre": "Pantano con pasarelas de madera (tinta)",
+"tema": "pantano con pasarelas de madera",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_191_campamento_junto_a_una_hoguera_en_el_bos_dia.webp",
+"nombre": "Campamento junto a una hoguera en el bosque (dia)",
+"tema": "campamento junto a una hoguera en el bosque",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_192_campamento_junto_a_una_hoguera_en_el_bos_noche.webp",
+"nombre": "Campamento junto a una hoguera en el bosque (noche)",
+"tema": "campamento junto a una hoguera en el bosque",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_193_campamento_junto_a_una_hoguera_en_el_bos_invierno.webp",
+"nombre": "Campamento junto a una hoguera en el bosque (invierno)",
+"tema": "campamento junto a una hoguera en el bosque",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_194_campamento_junto_a_una_hoguera_en_el_bos_tormenta.webp",
+"nombre": "Campamento junto a una hoguera en el bosque (tormenta)",
+"tema": "campamento junto a una hoguera en el bosque",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_195_campamento_junto_a_una_hoguera_en_el_bos_tinta.webp",
+"nombre": "Campamento junto a una hoguera en el bosque (tinta)",
+"tema": "campamento junto a una hoguera en el bosque",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_196_granja_con_establo_y_cercados_dia.webp",
+"nombre": "Granja con establo y cercados (dia)",
+"tema": "granja con establo y cercados",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_197_granja_con_establo_y_cercados_noche.webp",
+"nombre": "Granja con establo y cercados (noche)",
+"tema": "granja con establo y cercados",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_198_granja_con_establo_y_cercados_invierno.webp",
+"nombre": "Granja con establo y cercados (invierno)",
+"tema": "granja con establo y cercados",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_199_granja_con_establo_y_cercados_tormenta.webp",
+"nombre": "Granja con establo y cercados (tormenta)",
+"tema": "granja con establo y cercados",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_200_granja_con_establo_y_cercados_tinta.webp",
+"nombre": "Granja con establo y cercados (tinta)",
+"tema": "granja con establo y cercados",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_201_cementerio_con_mausoleos_dia.webp",
+"nombre": "Cementerio con mausoleos (dia)",
+"tema": "cementerio con mausoleos",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_202_cementerio_con_mausoleos_noche.webp",
+"nombre": "Cementerio con mausoleos (noche)",
+"tema": "cementerio con mausoleos",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_203_cementerio_con_mausoleos_invierno.webp",
+"nombre": "Cementerio con mausoleos (invierno)",
+"tema": "cementerio con mausoleos",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_204_cementerio_con_mausoleos_tormenta.webp",
+"nombre": "Cementerio con mausoleos (tormenta)",
+"tema": "cementerio con mausoleos",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_205_cementerio_con_mausoleos_tinta.webp",
+"nombre": "Cementerio con mausoleos (tinta)",
+"tema": "cementerio con mausoleos",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_206_circulo_de_piedras_en_una_colina_dia.webp",
+"nombre": "Círculo de piedras en una colina (dia)",
+"tema": "círculo de piedras en una colina",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_207_circulo_de_piedras_en_una_colina_noche.webp",
+"nombre": "Círculo de piedras en una colina (noche)",
+"tema": "círculo de piedras en una colina",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_208_circulo_de_piedras_en_una_colina_invierno.webp",
+"nombre": "Círculo de piedras en una colina (invierno)",
+"tema": "círculo de piedras en una colina",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_209_circulo_de_piedras_en_una_colina_tormenta.webp",
+"nombre": "Círculo de piedras en una colina (tormenta)",
+"tema": "círculo de piedras en una colina",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_210_circulo_de_piedras_en_una_colina_tinta.webp",
+"nombre": "Círculo de piedras en una colina (tinta)",
+"tema": "círculo de piedras en una colina",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_211_cubierta_de_un_barco_en_alta_mar_dia.webp",
+"nombre": "Cubierta de un barco en alta mar (dia)",
+"tema": "cubierta de un barco en alta mar",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_212_cubierta_de_un_barco_en_alta_mar_noche.webp",
+"nombre": "Cubierta de un barco en alta mar (noche)",
+"tema": "cubierta de un barco en alta mar",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_213_cubierta_de_un_barco_en_alta_mar_invierno.webp",
+"nombre": "Cubierta de un barco en alta mar (invierno)",
+"tema": "cubierta de un barco en alta mar",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_214_cubierta_de_un_barco_en_alta_mar_tormenta.webp",
+"nombre": "Cubierta de un barco en alta mar (tormenta)",
+"tema": "cubierta de un barco en alta mar",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_215_cubierta_de_un_barco_en_alta_mar_tinta.webp",
+"nombre": "Cubierta de un barco en alta mar (tinta)",
+"tema": "cubierta de un barco en alta mar",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_216_murallas_de_un_castillo_bajo_asedio_dia.webp",
+"nombre": "Murallas de un castillo bajo asedio (dia)",
+"tema": "murallas de un castillo bajo asedio",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_217_murallas_de_un_castillo_bajo_asedio_noche.webp",
+"nombre": "Murallas de un castillo bajo asedio (noche)",
+"tema": "murallas de un castillo bajo asedio",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_218_murallas_de_un_castillo_bajo_asedio_invierno.webp",
+"nombre": "Murallas de un castillo bajo asedio (invierno)",
+"tema": "murallas de un castillo bajo asedio",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_219_murallas_de_un_castillo_bajo_asedio_tormenta.webp",
+"nombre": "Murallas de un castillo bajo asedio (tormenta)",
+"tema": "murallas de un castillo bajo asedio",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_220_murallas_de_un_castillo_bajo_asedio_tinta.webp",
+"nombre": "Murallas de un castillo bajo asedio (tinta)",
+"tema": "murallas de un castillo bajo asedio",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_221_arena_de_gladiadores_dia.webp",
+"nombre": "Arena de gladiadores (dia)",
+"tema": "arena de gladiadores",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_222_arena_de_gladiadores_noche.webp",
+"nombre": "Arena de gladiadores (noche)",
+"tema": "arena de gladiadores",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_223_arena_de_gladiadores_invierno.webp",
+"nombre": "Arena de gladiadores (invierno)",
+"tema": "arena de gladiadores",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_224_arena_de_gladiadores_tormenta.webp",
+"nombre": "Arena de gladiadores (tormenta)",
+"tema": "arena de gladiadores",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_225_arena_de_gladiadores_tinta.webp",
+"nombre": "Arena de gladiadores (tinta)",
+"tema": "arena de gladiadores",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_226_puente_colgante_sobre_un_abismo_dia.webp",
+"nombre": "Puente colgante sobre un abismo (dia)",
+"tema": "puente colgante sobre un abismo",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_227_puente_colgante_sobre_un_abismo_noche.webp",
+"nombre": "Puente colgante sobre un abismo (noche)",
+"tema": "puente colgante sobre un abismo",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_228_puente_colgante_sobre_un_abismo_invierno.webp",
+"nombre": "Puente colgante sobre un abismo (invierno)",
+"tema": "puente colgante sobre un abismo",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_229_puente_colgante_sobre_un_abismo_tormenta.webp",
+"nombre": "Puente colgante sobre un abismo (tormenta)",
+"tema": "puente colgante sobre un abismo",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_230_puente_colgante_sobre_un_abismo_tinta.webp",
+"nombre": "Puente colgante sobre un abismo (tinta)",
+"tema": "puente colgante sobre un abismo",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_231_borde_de_un_crater_volcanico_dia.webp",
+"nombre": "Borde de un cráter volcánico (dia)",
+"tema": "borde de un cráter volcánico",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_232_borde_de_un_crater_volcanico_noche.webp",
+"nombre": "Borde de un cráter volcánico (noche)",
+"tema": "borde de un cráter volcánico",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_233_borde_de_un_crater_volcanico_invierno.webp",
+"nombre": "Borde de un cráter volcánico (invierno)",
+"tema": "borde de un cráter volcánico",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_234_borde_de_un_crater_volcanico_tormenta.webp",
+"nombre": "Borde de un cráter volcánico (tormenta)",
+"tema": "borde de un cráter volcánico",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_235_borde_de_un_crater_volcanico_tinta.webp",
+"nombre": "Borde de un cráter volcánico (tinta)",
+"tema": "borde de un cráter volcánico",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_236_glaciar_con_grietas_dia.webp",
+"nombre": "Glaciar con grietas (dia)",
+"tema": "glaciar con grietas",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_237_glaciar_con_grietas_noche.webp",
+"nombre": "Glaciar con grietas (noche)",
+"tema": "glaciar con grietas",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_238_glaciar_con_grietas_invierno.webp",
+"nombre": "Glaciar con grietas (invierno)",
+"tema": "glaciar con grietas",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_239_glaciar_con_grietas_tormenta.webp",
+"nombre": "Glaciar con grietas (tormenta)",
+"tema": "glaciar con grietas",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_240_glaciar_con_grietas_tinta.webp",
+"nombre": "Glaciar con grietas (tinta)",
+"tema": "glaciar con grietas",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_241_torre_en_ruinas_en_la_cima_de_un_monte_dia.webp",
+"nombre": "Torre en ruinas en la cima de un monte (dia)",
+"tema": "torre en ruinas en la cima de un monte",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_242_torre_en_ruinas_en_la_cima_de_un_monte_noche.webp",
+"nombre": "Torre en ruinas en la cima de un monte (noche)",
+"tema": "torre en ruinas en la cima de un monte",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_243_torre_en_ruinas_en_la_cima_de_un_monte_invierno.webp",
+"nombre": "Torre en ruinas en la cima de un monte (invierno)",
+"tema": "torre en ruinas en la cima de un monte",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_244_torre_en_ruinas_en_la_cima_de_un_monte_tormenta.webp",
+"nombre": "Torre en ruinas en la cima de un monte (tormenta)",
+"tema": "torre en ruinas en la cima de un monte",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_245_torre_en_ruinas_en_la_cima_de_un_monte_tinta.webp",
+"nombre": "Torre en ruinas en la cima de un monte (tinta)",
+"tema": "torre en ruinas en la cima de un monte",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+},
+{
+"archivo": "fondo_246_paisaje_infernal_de_roca_y_fuego_dia.webp",
+"nombre": "Paisaje infernal de roca y fuego (dia)",
+"tema": "paisaje infernal de roca y fuego",
+"variante": "dia",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_247_paisaje_infernal_de_roca_y_fuego_noche.webp",
+"nombre": "Paisaje infernal de roca y fuego (noche)",
+"tema": "paisaje infernal de roca y fuego",
+"variante": "noche",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_248_paisaje_infernal_de_roca_y_fuego_invierno.webp",
+"nombre": "Paisaje infernal de roca y fuego (invierno)",
+"tema": "paisaje infernal de roca y fuego",
+"variante": "invierno",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_249_paisaje_infernal_de_roca_y_fuego_tormenta.webp",
+"nombre": "Paisaje infernal de roca y fuego (tormenta)",
+"tema": "paisaje infernal de roca y fuego",
+"variante": "tormenta",
+"grupo": "Exterior",
+"estilo": "pintado"
+},
+{
+"archivo": "fondo_250_paisaje_infernal_de_roca_y_fuego_tinta.webp",
+"nombre": "Paisaje infernal de roca y fuego (tinta)",
+"tema": "paisaje infernal de roca y fuego",
+"variante": "tinta",
+"grupo": "Exterior",
+"estilo": "tinta"
+}
+]

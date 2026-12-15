@@ -1,7 +1,7 @@
 {
   "name": "tabernia-launcher",
   "productName": "Tabernia",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Launcher de Tabernia: rol online con tus amigos.",
   "author": "FerenJoy",
   "homepage": "https://github.com/luckicla/Tabernia",
@@ -27,6 +27,14 @@
     "productName": "Tabernia",
     "copyright": "FerenJoy",
     "asar": true,
+    "protocols": [
+      {
+        "name": "Tabernia",
+        "schemes": [
+          "tabernia"
+        ]
+      }
+    ],
     "directories": {
       "output": "dist",
       "buildResources": "assets-build"

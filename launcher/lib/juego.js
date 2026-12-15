@@ -22,13 +22,19 @@ function comparar(a, b) {
   return 0;
 }
 
-function crear(carpetaDatos) {
-  const raiz = path.join(carpetaDatos, 'juego');
-  const fichaInstalado = path.join(raiz, 'instalado.json');
+// carpetaJuego: carpeta elegida por el usuario para instalar el juego ('' = dentro de los datos del launcher).
+function crear(carpetaDatos, carpetaJuego) {
+  let raiz = carpetaJuego ? path.join(carpetaJuego, 'Tabernia-juego') : path.join(carpetaDatos, 'juego');
+  const fichaInstalado = () => path.join(raiz, 'instalado.json');
+
+  function cambiarCarpeta(nueva) {
+    raiz = nueva ? path.join(nueva, 'Tabernia-juego') : path.join(carpetaDatos, 'juego');
+    return raiz;
+  }
 
   function instalado() {
     try {
-      const j = JSON.parse(fs.readFileSync(fichaInstalado, 'utf8'));
+      const j = JSON.parse(fs.readFileSync(fichaInstalado(), 'utf8'));
       if (j && j.version && fs.existsSync(path.join(raiz, j.version, EJECUTABLE[process.platform] || ''))) return j;
     } catch (e) { /* no hay juego instalado */ }
     return null;
@@ -79,7 +85,7 @@ function crear(carpetaDatos) {
     const exe = path.join(destino, EJECUTABLE[process.platform]);
     if (!fs.existsSync(exe)) throw new Error('falta_ejecutable');
     if (process.platform !== 'win32') fs.chmodSync(exe, 0o755);
-    fs.writeFileSync(fichaInstalado, JSON.stringify({ version: info.version, fecha: new Date().toISOString() }));
+    fs.writeFileSync(fichaInstalado(), JSON.stringify({ version: info.version, fecha: new Date().toISOString() }));
     // borrar versiones viejas
     for (const d of fs.readdirSync(raiz)) {
       const p = path.join(raiz, d);
@@ -88,13 +94,18 @@ function crear(carpetaDatos) {
     return instalado();
   }
 
-  function jugar(sesion, alCerrar) {
+  // opciones: { ajustes: ruta del ajustes.json, separar: true para que el juego siga vivo aunque se cierre el launcher }
+  function jugar(sesion, alCerrar, opciones) {
+    const op = opciones || {};
     const inst = instalado();
     if (!inst) throw new Error('no_instalado');
     const fichaSesion = path.join(carpetaDatos, 'sesion.json');
     fs.writeFileSync(fichaSesion, JSON.stringify(sesion), { mode: 0o600 });
     const exe = path.join(raiz, inst.version, EJECUTABLE[process.platform]);
-    const hijo = spawn(exe, ['--', '--sesion=' + fichaSesion], { cwd: path.dirname(exe), detached: false, stdio: 'ignore' });
+    const args = ['--', '--sesion=' + fichaSesion];
+    if (op.ajustes) args.push('--ajustes=' + op.ajustes);
+    const hijo = spawn(exe, args, { cwd: path.dirname(exe), detached: !!op.separar, stdio: 'ignore' });
+    if (op.separar) hijo.unref();
     hijo.on('exit', (code) => {
       try { fs.rmSync(fichaSesion, { force: true }); } catch (e) { /* nada */ }
       alCerrar(code);
@@ -103,7 +114,33 @@ function crear(carpetaDatos) {
     return true;
   }
 
-  return { instalado, buscar, instalar, jugar };
+  // Borra el juego instalado (el siguiente "Entrar a la mesa" lo vuelve a descargar).
+  function borrar() {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+
+  // Descargas a medias que se quedan en la carpeta temporal.
+  function cache() {
+    const tmp = os.tmpdir();
+    let tam = 0;
+    const lista = [];
+    try {
+      for (const f of fs.readdirSync(tmp)) {
+        if (/^tabernia-.*\.zip$/.test(f)) {
+          const p = path.join(tmp, f);
+          try { tam += fs.statSync(p).size; lista.push(p); } catch (e) { /* nada */ }
+        }
+      }
+    } catch (e) { /* nada */ }
+    return { tam, lista };
+  }
+  function borrarCache() {
+    const c = cache();
+    c.lista.forEach((p) => { try { fs.rmSync(p, { force: true }); } catch (e) { /* nada */ } });
+    return c.tam;
+  }
+
+  return { instalado, buscar, instalar, jugar, borrar, cache, borrarCache, cambiarCarpeta, raiz: () => raiz };
 }
 
 module.exports = { crear, comparar };

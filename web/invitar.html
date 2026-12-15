@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Te invitan a Tabernia</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya:ital@0;1&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #2a1a0e 0%, #1a110a 70%); color: #eadcbc; font-family: 'Alegreya Sans', system-ui, sans-serif; padding: 24px; box-sizing: border-box; }
+  .carta { max-width: 520px; width: 100%; background: #eadcbc; color: #2b1b0e; border: 1px solid #5b3a1e; box-shadow: inset 0 0 0 4px #eadcbc, inset 0 0 0 5px #a8875a, 0 24px 60px rgba(0,0,0,.7); padding: 40px 36px; text-align: center; box-sizing: border-box; }
+  h1 { font-family: 'Grenze Gotisch', Georgia, serif; font-weight: 500; font-size: 64px; margin: 0; line-height: 1; }
+  .cita { font-family: 'Alegreya', serif; font-style: italic; font-size: 19px; color: #4a3420; margin: 10px 0 22px; }
+  .quien { font-family: 'Grenze Gotisch', Georgia, serif; font-size: 30px; color: #7a1f22; margin: 0 0 6px; word-break: break-word; }
+  .codigo { display: inline-block; margin: 6px 0 0; padding: 4px 14px; border: 1px dashed #8a6a42; font-weight: 700; letter-spacing: 2px; }
+  a.boton { display: block; margin: 10px 0; padding: 14px; background: #7a1f22; color: #f3e6cc; border: 1px solid #3a0d0f; text-decoration: none; font-weight: 700; font-size: 18px; }
+  a.boton:hover { background: #8f262a; }
+  a.boton.sec { background: #e2d1aa; color: #2b1b0e; border-color: #5b3a1e; font-weight: 400; font-size: 16px; }
+  p { line-height: 1.5; color: #4a3420; }
+  .oculto { display: none; }
+  .pie { margin-top: 18px; font-size: 13px; color: #6b4a2a; }
+</style>
+</head>
+<body>
+  <div class="carta">
+    <h1>Tabernia</h1>
+    <div class="cita">Rol online para jugar con los amigos.</div>
+
+    <div id="invitacion" class="oculto">
+      <p class="quien" id="quien"></p>
+      <p id="texto">te invita a Tabernia.</p>
+      <div id="bloque-codigo" class="oculto">Código de la campaña<br><span class="codigo" id="codigo"></span></div>
+    </div>
+
+    <div id="abriendo"><p>Abriendo el launcher de Tabernia...</p></div>
+    <a class="boton oculto" id="abrir" href="#">Abrir en el launcher</a>
+
+    <div id="descarga" class="oculto">
+      <p>Si no se ha abierto nada, es que aún no tienes Tabernia. Instálalo, entra con tu cuenta de Discord y vuelve a pulsar el enlace de tu amigo.</p>
+      <a class="boton" id="principal" href="https://github.com/luckicla/Tabernia/releases/latest/download/Tabernia-Setup.exe">Descargar para Windows</a>
+      <a class="boton sec" id="otro" href="https://github.com/luckicla/Tabernia/releases/latest/download/Tabernia-Linux.AppImage">Descargar para Linux</a>
+      <p>Si Windows avisa de que la aplicación no es conocida: "Más información" y "Ejecutar de todas formas".</p>
+    </div>
+    <div class="pie">Hecho por FerenJoy</div>
+  </div>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var de = (q.get('de') || '').trim();
+      var c = (q.get('c') || '').trim().toUpperCase();
+      if (!/^[\w.\-]{2,40}$/.test(de)) de = '';
+      if (!/^[A-Z0-9\-]{3,10}$/.test(c)) c = '';
+      var $ = function (id) { return document.getElementById(id); };
+
+      if (de) {
+        $('quien').textContent = de;
+        $('texto').textContent = c ? 'te invita a su campaña en Tabernia.' : 'quiere ser tu amigo en Tabernia.';
+        $('invitacion').classList.remove('oculto');
+        if (c) { $('codigo').textContent = c; $('bloque-codigo').classList.remove('oculto'); }
+      }
+
+      var url = 'tabernia://invitar?de=' + encodeURIComponent(de) + (c ? '&c=' + encodeURIComponent(c) : '');
+      $('abrir').href = url;
+
+      if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+        var a = $('principal'), b = $('otro'), h = a.href, t = a.textContent;
+        a.href = b.href; a.textContent = b.textContent; b.href = h; b.textContent = t;
+      }
+
+      // No se puede saber si el launcher ha respondido: pasado un momento se enseña también la descarga.
+      function mostrarDescarga() {
+        $('abriendo').innerHTML = '<p>Si el launcher se ha abierto, ya puedes cerrar esta pestaña.</p>';
+        $('abrir').classList.remove('oculto');
+        $('descarga').classList.remove('oculto');
+      }
+
+      if (de) {
+        location.href = url;
+        setTimeout(mostrarDescarga, 2500);
+      } else {
+        $('abriendo').classList.add('oculto');
+        $('descarga').classList.remove('oculto');
+      }
+    })();
+  </script>
+</body>
+</html>

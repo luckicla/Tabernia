@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.4", "GL Compatibility")
 [autoload]
 
 Sesion="*res://scripts/sesion.gd"
+Ajustes="*res://scripts/ajustes.gd"
 Estilo="*res://scripts/estilo.gd"
 Catalogo="*res://scripts/catalogo.gd"
 Sonido="*res://scripts/sonido.gd"

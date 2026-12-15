@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Tabernia</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://*.supabase.co wss://*.supabase.co https://api.github.com">
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+SC:wght@500;700&family=Alegreya:ital@0;1&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com">
 <link rel="stylesheet" href="estilo.css">
 </head>
-<body>
+<body data-anim="on">
 
 <!-- Entrar -->
 <section id="pantalla-login" class="pantalla">
@@ -23,81 +22,130 @@
 </section>
 
 <!-- La taberna -->
-<section id="pantalla-inicio" class="pantalla oculto">
+<section id="pantalla-app" class="pantalla oculto">
   <header class="barra">
     <img class="marca" src="img/logo-peq.webp" alt="Tabernia">
+    <nav class="nav" id="nav">
+      <button class="nav-btn" data-vista="inicio"><i class="ico" style="--c:0;--f:0"></i><span>Inicio</span></button>
+      <button class="nav-btn" data-vista="campanas"><i class="ico" style="--c:1;--f:0"></i><span>Campañas</span></button>
+      <button class="nav-btn" data-vista="ajustes"><i class="ico" style="--c:3;--f:0"></i><span>Ajustes</span></button>
+    </nav>
     <div class="relleno"></div>
     <div id="aviso-act" class="aviso oculto"></div>
-    <div class="yo">
+    <button id="btn-amigos" class="btn-amigos" title="Amigos"><i class="ico" style="--c:2;--f:0"></i><span>Amigos</span><b id="amigos-n" class="insignia oculto">0</b></button>
+    <div class="yo" id="yo" title="Clic derecho para más opciones">
       <div><div id="yo-nombre" class="yo-nombre"></div><div class="yo-sub">cuenta de Discord</div></div>
       <img id="yo-avatar" class="avatar" alt="">
-      <button id="btn-salir" class="btn-osc pequeno">Salir</button>
     </div>
   </header>
 
-  <div class="cuerpo">
-    <main class="principal">
-      <div class="fila-titulo">
-        <h2 class="gotica">Tus campañas</h2>
-        <div class="acciones">
-          <label for="codigo">Tengo un código</label>
-          <input id="codigo" placeholder="ABC-123" maxlength="7">
-          <button id="btn-unirme" class="btn-osc">Unirme</button>
-          <button id="btn-nueva" class="btn-osc dorado">Nueva campaña</button>
+  <main id="vistas" class="vistas">
+    <!-- Inicio -->
+    <section id="vista-inicio" class="vista">
+      <div class="inicio-grid">
+        <div class="inicio-izq">
+          <div id="invitaciones"></div>
+          <div id="continuar" class="continuar"></div>
+          <div class="pergamino bloque" id="novedades">
+            <div class="etiqueta">Novedades de la última versión</div>
+            <div id="nov-cuerpo" class="nov-cuerpo"></div>
+          </div>
+        </div>
+        <div class="inicio-der">
+          <div class="panel-osc" id="estado">
+            <h2 class="gotica">Estado</h2>
+            <div id="estado-lista"></div>
+          </div>
+          <div class="panel-osc">
+            <h2 class="gotica">Atajos</h2>
+            <div id="atajos-lista" class="atajos-mini"></div>
+          </div>
         </div>
       </div>
-      <div id="lista-campanas" class="pergamino lista"></div>
+    </section>
 
-      <div id="detalle" class="pergamino detalle oculto">
-        <div class="det-cab">
-          <div>
-            <div class="etiqueta" id="det-rol"></div>
-            <h1 class="gotica" id="det-nombre"></h1>
-            <div class="det-info">Código para entrar: <b id="det-codigo"></b></div>
-          </div>
-          <div class="relleno"></div>
-          <button id="btn-jugar" class="btn-rojo grande">Entrar a la mesa</button>
-        </div>
-        <hr>
-        <div class="det-cols">
-          <div>
-            <div class="etiqueta">En la mesa</div>
-            <div id="det-miembros"></div>
-          </div>
-          <div>
-            <div class="etiqueta">Invitar a un amigo</div>
-            <div id="det-invitar"></div>
+    <!-- Campañas -->
+    <section id="vista-campanas" class="vista oculto">
+      <div class="principal">
+        <div class="fila-titulo">
+          <h2 class="gotica">Tus campañas</h2>
+          <div class="acciones">
+            <label for="codigo">Tengo un código</label>
+            <input id="codigo" placeholder="ABC-123" maxlength="7">
+            <button id="btn-unirme" class="btn-osc">Unirme</button>
+            <button id="btn-nueva" class="btn-laton">Nueva campaña</button>
           </div>
         </div>
-        <div id="det-juego" class="det-juego"></div>
-      </div>
-    </main>
+        <div id="lista-campanas" class="pergamino lista"></div>
 
-    <aside class="lateral">
-      <div class="panel-osc">
-        <div class="fila-titulo"><h2 class="gotica">Amigos</h2></div>
-        <div class="anadir">
-          <input id="amigo-nombre" placeholder="Usuario de Discord">
-          <button id="btn-amigo" class="btn-osc pequeno">Añadir</button>
+        <div id="detalle" class="pergamino detalle oculto">
+          <div class="det-cab">
+            <div>
+              <div class="etiqueta" id="det-rol"></div>
+              <h1 class="gotica" id="det-nombre"></h1>
+              <div class="det-info">Código para entrar: <b id="det-codigo"></b> <button id="btn-copiar-codigo" class="btn-claro pequeno">Copiar</button></div>
+              <div id="det-desc" class="det-desc"></div>
+            </div>
+            <div class="relleno"></div>
+            <button id="btn-jugar" class="btn-rojo grande brillo">Entrar a la mesa</button>
+          </div>
+          <hr>
+          <div class="det-cols">
+            <div>
+              <div class="etiqueta">En la mesa</div>
+              <div id="det-miembros"></div>
+            </div>
+            <div>
+              <div class="etiqueta">Invitar a un amigo</div>
+              <div id="det-invitar"></div>
+            </div>
+          </div>
+          <div id="det-juego" class="det-juego"></div>
         </div>
-        <div id="lista-amigos"></div>
       </div>
-      <div id="invitaciones"></div>
-    </aside>
-  </div>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="vista-ajustes" class="vista oculto">
+      <div class="ajustes">
+        <div class="aj-menu" id="aj-menu"></div>
+        <div class="aj-cuerpo pergamino" id="aj-cuerpo"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="velo-amigos" class="velo-amigos"></div>
+  <aside id="panel-amigos" class="panel-amigos" aria-hidden="true">
+    <div class="pa-cab">
+      <h2 class="gotica">Amigos</h2>
+      <span class="pa-atajo" id="pa-atajo"></span>
+      <button id="pa-cerrar" class="btn-osc pequeno">Cerrar</button>
+    </div>
+    <div class="anadir">
+      <input id="amigo-nombre" placeholder="Buscar o añadir (usuario de Discord)" autocomplete="off">
+      <button id="btn-amigo" class="btn-osc pequeno">Añadir</button>
+    </div>
+    <div id="lista-amigos" class="pa-lista"></div>
+    <div class="pa-pie">
+      <label class="pa-etq" for="inv-campana">Invitar desde Discord</label>
+      <select id="inv-campana"></select>
+      <button id="btn-inv-discord" class="btn-laton">Copiar enlace de invitación</button>
+      <div class="pa-nota">Pega el enlace en un mensaje de Discord. Quien lo abra podrá aceptarte como amigo desde su launcher.</div>
+    </div>
+  </aside>
 </section>
 
-<div id="dialogo" class="fondo-dialogo oculto">
-  <div class="pergamino caja-dialogo">
-    <h2 class="gotica" id="dlg-titulo"></h2>
-    <input id="dlg-input" maxlength="80">
-    <div class="dlg-botones"><button id="dlg-ok" class="btn-rojo">Crear</button><button id="dlg-no" class="btn-claro">Cancelar</button></div>
-  </div>
-</div>
-<div id="toast" class="toast oculto"></div>
+<div id="modales"></div>
+<div id="menu-ctx" class="menu-ctx oculto"></div>
+<div id="toasts" class="toasts"></div>
 
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
+<script src="nucleo.js"></script>
+<script src="ajustes.js"></script>
+<script src="menus.js"></script>
+<script src="asistente.js"></script>
+<script src="amigos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

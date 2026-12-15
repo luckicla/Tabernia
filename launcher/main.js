@@ -1,21 +1,70 @@
 'use strict';
 // Proceso principal del launcher de Tabernia.
-const { app, BrowserWindow, ipcMain, shell, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session, clipboard, dialog, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const juegoLib = require('./lib/juego');
+const ajustesLib = require('./lib/ajustes');
 
 const PUERTO_AUTH = 47821;
+const PROTOCOLO = 'tabernia';
+const ICONO = path.join(__dirname, 'renderer', 'img', 'icono.png');
 let ventana = null;
 let juego = null;
+let aj = null;
+let bandeja = null;
 let jugando = false;
+let saliendo = false;
+let rendererListo = false;
+let invitacionPendiente = null;
+
+// ---------------------------------------------------------------- protocolo tabernia://invitar?de=<usuario>&c=<código>
+try {
+  if (process.defaultApp) {
+    if (process.argv.length >= 2) app.setAsDefaultProtocolClient(PROTOCOLO, process.execPath, [path.resolve(process.argv[1])]);
+  } else {
+    app.setAsDefaultProtocolClient(PROTOCOLO);
+  }
+} catch (e) { /* sin permisos para registrarlo: el launcher sigue funcionando */ }
+
+// Devuelve { de, c } si el enlace es una invitación válida; nunca fía de lo que llega.
+function leerEnlace(texto) {
+  if (typeof texto !== 'string' || !texto.toLowerCase().startsWith(PROTOCOLO + '://')) return null;
+  try {
+    const u = new URL(texto);
+    if (u.hostname.toLowerCase() !== 'invitar') return null;
+    const de = (u.searchParams.get('de') || '').trim();
+    const c = (u.searchParams.get('c') || '').trim().toUpperCase();
+    if (!/^[\w.\-]{2,40}$/.test(de)) return null;
+    return { de, c: /^[A-Z0-9\-]{3,10}$/.test(c) ? c : '' };
+  } catch (e) { return null; }
+}
+
+function recibirEnlace(texto) {
+  const inv = leerEnlace(texto);
+  if (!inv) return;
+  if (rendererListo) enviar('proto:invitacion', inv);
+  else invitacionPendiente = inv;
+  mostrarVentana();
+}
+
+function mostrarVentana() {
+  if (!ventana || ventana.isDestroyed()) return;
+  if (ventana.isMinimized()) ventana.restore();
+  ventana.show();
+  ventana.focus();
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
-app.on('second-instance', () => {
-  if (ventana) { if (ventana.isMinimized()) ventana.restore(); ventana.show(); ventana.focus(); }
+app.on('second-instance', (_e, argv) => {
+  const enlace = (argv || []).find((a) => typeof a === 'string' && a.toLowerCase().startsWith(PROTOCOLO + '://'));
+  if (enlace) recibirEnlace(enlace); else if (!jugando) mostrarVentana();
 });
+app.on('open-url', (e, url) => { e.preventDefault(); recibirEnlace(url); });
 
+// ---------------------------------------------------------------- ventana
 function crearVentana() {
   ventana = new BrowserWindow({
     width: 1280,
@@ -24,7 +73,7 @@ function crearVentana() {
     minHeight: 640,
     backgroundColor: '#1a110a',
     title: 'Tabernia',
-    icon: path.join(__dirname, 'renderer', 'img', 'icono.png'),
+    icon: ICONO,
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -33,16 +82,79 @@ function crearVentana() {
       nodeIntegration: false,
     },
   });
-  ventana.once('ready-to-show', () => ventana.show());
+  ventana.once('ready-to-show', () => {
+    if (process.argv.includes('--oculto')) {
+      if (!aj.datos().launcher.minimizar_a_bandeja) ventana.showInactive(), ventana.minimize();
+    } else ventana.show();
+  });
+  ventana.webContents.on('did-finish-load', () => aplicarZoom());
   ventana.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   // los enlaces externos se abren en el navegador
   ventana.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  ventana.webContents.on('will-navigate', (e, url) => { if (!String(url).startsWith('file://')) e.preventDefault(); });
+  ventana.on('minimize', (e) => {
+    if (aj.datos().launcher.minimizar_a_bandeja && bandeja) { e.preventDefault(); ventana.hide(); }
+  });
 }
 
 const enviar = (canal, datos) => { if (ventana && !ventana.isDestroyed()) ventana.webContents.send(canal, datos); };
+
+// ---------------------------------------------------------------- ajustes que se aplican en el momento
+function aplicarZoom() {
+  if (!ventana || ventana.isDestroyed()) return;
+  ventana.webContents.setZoomFactor(aj.datos().graficos.escala_ui / 100);
+}
+
+function aplicarBandeja() {
+  const quiere = aj.datos().launcher.minimizar_a_bandeja;
+  if (quiere && !bandeja) {
+    try {
+      const img = nativeImage.createFromPath(ICONO).resize({ width: 24, height: 24 });
+      bandeja = new Tray(img);
+      bandeja.setToolTip('Tabernia');
+      bandeja.setContextMenu(Menu.buildFromTemplate([
+        { label: 'Abrir Tabernia', click: () => mostrarVentana() },
+        { type: 'separator' },
+        { label: 'Salir', click: () => { saliendo = true; app.quit(); } },
+      ]));
+      bandeja.on('click', () => mostrarVentana());
+    } catch (e) { bandeja = null; }
+  } else if (!quiere && bandeja) {
+    bandeja.destroy();
+    bandeja = null;
+  }
+}
+
+function aplicarInicio() {
+  if (!app.isPackaged || process.platform === 'linux') return;
+  try { app.setLoginItemSettings({ openAtLogin: aj.datos().launcher.arrancar_con_windows, args: ['--oculto'] }); } catch (e) { /* nada */ }
+}
+
+function aplicarTodo() {
+  aplicarZoom();
+  aplicarBandeja();
+  aplicarInicio();
+  enviar('ajustes:cambio', aj.datos());
+}
+
+ipcMain.handle('ajustes:leer', () => aj.datos());
+ipcMain.handle('ajustes:guardar', (_e, parcial) => {
+  const antes = aj.datos().juego.carpeta;
+  aj.guardar(parcial);
+  if (aj.datos().juego.carpeta !== antes) juego.cambiarCarpeta(aj.datos().juego.carpeta);
+  aplicarTodo();
+  return aj.datos();
+});
+ipcMain.handle('ajustes:restablecer', (_e, seccion) => {
+  aj.restablecer(typeof seccion === 'string' ? seccion : null);
+  juego.cambiarCarpeta(aj.datos().juego.carpeta);
+  aplicarTodo();
+  return aj.datos();
+});
+ipcMain.handle('ajustes:ruta', () => aj.ruta);
 
 // ---------------------------------------------------------------- inicio de sesión con Discord
 // Abre la página de Discord en una ventana del launcher y se queda con la redirección a localhost (no hay servidor:
@@ -71,7 +183,7 @@ ipcMain.handle('auth:discord', (_e, url) => new Promise((resolver) => {
 }));
 
 // ---------------------------------------------------------------- juego
-ipcMain.handle('juego:estado', () => ({ instalado: juego.instalado(), jugando, plataforma: process.platform }));
+ipcMain.handle('juego:estado', () => ({ instalado: juego.instalado(), jugando, plataforma: process.platform, carpeta: juego.raiz(), cache: juego.cache().tam }));
 ipcMain.handle('juego:buscar', (_e, beta) => juego.buscar(!!beta));
 ipcMain.handle('juego:instalar', async (_e, info) => {
   try {
@@ -84,23 +196,56 @@ ipcMain.handle('juego:instalar', async (_e, info) => {
 ipcMain.handle('juego:jugar', (_e, sesion) => {
   if (jugando) return { ok: false, error: 'ya_jugando' };
   try {
+    const separar = aj.datos().launcher.cerrar_al_jugar;
     juego.jugar(sesion, (codigo) => {
       jugando = false;
-      if (ventana) { ventana.show(); ventana.focus(); }
+      if (saliendo) return;
+      mostrarVentana();
       enviar('juego:cerrado', codigo);
-    });
+    }, { ajustes: aj.ruta, separar });
     jugando = true;
     if (ventana) ventana.hide();
+    if (separar) setTimeout(() => { if (jugando) { saliendo = true; app.quit(); } }, 1500);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
   }
 });
+ipcMain.handle('juego:reinstalar', () => {
+  if (jugando) return { ok: false, error: 'ya_jugando' };
+  try { juego.borrar(); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('juego:elegir_carpeta', async () => {
+  const r = await dialog.showOpenDialog(ventana, { title: 'Carpeta donde instalar el juego', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const dir = r.filePaths[0];
+  try { fs.accessSync(dir, fs.constants.W_OK); } catch (e) { return { error: 'sin_permiso' }; }
+  aj.guardar({ juego: { carpeta: dir } });
+  juego.cambiarCarpeta(dir);
+  aplicarTodo();
+  return { carpeta: juego.raiz() };
+});
+ipcMain.handle('juego:abrir_carpeta', async () => {
+  fs.mkdirSync(juego.raiz(), { recursive: true });
+  return shell.openPath(juego.raiz());
+});
+ipcMain.handle('juego:borrar_cache', async () => {
+  const liberado = juego.borrarCache();
+  try { await session.defaultSession.clearCache(); } catch (e) { /* nada */ }
+  return liberado;
+});
 
 // ---------------------------------------------------------------- varios
-ipcMain.handle('app:estado', () => ({ version: app.getVersion(), empaquetada: app.isPackaged }));
+ipcMain.handle('app:estado', () => ({ version: app.getVersion(), empaquetada: app.isPackaged, plataforma: process.platform }));
 ipcMain.handle('app:abrir', (_e, url) => {
   if (typeof url === 'string' && /^https:\/\//.test(url)) shell.openExternal(url);
+});
+ipcMain.handle('app:copiar', (_e, texto) => { if (typeof texto === 'string' && texto.length < 2000) clipboard.writeText(texto); return true; });
+ipcMain.handle('proto:pendiente', () => {
+  rendererListo = true;
+  const p = invitacionPendiente;
+  invitacionPendiente = null;
+  return p;
 });
 
 // ---------------------------------------------------------------- actualizaciones del launcher
@@ -121,8 +266,18 @@ function prepararActualizaciones() {
 }
 
 app.whenReady().then(() => {
-  juego = juegoLib.crear(app.getPath('userData'));
+  const datos = app.getPath('userData');
+  aj = ajustesLib.crear(datos);
+  juego = juegoLib.crear(datos, aj.datos().juego.carpeta);
+  // si el juego se quedó abierto al cerrar el launcher, borra la sesión que dejó
+  try { if (!jugando) fs.rmSync(path.join(datos, 'sesion.json'), { force: true }); } catch (e) { /* nada */ }
   crearVentana();
+  aplicarBandeja();
+  aplicarInicio();
   prepararActualizaciones();
+  // enlace con el que se arrancó la aplicación (Windows y Linux)
+  const enlace = process.argv.find((a) => typeof a === 'string' && a.toLowerCase().startsWith(PROTOCOLO + '://'));
+  if (enlace) invitacionPendiente = leerEnlace(enlace);
 });
+app.on('before-quit', () => { saliendo = true; });
 app.on('window-all-closed', () => { if (!jugando) app.quit(); });

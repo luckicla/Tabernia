@@ -1,6 +1,7 @@
 node_modules/
 launcher/dist/
-launcher/renderer/vendor/
+launcher/renderer/vendor/*
+!launcher/renderer/vendor/three-visor.js
 build/
 juego/.godot/
 *.import

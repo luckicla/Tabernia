@@ -29,7 +29,7 @@ function crearVisor(cont) {
   ctl.dampingFactor = 0.12;
   ctl.enablePan = false;
   const reloj = new THREE.Clock();
-  let modelo = null, mixer = null, clips = [], accion = null, vivo = true, ultimo = 0;
+  let modelo = null, mixer = null, clips = [], accion = null, vivo = true, ultimo = 0, alFinal = null;
   const api = { clips: [], info: '' };
 
   function tam() {
@@ -61,8 +61,18 @@ function crearVisor(cont) {
       limpiar();
       modelo = gltf.scene;
       let tris = 0;
-      modelo.traverse((o) => { if (o.isMesh && o.geometry) { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
-      const caja = new THREE.Box3().setFromObject(modelo);
+      modelo.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.isMesh && o.geometry) { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+      clips = gltf.animations || [];
+      mixer = clips.length ? new THREE.AnimationMixer(modelo) : null;
+      // medidas con el esqueleto en su primera postura (reposo): la malla sin animar puede salir a otra escala
+      let caja;
+      if (mixer) {
+        const k0 = clips.find((c) => c.name === 'reposo') || clips[0];
+        const a0 = mixer.clipAction(k0);
+        a0.play(); mixer.update(0); modelo.updateMatrixWorld(true);
+        caja = new THREE.Box3().setFromObject(modelo, true);
+        a0.stop();
+      } else caja = new THREE.Box3().setFromObject(modelo);
       const t = caja.getSize(new THREE.Vector3());
       const centro = caja.getCenter(new THREE.Vector3());
       const k = 1.6 / Math.max(t.x, t.y, t.z, 0.0001);
@@ -73,20 +83,24 @@ function crearVisor(cont) {
       ctl.target.set(0, alto * 0.5, 0);
       camara.position.set(2.4, alto * 0.5 + 1.0, 3.4);
       ctl.update();
-      clips = gltf.animations || [];
       api.clips = clips.map((c) => c.name || 'animacion');
-      mixer = clips.length ? new THREE.AnimationMixer(modelo) : null;
+      if (mixer) mixer.addEventListener('finished', (e) => { if (alFinal) alFinal(e.action.getClip().name); });
       ok({ clips: api.clips, triangulos: Math.round(tris), tam: [t.x, t.y, t.z] });
     };
     if (origen instanceof ArrayBuffer) cargador.parse(origen, '', alTerminar, mal);
     else cargador.load(origen, alTerminar, undefined, mal);
   });
-  api.reproducir = (i) => {
+  // reproducir(i) en bucle; reproducir(i, true) una sola vez (se queda en el último fotograma y avisa a alTerminar).
+  api.reproducir = (i, una_vez) => {
     if (!mixer || !clips[i]) return;
     if (accion) accion.stop();
     accion = mixer.clipAction(clips[i]);
-    accion.reset().play();
+    accion.reset();
+    accion.setLoop(una_vez ? THREE.LoopOnce : THREE.LoopRepeat, una_vez ? 1 : Infinity);
+    accion.clampWhenFinished = !!una_vez;
+    accion.play();
   };
+  api.alTerminar = (fn) => { alFinal = fn; };
   api.parar = () => { if (accion) { accion.stop(); accion = null; } };
   api.vaciar = limpiar;
 

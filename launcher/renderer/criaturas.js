@@ -13,6 +13,9 @@
   let c = null;            // criatura en edición (formato del editor)
   let ficheros = { modelo: null, imagen: null };
   let visor = null, prehechas = null, lista = [], campanas = [], iniciado = false;
+  let previa = null;       // enemigo ya hecho que se está mirando (no se edita hasta duplicarlo)
+  let cargaVisor = 0;      // evita que una carga lenta pise a otra más nueva
+  const MP = () => TAB.modelosPaquete;
 
   function nueva() {
     return {
@@ -20,7 +23,7 @@
       vel: { caminar: 30, trepar: 0, nadar: 0, volar: 0, excavar: 0 }, car: { fue: 10, des: 10, con: 12, int: 10, sab: 10, car: 10 },
       salvaciones: {}, habilidades: {}, resistencias: [], vulnerabilidades: [], inmunidades: [], inmunidades_estado: [],
       sentidos_extra: '', idiomas: 'Común', vd: '1/4', px: 50, bon_comp: 2, rasgos: [], acciones: [], acciones_adicionales: [], reacciones: [], acciones_legendarias: [],
-      usos_legendarias: 3, campana: '', modelo: '', imagen: '', escala: 1.0,
+      usos_legendarias: 3, campana: '', modelo: '', modelo_paq: '', imagen: '', escala: 1.0,
     };
   }
   const sel = (id, ops, val) => `<select id="${id}">${ops.map((o) => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(n)}</option>`; }).join('')}</select>`;
@@ -48,7 +51,8 @@
       sentidos, idiomas: x.idiomas, vd: String(x.vd), vd_num: inf.vd_num, px: inf.px, bon_comp: inf.bon_comp, px_guarida: inf.px,
       rasgos: lista('rasgos'), acciones: lista('acciones'), acciones_adicionales: lista('acciones_adicionales'), reacciones: lista('reacciones'),
       acciones_legendarias: lista('acciones_legendarias'), usos_legendarias: Number(x.usos_legendarias) || 0, escala: Number(x.escala) || 1,
-      modelo: x.modelo || '', imagen: x.imagen || '', origen: 'creador',
+      // datos.modelo: {tipo:'paquete', id:'trasgo_v1'} si es una criatura del paquete; si no, la referencia del GLB subido (o '')
+      modelo: x.modelo_paq ? { tipo: 'paquete', id: x.modelo_paq } : x.modelo || '', imagen: x.imagen || '', origen: 'creador',
     };
   }
   function desdeBestiario(b) {
@@ -66,6 +70,7 @@
   const deDatos = (d) => {
     const x = nueva();
     Object.assign(x, d);
+    if (d.modelo && typeof d.modelo === 'object') { x.modelo_paq = d.modelo.tipo === 'paquete' ? String(d.modelo.id || '') : ''; x.modelo = ''; }
     ['rasgos', 'acciones', 'acciones_adicionales', 'reacciones', 'acciones_legendarias'].forEach((g) => { x[g] = (d[g] || []).map((i) => ({ nombre: i.nombre, desc: i.desc, ataque: i.ataque ? { activo: true, ...i.ataque } : null })); });
     return x;
   };
@@ -75,17 +80,18 @@
     cont.innerHTML = `
       <div class="criaturas">
         <aside class="cr-lista pergamino">
-          <div class="etiqueta">Mis criaturas</div>
           <div class="cr-botones"><button class="btn-rojo" id="cr-nueva" data-mudo="1">Nueva criatura</button></div>
-          <label class="campo"><span class="etiqueta">Partir de una prehecha</span><select id="cr-prehecha"><option value="">Elige una...</option></select></label>
+          <div class="cr-pestanas" role="tablist"><button class="sel" id="cr-tab-mias" role="tab">Mis criaturas</button><button id="cr-tab-pre" role="tab">Ya hechas</button></div>
           <div id="cr-items" class="cr-items"></div>
+          <div id="cr-pre" class="cr-items cr-pre oculto"></div>
         </aside>
         <section class="cr-editor pergamino" id="cr-editor"></section>
         <aside class="cr-lateral">
           <div class="pergamino bloque"><div class="etiqueta">Modelo o imagen</div>
-            <div id="cr-visor" class="cr-visor"><div class="cr-visor-vacio">Sin modelo. Sube un GLB para verlo girar o una imagen 2D.</div></div>
+            <div id="cr-previa" class="cr-previa oculto"></div>
+            <div id="cr-visor" class="cr-visor"><div class="cr-visor-vacio">Sin modelo. Elige uno existente, sube un GLB o una imagen 2D.</div></div>
             <div id="cr-anims" class="cr-anims"></div>
-            <div class="cr-botones"><button class="btn-claro" id="cr-glb">Subir modelo 3D (GLB)</button><button class="btn-claro" id="cr-img">Subir imagen 2D</button><button class="btn-claro" id="cr-quitar">Quitar</button></div>
+            <div class="cr-botones"><button class="btn-rojo" id="cr-elegir">Elegir un modelo existente</button><button class="btn-claro" id="cr-glb">Subir modelo 3D (GLB)</button><button class="btn-claro" id="cr-img">Subir imagen 2D</button><button class="btn-claro" id="cr-quitar">Quitar</button></div>
             <div class="ayuda-blanco" id="cr-medios"></div>
           </div>
           <div class="pergamino bloque"><div class="etiqueta">Revisión de las reglas</div><div id="cr-valida" class="cr-valida"></div></div>
@@ -237,13 +243,51 @@
   }
 
   // ------------------------------------------------------------ modelo e imagen
+  const ANIMS = [['reposo', 'Reposo', false], ['andar', 'Andar', false], ['atacar', 'Atacar', true], ['recibir_golpe', 'Recibir golpe', true], ['morir', 'Morir', true]];
+  function ponerAnimacionesPaquete(an, clips) {
+    const botones = ANIMS.filter((a) => clips.includes(a[0]));
+    if (!botones.length) { an.innerHTML = '<small>El modelo no trae animaciones.</small>'; return; }
+    an.innerHTML = '<span class="etiqueta">Animaciones</span> ' + botones.map((a) => `<button class="btn-claro pequeno" data-n="${a[0]}">${a[1]}</button>`).join('');
+    const reposo = clips.indexOf('reposo');
+    const tocar = (n, una) => { const k = clips.indexOf(n); if (k >= 0) visor.reproducir(k, una); an.querySelectorAll('button').forEach((b) => b.classList.toggle('activa', b.dataset.n === n)); };
+    visor.alTerminar((n) => { if (n !== 'morir' && reposo >= 0) tocar('reposo', false); });
+    an.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => tocar(b.dataset.n, ANIMS.find((a) => a[0] === b.dataset.n)[2])));
+    if (reposo >= 0) tocar('reposo', false);
+  }
+  // Modelo del paquete: se baja bajo demanda (proceso principal, con caché); sin conexión se enseña la miniatura.
+  async function visorPaquete(id, miToken) {
+    const cv = $('cr-visor'), an = $('cr-anims');
+    const inf = await MP().info(id);
+    const nom = inf ? `${inf.nombre}, variante ${inf.variante}` : id;
+    cv.innerHTML = `<img class="cr-img cr-img-carga" src="${esc(MP().miniatura(id))}" alt=""><div class="cr-cargando">Cargando el modelo 3D de ${esc(nom)}...</div>`;
+    $('cr-medios').textContent = `Modelo del paquete: ${nom}.`;
+    try {
+      const buf = await MP().glb(id);
+      if (miToken !== cargaVisor) return;
+      if (!window.TabThree) throw new Error('El visor 3D no está disponible.');
+      cv.innerHTML = '';
+      visor = window.TabThree.crearVisor(cv);
+      const r = await visor.cargar(buf);
+      if (miToken !== cargaVisor) return;
+      $('cr-medios').textContent = `Modelo del paquete: ${nom}, ${r.triangulos} triángulos. Girar con el ratón, zoom con la rueda.`;
+      ponerAnimacionesPaquete(an, r.clips);
+    } catch (e) {
+      if (miToken !== cargaVisor) return;
+      if (visor) { visor.destruir(); visor = null; }
+      cv.innerHTML = `<img class="cr-img" src="${esc(MP().miniatura(id))}" alt=""><div class="cr-cargando">${esc(e.message || 'No se puede mostrar el modelo 3D.')} Se muestra la miniatura.</div>`;
+      an.innerHTML = '';
+    }
+  }
   async function ponerVisor() {
     const cv = $('cr-visor'), an = $('cr-anims');
+    const miToken = ++cargaVisor;
     if (visor) { visor.destruir(); visor = null; }
     an.innerHTML = '';
-    const glb = ficheros.modelo ? await ficheros.modelo.arrayBuffer() : null;
-    let urlImg = ficheros.imagen ? URL.createObjectURL(ficheros.imagen) : '';
     $('cr-medios').textContent = '';
+    if (previa) { if (previa.modelo_paquete) return visorPaquete(previa.modelo_paquete, miToken); cv.innerHTML = '<div class="cr-visor-vacio">Este enemigo aún no tiene modelo 3D.</div>'; return; }
+    const glb = ficheros.modelo ? await ficheros.modelo.arrayBuffer() : null;
+    if (miToken !== cargaVisor) return;
+    let urlImg = ficheros.imagen ? URL.createObjectURL(ficheros.imagen) : '';
     if (glb && window.TabThree) {
       cv.innerHTML = '';
       visor = window.TabThree.crearVisor(cv);
@@ -255,13 +299,15 @@
           an.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => (+b.dataset.i < 0 ? visor.parar() : visor.reproducir(+b.dataset.i))));
         } else an.innerHTML = '<small>El modelo no trae animaciones.</small>';
       } catch (e) { cv.innerHTML = '<div class="cr-visor-vacio">No se puede leer ese GLB.</div>'; ficheros.modelo = null; }
+    } else if (c.modelo_paq && !ficheros.modelo) {
+      return visorPaquete(c.modelo_paq, miToken);
     } else if (urlImg) {
       cv.innerHTML = `<img class="cr-img" src="${esc(urlImg)}" alt="">`;
     } else if (c.modelo || c.imagen) {
       cv.innerHTML = `<div class="cr-visor-vacio">${c.modelo ? 'Modelo guardado en la nube.' : ''} ${c.imagen ? 'Imagen guardada en la nube.' : ''}<br>Sube otro archivo para cambiarlo.</div>`;
       const ref = c.imagen;
-      if (ref) TAB.urlImagen(ref).then((u) => { if (u) cv.innerHTML = `<img class="cr-img" src="${esc(u)}" alt="">`; });
-    } else cv.innerHTML = '<div class="cr-visor-vacio">Sin modelo. Sube un GLB para verlo girar o una imagen 2D.</div>';
+      if (ref) TAB.urlImagen(ref).then((u) => { if (u && miToken === cargaVisor) cv.innerHTML = `<img class="cr-img" src="${esc(u)}" alt="">`; });
+    } else cv.innerHTML = '<div class="cr-visor-vacio">Sin modelo. Elige uno existente, sube un GLB o una imagen 2D.</div>';
   }
   function elegirArchivo(accept) {
     return new Promise((res) => {
@@ -311,18 +357,58 @@
       const { data, error } = await sb.from('tab_criaturas').select('id,nombre,campana,datos,modelo,imagen,updated_at').order('updated_at', { ascending: false });
       lista = error ? [] : data || [];
     } catch (e) { lista = []; }
-    $('cr-items').innerHTML = lista.length ? lista.map((f) => `<button class="fila-dlg ${f.id === c.id ? 'sel' : ''}" data-id="${esc(f.id)}"><div class="fila-dlg-nom">${esc(f.nombre)}<small>VD ${esc(String(f.datos.vd))}, ${esc(f.datos.tipo)}${f.campana ? ', de campaña' : ''}</small></div></button>`).join('') : '<div class="vacio">Aún no has guardado criaturas.</div>';
-    $('cr-items').querySelectorAll('.fila-dlg').forEach((b) => b.addEventListener('click', () => { const f = lista.find((x) => x.id === b.dataset.id); abrir(deDatos({ ...f.datos, id: f.id, campana: f.campana || '', modelo: f.modelo, imagen: f.imagen })); }));
+    $('cr-items').innerHTML = lista.length ? lista.map((f) => `<button class="fila-dlg ${f.id === c.id ? 'sel' : ''}" data-id="${esc(f.id)}">${f.datos && f.datos.modelo && f.datos.modelo.tipo === 'paquete' ? `<img class="cr-mini" src="${esc(MP().miniatura(f.datos.modelo.id))}" alt="" width="40" height="40">` : ''}<div class="fila-dlg-nom">${esc(f.nombre)}<small>VD ${esc(String(f.datos.vd))}, ${esc(f.datos.tipo)}${f.campana ? ', de campaña' : ''}</small></div></button>`).join('') : '<div class="vacio">Aún no has guardado criaturas.</div>';
+    $('cr-items').querySelectorAll('.fila-dlg').forEach((b) => b.addEventListener('click', () => { const f = lista.find((x) => x.id === b.dataset.id); abrir(deDatos({ ...f.datos, id: f.id, campana: f.campana || '', modelo: f.modelo || (f.datos && f.datos.modelo && typeof f.datos.modelo === 'object' ? f.datos.modelo : ''), imagen: f.imagen })); }));
   }
-  function abrir(x) { c = x; ficheros = { modelo: null, imagen: null }; pintarEditor(); ponerVisor(); }
+  function abrir(x) { c = x; previa = null; ficheros = { modelo: null, imagen: null }; pintarEditor(); ponerVisor(); pintarPrevia(); marcarPre(); }
+
+  // ------------------------------------------------------------ enemigos ya hechos (30, con miniatura y modelo 3D animado)
+  function pintarPre() {
+    $('cr-pre').innerHTML = (prehechas || []).map((p) => `<button class="fila-dlg cr-fila-pre" data-id="${esc(p.id)}">
+      ${p.modelo_paquete ? `<img class="cr-mini" src="${esc(MP().miniatura(p.modelo_paquete))}" alt="" width="40" height="40">` : '<span class="cr-mini vacia"></span>'}
+      <div class="fila-dlg-nom">${esc(p.nombre)}<small>VD ${esc(String(p.vd))}, ${esc(p.tipo)}</small></div></button>`).join('') || '<div class="vacio">No se han podido leer los enemigos.</div>';
+    $('cr-pre').querySelectorAll('.cr-fila-pre').forEach((b) => b.addEventListener('click', () => { previa = prehechas.find((x) => x.id === b.dataset.id) || null; pintarPrevia(); marcarPre(); ponerVisor(); }));
+  }
+  const marcarPre = () => document.querySelectorAll('#cr-pre .cr-fila-pre').forEach((b) => b.classList.toggle('sel', !!previa && b.dataset.id === previa.id));
+  function pintarPrevia() {
+    const el = $('cr-previa');
+    el.classList.toggle('oculto', !previa);
+    if (!previa) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="cr-previa-tit"><b>${esc(previa.nombre)}</b><small>VD ${esc(String(previa.vd))}, ${esc(previa.tamano)}, CA ${esc(String(previa.ca))}, PG ${esc(String(previa.pg))}</small></div>
+      <div class="cr-botones"><button class="btn-rojo" id="cr-duplicar">Duplicar para editar</button><button class="btn-claro" id="cr-cerrar-previa">Volver a mi criatura</button></div>`;
+    $('cr-duplicar').addEventListener('click', () => duplicarPrehecha(previa));
+    $('cr-cerrar-previa').addEventListener('click', () => { previa = null; pintarPrevia(); marcarPre(); ponerVisor(); });
+  }
+  function duplicarPrehecha(p) {
+    const x = desdeBestiario(p);
+    x.nombre = `${p.nombre} (copia)`;
+    x.modelo_paq = p.modelo_paquete || '';
+    x.escala = Number(p.escala) || 1;
+    abrir(x);
+    TAB.aviso('Copia creada: ya puedes editarla y guardarla como tuya.', 'ok');
+  }
+  function pestana(cual) {
+    const pre = cual === 'pre';
+    $('cr-tab-pre').classList.toggle('sel', pre); $('cr-tab-mias').classList.toggle('sel', !pre);
+    $('cr-pre').classList.toggle('oculto', !pre); $('cr-items').classList.toggle('oculto', pre);
+  }
 
   async function iniciar() {
     if (iniciado) return;
     iniciado = true;
     esqueleto($('vista-criaturas'));
     try { const r = await fetch('datos/enemigos_prehechos.json'); prehechas = (await r.json()).enemigos; } catch (e) { prehechas = []; }
-    $('cr-prehecha').innerHTML += prehechas.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)} (VD ${esc(String(p.vd))})</option>`).join('');
-    $('cr-prehecha').addEventListener('change', (e) => { const p = prehechas.find((x) => x.id === e.target.value); if (p) abrir(desdeBestiario(p)); e.target.value = ''; });
+    pintarPre();
+    $('cr-tab-mias').addEventListener('click', () => pestana('mias'));
+    $('cr-tab-pre').addEventListener('click', () => pestana('pre'));
+    $('cr-elegir').addEventListener('click', () => MP().elegir({
+      actual: previa ? '' : c.modelo_paq,
+      alElegir: (id) => {
+        if (previa) { previa = null; pintarPrevia(); marcarPre(); }
+        c.modelo_paq = id; c.modelo = ''; ficheros.modelo = null;
+        ponerVisor(); revisar();
+      },
+    }));
     $('cr-nueva').addEventListener('click', () => abrir(nueva()));
     $('cr-guardar').addEventListener('click', guardar);
     $('cr-borrar').addEventListener('click', async () => {
@@ -337,16 +423,17 @@
     $('cr-glb').addEventListener('click', async () => {
       const f = await elegirArchivo('.glb,model/gltf-binary'); if (!f) return;
       if (f.size > MAX_GLB) { TAB.aviso('El modelo pesa más de 25 MB.', 'error'); return; }
-      ficheros.modelo = f; await ponerVisor(); revisar();
+      if (previa) { previa = null; pintarPrevia(); marcarPre(); }
+      ficheros.modelo = f; c.modelo_paq = ''; await ponerVisor(); revisar();
     });
-    $('cr-img').addEventListener('click', async () => { const f = await TAB.elegirImagen(); if (!f) return; ficheros.imagen = f; if (!ficheros.modelo) await ponerVisor(); });
-    $('cr-quitar').addEventListener('click', () => { ficheros = { modelo: null, imagen: null }; c.modelo = ''; c.imagen = ''; ponerVisor(); });
+    $('cr-img').addEventListener('click', async () => { const f = await TAB.elegirImagen(); if (!f) return; if (previa) { previa = null; pintarPrevia(); marcarPre(); } ficheros.imagen = f; if (!ficheros.modelo) await ponerVisor(); });
+    $('cr-quitar').addEventListener('click', () => { if (previa) { previa = null; pintarPrevia(); marcarPre(); } ficheros = { modelo: null, imagen: null }; c.modelo = ''; c.modelo_paq = ''; c.imagen = ''; ponerVisor(); });
     try { const { data } = await sb.from('tab_campanas').select('id,nombre'); campanas = data || []; } catch (e) { campanas = []; }
     c = nueva();
     pintarEditor();
     ponerVisor();
     cargarLista();
   }
-  TAB.criaturas = { iniciar, aBestiario, desdeBestiario, nueva, ver: () => c, abrir };
+  TAB.criaturas = { iniciar, aBestiario, desdeBestiario, nueva, ver: () => c, abrir, previa: () => previa, ponerPrevia: (id) => { previa = (prehechas || []).find((x) => x.id === id) || null; pintarPrevia(); marcarPre(); return ponerVisor(); }, pestana };
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-vista="criaturas"]')) iniciar(); });
 })();

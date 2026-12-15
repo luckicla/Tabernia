@@ -1,7 +1,7 @@
 {
  "version": 1,
  "fuente": "SRD 5.2 (CC BY 4.0), traducido por Tabernia",
- "nota": "Modelo: Recursos.tiene_modelo(modelo_futuro) cuando exista la criatura 3D; si no, ficha con imagen o standee.",
+ "nota": "Modelo: modelo_paquete es el id del modelo animado (Recursos.tiene_modelo); sin él, ficha con imagen o standee.",
  "enemigos": [
   {
    "id": "kobold-warrior",
@@ -57,7 +57,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_kobold_warrior",
+   "modelo_paquete": "kobold_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 0.8,
    "origen": "prehecho"
@@ -118,7 +119,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_goblin_warrior",
+   "modelo_paquete": "trasgo_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 0.8,
    "origen": "prehecho"
@@ -188,7 +190,8 @@
    ],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_goblin_boss",
+   "modelo_paquete": "trasgo_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 0.8,
    "origen": "prehecho"
@@ -244,7 +247,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_rat",
+   "modelo_paquete": "rata_gigante_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -302,7 +306,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_giant_rat",
+   "modelo_paquete": "rata_gigante_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 0.8,
    "origen": "prehecho"
@@ -363,7 +368,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_skeleton",
+   "modelo_paquete": "esqueleto_guerrero_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -424,7 +430,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_zombie",
+   "modelo_paquete": "zombi_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -481,7 +488,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_wolf",
+   "modelo_paquete": "lobo_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -535,7 +543,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_bandit",
+   "modelo_paquete": "bandido_humano_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -590,7 +599,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_cultist",
+   "modelo_paquete": "cultista_encapuchado_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -642,7 +652,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_guard",
+   "modelo_paquete": "caballero_v1",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -701,7 +712,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_hobgoblin_warrior",
+   "modelo_paquete": "orco_guerrero_v1",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -763,7 +775,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_bugbear_warrior",
+   "modelo_paquete": "osgo_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -821,7 +834,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_gnoll_warrior",
+   "modelo_paquete": "gnoll_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -878,7 +892,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_dire_wolf",
+   "modelo_paquete": "huargo_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -943,7 +958,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_giant_spider",
+   "modelo_paquete": "arana_gigante_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -1006,7 +1022,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_ghoul",
+   "modelo_paquete": "necrofago_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -1076,7 +1093,8 @@
    ],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_bandit_captain",
+   "modelo_paquete": "bandido_humano_v1",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -1135,7 +1153,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_brown_bear",
+   "modelo_paquete": "oso_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -1204,7 +1223,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_mimic",
+   "modelo_paquete": "mimico_cofre_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -1258,7 +1278,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_ogre",
+   "modelo_paquete": "ogro_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -1313,7 +1334,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_owlbear",
+   "modelo_paquete": "oso_v1",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -1390,7 +1412,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_wight",
+   "modelo_paquete": "zombi_v1",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -1461,7 +1484,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_gelatinous_cube",
+   "modelo_paquete": "mimico_cofre_v2",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -1536,7 +1560,8 @@
    ],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_mage",
+   "modelo_paquete": "mago_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -1589,7 +1614,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_harpy",
+   "modelo_paquete": "murcielago_gigante_v2",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -1658,7 +1684,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_troll",
+   "modelo_paquete": "trol_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -1717,7 +1744,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_wyvern",
+   "modelo_paquete": "dragon_verde_joven_v2",
+   "modelo_exacto": false,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"
@@ -1812,7 +1840,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_vampire_spawn",
+   "modelo_paquete": "vampiro_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.0,
    "origen": "prehecho"
@@ -1877,7 +1906,8 @@
    "reacciones": [],
    "acciones_legendarias": [],
    "modelo": "",
-   "modelo_futuro": "criatura_young_red_dragon",
+   "modelo_paquete": "dragon_rojo_joven_v1",
+   "modelo_exacto": true,
    "imagen": "",
    "escala": 1.6,
    "origen": "prehecho"

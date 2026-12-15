@@ -1,0 +1,901 @@
+{
+ "version": 1,
+ "nota": "Criaturas 3D del paquete (GLB en el repo, se bajan bajo demanda).",
+ "criaturas": [
+  {
+   "id": "arana_gigante",
+   "nombre": "Araña gigante",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "arana_gigante_v1",
+    "2": "arana_gigante_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "arquero_elfico",
+   "nombre": "Arquero élfico",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "arquero_elfico_v1",
+    "2": "arquero_elfico_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "bandido_humano",
+   "nombre": "Bandido humano",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "bandido_humano_v1",
+    "2": "bandido_humano_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "basilisco",
+   "nombre": "Basilisco",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "basilisco_v1",
+    "2": "basilisco_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "caballero",
+   "nombre": "Caballero",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "caballero_v1",
+    "2": "caballero_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "clerigo",
+   "nombre": "Clérigo",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "clerigo_v1",
+    "2": "clerigo_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "contemplador",
+   "nombre": "Contemplador",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "contemplador_v1",
+    "2": "contemplador_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "cultista_encapuchado",
+   "nombre": "Cultista encapuchado",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "cultista_encapuchado_v1",
+    "2": "cultista_encapuchado_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "dragon_rojo_anciano",
+   "nombre": "Dragón rojo anciano",
+   "tamano": "Gargantuesco",
+   "variantes": {
+    "1": "dragon_rojo_anciano_v1",
+    "2": "dragon_rojo_anciano_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear",
+    "rugir",
+    "aliento_fuego",
+    "aterrizar"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "dragon_rojo_joven",
+   "nombre": "Dragón rojo joven",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "dragon_rojo_joven_v1",
+    "2": "dragon_rojo_joven_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "dragon_verde_joven",
+   "nombre": "Dragón verde joven",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "dragon_verde_joven_v1",
+    "2": "dragon_verde_joven_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "elemental_de_fuego",
+   "nombre": "Elemental de fuego",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "elemental_de_fuego_v1",
+    "2": "elemental_de_fuego_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "elemental_de_tierra",
+   "nombre": "Elemental de tierra",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "elemental_de_tierra_v1",
+    "2": "elemental_de_tierra_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "espectro",
+   "nombre": "Espectro",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "espectro_v1",
+    "2": "espectro_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "esqueleto_arquero",
+   "nombre": "Esqueleto arquero",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "esqueleto_arquero_v1",
+    "2": "esqueleto_arquero_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "esqueleto_guerrero",
+   "nombre": "Esqueleto guerrero",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "esqueleto_guerrero_v1",
+    "2": "esqueleto_guerrero_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "gigante_de_escarcha",
+   "nombre": "Gigante de escarcha",
+   "tamano": "Enorme",
+   "variantes": {
+    "1": "gigante_de_escarcha_v1",
+    "2": "gigante_de_escarcha_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "gigante_de_las_colinas",
+   "nombre": "Gigante de las colinas",
+   "tamano": "Enorme",
+   "variantes": {
+    "1": "gigante_de_las_colinas_v1",
+    "2": "gigante_de_las_colinas_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "gnoll",
+   "nombre": "Gnoll",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "gnoll_v1",
+    "2": "gnoll_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "grifo",
+   "nombre": "Grifo",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "grifo_v1",
+    "2": "grifo_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "golem_de_hierro",
+   "nombre": "Gólem de hierro",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "golem_de_hierro_v1",
+    "2": "golem_de_hierro_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "golem_de_piedra",
+   "nombre": "Gólem de piedra",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "golem_de_piedra_v1",
+    "2": "golem_de_piedra_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "hidra_de_cinco_cabezas",
+   "nombre": "Hidra de cinco cabezas",
+   "tamano": "Enorme",
+   "variantes": {
+    "1": "hidra_de_cinco_cabezas_v1",
+    "2": "hidra_de_cinco_cabezas_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "hipogrifo",
+   "nombre": "Hipogrifo",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "hipogrifo_v1",
+    "2": "hipogrifo_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "hombre_lagarto",
+   "nombre": "Hombre lagarto",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "hombre_lagarto_v1",
+    "2": "hombre_lagarto_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "huargo",
+   "nombre": "Huargo",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "huargo_v1",
+    "2": "huargo_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "jabali_gigante",
+   "nombre": "Jabalí gigante",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "jabali_gigante_v1",
+    "2": "jabali_gigante_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "kobold",
+   "nombre": "Kobold",
+   "tamano": "Pequeño",
+   "variantes": {
+    "1": "kobold_v1",
+    "2": "kobold_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "kraken",
+   "nombre": "Kraken",
+   "tamano": "Gargantuesco",
+   "variantes": {
+    "1": "kraken_v1",
+    "2": "kraken_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "liche",
+   "nombre": "Liche",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "liche_v1",
+    "2": "liche_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "lobo",
+   "nombre": "Lobo",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "lobo_v1",
+    "2": "lobo_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "mago",
+   "nombre": "Mago",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "mago_v1",
+    "2": "mago_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "manticora",
+   "nombre": "Mantícora",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "manticora_v1",
+    "2": "manticora_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "minotauro",
+   "nombre": "Minotauro",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "minotauro_v1",
+    "2": "minotauro_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "murcielago_gigante",
+   "nombre": "Murciélago gigante",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "murcielago_gigante_v1",
+    "2": "murcielago_gigante_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir",
+    "volar",
+    "planear"
+   ],
+   "voladora": true
+  },
+  {
+   "id": "mimico_cofre",
+   "nombre": "Mímico cofre",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "mimico_cofre_v1",
+    "2": "mimico_cofre_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "necrofago",
+   "nombre": "Necrófago",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "necrofago_v1",
+    "2": "necrofago_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "ogro",
+   "nombre": "Ogro",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "ogro_v1",
+    "2": "ogro_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "orco_guerrero",
+   "nombre": "Orco guerrero",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "orco_guerrero_v1",
+    "2": "orco_guerrero_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "osgo",
+   "nombre": "Osgo",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "osgo_v1",
+    "2": "osgo_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "oso",
+   "nombre": "Oso",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "oso_v1",
+    "2": "oso_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "rata_gigante",
+   "nombre": "Rata gigante",
+   "tamano": "Pequeño",
+   "variantes": {
+    "1": "rata_gigante_v1",
+    "2": "rata_gigante_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "trasgo",
+   "nombre": "Trasgo",
+   "tamano": "Pequeño",
+   "variantes": {
+    "1": "trasgo_v1",
+    "2": "trasgo_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "trol",
+   "nombre": "Trol",
+   "tamano": "Grande",
+   "variantes": {
+    "1": "trol_v1",
+    "2": "trol_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "vampiro",
+   "nombre": "Vampiro",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "vampiro_v1",
+    "2": "vampiro_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  },
+  {
+   "id": "zombi",
+   "nombre": "Zombi",
+   "tamano": "Mediano",
+   "variantes": {
+    "1": "zombi_v1",
+    "2": "zombi_v2"
+   },
+   "animaciones": [
+    "reposo",
+    "andar",
+    "correr",
+    "atacar",
+    "atacar_2",
+    "recibir_golpe",
+    "morir"
+   ],
+   "voladora": false
+  }
+ ]
+}

@@ -516,3 +516,31 @@ body[data-anim="off"] *, body[data-anim="off"] *::before, body[data-anim="off"] 
 .cr-valida { display: flex; flex-direction: column; gap: 4px; font-size: 13px; max-height: 220px; overflow: auto; }
 .cr-v.error { color: #7a1f22; font-weight: 700; } .cr-v.aviso { color: #6a4a12; } .cr-v.ok { color: #2f5a20; }
 @media (max-width: 1100px) { .criaturas { grid-template-columns: 1fr; } }
+
+/* Creador de criaturas: enemigos ya hechos, vista previa y selector de modelos del paquete */
+.cr-pestanas { display: flex; gap: 0; margin-top: 4px; border-bottom: 2px solid #8a6a42; }
+.cr-pestanas button { flex: 1; height: 32px; white-space: nowrap; padding: 0 4px; background: transparent; border: 1px solid transparent; border-bottom: 0; color: var(--tinta-2); font-family: 'Alegreya SC', serif; font-size: 14px; cursor: pointer; }
+.cr-pestanas button.sel { background: #e2d1aa; border-color: #8a6a42; color: #7a1f22; font-weight: 700; }
+.cr-items.oculto, .cr-pre.oculto, .cr-previa.oculto { display: none; }
+.cr-pre { max-height: 62vh; }
+.fila-dlg.sel { background: rgba(122,31,34,.14); box-shadow: inset 3px 0 0 #7a1f22; }
+.cr-mini { width: 40px; height: 40px; flex: none; object-fit: cover; border: 1px solid #8a6a42; background: #1a110a; }
+.cr-mini.vacia { display: inline-block; }
+.cr-fila-pre { text-align: left; cursor: pointer; width: 100%; background: transparent; border-left: 0; border-right: 0; border-top: 0; font: inherit; color: inherit; }
+.cr-previa { border: 1px solid #c9a56a; background: rgba(255,255,255,.22); padding: 6px 8px; margin-bottom: 8px; }
+.cr-previa-tit { display: flex; flex-direction: column; } .cr-previa-tit b { font-family: 'Alegreya SC', serif; font-size: 17px; color: #7a1f22; } .cr-previa-tit small { color: var(--tinta-2); }
+.cr-img-carga { opacity: .45; }
+.cr-cargando { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 8px; background: rgba(26,17,10,.82); color: #eadcbc; font-size: 13px; text-align: center; }
+.cr-anims .btn-claro.activa { background: #7a1f22; color: #f3e6cc; border-color: #3a0d0f; }
+.cr-selector { width: min(860px, calc(100vw - 40px)); height: min(640px, calc(100vh - 40px)); }
+.cr-sel-filtros { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cr-sel-filtros input { flex: 1; min-width: 180px; height: 36px; padding: 0 10px; }
+.cr-sel-filtros select { height: 36px; }
+.cr-sel-cuenta { font-size: 13px; color: var(--tinta-2); }
+.cr-sel-rejilla { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; align-content: start; padding: 4px; border: 1px solid #b9a276; background: rgba(255,255,255,.16); }
+.cr-sel-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; background: #e2d1aa; border: 1px solid #8a6a42; cursor: pointer; font: inherit; color: var(--tinta); }
+.cr-sel-item:hover, .cr-sel-item:focus-visible { background: #ecddb9; outline: 2px solid #c9a56a; }
+.cr-sel-item.sel { outline: 2px solid #7a1f22; background: #f0dfb8; }
+.cr-sel-item img { width: 96px; height: 96px; object-fit: cover; background: #1a110a; border: 1px solid #5b3a1e; }
+.cr-sel-nom { font-weight: 700; font-size: 13.5px; text-align: center; line-height: 1.15; }
+.cr-sel-item small { font-size: 11.5px; color: var(--tinta-2); text-align: center; }

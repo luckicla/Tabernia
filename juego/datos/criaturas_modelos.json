@@ -257,6 +257,11 @@
    "variante": 1,
    "exacto": false
   },
+  "gelatinous-cube": {
+   "modelo": "mimico_cofre",
+   "variante": 2,
+   "exacto": false
+  },
   "ghast": {
    "modelo": "necrofago",
    "variante": 1,
@@ -350,6 +355,11 @@
   "guard-captain": {
    "modelo": "caballero",
    "variante": 1,
+   "exacto": false
+  },
+  "harpy": {
+   "modelo": "murcielago_gigante",
+   "variante": 2,
    "exacto": false
   },
   "hell-hound": {

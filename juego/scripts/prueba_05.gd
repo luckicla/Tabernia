@@ -249,6 +249,35 @@ func _integracion() -> void:
 	else:
 		print("(sin modelo 3D en el paquete para goblin-warrior: se omite la animación)")
 	_ok("prehechos: 30 enemigos leídos", m._leer_prehechos().size() == 30)
+	if Recursos.disponible():
+		# los 30 prehechos salen con su criatura 3D animada (id real del paquete)
+		var sin3d: Array = []
+		for e in m._leer_prehechos():
+			var ant: Array = m.datos["fichas"].keys()
+			m._al_anadir_bestiario(str(e["id"]))
+			await _esperar(2)
+			for k in m.datos["fichas"]:
+				if not ant.has(k):
+					var cd: Dictionary = m.datos["fichas"][k].get("criatura3d", {})
+					if cd.is_empty() or Recursos.modelo_criatura(str(cd.get("id", "")), int(cd.get("v", 1))) != str(e.get("modelo_paquete", "?")):
+						sin3d.append(str(e["id"]))
+					var fx = m.mesa.fichas.get(k)
+					if fx == null or not fx.tiene_criatura():
+						if not sin3d.has(str(e["id"])):
+							sin3d.append(str(e["id"]))
+		print("prehechos sin criatura 3D: %s" % str(sin3d))
+		_ok("prehechos: los 30 usan Criatura3D con su modelo_paquete", sin3d.is_empty())
+		# criatura propia (tab_criaturas) con datos.modelo = {tipo: paquete}
+		Bestiario.registrar({"id": "tab:paq", "nombre": "Propia paquete", "nombre_en": "x", "tamano": "Mediano", "tipo": "Monstruosidad", "tipo_clave": "monstrosity", "ca": 11, "pg": 20, "vd": "1", "vd_num": 1, "px": 200, "origen": "propia", "modelo_paquete": "kobold_v2"})
+		var ant2: Array = m.datos["fichas"].keys()
+		m._al_anadir_bestiario("tab:paq")
+		await _esperar(10)
+		var ok_paq := false
+		for k in m.datos["fichas"]:
+			if not ant2.has(k):
+				var fp = m.mesa.fichas.get(k)
+				ok_paq = fp != null and fp.tiene_criatura() and m.datos["fichas"][k]["criatura3d"] == {"id": "kobold", "v": 2}
+		_ok("criatura propia con modelo de tipo paquete usa Criatura3D", ok_paq)
 	# --- criaturas propias del servidor (demo: ninguna) y registro en el bestiario
 	Bestiario.registrar({"id": "tab:prueba", "nombre": "Prueba propia", "nombre_en": "x", "tamano": "Grande", "tipo": "Bestia", "tipo_clave": "beast", "ca": 11, "pg": 20, "vd": "1", "vd_num": 1, "px": 200, "origen": "propia"})
 	_ok("bestiario: una criatura propia se registra", not Bestiario.criatura("tab:prueba").is_empty() and Bestiario.buscar("Prueba propia").size() == 1)

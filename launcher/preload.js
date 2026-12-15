@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('tab', {
     listar: () => ipcRenderer.invoke('mapas:listar'),
     leer: (archivo) => ipcRenderer.invoke('mapas:leer', String(archivo)),
   },
+  modelos: { criatura: (id) => ipcRenderer.invoke('modelos:criatura', String(id)) },
   recursos: { asegurar: () => ipcRenderer.invoke('recursos:asegurar') },
   juego: {
     estado: () => ipcRenderer.invoke('juego:estado'),

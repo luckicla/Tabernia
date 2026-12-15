@@ -1,6 +1,6 @@
 'use strict';
 // Proceso principal del launcher de Tabernia.
-const { app, BrowserWindow, ipcMain, shell, session, clipboard, dialog, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session, clipboard, dialog, Tray, Menu, nativeImage, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const juegoLib = require('./lib/juego');
@@ -329,6 +329,42 @@ ipcMain.handle('mapas:leer', (_e, archivo) => {
     return { datos, imagenes };
   } catch (e) { return null; }
 });
+
+// ---------------------------------------------------------------- modelos 3D de criaturas (bajo demanda, no van en el instalador)
+// Se bajan del repositorio público una sola vez y se guardan en userData/cache_modelos/. Sin conexión: si ya estaba en la caché se usa; si no, el
+// renderer enseña la miniatura.
+const URL_MODELOS = 'https://raw.githubusercontent.com/luckicla/Tabernia/main/arte/generado/chatgpt/modelos/criaturas/';
+const bajando = new Map();
+async function modeloCriatura(id) {
+  if (typeof id !== 'string' || !/^[a-z0-9_]{1,60}_v[0-9]{1,2}$/.test(id)) return { ok: false, error: 'Modelo no válido.' };
+  const carpeta = path.join(app.getPath('userData'), 'cache_modelos');
+  const archivo = path.join(carpeta, id + '.glb');
+  try {
+    const b = fs.readFileSync(archivo);
+    if (b.length > 1024 && b.toString('latin1', 0, 4) === 'glTF') return { ok: true, datos: b, cache: true };
+  } catch (e) { /* no está en la caché */ }
+  if (bajando.has(id)) return bajando.get(id);
+  const p = (async () => {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 60000);
+      let r;
+      try { r = await net.fetch(URL_MODELOS + id + '.glb', { signal: ctl.signal }); } finally { clearTimeout(t); }
+      if (!r.ok) return { ok: false, error: r.status === 404 ? 'Ese modelo aún no está publicado.' : 'No se pudo descargar el modelo (' + r.status + ').' };
+      const b = Buffer.from(await r.arrayBuffer());
+      if (b.length < 1024 || b.length > 40 * 1048576 || b.toString('latin1', 0, 4) !== 'glTF') return { ok: false, error: 'El archivo descargado no es un modelo válido.' };
+      fs.mkdirSync(carpeta, { recursive: true });
+      const tmp = archivo + '.parte';
+      fs.writeFileSync(tmp, b);
+      fs.renameSync(tmp, archivo);
+      return { ok: true, datos: b, cache: false };
+    } catch (e) { return { ok: false, error: 'Sin conexión: no se puede bajar el modelo 3D.' }; }
+    finally { bajando.delete(id); }
+  })();
+  bajando.set(id, p);
+  return p;
+}
+ipcMain.handle('modelos:criatura', (_e, id) => modeloCriatura(id));
 
 // ---------------------------------------------------------------- varios
 ipcMain.handle('app:estado', () => ({ version: app.getVersion(), empaquetada: app.isPackaged, plataforma: process.platform }));

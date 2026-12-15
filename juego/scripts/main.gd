@@ -294,7 +294,12 @@ func _cargar_criaturas_nube() -> void:
 		for k in ["ca", "pg", "vd_num", "px", "bon_comp"]:
 			if not c.has(k):
 				c[k] = 10 if k != "vd_num" and k != "px" else 0
-		if str(fila.get("modelo", "")) != "":
+		# datos.modelo = {"tipo": "paquete", "id": "trasgo_v1"}: criatura del paquete (se usa Criatura3D); si no, la columna modelo es un GLB subido.
+		c.erase("modelo")
+		var dm: Variant = (fila["datos"] as Dictionary).get("modelo")
+		if typeof(dm) == TYPE_DICTIONARY and str((dm as Dictionary).get("tipo", "")) == "paquete" and str((dm as Dictionary).get("id", "")) != "":
+			c["modelo_paquete"] = str((dm as Dictionary)["id"])
+		elif str(fila.get("modelo", "")) != "":
 			c["modelo"] = str(fila["modelo"])
 		if str(fila.get("imagen", "")) != "":
 			c["imagen"] = str(fila["imagen"])
@@ -2394,7 +2399,12 @@ func _al_anadir_bestiario(bid: String) -> void:
 	if str(c.get("imagen", "")) != "":
 		ficha["imagen"] = str(c["imagen"])
 	var m3: Dictionary = Recursos.criatura_de_bestiario(bid)
-	if str(c.get("modelo", "")) != "":
+	if str(c.get("modelo_paquete", "")) != "":
+		var rx := RegEx.new()
+		rx.compile("^(.*)_v(\\d+)$")
+		var mp := rx.search(str(c["modelo_paquete"]))
+		ficha["criatura3d"] = {"id": mp.get_string(1), "v": int(mp.get_string(2))} if mp != null else {"id": str(c["modelo_paquete"]), "v": 1}   # criatura elegida del paquete en el creador
+	elif str(c.get("modelo", "")) != "":
 		ficha["criatura3d"] = {"modelo": str(c["modelo"]), "tam": str(c.get("tamano", "Mediano")), "escala": float(c.get("escala", 1.0))}   # criatura propia (tab_criaturas)
 	elif not m3.is_empty():
 		ficha["criatura3d"] = {"id": str(m3.get("modelo", "")), "v": int(m3.get("variante", 1))}   # modelo animado del paquete

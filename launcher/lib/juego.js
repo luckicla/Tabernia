@@ -113,29 +113,52 @@ function crear(carpetaDatos, carpetaJuego) {
       return j && j.url && j.version ? j : null;
     } catch (e) { return null; }
   }
+  // Descarga reanudable (Range): si se corta, la siguiente vez sigue donde se quedó. El paquete viejo no se toca hasta tener el nuevo entero y verificado.
   async function instalarRecursos(info, progreso) {
     fs.mkdirSync(carpetaRecursos, { recursive: true });
     const tmp = pck + '.descarga';
-    const r = await fetch(info.url, { headers: { 'User-Agent': UA } });
-    if (!r.ok || !r.body) throw new Error('descarga_' + r.status);
-    const total = Number(r.headers.get('content-length')) || info.tamano || 0;
-    const out = fs.createWriteStream(tmp);
-    const h = crypto.createHash('sha256');
-    let hecho = 0, ultimo = 0;
-    const lector = r.body.getReader();
-    for (;;) {
-      const { done, value } = await lector.read();
-      if (done) break;
-      hecho += value.length;
-      const b = Buffer.from(value);
-      h.update(b);
-      if (!out.write(b)) await new Promise((res) => out.once('drain', res));
-      const ahora = Date.now();
-      if (ahora - ultimo > 250) { ultimo = ahora; progreso(total ? hecho / total : 0); }
+    const marca = tmp + '.version';
+    if (fs.existsSync(tmp) && (!fs.existsSync(marca) || fs.readFileSync(marca, 'utf8') !== String(info.version))) fs.rmSync(tmp, { force: true });
+    fs.writeFileSync(marca, String(info.version));
+    const total = Number(info.tamano) || 0;
+    for (let intento = 0; intento < 6; intento++) {
+      const hecho0 = fs.existsSync(tmp) ? fs.statSync(tmp).size : 0;
+      if (total && hecho0 >= total) break;
+      try {
+        const cab = { 'User-Agent': UA };
+        if (hecho0 > 0) cab.Range = 'bytes=' + hecho0 + '-';
+        const r = await fetch(info.url, { headers: cab });
+        if (!r.ok || !r.body) throw new Error('descarga_' + r.status);
+        const seguir = hecho0 > 0 && r.status === 206;
+        const out = fs.createWriteStream(tmp, { flags: seguir ? 'a' : 'w' });
+        let hecho = seguir ? hecho0 : 0, ultimo = 0;
+        const lector = r.body.getReader();
+        for (;;) {
+          const { done, value } = await lector.read();
+          if (done) break;
+          hecho += value.length;
+          if (!out.write(Buffer.from(value))) await new Promise((res) => out.once('drain', res));
+          const ahora = Date.now();
+          if (ahora - ultimo > 250) { ultimo = ahora; progreso(total ? hecho / total : 0); }
+        }
+        await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
+        if (!total || hecho >= total) break;
+      } catch (e) {
+        if (intento === 5) throw e;
+        await new Promise((res) => setTimeout(res, 2000 * (intento + 1)));
+      }
     }
-    await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
-    if (info.sha256 && h.digest('hex') !== String(info.sha256).toLowerCase()) { fs.rmSync(tmp, { force: true }); throw new Error('recursos_corruptos'); }
-    fs.renameSync(tmp, pck);
+    if (total && fs.statSync(tmp).size !== total) throw new Error('descarga_incompleta');
+    if (info.sha256) {
+      const h = crypto.createHash('sha256');
+      await new Promise((res, rej) => fs.createReadStream(tmp).on('data', (d) => h.update(d)).on('end', res).on('error', rej));
+      if (h.digest('hex') !== String(info.sha256).toLowerCase()) { fs.rmSync(tmp, { force: true }); throw new Error('recursos_corruptos'); }
+    }
+    try { fs.renameSync(tmp, pck); } catch (e) {
+      // En Windows el paquete viejo puede estar en uso si el juego sigue abierto.
+      throw new Error('cierra_el_juego');
+    }
+    fs.rmSync(marca, { force: true });
     fs.writeFileSync(path.join(carpetaRecursos, 'instalado.json'), JSON.stringify({ version: info.version, fecha: new Date().toISOString() }));
     progreso(1);
     return recursosInstalados();

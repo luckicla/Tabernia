@@ -50,6 +50,8 @@ func _ready() -> void:
 	_montar_paquete()
 	_leer_catalogo()
 	cargado.emit(disponible())
+	if not disponible() and DisplayServer.get_name() != "headless":
+		_avisar_sin_paquete.call_deferred()
 
 
 func _leer_argumentos() -> void:
@@ -393,3 +395,28 @@ func _categorias(clave: String, tabla: Dictionary) -> Array[String]:
 				out.append(c)
 				break
 	return out
+
+
+## Si el juego se abre sin el paquete 3D, se avisa en lugar de enseñar cajas sin explicación.
+func _avisar_sin_paquete() -> void:
+	var capa := CanvasLayer.new()
+	capa.layer = 100
+	get_tree().root.add_child(capa)
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("1a110a")
+	sb.border_color = Color("c9a56a")
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(12)
+	p.add_theme_stylebox_override("panel", sb)
+	var l := Label.new()
+	l.text = "No se han cargado los recursos 3D (muebles, criaturas, texturas).\nSe ven objetos simples. Cierra el juego y ábrelo desde el launcher para que termine de descargarlos."
+	l.add_theme_color_override("font_color", Color("eadcbc"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	capa.add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	p.position.y = 60
+	await get_tree().create_timer(15.0).timeout
+	if is_instance_valid(capa):
+		capa.queue_free()

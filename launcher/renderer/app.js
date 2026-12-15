@@ -413,7 +413,10 @@
   async function asegurarRecursos() {
     const r = await window.tab.recursos.asegurar();
     pintarJuego();
-    if (!r.ok) TAB.aviso('No se han podido bajar los recursos 3D; el juego abrirá sin ellos.', 'error');
+    if (!r.ok) {
+      const motivo = { cierra_el_juego: 'cierra el juego y vuelve a intentarlo', recursos_corruptos: 'el archivo llegó dañado, se volverá a bajar', descarga_incompleta: 'la descarga se cortó, se seguirá donde se quedó' }[r.error] || ('error: ' + r.error);
+      TAB.aviso('No se han podido bajar los recursos 3D (' + motivo + '). El juego abrirá con objetos simples hasta que se descarguen.', 'error');
+    }
     else if (r.nueva) TAB.aviso('Recursos 3D listos.', 'ok');
   }
 

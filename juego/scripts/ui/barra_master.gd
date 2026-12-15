@@ -17,7 +17,7 @@ const HERRAMIENTAS := [
 const PLANTILLAS := [["circulo", "Círculo"], ["cono", "Cono"], ["linea", "Línea"], ["cubo", "Cubo"]]
 const NIEBLA := [["niebla_revelar", "Revelar casillas"], ["niebla_tapar", "Tapar casillas"]]
 const ACCIONES := [
-	["niebla_activar", "luz", "Activar o desactivar la niebla de guerra", true],
+	["niebla_activar", "niebla", "Activar o desactivar la niebla de guerra", true],
 	["borrar_marcas", "humo_negro", "Borrar todas las marcas y dibujos", false],
 	["tirada_secreta", "tirada_secreta", "Tirada secreta del master", false],
 	["forzar_camara", "grupo", "Obligar a todos a mirar donde miras", false],

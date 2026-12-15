@@ -421,6 +421,15 @@ func _ordenar_iniciativa(orden: Array) -> void:
 
 
 # ------------------------------------------------------------------ acciones del master
+func _al_elegir_herramienta(h: String) -> void:
+	mesa.herramienta = h
+	# Elegir revelar o tapar activa la niebla si estaba apagada (empieza todo tapado).
+	if h.begins_with("niebla_") and not bool(datos["niebla"].get("activa", false)):
+		_al_accion("niebla_activar")
+		if _barra_master.has_method("marcar_accion"):
+			_barra_master.marcar_accion("niebla_activar", true)
+		_apuntar("[i]Niebla de guerra activada: todo está tapado. Arrastra para revelar.[/i]")
+
 func _al_accion(nombre: String) -> void:
 	match nombre:
 		"niebla_activar":
@@ -585,7 +594,7 @@ func _crear_interfaz() -> void:
 		raiz.add_child(_barra_master)
 		_barra_master.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		_barra_master.position = Vector2(12, 12)
-		_barra_master.herramienta_elegida.connect(func(h: String) -> void: mesa.herramienta = h)
+		_barra_master.herramienta_elegida.connect(_al_elegir_herramienta)
 		_barra_master.accion.connect(_al_accion)
 
 	_barra_camara = BarraCamara.new()

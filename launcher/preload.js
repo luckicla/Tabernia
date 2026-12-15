@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('tab', {
   },
   act: {
     instalar: () => ipcRenderer.invoke('act:instalar'),
+    buscar: () => ipcRenderer.invoke('act:buscar'),
     alEstado: (cb) => on('act:estado', cb),
   },
   invitaciones: {

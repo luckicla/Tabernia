@@ -250,9 +250,18 @@ ipcMain.handle('proto:pendiente', () => {
 
 // ---------------------------------------------------------------- actualizaciones del launcher
 function prepararActualizaciones() {
-  if (!app.isPackaged) return;
-  let autoUpdater;
-  try { ({ autoUpdater } = require('electron-updater')); } catch (e) { return; }
+  let autoUpdater = null;
+  if (app.isPackaged) { try { ({ autoUpdater } = require('electron-updater')); } catch (e) { autoUpdater = null; } }
+  // Botón "Buscar actualizaciones" de los ajustes: launcher y juego.
+  ipcMain.handle('act:buscar', async () => {
+    const r = { actual: app.getVersion(), launcher: null, juego: null };
+    if (autoUpdater) {
+      try { const c = await autoUpdater.checkForUpdates(); const v = c && c.updateInfo && c.updateInfo.version; r.launcher = v && v !== app.getVersion() ? v : null; } catch (e) { r.error = true; }
+    }
+    try { const j = await juego.buscar(!!(aj && aj.datos().juego && aj.datos().juego.canal_beta)); r.juego = j || null; } catch (e) { r.juego = null; }
+    return r;
+  });
+  if (!autoUpdater) return;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('update-available', (i) => enviar('act:estado', { estado: 'descargando', version: i.version }));

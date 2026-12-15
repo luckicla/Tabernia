@@ -91,6 +91,7 @@
       const e = ex || {};
       const inst = e.instalado;
       return titulo('Juego', 'Dónde se instala el juego y cómo cuidarlo.')
+        + fila('Actualizaciones', 'El launcher y el juego se actualizan solos, pero puedes comprobarlo ahora.', '<button class="btn-claro" id="aj-buscar-act">Buscar actualizaciones</button>')
         + fila('Versión instalada', inst ? 'Juego ' + inst.version : 'Aún no hay juego instalado: se descarga al entrar a una mesa.', '')
         + fila('Carpeta de instalación', e.carpeta || '', '<button class="btn-claro" id="aj-carpeta">Cambiar</button><button class="btn-claro" id="aj-abrir-carpeta">Abrir</button>')
         + fila('Reinstalar el juego', 'Borra lo instalado y descarga la última versión.', '<button class="btn-claro" id="aj-reinstalar">Reinstalar</button>')
@@ -123,6 +124,17 @@
   }
 
   function enlazar(cuerpo) {
+    const ba = cuerpo.querySelector('#aj-buscar-act');
+    if (ba) ba.addEventListener('click', async () => {
+      ba.disabled = true; ba.textContent = 'Buscando...';
+      const r = await window.tab.act.buscar();
+      ba.disabled = false; ba.textContent = 'Buscar actualizaciones';
+      const inst = (await window.tab.juego.estado()).instalado;
+      const nuevoJuego = r.juego && r.juego.version && (!inst || inst.version !== r.juego.version);
+      if (r.launcher) TAB.aviso('Hay un launcher nuevo (' + r.launcher + '). Se está descargando y se instalará al cerrar.', 'ok');
+      if (nuevoJuego) { TAB.aviso('Hay una versión nueva del juego (' + r.juego.version + '). Se instalará al entrar a una mesa.', 'ok'); if (TAB.acc.recomprobarJuego) TAB.acc.recomprobarJuego(); }
+      if (!r.launcher && !nuevoJuego) TAB.aviso(r.error ? 'No he podido comprobarlo. Mira tu conexión.' : 'Lo tienes todo al día (launcher ' + r.actual + ').', r.error ? 'error' : 'info');
+    });
     cuerpo.querySelectorAll('input[type=checkbox][data-s]').forEach((i) => i.addEventListener('change', async () => {
       await guardar({ [i.dataset.s]: { [i.dataset.k]: i.checked } });
       if (i.dataset.k === 'canal_beta' && TAB.acc.recomprobarJuego) TAB.acc.recomprobarJuego();

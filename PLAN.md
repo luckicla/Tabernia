@@ -131,3 +131,6 @@ Piezas:
 - `scripts/mundo/terreno.gd`: malla del terreno con shader de 4 capas por pendiente/altura y pintura, agua, `generar(semilla, opciones)` (montañas, ríos, bosques MultiMesh con modelos de naturaleza, caminos y aldeas), herramientas de pincel (subir, bajar, alisar, aplanar, pintar capa).
 - `scripts/mundo/caminos.gd`: caminos con curva que se pegan al terreno.
 - `scripts/mundo/editor.gd` + `scripts/ui/editor_panel.gd`: modo construcción del master (tecla B o botón): vista 2D (cenital ortográfica con cuadrícula) y 3D (libre) cambiables con Tab, herramientas suelo/muro/puerta/objeto/imagen/luz/terreno/camino/generar, catálogo por categorías con miniaturas y búsqueda, gizmo mover/girar/escalar, duplicar (Ctrl+D), borrar (Supr), deshacer/rehacer (Ctrl+Z/Y), señal `cambiado(mundo)`.
+
+## Creador de mapas desde el launcher (petición del 15 dic)
+Botón "Creador de mapas" en el launcher: lanza el juego con `--creador` (sin campaña: mapas locales en userData/mapas/*.json, se pueden importar a una campaña) o con `--creador --sesion=...` desde el menú de una campaña ("Editar mapas": escenas de esa campaña en la nube). El juego, con `--creador`, abre directamente el editor (scripts/mundo/editor.gd) a pantalla completa con su lista de mapas.

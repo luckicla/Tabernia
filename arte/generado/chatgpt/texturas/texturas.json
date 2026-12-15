@@ -1,0 +1,1468 @@
+[
+  {
+    "nombre": "Tablones de madera clara",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/tablones_de_madera_clara_v1/tablones_de_madera_clara_v1_color.png",
+      "normal": "materiales/suelos_interiores/tablones_de_madera_clara_v1/tablones_de_madera_clara_v1_normal.png",
+      "orm": "materiales/suelos_interiores/tablones_de_madera_clara_v1/tablones_de_madera_clara_v1_orm.png",
+      "altura": "materiales/suelos_interiores/tablones_de_madera_clara_v1/tablones_de_madera_clara_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_tablones_de_madera_clara_v1.png"
+  },
+  {
+    "nombre": "Tablones de madera clara",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/tablones_de_madera_clara_v2/tablones_de_madera_clara_v2_color.png",
+      "normal": "materiales/suelos_interiores/tablones_de_madera_clara_v2/tablones_de_madera_clara_v2_normal.png",
+      "orm": "materiales/suelos_interiores/tablones_de_madera_clara_v2/tablones_de_madera_clara_v2_orm.png",
+      "altura": "materiales/suelos_interiores/tablones_de_madera_clara_v2/tablones_de_madera_clara_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_tablones_de_madera_clara_v2.png"
+  },
+  {
+    "nombre": "Tablones de madera oscura",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/tablones_de_madera_oscura_v1/tablones_de_madera_oscura_v1_color.png",
+      "normal": "materiales/suelos_interiores/tablones_de_madera_oscura_v1/tablones_de_madera_oscura_v1_normal.png",
+      "orm": "materiales/suelos_interiores/tablones_de_madera_oscura_v1/tablones_de_madera_oscura_v1_orm.png",
+      "altura": "materiales/suelos_interiores/tablones_de_madera_oscura_v1/tablones_de_madera_oscura_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_tablones_de_madera_oscura_v1.png"
+  },
+  {
+    "nombre": "Tablones de madera oscura",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/tablones_de_madera_oscura_v2/tablones_de_madera_oscura_v2_color.png",
+      "normal": "materiales/suelos_interiores/tablones_de_madera_oscura_v2/tablones_de_madera_oscura_v2_normal.png",
+      "orm": "materiales/suelos_interiores/tablones_de_madera_oscura_v2/tablones_de_madera_oscura_v2_orm.png",
+      "altura": "materiales/suelos_interiores/tablones_de_madera_oscura_v2/tablones_de_madera_oscura_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_tablones_de_madera_oscura_v2.png"
+  },
+  {
+    "nombre": "Parqué antiguo",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/parque_antiguo_v1/parque_antiguo_v1_color.png",
+      "normal": "materiales/suelos_interiores/parque_antiguo_v1/parque_antiguo_v1_normal.png",
+      "orm": "materiales/suelos_interiores/parque_antiguo_v1/parque_antiguo_v1_orm.png",
+      "altura": "materiales/suelos_interiores/parque_antiguo_v1/parque_antiguo_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_parque_antiguo_v1.png"
+  },
+  {
+    "nombre": "Parqué antiguo",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/parque_antiguo_v2/parque_antiguo_v2_color.png",
+      "normal": "materiales/suelos_interiores/parque_antiguo_v2/parque_antiguo_v2_normal.png",
+      "orm": "materiales/suelos_interiores/parque_antiguo_v2/parque_antiguo_v2_orm.png",
+      "altura": "materiales/suelos_interiores/parque_antiguo_v2/parque_antiguo_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_parque_antiguo_v2.png"
+  },
+  {
+    "nombre": "Losas de piedra",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/losas_de_piedra_v1/losas_de_piedra_v1_color.png",
+      "normal": "materiales/suelos_interiores/losas_de_piedra_v1/losas_de_piedra_v1_normal.png",
+      "orm": "materiales/suelos_interiores/losas_de_piedra_v1/losas_de_piedra_v1_orm.png",
+      "altura": "materiales/suelos_interiores/losas_de_piedra_v1/losas_de_piedra_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_losas_de_piedra_v1.png"
+  },
+  {
+    "nombre": "Losas de piedra",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/losas_de_piedra_v2/losas_de_piedra_v2_color.png",
+      "normal": "materiales/suelos_interiores/losas_de_piedra_v2/losas_de_piedra_v2_normal.png",
+      "orm": "materiales/suelos_interiores/losas_de_piedra_v2/losas_de_piedra_v2_orm.png",
+      "altura": "materiales/suelos_interiores/losas_de_piedra_v2/losas_de_piedra_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_losas_de_piedra_v2.png"
+  },
+  {
+    "nombre": "Baldosas de barro",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/baldosas_de_barro_v1/baldosas_de_barro_v1_color.png",
+      "normal": "materiales/suelos_interiores/baldosas_de_barro_v1/baldosas_de_barro_v1_normal.png",
+      "orm": "materiales/suelos_interiores/baldosas_de_barro_v1/baldosas_de_barro_v1_orm.png",
+      "altura": "materiales/suelos_interiores/baldosas_de_barro_v1/baldosas_de_barro_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_baldosas_de_barro_v1.png"
+  },
+  {
+    "nombre": "Baldosas de barro",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/baldosas_de_barro_v2/baldosas_de_barro_v2_color.png",
+      "normal": "materiales/suelos_interiores/baldosas_de_barro_v2/baldosas_de_barro_v2_normal.png",
+      "orm": "materiales/suelos_interiores/baldosas_de_barro_v2/baldosas_de_barro_v2_orm.png",
+      "altura": "materiales/suelos_interiores/baldosas_de_barro_v2/baldosas_de_barro_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_baldosas_de_barro_v2.png"
+  },
+  {
+    "nombre": "Mármol blanco",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/marmol_blanco_v1/marmol_blanco_v1_color.png",
+      "normal": "materiales/suelos_interiores/marmol_blanco_v1/marmol_blanco_v1_normal.png",
+      "orm": "materiales/suelos_interiores/marmol_blanco_v1/marmol_blanco_v1_orm.png",
+      "altura": "materiales/suelos_interiores/marmol_blanco_v1/marmol_blanco_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_marmol_blanco_v1.png"
+  },
+  {
+    "nombre": "Mármol blanco",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/marmol_blanco_v2/marmol_blanco_v2_color.png",
+      "normal": "materiales/suelos_interiores/marmol_blanco_v2/marmol_blanco_v2_normal.png",
+      "orm": "materiales/suelos_interiores/marmol_blanco_v2/marmol_blanco_v2_orm.png",
+      "altura": "materiales/suelos_interiores/marmol_blanco_v2/marmol_blanco_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_marmol_blanco_v2.png"
+  },
+  {
+    "nombre": "Mármol negro",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/marmol_negro_v1/marmol_negro_v1_color.png",
+      "normal": "materiales/suelos_interiores/marmol_negro_v1/marmol_negro_v1_normal.png",
+      "orm": "materiales/suelos_interiores/marmol_negro_v1/marmol_negro_v1_orm.png",
+      "altura": "materiales/suelos_interiores/marmol_negro_v1/marmol_negro_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_marmol_negro_v1.png"
+  },
+  {
+    "nombre": "Mármol negro",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/marmol_negro_v2/marmol_negro_v2_color.png",
+      "normal": "materiales/suelos_interiores/marmol_negro_v2/marmol_negro_v2_normal.png",
+      "orm": "materiales/suelos_interiores/marmol_negro_v2/marmol_negro_v2_orm.png",
+      "altura": "materiales/suelos_interiores/marmol_negro_v2/marmol_negro_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_marmol_negro_v2.png"
+  },
+  {
+    "nombre": "Suelo de mazmorra con musgo",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v1/suelo_de_mazmorra_con_musgo_v1_color.png",
+      "normal": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v1/suelo_de_mazmorra_con_musgo_v1_normal.png",
+      "orm": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v1/suelo_de_mazmorra_con_musgo_v1_orm.png",
+      "altura": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v1/suelo_de_mazmorra_con_musgo_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_suelo_de_mazmorra_con_musgo_v1.png"
+  },
+  {
+    "nombre": "Suelo de mazmorra con musgo",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v2/suelo_de_mazmorra_con_musgo_v2_color.png",
+      "normal": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v2/suelo_de_mazmorra_con_musgo_v2_normal.png",
+      "orm": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v2/suelo_de_mazmorra_con_musgo_v2_orm.png",
+      "altura": "materiales/suelos_interiores/suelo_de_mazmorra_con_musgo_v2/suelo_de_mazmorra_con_musgo_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_suelo_de_mazmorra_con_musgo_v2.png"
+  },
+  {
+    "nombre": "Alfombra roja con bordados",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/alfombra_roja_con_bordados_v1/alfombra_roja_con_bordados_v1_color.png",
+      "normal": "materiales/suelos_interiores/alfombra_roja_con_bordados_v1/alfombra_roja_con_bordados_v1_normal.png",
+      "orm": "materiales/suelos_interiores/alfombra_roja_con_bordados_v1/alfombra_roja_con_bordados_v1_orm.png",
+      "altura": "materiales/suelos_interiores/alfombra_roja_con_bordados_v1/alfombra_roja_con_bordados_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_alfombra_roja_con_bordados_v1.png"
+  },
+  {
+    "nombre": "Alfombra roja con bordados",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/alfombra_roja_con_bordados_v2/alfombra_roja_con_bordados_v2_color.png",
+      "normal": "materiales/suelos_interiores/alfombra_roja_con_bordados_v2/alfombra_roja_con_bordados_v2_normal.png",
+      "orm": "materiales/suelos_interiores/alfombra_roja_con_bordados_v2/alfombra_roja_con_bordados_v2_orm.png",
+      "altura": "materiales/suelos_interiores/alfombra_roja_con_bordados_v2/alfombra_roja_con_bordados_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_alfombra_roja_con_bordados_v2.png"
+  },
+  {
+    "nombre": "Paja",
+    "categoria": "Suelos interiores",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/suelos_interiores/paja_v1/paja_v1_color.png",
+      "normal": "materiales/suelos_interiores/paja_v1/paja_v1_normal.png",
+      "orm": "materiales/suelos_interiores/paja_v1/paja_v1_orm.png",
+      "altura": "materiales/suelos_interiores/paja_v1/paja_v1_altura.png"
+    },
+    "preview": "previews/suelos_interiores_paja_v1.png"
+  },
+  {
+    "nombre": "Paja",
+    "categoria": "Suelos interiores",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/suelos_interiores/paja_v2/paja_v2_color.png",
+      "normal": "materiales/suelos_interiores/paja_v2/paja_v2_normal.png",
+      "orm": "materiales/suelos_interiores/paja_v2/paja_v2_orm.png",
+      "altura": "materiales/suelos_interiores/paja_v2/paja_v2_altura.png"
+    },
+    "preview": "previews/suelos_interiores_paja_v2.png"
+  },
+  {
+    "nombre": "Piedra tallada",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/piedra_tallada_v1/piedra_tallada_v1_color.png",
+      "normal": "materiales/muros/piedra_tallada_v1/piedra_tallada_v1_normal.png",
+      "orm": "materiales/muros/piedra_tallada_v1/piedra_tallada_v1_orm.png",
+      "altura": "materiales/muros/piedra_tallada_v1/piedra_tallada_v1_altura.png"
+    },
+    "preview": "previews/muros_piedra_tallada_v1.png"
+  },
+  {
+    "nombre": "Piedra tallada",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/piedra_tallada_v2/piedra_tallada_v2_color.png",
+      "normal": "materiales/muros/piedra_tallada_v2/piedra_tallada_v2_normal.png",
+      "orm": "materiales/muros/piedra_tallada_v2/piedra_tallada_v2_orm.png",
+      "altura": "materiales/muros/piedra_tallada_v2/piedra_tallada_v2_altura.png"
+    },
+    "preview": "previews/muros_piedra_tallada_v2.png"
+  },
+  {
+    "nombre": "Piedra irregular",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/piedra_irregular_v1/piedra_irregular_v1_color.png",
+      "normal": "materiales/muros/piedra_irregular_v1/piedra_irregular_v1_normal.png",
+      "orm": "materiales/muros/piedra_irregular_v1/piedra_irregular_v1_orm.png",
+      "altura": "materiales/muros/piedra_irregular_v1/piedra_irregular_v1_altura.png"
+    },
+    "preview": "previews/muros_piedra_irregular_v1.png"
+  },
+  {
+    "nombre": "Piedra irregular",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/piedra_irregular_v2/piedra_irregular_v2_color.png",
+      "normal": "materiales/muros/piedra_irregular_v2/piedra_irregular_v2_normal.png",
+      "orm": "materiales/muros/piedra_irregular_v2/piedra_irregular_v2_orm.png",
+      "altura": "materiales/muros/piedra_irregular_v2/piedra_irregular_v2_altura.png"
+    },
+    "preview": "previews/muros_piedra_irregular_v2.png"
+  },
+  {
+    "nombre": "Ladrillo rojo",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/ladrillo_rojo_v1/ladrillo_rojo_v1_color.png",
+      "normal": "materiales/muros/ladrillo_rojo_v1/ladrillo_rojo_v1_normal.png",
+      "orm": "materiales/muros/ladrillo_rojo_v1/ladrillo_rojo_v1_orm.png",
+      "altura": "materiales/muros/ladrillo_rojo_v1/ladrillo_rojo_v1_altura.png"
+    },
+    "preview": "previews/muros_ladrillo_rojo_v1.png"
+  },
+  {
+    "nombre": "Ladrillo rojo",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/ladrillo_rojo_v2/ladrillo_rojo_v2_color.png",
+      "normal": "materiales/muros/ladrillo_rojo_v2/ladrillo_rojo_v2_normal.png",
+      "orm": "materiales/muros/ladrillo_rojo_v2/ladrillo_rojo_v2_orm.png",
+      "altura": "materiales/muros/ladrillo_rojo_v2/ladrillo_rojo_v2_altura.png"
+    },
+    "preview": "previews/muros_ladrillo_rojo_v2.png"
+  },
+  {
+    "nombre": "Ladrillo viejo",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/ladrillo_viejo_v1/ladrillo_viejo_v1_color.png",
+      "normal": "materiales/muros/ladrillo_viejo_v1/ladrillo_viejo_v1_normal.png",
+      "orm": "materiales/muros/ladrillo_viejo_v1/ladrillo_viejo_v1_orm.png",
+      "altura": "materiales/muros/ladrillo_viejo_v1/ladrillo_viejo_v1_altura.png"
+    },
+    "preview": "previews/muros_ladrillo_viejo_v1.png"
+  },
+  {
+    "nombre": "Ladrillo viejo",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/ladrillo_viejo_v2/ladrillo_viejo_v2_color.png",
+      "normal": "materiales/muros/ladrillo_viejo_v2/ladrillo_viejo_v2_normal.png",
+      "orm": "materiales/muros/ladrillo_viejo_v2/ladrillo_viejo_v2_orm.png",
+      "altura": "materiales/muros/ladrillo_viejo_v2/ladrillo_viejo_v2_altura.png"
+    },
+    "preview": "previews/muros_ladrillo_viejo_v2.png"
+  },
+  {
+    "nombre": "Entramado de madera con yeso",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/entramado_de_madera_con_yeso_v1/entramado_de_madera_con_yeso_v1_color.png",
+      "normal": "materiales/muros/entramado_de_madera_con_yeso_v1/entramado_de_madera_con_yeso_v1_normal.png",
+      "orm": "materiales/muros/entramado_de_madera_con_yeso_v1/entramado_de_madera_con_yeso_v1_orm.png",
+      "altura": "materiales/muros/entramado_de_madera_con_yeso_v1/entramado_de_madera_con_yeso_v1_altura.png"
+    },
+    "preview": "previews/muros_entramado_de_madera_con_yeso_v1.png"
+  },
+  {
+    "nombre": "Entramado de madera con yeso",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/entramado_de_madera_con_yeso_v2/entramado_de_madera_con_yeso_v2_color.png",
+      "normal": "materiales/muros/entramado_de_madera_con_yeso_v2/entramado_de_madera_con_yeso_v2_normal.png",
+      "orm": "materiales/muros/entramado_de_madera_con_yeso_v2/entramado_de_madera_con_yeso_v2_orm.png",
+      "altura": "materiales/muros/entramado_de_madera_con_yeso_v2/entramado_de_madera_con_yeso_v2_altura.png"
+    },
+    "preview": "previews/muros_entramado_de_madera_con_yeso_v2.png"
+  },
+  {
+    "nombre": "Madera de cabaña",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/madera_de_cabana_v1/madera_de_cabana_v1_color.png",
+      "normal": "materiales/muros/madera_de_cabana_v1/madera_de_cabana_v1_normal.png",
+      "orm": "materiales/muros/madera_de_cabana_v1/madera_de_cabana_v1_orm.png",
+      "altura": "materiales/muros/madera_de_cabana_v1/madera_de_cabana_v1_altura.png"
+    },
+    "preview": "previews/muros_madera_de_cabana_v1.png"
+  },
+  {
+    "nombre": "Madera de cabaña",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/madera_de_cabana_v2/madera_de_cabana_v2_color.png",
+      "normal": "materiales/muros/madera_de_cabana_v2/madera_de_cabana_v2_normal.png",
+      "orm": "materiales/muros/madera_de_cabana_v2/madera_de_cabana_v2_orm.png",
+      "altura": "materiales/muros/madera_de_cabana_v2/madera_de_cabana_v2_altura.png"
+    },
+    "preview": "previews/muros_madera_de_cabana_v2.png"
+  },
+  {
+    "nombre": "Muro de castillo",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/muro_de_castillo_v1/muro_de_castillo_v1_color.png",
+      "normal": "materiales/muros/muro_de_castillo_v1/muro_de_castillo_v1_normal.png",
+      "orm": "materiales/muros/muro_de_castillo_v1/muro_de_castillo_v1_orm.png",
+      "altura": "materiales/muros/muro_de_castillo_v1/muro_de_castillo_v1_altura.png"
+    },
+    "preview": "previews/muros_muro_de_castillo_v1.png"
+  },
+  {
+    "nombre": "Muro de castillo",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/muro_de_castillo_v2/muro_de_castillo_v2_color.png",
+      "normal": "materiales/muros/muro_de_castillo_v2/muro_de_castillo_v2_normal.png",
+      "orm": "materiales/muros/muro_de_castillo_v2/muro_de_castillo_v2_orm.png",
+      "altura": "materiales/muros/muro_de_castillo_v2/muro_de_castillo_v2_altura.png"
+    },
+    "preview": "previews/muros_muro_de_castillo_v2.png"
+  },
+  {
+    "nombre": "Muro de cueva",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/muro_de_cueva_v1/muro_de_cueva_v1_color.png",
+      "normal": "materiales/muros/muro_de_cueva_v1/muro_de_cueva_v1_normal.png",
+      "orm": "materiales/muros/muro_de_cueva_v1/muro_de_cueva_v1_orm.png",
+      "altura": "materiales/muros/muro_de_cueva_v1/muro_de_cueva_v1_altura.png"
+    },
+    "preview": "previews/muros_muro_de_cueva_v1.png"
+  },
+  {
+    "nombre": "Muro de cueva",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/muro_de_cueva_v2/muro_de_cueva_v2_color.png",
+      "normal": "materiales/muros/muro_de_cueva_v2/muro_de_cueva_v2_normal.png",
+      "orm": "materiales/muros/muro_de_cueva_v2/muro_de_cueva_v2_orm.png",
+      "altura": "materiales/muros/muro_de_cueva_v2/muro_de_cueva_v2_altura.png"
+    },
+    "preview": "previews/muros_muro_de_cueva_v2.png"
+  },
+  {
+    "nombre": "Yeso desconchado",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/yeso_desconchado_v1/yeso_desconchado_v1_color.png",
+      "normal": "materiales/muros/yeso_desconchado_v1/yeso_desconchado_v1_normal.png",
+      "orm": "materiales/muros/yeso_desconchado_v1/yeso_desconchado_v1_orm.png",
+      "altura": "materiales/muros/yeso_desconchado_v1/yeso_desconchado_v1_altura.png"
+    },
+    "preview": "previews/muros_yeso_desconchado_v1.png"
+  },
+  {
+    "nombre": "Yeso desconchado",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/yeso_desconchado_v2/yeso_desconchado_v2_color.png",
+      "normal": "materiales/muros/yeso_desconchado_v2/yeso_desconchado_v2_normal.png",
+      "orm": "materiales/muros/yeso_desconchado_v2/yeso_desconchado_v2_orm.png",
+      "altura": "materiales/muros/yeso_desconchado_v2/yeso_desconchado_v2_altura.png"
+    },
+    "preview": "previews/muros_yeso_desconchado_v2.png"
+  },
+  {
+    "nombre": "Muro de templo con relieves",
+    "categoria": "Muros",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/muros/muro_de_templo_con_relieves_v1/muro_de_templo_con_relieves_v1_color.png",
+      "normal": "materiales/muros/muro_de_templo_con_relieves_v1/muro_de_templo_con_relieves_v1_normal.png",
+      "orm": "materiales/muros/muro_de_templo_con_relieves_v1/muro_de_templo_con_relieves_v1_orm.png",
+      "altura": "materiales/muros/muro_de_templo_con_relieves_v1/muro_de_templo_con_relieves_v1_altura.png"
+    },
+    "preview": "previews/muros_muro_de_templo_con_relieves_v1.png"
+  },
+  {
+    "nombre": "Muro de templo con relieves",
+    "categoria": "Muros",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/muros/muro_de_templo_con_relieves_v2/muro_de_templo_con_relieves_v2_color.png",
+      "normal": "materiales/muros/muro_de_templo_con_relieves_v2/muro_de_templo_con_relieves_v2_normal.png",
+      "orm": "materiales/muros/muro_de_templo_con_relieves_v2/muro_de_templo_con_relieves_v2_orm.png",
+      "altura": "materiales/muros/muro_de_templo_con_relieves_v2/muro_de_templo_con_relieves_v2_altura.png"
+    },
+    "preview": "previews/muros_muro_de_templo_con_relieves_v2.png"
+  },
+  {
+    "nombre": "Tejas rojas",
+    "categoria": "Tejados",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/tejados/tejas_rojas_v1/tejas_rojas_v1_color.png",
+      "normal": "materiales/tejados/tejas_rojas_v1/tejas_rojas_v1_normal.png",
+      "orm": "materiales/tejados/tejas_rojas_v1/tejas_rojas_v1_orm.png",
+      "altura": "materiales/tejados/tejas_rojas_v1/tejas_rojas_v1_altura.png"
+    },
+    "preview": "previews/tejados_tejas_rojas_v1.png"
+  },
+  {
+    "nombre": "Tejas rojas",
+    "categoria": "Tejados",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/tejados/tejas_rojas_v2/tejas_rojas_v2_color.png",
+      "normal": "materiales/tejados/tejas_rojas_v2/tejas_rojas_v2_normal.png",
+      "orm": "materiales/tejados/tejas_rojas_v2/tejas_rojas_v2_orm.png",
+      "altura": "materiales/tejados/tejas_rojas_v2/tejas_rojas_v2_altura.png"
+    },
+    "preview": "previews/tejados_tejas_rojas_v2.png"
+  },
+  {
+    "nombre": "Pizarra",
+    "categoria": "Tejados",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/tejados/pizarra_v1/pizarra_v1_color.png",
+      "normal": "materiales/tejados/pizarra_v1/pizarra_v1_normal.png",
+      "orm": "materiales/tejados/pizarra_v1/pizarra_v1_orm.png",
+      "altura": "materiales/tejados/pizarra_v1/pizarra_v1_altura.png"
+    },
+    "preview": "previews/tejados_pizarra_v1.png"
+  },
+  {
+    "nombre": "Pizarra",
+    "categoria": "Tejados",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/tejados/pizarra_v2/pizarra_v2_color.png",
+      "normal": "materiales/tejados/pizarra_v2/pizarra_v2_normal.png",
+      "orm": "materiales/tejados/pizarra_v2/pizarra_v2_orm.png",
+      "altura": "materiales/tejados/pizarra_v2/pizarra_v2_altura.png"
+    },
+    "preview": "previews/tejados_pizarra_v2.png"
+  },
+  {
+    "nombre": "Paja",
+    "categoria": "Tejados",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/tejados/paja_v1/paja_v1_color.png",
+      "normal": "materiales/tejados/paja_v1/paja_v1_normal.png",
+      "orm": "materiales/tejados/paja_v1/paja_v1_orm.png",
+      "altura": "materiales/tejados/paja_v1/paja_v1_altura.png"
+    },
+    "preview": "previews/tejados_paja_v1.png"
+  },
+  {
+    "nombre": "Paja",
+    "categoria": "Tejados",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/tejados/paja_v2/paja_v2_color.png",
+      "normal": "materiales/tejados/paja_v2/paja_v2_normal.png",
+      "orm": "materiales/tejados/paja_v2/paja_v2_orm.png",
+      "altura": "materiales/tejados/paja_v2/paja_v2_altura.png"
+    },
+    "preview": "previews/tejados_paja_v2.png"
+  },
+  {
+    "nombre": "Tablillas de madera",
+    "categoria": "Tejados",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/tejados/tablillas_de_madera_v1/tablillas_de_madera_v1_color.png",
+      "normal": "materiales/tejados/tablillas_de_madera_v1/tablillas_de_madera_v1_normal.png",
+      "orm": "materiales/tejados/tablillas_de_madera_v1/tablillas_de_madera_v1_orm.png",
+      "altura": "materiales/tejados/tablillas_de_madera_v1/tablillas_de_madera_v1_altura.png"
+    },
+    "preview": "previews/tejados_tablillas_de_madera_v1.png"
+  },
+  {
+    "nombre": "Tablillas de madera",
+    "categoria": "Tejados",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/tejados/tablillas_de_madera_v2/tablillas_de_madera_v2_color.png",
+      "normal": "materiales/tejados/tablillas_de_madera_v2/tablillas_de_madera_v2_normal.png",
+      "orm": "materiales/tejados/tablillas_de_madera_v2/tablillas_de_madera_v2_orm.png",
+      "altura": "materiales/tejados/tablillas_de_madera_v2/tablillas_de_madera_v2_altura.png"
+    },
+    "preview": "previews/tejados_tablillas_de_madera_v2.png"
+  },
+  {
+    "nombre": "Adoquines",
+    "categoria": "Caminos y calles",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/adoquines_v1/adoquines_v1_color.png",
+      "normal": "materiales/caminos_y_calles/adoquines_v1/adoquines_v1_normal.png",
+      "orm": "materiales/caminos_y_calles/adoquines_v1/adoquines_v1_orm.png",
+      "altura": "materiales/caminos_y_calles/adoquines_v1/adoquines_v1_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_adoquines_v1.png"
+  },
+  {
+    "nombre": "Adoquines",
+    "categoria": "Caminos y calles",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/adoquines_v2/adoquines_v2_color.png",
+      "normal": "materiales/caminos_y_calles/adoquines_v2/adoquines_v2_normal.png",
+      "orm": "materiales/caminos_y_calles/adoquines_v2/adoquines_v2_orm.png",
+      "altura": "materiales/caminos_y_calles/adoquines_v2/adoquines_v2_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_adoquines_v2.png"
+  },
+  {
+    "nombre": "Empedrado irregular",
+    "categoria": "Caminos y calles",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/empedrado_irregular_v1/empedrado_irregular_v1_color.png",
+      "normal": "materiales/caminos_y_calles/empedrado_irregular_v1/empedrado_irregular_v1_normal.png",
+      "orm": "materiales/caminos_y_calles/empedrado_irregular_v1/empedrado_irregular_v1_orm.png",
+      "altura": "materiales/caminos_y_calles/empedrado_irregular_v1/empedrado_irregular_v1_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_empedrado_irregular_v1.png"
+  },
+  {
+    "nombre": "Empedrado irregular",
+    "categoria": "Caminos y calles",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/empedrado_irregular_v2/empedrado_irregular_v2_color.png",
+      "normal": "materiales/caminos_y_calles/empedrado_irregular_v2/empedrado_irregular_v2_normal.png",
+      "orm": "materiales/caminos_y_calles/empedrado_irregular_v2/empedrado_irregular_v2_orm.png",
+      "altura": "materiales/caminos_y_calles/empedrado_irregular_v2/empedrado_irregular_v2_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_empedrado_irregular_v2.png"
+  },
+  {
+    "nombre": "Camino de tierra",
+    "categoria": "Caminos y calles",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/camino_de_tierra_v1/camino_de_tierra_v1_color.png",
+      "normal": "materiales/caminos_y_calles/camino_de_tierra_v1/camino_de_tierra_v1_normal.png",
+      "orm": "materiales/caminos_y_calles/camino_de_tierra_v1/camino_de_tierra_v1_orm.png",
+      "altura": "materiales/caminos_y_calles/camino_de_tierra_v1/camino_de_tierra_v1_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_camino_de_tierra_v1.png"
+  },
+  {
+    "nombre": "Camino de tierra",
+    "categoria": "Caminos y calles",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/camino_de_tierra_v2/camino_de_tierra_v2_color.png",
+      "normal": "materiales/caminos_y_calles/camino_de_tierra_v2/camino_de_tierra_v2_normal.png",
+      "orm": "materiales/caminos_y_calles/camino_de_tierra_v2/camino_de_tierra_v2_orm.png",
+      "altura": "materiales/caminos_y_calles/camino_de_tierra_v2/camino_de_tierra_v2_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_camino_de_tierra_v2.png"
+  },
+  {
+    "nombre": "Camino de grava",
+    "categoria": "Caminos y calles",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/camino_de_grava_v1/camino_de_grava_v1_color.png",
+      "normal": "materiales/caminos_y_calles/camino_de_grava_v1/camino_de_grava_v1_normal.png",
+      "orm": "materiales/caminos_y_calles/camino_de_grava_v1/camino_de_grava_v1_orm.png",
+      "altura": "materiales/caminos_y_calles/camino_de_grava_v1/camino_de_grava_v1_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_camino_de_grava_v1.png"
+  },
+  {
+    "nombre": "Camino de grava",
+    "categoria": "Caminos y calles",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/camino_de_grava_v2/camino_de_grava_v2_color.png",
+      "normal": "materiales/caminos_y_calles/camino_de_grava_v2/camino_de_grava_v2_normal.png",
+      "orm": "materiales/caminos_y_calles/camino_de_grava_v2/camino_de_grava_v2_orm.png",
+      "altura": "materiales/caminos_y_calles/camino_de_grava_v2/camino_de_grava_v2_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_camino_de_grava_v2.png"
+  },
+  {
+    "nombre": "Losas de plaza",
+    "categoria": "Caminos y calles",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/losas_de_plaza_v1/losas_de_plaza_v1_color.png",
+      "normal": "materiales/caminos_y_calles/losas_de_plaza_v1/losas_de_plaza_v1_normal.png",
+      "orm": "materiales/caminos_y_calles/losas_de_plaza_v1/losas_de_plaza_v1_orm.png",
+      "altura": "materiales/caminos_y_calles/losas_de_plaza_v1/losas_de_plaza_v1_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_losas_de_plaza_v1.png"
+  },
+  {
+    "nombre": "Losas de plaza",
+    "categoria": "Caminos y calles",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/losas_de_plaza_v2/losas_de_plaza_v2_color.png",
+      "normal": "materiales/caminos_y_calles/losas_de_plaza_v2/losas_de_plaza_v2_normal.png",
+      "orm": "materiales/caminos_y_calles/losas_de_plaza_v2/losas_de_plaza_v2_orm.png",
+      "altura": "materiales/caminos_y_calles/losas_de_plaza_v2/losas_de_plaza_v2_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_losas_de_plaza_v2.png"
+  },
+  {
+    "nombre": "Barro",
+    "categoria": "Caminos y calles",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/barro_v1/barro_v1_color.png",
+      "normal": "materiales/caminos_y_calles/barro_v1/barro_v1_normal.png",
+      "orm": "materiales/caminos_y_calles/barro_v1/barro_v1_orm.png",
+      "altura": "materiales/caminos_y_calles/barro_v1/barro_v1_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_barro_v1.png"
+  },
+  {
+    "nombre": "Barro",
+    "categoria": "Caminos y calles",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/caminos_y_calles/barro_v2/barro_v2_color.png",
+      "normal": "materiales/caminos_y_calles/barro_v2/barro_v2_normal.png",
+      "orm": "materiales/caminos_y_calles/barro_v2/barro_v2_orm.png",
+      "altura": "materiales/caminos_y_calles/barro_v2/barro_v2_altura.png"
+    },
+    "preview": "previews/caminos_y_calles_barro_v2.png"
+  },
+  {
+    "nombre": "Hierba verde",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/hierba_verde_v1/hierba_verde_v1_color.png",
+      "normal": "materiales/terreno/hierba_verde_v1/hierba_verde_v1_normal.png",
+      "orm": "materiales/terreno/hierba_verde_v1/hierba_verde_v1_orm.png",
+      "altura": "materiales/terreno/hierba_verde_v1/hierba_verde_v1_altura.png"
+    },
+    "preview": "previews/terreno_hierba_verde_v1.png"
+  },
+  {
+    "nombre": "Hierba verde",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/hierba_verde_v2/hierba_verde_v2_color.png",
+      "normal": "materiales/terreno/hierba_verde_v2/hierba_verde_v2_normal.png",
+      "orm": "materiales/terreno/hierba_verde_v2/hierba_verde_v2_orm.png",
+      "altura": "materiales/terreno/hierba_verde_v2/hierba_verde_v2_altura.png"
+    },
+    "preview": "previews/terreno_hierba_verde_v2.png"
+  },
+  {
+    "nombre": "Hierba seca",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/hierba_seca_v1/hierba_seca_v1_color.png",
+      "normal": "materiales/terreno/hierba_seca_v1/hierba_seca_v1_normal.png",
+      "orm": "materiales/terreno/hierba_seca_v1/hierba_seca_v1_orm.png",
+      "altura": "materiales/terreno/hierba_seca_v1/hierba_seca_v1_altura.png"
+    },
+    "preview": "previews/terreno_hierba_seca_v1.png"
+  },
+  {
+    "nombre": "Hierba seca",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/hierba_seca_v2/hierba_seca_v2_color.png",
+      "normal": "materiales/terreno/hierba_seca_v2/hierba_seca_v2_normal.png",
+      "orm": "materiales/terreno/hierba_seca_v2/hierba_seca_v2_orm.png",
+      "altura": "materiales/terreno/hierba_seca_v2/hierba_seca_v2_altura.png"
+    },
+    "preview": "previews/terreno_hierba_seca_v2.png"
+  },
+  {
+    "nombre": "Hierba con flores",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/hierba_con_flores_v1/hierba_con_flores_v1_color.png",
+      "normal": "materiales/terreno/hierba_con_flores_v1/hierba_con_flores_v1_normal.png",
+      "orm": "materiales/terreno/hierba_con_flores_v1/hierba_con_flores_v1_orm.png",
+      "altura": "materiales/terreno/hierba_con_flores_v1/hierba_con_flores_v1_altura.png"
+    },
+    "preview": "previews/terreno_hierba_con_flores_v1.png"
+  },
+  {
+    "nombre": "Hierba con flores",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/hierba_con_flores_v2/hierba_con_flores_v2_color.png",
+      "normal": "materiales/terreno/hierba_con_flores_v2/hierba_con_flores_v2_normal.png",
+      "orm": "materiales/terreno/hierba_con_flores_v2/hierba_con_flores_v2_orm.png",
+      "altura": "materiales/terreno/hierba_con_flores_v2/hierba_con_flores_v2_altura.png"
+    },
+    "preview": "previews/terreno_hierba_con_flores_v2.png"
+  },
+  {
+    "nombre": "Tierra",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/tierra_v1/tierra_v1_color.png",
+      "normal": "materiales/terreno/tierra_v1/tierra_v1_normal.png",
+      "orm": "materiales/terreno/tierra_v1/tierra_v1_orm.png",
+      "altura": "materiales/terreno/tierra_v1/tierra_v1_altura.png"
+    },
+    "preview": "previews/terreno_tierra_v1.png"
+  },
+  {
+    "nombre": "Tierra",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/tierra_v2/tierra_v2_color.png",
+      "normal": "materiales/terreno/tierra_v2/tierra_v2_normal.png",
+      "orm": "materiales/terreno/tierra_v2/tierra_v2_orm.png",
+      "altura": "materiales/terreno/tierra_v2/tierra_v2_altura.png"
+    },
+    "preview": "previews/terreno_tierra_v2.png"
+  },
+  {
+    "nombre": "Barro",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/barro_v1/barro_v1_color.png",
+      "normal": "materiales/terreno/barro_v1/barro_v1_normal.png",
+      "orm": "materiales/terreno/barro_v1/barro_v1_orm.png",
+      "altura": "materiales/terreno/barro_v1/barro_v1_altura.png"
+    },
+    "preview": "previews/terreno_barro_v1.png"
+  },
+  {
+    "nombre": "Barro",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/barro_v2/barro_v2_color.png",
+      "normal": "materiales/terreno/barro_v2/barro_v2_normal.png",
+      "orm": "materiales/terreno/barro_v2/barro_v2_orm.png",
+      "altura": "materiales/terreno/barro_v2/barro_v2_altura.png"
+    },
+    "preview": "previews/terreno_barro_v2.png"
+  },
+  {
+    "nombre": "Arena de playa",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/arena_de_playa_v1/arena_de_playa_v1_color.png",
+      "normal": "materiales/terreno/arena_de_playa_v1/arena_de_playa_v1_normal.png",
+      "orm": "materiales/terreno/arena_de_playa_v1/arena_de_playa_v1_orm.png",
+      "altura": "materiales/terreno/arena_de_playa_v1/arena_de_playa_v1_altura.png"
+    },
+    "preview": "previews/terreno_arena_de_playa_v1.png"
+  },
+  {
+    "nombre": "Arena de playa",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/arena_de_playa_v2/arena_de_playa_v2_color.png",
+      "normal": "materiales/terreno/arena_de_playa_v2/arena_de_playa_v2_normal.png",
+      "orm": "materiales/terreno/arena_de_playa_v2/arena_de_playa_v2_orm.png",
+      "altura": "materiales/terreno/arena_de_playa_v2/arena_de_playa_v2_altura.png"
+    },
+    "preview": "previews/terreno_arena_de_playa_v2.png"
+  },
+  {
+    "nombre": "Arena de desierto",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/arena_de_desierto_v1/arena_de_desierto_v1_color.png",
+      "normal": "materiales/terreno/arena_de_desierto_v1/arena_de_desierto_v1_normal.png",
+      "orm": "materiales/terreno/arena_de_desierto_v1/arena_de_desierto_v1_orm.png",
+      "altura": "materiales/terreno/arena_de_desierto_v1/arena_de_desierto_v1_altura.png"
+    },
+    "preview": "previews/terreno_arena_de_desierto_v1.png"
+  },
+  {
+    "nombre": "Arena de desierto",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/arena_de_desierto_v2/arena_de_desierto_v2_color.png",
+      "normal": "materiales/terreno/arena_de_desierto_v2/arena_de_desierto_v2_normal.png",
+      "orm": "materiales/terreno/arena_de_desierto_v2/arena_de_desierto_v2_orm.png",
+      "altura": "materiales/terreno/arena_de_desierto_v2/arena_de_desierto_v2_altura.png"
+    },
+    "preview": "previews/terreno_arena_de_desierto_v2.png"
+  },
+  {
+    "nombre": "Roca gris",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/roca_gris_v1/roca_gris_v1_color.png",
+      "normal": "materiales/terreno/roca_gris_v1/roca_gris_v1_normal.png",
+      "orm": "materiales/terreno/roca_gris_v1/roca_gris_v1_orm.png",
+      "altura": "materiales/terreno/roca_gris_v1/roca_gris_v1_altura.png"
+    },
+    "preview": "previews/terreno_roca_gris_v1.png"
+  },
+  {
+    "nombre": "Roca gris",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/roca_gris_v2/roca_gris_v2_color.png",
+      "normal": "materiales/terreno/roca_gris_v2/roca_gris_v2_normal.png",
+      "orm": "materiales/terreno/roca_gris_v2/roca_gris_v2_orm.png",
+      "altura": "materiales/terreno/roca_gris_v2/roca_gris_v2_altura.png"
+    },
+    "preview": "previews/terreno_roca_gris_v2.png"
+  },
+  {
+    "nombre": "Roca de acantilado",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/roca_de_acantilado_v1/roca_de_acantilado_v1_color.png",
+      "normal": "materiales/terreno/roca_de_acantilado_v1/roca_de_acantilado_v1_normal.png",
+      "orm": "materiales/terreno/roca_de_acantilado_v1/roca_de_acantilado_v1_orm.png",
+      "altura": "materiales/terreno/roca_de_acantilado_v1/roca_de_acantilado_v1_altura.png"
+    },
+    "preview": "previews/terreno_roca_de_acantilado_v1.png"
+  },
+  {
+    "nombre": "Roca de acantilado",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/roca_de_acantilado_v2/roca_de_acantilado_v2_color.png",
+      "normal": "materiales/terreno/roca_de_acantilado_v2/roca_de_acantilado_v2_normal.png",
+      "orm": "materiales/terreno/roca_de_acantilado_v2/roca_de_acantilado_v2_orm.png",
+      "altura": "materiales/terreno/roca_de_acantilado_v2/roca_de_acantilado_v2_altura.png"
+    },
+    "preview": "previews/terreno_roca_de_acantilado_v2.png"
+  },
+  {
+    "nombre": "Grava",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/grava_v1/grava_v1_color.png",
+      "normal": "materiales/terreno/grava_v1/grava_v1_normal.png",
+      "orm": "materiales/terreno/grava_v1/grava_v1_orm.png",
+      "altura": "materiales/terreno/grava_v1/grava_v1_altura.png"
+    },
+    "preview": "previews/terreno_grava_v1.png"
+  },
+  {
+    "nombre": "Grava",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/grava_v2/grava_v2_color.png",
+      "normal": "materiales/terreno/grava_v2/grava_v2_normal.png",
+      "orm": "materiales/terreno/grava_v2/grava_v2_orm.png",
+      "altura": "materiales/terreno/grava_v2/grava_v2_altura.png"
+    },
+    "preview": "previews/terreno_grava_v2.png"
+  },
+  {
+    "nombre": "Nieve",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/nieve_v1/nieve_v1_color.png",
+      "normal": "materiales/terreno/nieve_v1/nieve_v1_normal.png",
+      "orm": "materiales/terreno/nieve_v1/nieve_v1_orm.png",
+      "altura": "materiales/terreno/nieve_v1/nieve_v1_altura.png"
+    },
+    "preview": "previews/terreno_nieve_v1.png"
+  },
+  {
+    "nombre": "Nieve",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/nieve_v2/nieve_v2_color.png",
+      "normal": "materiales/terreno/nieve_v2/nieve_v2_normal.png",
+      "orm": "materiales/terreno/nieve_v2/nieve_v2_orm.png",
+      "altura": "materiales/terreno/nieve_v2/nieve_v2_altura.png"
+    },
+    "preview": "previews/terreno_nieve_v2.png"
+  },
+  {
+    "nombre": "Hielo",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/hielo_v1/hielo_v1_color.png",
+      "normal": "materiales/terreno/hielo_v1/hielo_v1_normal.png",
+      "orm": "materiales/terreno/hielo_v1/hielo_v1_orm.png",
+      "altura": "materiales/terreno/hielo_v1/hielo_v1_altura.png"
+    },
+    "preview": "previews/terreno_hielo_v1.png"
+  },
+  {
+    "nombre": "Hielo",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/hielo_v2/hielo_v2_color.png",
+      "normal": "materiales/terreno/hielo_v2/hielo_v2_normal.png",
+      "orm": "materiales/terreno/hielo_v2/hielo_v2_orm.png",
+      "altura": "materiales/terreno/hielo_v2/hielo_v2_altura.png"
+    },
+    "preview": "previews/terreno_hielo_v2.png"
+  },
+  {
+    "nombre": "Musgo",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/musgo_v1/musgo_v1_color.png",
+      "normal": "materiales/terreno/musgo_v1/musgo_v1_normal.png",
+      "orm": "materiales/terreno/musgo_v1/musgo_v1_orm.png",
+      "altura": "materiales/terreno/musgo_v1/musgo_v1_altura.png"
+    },
+    "preview": "previews/terreno_musgo_v1.png"
+  },
+  {
+    "nombre": "Musgo",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/musgo_v2/musgo_v2_color.png",
+      "normal": "materiales/terreno/musgo_v2/musgo_v2_normal.png",
+      "orm": "materiales/terreno/musgo_v2/musgo_v2_orm.png",
+      "altura": "materiales/terreno/musgo_v2/musgo_v2_altura.png"
+    },
+    "preview": "previews/terreno_musgo_v2.png"
+  },
+  {
+    "nombre": "Hojas secas",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/hojas_secas_v1/hojas_secas_v1_color.png",
+      "normal": "materiales/terreno/hojas_secas_v1/hojas_secas_v1_normal.png",
+      "orm": "materiales/terreno/hojas_secas_v1/hojas_secas_v1_orm.png",
+      "altura": "materiales/terreno/hojas_secas_v1/hojas_secas_v1_altura.png"
+    },
+    "preview": "previews/terreno_hojas_secas_v1.png"
+  },
+  {
+    "nombre": "Hojas secas",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/hojas_secas_v2/hojas_secas_v2_color.png",
+      "normal": "materiales/terreno/hojas_secas_v2/hojas_secas_v2_normal.png",
+      "orm": "materiales/terreno/hojas_secas_v2/hojas_secas_v2_orm.png",
+      "altura": "materiales/terreno/hojas_secas_v2/hojas_secas_v2_altura.png"
+    },
+    "preview": "previews/terreno_hojas_secas_v2.png"
+  },
+  {
+    "nombre": "Ceniza volcánica",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/ceniza_volcanica_v1/ceniza_volcanica_v1_color.png",
+      "normal": "materiales/terreno/ceniza_volcanica_v1/ceniza_volcanica_v1_normal.png",
+      "orm": "materiales/terreno/ceniza_volcanica_v1/ceniza_volcanica_v1_orm.png",
+      "altura": "materiales/terreno/ceniza_volcanica_v1/ceniza_volcanica_v1_altura.png"
+    },
+    "preview": "previews/terreno_ceniza_volcanica_v1.png"
+  },
+  {
+    "nombre": "Ceniza volcánica",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/ceniza_volcanica_v2/ceniza_volcanica_v2_color.png",
+      "normal": "materiales/terreno/ceniza_volcanica_v2/ceniza_volcanica_v2_normal.png",
+      "orm": "materiales/terreno/ceniza_volcanica_v2/ceniza_volcanica_v2_orm.png",
+      "altura": "materiales/terreno/ceniza_volcanica_v2/ceniza_volcanica_v2_altura.png"
+    },
+    "preview": "previews/terreno_ceniza_volcanica_v2.png"
+  },
+  {
+    "nombre": "Lava",
+    "categoria": "Terreno",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/terreno/lava_v1/lava_v1_color.png",
+      "normal": "materiales/terreno/lava_v1/lava_v1_normal.png",
+      "orm": "materiales/terreno/lava_v1/lava_v1_orm.png",
+      "altura": "materiales/terreno/lava_v1/lava_v1_altura.png",
+      "emision": "materiales/terreno/lava_v1/lava_v1_emision.png"
+    },
+    "preview": "previews/terreno_lava_v1.png"
+  },
+  {
+    "nombre": "Lava",
+    "categoria": "Terreno",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/terreno/lava_v2/lava_v2_color.png",
+      "normal": "materiales/terreno/lava_v2/lava_v2_normal.png",
+      "orm": "materiales/terreno/lava_v2/lava_v2_orm.png",
+      "altura": "materiales/terreno/lava_v2/lava_v2_altura.png",
+      "emision": "materiales/terreno/lava_v2/lava_v2_emision.png"
+    },
+    "preview": "previews/terreno_lava_v2.png"
+  },
+  {
+    "nombre": "Agua",
+    "categoria": "Especiales",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/especiales/agua_v1/agua_v1_color.png",
+      "normal": "materiales/especiales/agua_v1/agua_v1_normal.png",
+      "orm": "materiales/especiales/agua_v1/agua_v1_orm.png",
+      "altura": "materiales/especiales/agua_v1/agua_v1_altura.png"
+    },
+    "preview": "previews/especiales_agua_v1.png"
+  },
+  {
+    "nombre": "Agua",
+    "categoria": "Especiales",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/especiales/agua_v2/agua_v2_color.png",
+      "normal": "materiales/especiales/agua_v2/agua_v2_normal.png",
+      "orm": "materiales/especiales/agua_v2/agua_v2_orm.png",
+      "altura": "materiales/especiales/agua_v2/agua_v2_altura.png"
+    },
+    "preview": "previews/especiales_agua_v2.png"
+  },
+  {
+    "nombre": "Madera de barco",
+    "categoria": "Especiales",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/especiales/madera_de_barco_v1/madera_de_barco_v1_color.png",
+      "normal": "materiales/especiales/madera_de_barco_v1/madera_de_barco_v1_normal.png",
+      "orm": "materiales/especiales/madera_de_barco_v1/madera_de_barco_v1_orm.png",
+      "altura": "materiales/especiales/madera_de_barco_v1/madera_de_barco_v1_altura.png"
+    },
+    "preview": "previews/especiales_madera_de_barco_v1.png"
+  },
+  {
+    "nombre": "Madera de barco",
+    "categoria": "Especiales",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/especiales/madera_de_barco_v2/madera_de_barco_v2_color.png",
+      "normal": "materiales/especiales/madera_de_barco_v2/madera_de_barco_v2_normal.png",
+      "orm": "materiales/especiales/madera_de_barco_v2/madera_de_barco_v2_orm.png",
+      "altura": "materiales/especiales/madera_de_barco_v2/madera_de_barco_v2_altura.png"
+    },
+    "preview": "previews/especiales_madera_de_barco_v2.png"
+  },
+  {
+    "nombre": "Metal oxidado",
+    "categoria": "Especiales",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/especiales/metal_oxidado_v1/metal_oxidado_v1_color.png",
+      "normal": "materiales/especiales/metal_oxidado_v1/metal_oxidado_v1_normal.png",
+      "orm": "materiales/especiales/metal_oxidado_v1/metal_oxidado_v1_orm.png",
+      "altura": "materiales/especiales/metal_oxidado_v1/metal_oxidado_v1_altura.png"
+    },
+    "preview": "previews/especiales_metal_oxidado_v1.png"
+  },
+  {
+    "nombre": "Metal oxidado",
+    "categoria": "Especiales",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/especiales/metal_oxidado_v2/metal_oxidado_v2_color.png",
+      "normal": "materiales/especiales/metal_oxidado_v2/metal_oxidado_v2_normal.png",
+      "orm": "materiales/especiales/metal_oxidado_v2/metal_oxidado_v2_orm.png",
+      "altura": "materiales/especiales/metal_oxidado_v2/metal_oxidado_v2_altura.png"
+    },
+    "preview": "previews/especiales_metal_oxidado_v2.png"
+  },
+  {
+    "nombre": "Oro",
+    "categoria": "Especiales",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/especiales/oro_v1/oro_v1_color.png",
+      "normal": "materiales/especiales/oro_v1/oro_v1_normal.png",
+      "orm": "materiales/especiales/oro_v1/oro_v1_orm.png",
+      "altura": "materiales/especiales/oro_v1/oro_v1_altura.png"
+    },
+    "preview": "previews/especiales_oro_v1.png"
+  },
+  {
+    "nombre": "Oro",
+    "categoria": "Especiales",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/especiales/oro_v2/oro_v2_color.png",
+      "normal": "materiales/especiales/oro_v2/oro_v2_normal.png",
+      "orm": "materiales/especiales/oro_v2/oro_v2_orm.png",
+      "altura": "materiales/especiales/oro_v2/oro_v2_altura.png"
+    },
+    "preview": "previews/especiales_oro_v2.png"
+  },
+  {
+    "nombre": "Lino",
+    "categoria": "Especiales",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/especiales/lino_v1/lino_v1_color.png",
+      "normal": "materiales/especiales/lino_v1/lino_v1_normal.png",
+      "orm": "materiales/especiales/lino_v1/lino_v1_orm.png",
+      "altura": "materiales/especiales/lino_v1/lino_v1_altura.png"
+    },
+    "preview": "previews/especiales_lino_v1.png"
+  },
+  {
+    "nombre": "Lino",
+    "categoria": "Especiales",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/especiales/lino_v2/lino_v2_color.png",
+      "normal": "materiales/especiales/lino_v2/lino_v2_normal.png",
+      "orm": "materiales/especiales/lino_v2/lino_v2_orm.png",
+      "altura": "materiales/especiales/lino_v2/lino_v2_altura.png"
+    },
+    "preview": "previews/especiales_lino_v2.png"
+  },
+  {
+    "nombre": "Terciopelo",
+    "categoria": "Especiales",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/especiales/terciopelo_v1/terciopelo_v1_color.png",
+      "normal": "materiales/especiales/terciopelo_v1/terciopelo_v1_normal.png",
+      "orm": "materiales/especiales/terciopelo_v1/terciopelo_v1_orm.png",
+      "altura": "materiales/especiales/terciopelo_v1/terciopelo_v1_altura.png"
+    },
+    "preview": "previews/especiales_terciopelo_v1.png"
+  },
+  {
+    "nombre": "Terciopelo",
+    "categoria": "Especiales",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/especiales/terciopelo_v2/terciopelo_v2_color.png",
+      "normal": "materiales/especiales/terciopelo_v2/terciopelo_v2_normal.png",
+      "orm": "materiales/especiales/terciopelo_v2/terciopelo_v2_orm.png",
+      "altura": "materiales/especiales/terciopelo_v2/terciopelo_v2_altura.png"
+    },
+    "preview": "previews/especiales_terciopelo_v2.png"
+  },
+  {
+    "nombre": "Cuero",
+    "categoria": "Especiales",
+    "variante": 1,
+    "archivos": {
+      "color": "materiales/especiales/cuero_v1/cuero_v1_color.png",
+      "normal": "materiales/especiales/cuero_v1/cuero_v1_normal.png",
+      "orm": "materiales/especiales/cuero_v1/cuero_v1_orm.png",
+      "altura": "materiales/especiales/cuero_v1/cuero_v1_altura.png"
+    },
+    "preview": "previews/especiales_cuero_v1.png"
+  },
+  {
+    "nombre": "Cuero",
+    "categoria": "Especiales",
+    "variante": 2,
+    "archivos": {
+      "color": "materiales/especiales/cuero_v2/cuero_v2_color.png",
+      "normal": "materiales/especiales/cuero_v2/cuero_v2_normal.png",
+      "orm": "materiales/especiales/cuero_v2/cuero_v2_orm.png",
+      "altura": "materiales/especiales/cuero_v2/cuero_v2_altura.png"
+    },
+    "preview": "previews/especiales_cuero_v2.png"
+  },
+  {
+    "nombre": "Mediodía despejado",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/mediodia_despejado.png"
+    ],
+    "preview": "previews/cielos_mediodia_despejado.png"
+  },
+  {
+    "nombre": "Mañana con nubes",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/manana_con_nubes.png"
+    ],
+    "preview": "previews/cielos_manana_con_nubes.png"
+  },
+  {
+    "nombre": "Atardecer naranja",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/atardecer_naranja.png"
+    ],
+    "preview": "previews/cielos_atardecer_naranja.png"
+  },
+  {
+    "nombre": "Crepúsculo morado",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/crepusculo_morado.png"
+    ],
+    "preview": "previews/cielos_crepusculo_morado.png"
+  },
+  {
+    "nombre": "Noche estrellada con luna",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/noche_estrellada_con_luna.png"
+    ],
+    "preview": "previews/cielos_noche_estrellada_con_luna.png"
+  },
+  {
+    "nombre": "Noche con aurora",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/noche_con_aurora.png"
+    ],
+    "preview": "previews/cielos_noche_con_aurora.png"
+  },
+  {
+    "nombre": "Tormenta",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/tormenta.png"
+    ],
+    "preview": "previews/cielos_tormenta.png"
+  },
+  {
+    "nombre": "Nublado gris",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/nublado_gris.png"
+    ],
+    "preview": "previews/cielos_nublado_gris.png"
+  },
+  {
+    "nombre": "Nevando",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/nevando.png"
+    ],
+    "preview": "previews/cielos_nevando.png"
+  },
+  {
+    "nombre": "Niebla densa",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/niebla_densa.png"
+    ],
+    "preview": "previews/cielos_niebla_densa.png"
+  },
+  {
+    "nombre": "Cielo infernal rojo con humo",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/cielo_infernal_rojo_con_humo.png"
+    ],
+    "preview": "previews/cielos_cielo_infernal_rojo_con_humo.png"
+  },
+  {
+    "nombre": "Cielo mágico arcano",
+    "categoria": "cielos",
+    "archivos": [
+      "cielos/cielo_magico_arcano.png"
+    ],
+    "preview": "previews/cielos_cielo_magico_arcano.png"
+  },
+  {
+    "nombre": "Taberna",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/taberna.png"
+    ],
+    "preview": "previews/fondos_taberna.png"
+  },
+  {
+    "nombre": "Mazmorra",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/mazmorra.png"
+    ],
+    "preview": "previews/fondos_mazmorra.png"
+  },
+  {
+    "nombre": "Bosque",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/bosque.png"
+    ],
+    "preview": "previews/fondos_bosque.png"
+  },
+  {
+    "nombre": "Pradera",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/pradera.png"
+    ],
+    "preview": "previews/fondos_pradera.png"
+  },
+  {
+    "nombre": "Camino de montaña",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/camino_de_montana.png"
+    ],
+    "preview": "previews/fondos_camino_de_montana.png"
+  },
+  {
+    "nombre": "Playa",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/playa.png"
+    ],
+    "preview": "previews/fondos_playa.png"
+  },
+  {
+    "nombre": "Cueva",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/cueva.png"
+    ],
+    "preview": "previews/fondos_cueva.png"
+  },
+  {
+    "nombre": "Plaza de aldea",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/plaza_de_aldea.png"
+    ],
+    "preview": "previews/fondos_plaza_de_aldea.png"
+  },
+  {
+    "nombre": "Interior de castillo",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/interior_de_castillo.png"
+    ],
+    "preview": "previews/fondos_interior_de_castillo.png"
+  },
+  {
+    "nombre": "Templo",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/templo.png"
+    ],
+    "preview": "previews/fondos_templo.png"
+  },
+  {
+    "nombre": "Puerto",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/puerto.png"
+    ],
+    "preview": "previews/fondos_puerto.png"
+  },
+  {
+    "nombre": "Cementerio",
+    "categoria": "fondos",
+    "archivos": [
+      "fondos/cementerio.png"
+    ],
+    "preview": "previews/fondos_cementerio.png"
+  }
+]

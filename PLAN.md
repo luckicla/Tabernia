@@ -578,3 +578,18 @@ Se ejecutan con xvfb (`xvfb-run -a godot --rendering-driver opengl3 --resolution
 | prueba_tiradas (`--tipos=d4,d12,d20,d100`; d6, d6 puntos, d8 y d10 en la pasada anterior) | OK (la tanda completa pasa de 200 s en software) |
 | prueba_cielos, prueba_mundo, prueba_terreno, prueba_mundo_enorme (`--captura`) | OK |
 | prueba_libreta, prueba_ui, prueba_ventanas (`--captura`) | OK, 0 fallos |
+
+### Pedido del 15 dic, 18:28 (0.6.2)
+1. Cielo, clima y tipo de espacio con una opción CLARA y bien visible (botón en la barra del creador y en la del master):
+   - ventana "Cielo y clima" con galería de miniaturas de TODOS los cielos (los 12 del paquete + preajustes);
+   - climas: despejado, nubes, lluvia, tormenta, nieve, ventisca, niebla, ceniza y arena;
+   - tipo de espacio: exterior, interior, cueva o subterráneo, y planos (astral, abismo, feérico);
+   - hora del día.
+2. Cuadrícula SIEMPRE disponible y visible por defecto en mapas 3D (también terreno grande) para mover personajes.
+3. Escenas más claras y visibles: botón "Escenas" destacado. "Nueva escena" con: en blanco, plantilla, desde la biblioteca, importar mapa (.tabmap) y mundo generado.
+4. Extensión de mapa: `.tabmap` (no .tabmapa); se siguen leyendo los .tabmapa viejos.
+5. Iconos y fichas del mapa con el MISMO diseño: peana, anillo y retrato o figura; los marcadores de sustitución salen del mismo set de iconos. Nada de emblemas tumbados raros (como el del Tabernero).
+6. Clic en un enemigo (y en cualquier ficha u objeto): abre su información y se queda abierta. Ahora solo sale mientras se mantiene y desaparece al soltar.
+7. La zona de clic de las fichas debe ser del tamaño de la ficha (toda la peana), para cogerlas fácil.
+8. Mayús+clic añade o quita fichas de la selección (seleccionar varios jugadores).
+9. Mapas grandes: las fichas no se teletransportan al agua; aparecen donde el master quiera (punto de aparición colocable por el master y "traer aquí"); al soltar o mover nunca acaban en el agua salvo que el master lo haga a propósito.

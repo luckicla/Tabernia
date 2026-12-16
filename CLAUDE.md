@@ -68,6 +68,7 @@ Arte pendiente que debe pasar Armen (prompts dados en el chat): dos hojas de int
 
 - Desde la sesión, el proxy no deja usar la API de secretos ni la de Pages de GitHub, ni GraphQL. `gh run list/view`, `gh workflow run` y `gh api repos/.../releases` sí funcionan.
 - Vesperial tiene un trigger en `auth.users` que crea su propio perfil a cada usuario nuevo; los de Tabernia también lo tendrán (inofensivo). El perfil de Tabernia lo crea `tab_asegurar_perfil()` al entrar.
+- Subir a `main` cualquier cambio en `herramientas/recursos/**` reconstruye y publica el paquete de recursos entero (1,4 GB que cada jugador tendría que bajar otra vez). Si no es lo que se quiere, cancelar esa ejecución ("Recursos") con `gh run cancel`.
 - Windows avisa de que el instalador no es conocido (no está firmado).
 - Las hojas de sprites se cortan por la casilla de `lista_completa.csv` (columna `casilla_en_hoja`, de 1 a 16, de izquierda a derecha y de arriba abajo).
 - Fondos que faltan por generar (28): 087, 134, 138, 140, 149-172 (ver `trabajos.json` / `lista_completa.csv`). Prompts en `arte/prompts/04_fondos.md`.

@@ -162,7 +162,13 @@ func material(id: String) -> Material:
 	var r := _ruta_material(id)
 	if not ResourceLoader.exists(r):
 		return null
-	return load(r) as Material
+	var m := load(r) as Material
+	# La lava del paquete viene con emisión blanca, que se SUMA a su textura de brillo y la deja toda blanca: el color base
+	# tiene que ser negro para que brille solo lo que dice la textura.
+	var b := m as BaseMaterial3D
+	if b != null and b.emission_enabled and b.emission_texture != null and b.emission_operator == BaseMaterial3D.EMISSION_OP_ADD and b.emission == Color.WHITE:
+		b.emission = Color.BLACK
+	return m
 
 
 ## Datos de un material ({id, nombre, categoria, triplanar, tam_m, escala_uv, ...}) o {}.

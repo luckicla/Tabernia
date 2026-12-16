@@ -740,7 +740,7 @@ def hacer_materiales_cg(cfg: dict, salida: Path, cat: dict):
                 escribir_import(d / f"emision{suf}.jpg", salida)
                 ext = 4
                 ext_txt = f'[ext_resource type="Texture2D" path="res://recursos/materiales/{mid}/emision{suf}.jpg" id="4"]\n'
-                emi = 'emission_enabled = true\nemission = Color(1, 1, 1, 1)\nemission_energy_multiplier = 1.5\nemission_texture = ExtResource("4")\n'
+                emi = 'emission_enabled = true\nemission = Color(0, 0, 0, 1)\nemission_energy_multiplier = 1.5\nemission_texture = ExtResource("4")\n'
             txt = PLANTILLA_TRES.format(id=mid, albedo=f"albedo{suf}.jpg", normal=f"normal{suf}.png", orm=f"orm{suf}.png",
                                         e=f"{esc:g}", tri="true" if c["triplanar"] else "false")
             txt = txt.replace("load_steps=4", f"load_steps={ext + 1}").replace("\n[resource]", "\n" + ext_txt + "\n[resource]" if ext_txt else "\n[resource]")

@@ -2,7 +2,7 @@
 
 Lee en este orden: CLAUDE.md (quién es Armen y cómo trabajar), este archivo (qué falta y cómo hacerlo), PLAN.md (arquitectura y APIs de cada pieza).
 
-## ESTADO (16 dic, 16:00): publicado juego 0.6.11. Lo que sigue manda sobre el resto del archivo
+## ESTADO (16 dic, 17:45): publicado juego 0.6.12. Lo que sigue manda sobre el resto del archivo
 
 Decisiones de Armen que no se discuten ni se cambian:
 - UN solo menú, abajo, de UNA fila, con submenús (`ui/barra_ventanas.gd` = MenuInferior + `ui/fila_menus.gd` = FilaMenus), igual en partida, creador y pintor. Nada de barra arriba ni dos filas.
@@ -27,6 +27,7 @@ También hecho (0.6.11):
 - `ui/encuadre_imagen.gd` (EncuadreImagen): encuadrar antes de poner la imagen de una ficha o la foto propia; también "Pegar" y soltar un archivo encima.
 - La imagen no se veía porque `_poner_ficha_datos` pintaba el icono de relleno después de la imagen ya cacheada. Y el evento "ficha" ahora también cambia la imagen a los demás.
 - Leer imágenes del usuario SIEMPRE con `Nube.leer_imagen` (por contenido, no por extensión); `Nube.ultimo_error` dice por qué falló una subida.
+Hecho (0.6.12): la lava salía blanca (emisión blanca sumada a su textura). Se corrige al cargar en `Recursos.material` y en `preparar.py`; el paquete publicado no se ha rehecho. Prueba: `prueba_lava`.
 Visto y sin arreglar: en mapas generados el terreno asoma a veces por encima de los ríos (manchas verdes en el agua).
 Falta: A9 (cursor), que el launcher enseñe la foto propia, y las fases C.
 La rama `wip-dados` no existe ni hace falta.

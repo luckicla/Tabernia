@@ -47,7 +47,7 @@ Tabernia tiene que ir en PCs MUY modestos: un **Intel N95 (gráfica integrada UH
 
 ## 4. Estado actual
 
-**LO PRIMERO: lee RELEVO.md** (15 dic, 20:00). Tiene la lista completa de lo que falta, cómo publicar y cómo probar. Publicado: juego 0.6.10, launcher 0.4.4 (16 dic). El primer apartado de RELEVO.md, "ESTADO", es lo más reciente. Armen NO quiere subagentes largos ni varios a la vez: tareas cortas y publicar cada una.
+**LO PRIMERO: lee RELEVO.md** (15 dic, 20:00). Tiene la lista completa de lo que falta, cómo publicar y cómo probar. Publicado: juego 0.6.11, launcher 0.4.4 (16 dic). El primer apartado de RELEVO.md, "ESTADO", es lo más reciente. Armen NO quiere subagentes largos ni varios a la vez: tareas cortas y publicar cada una.
 
 Estado anterior (fin de la segunda sesión, 15 dic 2026, ya superado):
 

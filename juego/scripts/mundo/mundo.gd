@@ -1214,7 +1214,7 @@ func textura(url: String) -> Texture2D:
 	elif url.begins_with("res://"):
 		t = load(url) as Texture2D
 	elif not url.begins_with("http"):
-		var im := Image.load_from_file(url.trim_prefix("file://"))
+		var im := preload("res://scripts/nube.gd").leer_imagen(url.trim_prefix("file://"))
 		if im != null:
 			im.generate_mipmaps()
 			t = ImageTexture.create_from_image(im)

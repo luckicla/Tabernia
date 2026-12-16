@@ -437,7 +437,7 @@ func buscar(q: String) -> Array:
 # ------------------------------------------------------------------ fotos
 ## Copia una imagen de disco a user://libreta/img/ (reducida) y devuelve la ruta local.
 func importar_imagen(ruta: String) -> String:
-	var im := Image.load_from_file(ruta)
+	var im := preload("res://scripts/nube.gd").leer_imagen(ruta)
 	if im == null or im.is_empty():
 		return ""
 	return guardar_imagen(im)

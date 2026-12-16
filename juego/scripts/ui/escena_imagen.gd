@@ -47,7 +47,7 @@ class Vista extends Control:
 
 
 static func abrir(ruta: String, al_crear: Callable) -> Ventana:
-	var im := Image.load_from_file(ruta)
+	var im := preload("res://scripts/nube.gd").leer_imagen(ruta)
 	if im == null or im.is_empty():
 		return null
 	if im.is_compressed():

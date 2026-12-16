@@ -114,7 +114,8 @@ func _ready() -> void:
 	await _main._abrir_mapa("esc1")
 	await _f(30)
 	print("== imagen y modelo de un enemigo")
-	await _main._poner_imagen_ficha("e1", "/tmp/mapa_prueba.png")
+	await _imagen_ficha()
+	await _main._poner_imagen_ficha("e1", Image.load_from_file("/tmp/mapa_prueba.png"))
 	var fe: Dictionary = _main.datos["fichas"]["e1"]
 	_ok(str(fe["imagen"]).begins_with("file://") and (fe["criatura3d"] as Dictionary).is_empty(), "el enemigo lleva la imagen elegida y no vuelve el modelo del bestiario")
 	_main._elegir_modelo_ficha("e1")
@@ -145,15 +146,14 @@ func _ready() -> void:
 	await _f(5)
 	_ok(not pf._pg.is_visible_in_tree(), "y se vuelve al modo sencillo")
 	print("== foto propia")
-	var foto := Image.create(300, 200, false, Image.FORMAT_RGB8)
+	var foto := Image.create(200, 200, false, Image.FORMAT_RGB8)
 	foto.fill(Color.RED)
-	foto.save_png("/tmp/foto_prueba.png")
 	_main.perfiles["j1"] = {"id": "j1", "avatar_url": "https://ejemplo/discord.png"}
 	Sesion.usuario["id"] = "j1"
-	await _main._cambiar_foto("/tmp/foto_prueba.png")
+	await _main._cambiar_foto(foto)
 	var ref := str(_main.datos["fichas"]["j1"]["imagen"])
 	var tf: Texture2D = await _main.Nube.textura(ref)
-	_ok(tf != null and tf.get_width() == 200 and tf.get_height() == 200, "la foto se recorta cuadrada y llega a la ficha")
+	_ok(tf != null and tf.get_width() == 200 and tf.get_height() == 200, "la foto llega a la ficha")
 	_main._asegurar_pjs()
 	_ok(str(_main.datos["fichas"]["j1"]["imagen"]) == ref, "al volver a cargar la mesa sigue la foto elegida, no la de Discord")
 	_main._al_recibir("foto", {"usuario": "j1", "ref": "sb://tab_imagenes/perfiles/otro/x.webp"})
@@ -410,3 +410,76 @@ func _raton(p: Vector2) -> InputEventMouseMotion:
 	var ev := InputEventMouseMotion.new()
 	ev.position = p
 	return ev
+
+
+## Clic derecho en una ficha, encuadrar la imagen y que se vea de verdad en la mesa.
+func _imagen_ficha() -> void:
+	for v in Ventana.todas():
+		(v as Ventana).cerrar()
+	await _f(20)
+	var mesa: Node = _main.mesa
+	for modo: String in ["cenital", "libre"]:
+		mesa.modo_camara(modo)
+		await get_tree().create_timer(0.8).timeout
+		_main._panel.ocultar()
+		for v in Ventana.todas():
+			(v as Ventana).cerrar()
+		await get_tree().create_timer(0.4).timeout
+		var f: Node3D = mesa.fichas["e1"]
+		var p: Vector2 = mesa.camara.camara.unproject_position(f.centro_picking())
+		for pul: bool in [true, false]:
+			var b := InputEventMouseButton.new()
+			b.button_index = MOUSE_BUTTON_RIGHT
+			b.pressed = pul
+			b.position = p
+			b.global_position = p
+			Input.parse_input_event(b)
+			await _f(3)
+		_ok(_main._panel._id == "e1" and _main._panel.is_visible_in_tree(), "clic derecho en la ficha abre sus propiedades (%s)" % modo)
+	# una foto vertical en WebP con nombre .png
+	var im := Image.create(600, 1000, false, Image.FORMAT_RGB8)
+	im.fill(Color(0.1, 0.2, 0.5))
+	im.fill_rect(Rect2i(0, 0, 600, 600), Color(0.9, 0.7, 0.2))
+	im.fill_rect(Rect2i(200, 150, 200, 300), Color(0.8, 0.1, 0.1))
+	im.save_webp("/tmp/retrato_raro.webp")
+	DirAccess.copy_absolute("/tmp/retrato_raro.webp", "/tmp/retrato_raro.png")
+	var hecho := func(i: Image) -> String: return await _main._poner_imagen_ficha("e1", i)
+	var v2: Ventana = EncuadreImagen.abrir("Imagen de prueba", "/tmp/retrato_raro.png", hecho, func(_cb: Callable) -> void: pass)
+	_ok(v2 != null, "lee un WebP que se llama .png")
+	if v2 == null:
+		return
+	await _f(10)
+	var e: EncuadreImagen = v2.contenido
+	var r := e.vista.recorte()
+	_ok(r.get_size() == Vector2i(512, 512) and r.get_pixel(256, 5).g > 0.5 and r.get_pixel(256, 506).g > 0.5, "de entrada encuadra la parte de arriba")
+	await _foto("encuadre")
+	e.vista.zoom = 3.0
+	e.vista.limitar()
+	r = e.vista.recorte()
+	_ok(r.get_pixel(r.get_width() / 2, r.get_height() / 2).r > 0.7 and r.get_pixel(3, 3).g < 0.3, "al acercar solo queda el centro")
+	e.vista.zoom = 0.0
+	e.vista.limitar()
+	r = e.vista.recorte()
+	_ok(r.get_pixel(2, 256).a < 0.1 and r.get_pixel(256, 506).b > 0.4, "entera: se ve toda, con los lados transparentes")
+	e.vista.centro = Vector2(-5, 9)
+	e.vista.zoom = 1.0
+	e.vista.limitar()
+	_ok(e.vista.recorte().get_pixel(256, 506).a > 0.9, "no se puede sacar la imagen del círculo")
+	e.vista.poner(e.vista.img)
+	e._poner.pressed.emit()
+	await get_tree().create_timer(0.6).timeout
+	var f1: Node3D = _main.mesa.fichas["e1"]
+	_ok(f1._retrato_real and f1._criatura == null, "la imagen queda puesta en la ficha (no el icono de relleno)")
+	_ok(f1._tex_retrato.get_image().get_pixel(128, 128).r > 0.7, "y es la que se ha encuadrado")
+	_ok(Ventana.buscar("encuadre_imagen") == null or not Ventana.buscar("encuadre_imagen").esta_abierta(), "la ventana se cierra sola")
+	for v in Ventana.todas():
+		(v as Ventana).cerrar()
+	await get_tree().create_timer(0.4).timeout
+	await _foto("ficha_con_imagen")
+	# lo que hace un jugador al recibirlo
+	var otra: Dictionary = (_main.datos["fichas"]["e1"] as Dictionary).duplicate(true)
+	f1.poner_textura(null)
+	_main.datos["fichas"]["e1"]["imagen"] = ""
+	_main._al_recibir("ficha", {"id": "e1", "datos": otra})
+	await _f(5)
+	_ok(f1._retrato_real, "a los demás también les cambia la imagen")

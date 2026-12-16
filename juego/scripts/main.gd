@@ -135,6 +135,11 @@ func _ready() -> void:
 	mesa.ficha_andando.connect(func(id: String, pos: Vector3) -> void: _enviar("andar", {"id": id, "x": pos.x, "y": pos.y, "z": pos.z}))
 	mesa.ficha_encima.connect(_al_pasar)
 	mesa.ficha_pulsada.connect(_al_pulsar_ficha)
+	mesa.ficha_derecho.connect(func(id: String, c: Vector2i) -> void:
+		if Sesion.es_master() and (_prep.colocando() or _enlaces.marcando()):
+			_al_pulsar_casilla(c, MOUSE_BUTTON_RIGHT)
+		else:
+			_al_pulsar_ficha(id))
 	Ventana.al_cerrar_alguna.append(_volver_a_seleccionar)
 	mesa.mundo_cambiado.connect(_ubicar_auto)
 	mesa.casilla_pulsada.connect(_al_pulsar_casilla)
@@ -345,46 +350,47 @@ func _foto_de(p: Dictionary, si_no: String = "") -> String:
 
 
 func _pedir_foto() -> void:
-	_elegir_archivo_imagen("Elige tu foto", _cambiar_foto)
+	_encuadrar("Elige tu foto", _cambiar_foto)
+
+
+## Selector de archivo y ventana de encuadre. al_poner(imagen cuadrada) devuelve "" si va bien o el motivo del fallo.
+func _encuadrar(titulo: String, al_poner: Callable) -> void:
+	var pedir := func(cb: Callable) -> void: _elegir_archivo_imagen(titulo, cb)
+	pedir.call(func(ruta: String) -> void:
+		if EncuadreImagen.abrir(titulo, ruta, al_poner, pedir) == null:
+			_avisar("No se puede leer esa imagen. Prueba con un PNG, JPG o WebP."))
 
 
 ## Recorta la imagen al cuadrado del centro, la sube a la carpeta del usuario, la guarda en su perfil y avisa a la mesa.
-func _cambiar_foto(ruta: String) -> void:
-	var im := Image.load_from_file(ruta)
-	if im == null or im.is_empty():
-		_avisar("No se puede leer esa imagen. Prueba con un PNG, JPG o WebP.")
-		return
-	if im.is_compressed():
-		im.decompress()
-	var l := mini(im.get_width(), im.get_height())
-	im = im.get_region(Rect2i((im.get_width() - l) / 2, (im.get_height() - l) / 2, l, l))
-	if l > 512:
-		im.resize(512, 512, Image.INTERPOLATE_LANCZOS)
+func _cambiar_foto(im: Image) -> String:
 	var ref := ""
 	if Nube.hay_nube():
-		_avisar("Subiendo tu foto...")
 		ref = await Nube.subir_bytes(Nube.imagen_a_webp(im), Nube.carpeta_perfil(), "retrato")
 	else:
 		var local := "user://mi_foto_%d.webp" % Time.get_ticks_msec()
 		if im.save_webp(local) == OK:
 			ref = "file://" + ProjectSettings.globalize_path(local)
 	if ref == "":
-		_avisar("No se ha podido subir la foto. Comprueba la conexión e inténtalo otra vez.")
-		return
-	await _guardar_foto(ref)
+		return _motivo_subida()
+	return "" if await _guardar_foto(ref) else "La foto no se ha podido guardar en tu perfil. Inténtalo otra vez."
+
+
+func _motivo_subida() -> String:
+	return "No se ha podido subir la imagen%s. Inténtalo otra vez." % (" (%s)" % Nube.ultimo_error if Nube.ultimo_error != "" else "")
 
 
 ## ref "" = volver a la foto de Discord.
-func _guardar_foto(ref: String) -> void:
+func _guardar_foto(ref: String) -> bool:
 	var uid := str(Sesion.usuario.get("id", ""))
 	if Nube.hay_nube():
 		var r: Variant = await Sesion.api(HTTPClient.METHOD_PATCH, "/rest/v1/tab_perfiles?id=eq.%s" % uid, {"retrato": ref})
 		if r == null:
 			_avisar("La foto no se ha podido guardar en tu perfil. Inténtalo otra vez.")
-			return
+			return false
 	_aplicar_foto(uid, ref)
 	_enviar("foto", {"usuario": uid, "ref": ref})
 	_avisar("Tu foto está guardada: sale en todas tus partidas." if ref != "" else "Vuelves a usar tu foto de Discord.")
+	return true
 
 
 func _aplicar_foto(uid: String, ref: String) -> void:
@@ -565,8 +571,8 @@ func _poner_ficha_datos(id: String, f: Dictionary) -> void:
 	var img := str(f.get("imagen", ""))
 	var tex: Texture2D = null
 	var real := true
-	if img.begins_with("http") or img.begins_with("sb://") or img.begins_with("file://"):
-		_cargar_imagen(id, img)
+	var remota := img.begins_with("http") or img.begins_with("sb://") or img.begins_with("file://")
+	if remota:
 		real = false
 		tex = _relleno_ficha(f)
 	elif img.begins_with("res://") and ResourceLoader.exists(img):
@@ -577,11 +583,15 @@ func _poner_ficha_datos(id: String, f: Dictionary) -> void:
 	if tex:
 		_texturas[id] = tex
 		mesa.textura_ficha(id, tex, real)
+	if remota:       # después del relleno: si ya está en la caché llega al momento y el relleno la taparía
+		_cargar_imagen(id, img)
 	var fig := str(f.get("figura", ""))
 	if fig.begins_with("res://") and ResourceLoader.exists(fig):
 		mesa.textura_figura(id, load(fig))
 	elif fig.begins_with("http"):
 		_cargar_figura(id, fig)
+	elif fig == "":
+		mesa.textura_figura(id, null)
 
 
 ## Imagen de relleno de una ficha sin imagen: los enemigos y criaturas llevan el icono de enemigo; el resto, el emblema.
@@ -601,6 +611,8 @@ func _cargar_figura(id: String, url: String) -> void:
 
 func _cargar_imagen(id: String, url: String) -> void:
 	var t: Texture2D = await Nube.textura(url) if not url.begins_with("http") else await Sesion.imagen(url)
+	if t and datos["fichas"].has(id) and str(datos["fichas"][id].get("imagen", "")) != url:
+		return           # mientras bajaba, la ficha ha cambiado de imagen
 	if t and (datos["fichas"].has(id) or _fantasmas_puestos.has(id)):
 		_texturas[id] = t
 		mesa.textura_ficha(id, t)
@@ -1617,9 +1629,13 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 			if typeof(f) != TYPE_DICTIONARY:
 				return
 			var nueva: bool = not datos["fichas"].has(id) or not mesa.fichas.has(id)   # la preparación ya la mete en datos
+			var de_antes: Dictionary = datos["fichas"].get(id, {})
+			var otra_cara: bool = str(de_antes.get("imagen", "")) != str(f.get("imagen", "")) or str(de_antes.get("figura", "")) != str(f.get("figura", ""))
 			datos["fichas"][id] = f
 			if nueva:
 				_poner_ficha(id)
+			elif otra_cara:
+				_poner_ficha_datos(id, f)
 			else:
 				mesa.actualizar_ficha(id, f)
 			_aplicar_iniciativa()
@@ -2212,20 +2228,18 @@ func _elegir_archivo_imagen(titulo: String, cb: Callable) -> void:
 
 # ------------------------------------------------------------------ aspecto de una ficha (imagen o modelo 3D), en partida
 func _cambiar_imagen_ficha(id: String) -> void:
-	_elegir_archivo_imagen("Imagen de la ficha", func(ruta: String) -> void: _poner_imagen_ficha(id, ruta))
+	_encuadrar("Imagen de " + str(datos["fichas"].get(id, {}).get("nombre", "la ficha")), func(im: Image) -> String: return await _poner_imagen_ficha(id, im))
 
 
-func _poner_imagen_ficha(id: String, ruta: String) -> void:
-	var im := Image.load_from_file(ruta)
-	if im == null or im.is_empty():
-		_avisar("No se puede leer esa imagen. Prueba con un PNG, JPG o WebP.")
-		return
+func _poner_imagen_ficha(id: String, im: Image) -> String:
 	var ref := await _guardar_imagen(im, 1024)
-	if ref == "" or not datos["fichas"].has(id):
-		_avisar("No se ha podido subir la imagen. Inténtalo otra vez.")
-		return
+	if ref == "":
+		return _motivo_subida()
+	if not datos["fichas"].has(id):
+		return "Esa ficha ya no está en la mesa."
 	# con imagen propia no hay modelo: {} (vacío, no ausente) evita que vuelva solo el del bestiario
 	_aplicar_aspecto(id, {"imagen": ref, "criatura3d": {}, "figura": ""})
+	return ""
 
 
 ## Navegador con las criaturas 3D del paquete, por categorías y con vista girable.
@@ -2375,7 +2389,7 @@ func _miniatura_de(id: String) -> Texture2D:
 		return _miniaturas[id]
 	var ruta := _ruta_miniatura(id)
 	if FileAccess.file_exists(ruta):
-		var img := Image.load_from_file(ruta)
+		var img := Nube.leer_imagen(ruta)
 		if img != null and not img.is_empty():
 			_miniaturas[id] = ImageTexture.create_from_image(img)
 			return _miniaturas[id]

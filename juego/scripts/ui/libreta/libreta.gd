@@ -1698,7 +1698,7 @@ func _pedir_imagen(pos: Vector2) -> void:
 	b2.pressed.connect(func() -> void:
 		_cerrar_dialogo()
 		_elegir_archivo("Elegir imagen", DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp,*.bmp;Imágenes"]), func(ruta: String) -> void:
-			var im := Image.load_from_file(ruta)
+			var im := preload("res://scripts/nube.gd").leer_imagen(ruta)
 			if im != null and not im.is_empty():
 				_foto_nueva(im, _pos_foto)))
 	v.add_child(b2)

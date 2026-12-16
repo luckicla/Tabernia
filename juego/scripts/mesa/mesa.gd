@@ -3,6 +3,8 @@ extends Node3D
 
 signal casilla_pulsada(c: Vector2i, boton: int)
 signal ficha_pulsada(id: String)
+## Clic derecho (sin arrastrar) sobre una ficha: sus propiedades, con cualquier herramienta.
+signal ficha_derecho(id: String, c: Vector2i)
 signal ficha_movida(id: String, c: Vector2i)
 signal ficha_encima(id: String)
 signal marca_creada(d: Dictionary)
@@ -800,8 +802,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if b.pressed:
 				_der_ini = b.position
 				_der_ok = true
-			elif _der_ok and b.position.distance_to(_der_ini) < 5.0:
+			elif _der_ok and b.position.distance_to(_der_ini) < 8.0:
 				_der_ok = false
+				var fd: FichaMesa = _ficha_en(b.position)
+				if fd != null:
+					ficha_derecho.emit(fd.id, fd.casilla)
+					return
 				var p: Variant = punto_mundo(b.position)
 				if p != null:
 					if multi.is_empty() and herramienta in ["seleccionar", "dibujar", "circulo", "cono", "linea", "cubo"]:

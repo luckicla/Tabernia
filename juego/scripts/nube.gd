@@ -64,10 +64,32 @@ static func _cabeceras(tipo := "") -> PackedStringArray:
 	return c
 
 
+## Lee una imagen del disco por su contenido, no por su extensión: muchas descargadas son WebP o JPG con nombre .png.
+## null si no se puede.
+static func leer_imagen(ruta_local: String) -> Image:
+	var b := FileAccess.get_file_as_bytes(ruta_local.trim_prefix("file://"))
+	if b.size() < 12:
+		return null
+	var im := Image.new()
+	var err := ERR_FILE_UNRECOGNIZED
+	if b[0] == 0x89 and b[1] == 0x50:
+		err = im.load_png_from_buffer(b)
+	elif b[0] == 0xFF and b[1] == 0xD8:
+		err = im.load_jpg_from_buffer(b)
+	elif b.slice(0, 4).get_string_from_ascii() == "RIFF" and b.slice(8, 12).get_string_from_ascii() == "WEBP":
+		err = im.load_webp_from_buffer(b)
+	elif b[0] == 0x42 and b[1] == 0x4D:
+		err = im.load_bmp_from_buffer(b)
+	return im if err == OK and not im.is_empty() else null
+
+
+## Por qué falló la última subida, para poder decírselo al usuario ("" si fue bien).
+static var ultimo_error := ""
+
+
 ## Carga una imagen del disco, la reduce a 2048 px como máximo y la devuelve en WebP (calidad 85). Vacío si falla.
 static func a_webp(ruta_local: String) -> PackedByteArray:
-	var ruta := ruta_local.trim_prefix("file://")
-	var im := Image.load_from_file(ruta)
+	var im := leer_imagen(ruta_local)
 	if im == null or im.is_empty():
 		return PackedByteArray()
 	return imagen_a_webp(im)
@@ -105,7 +127,9 @@ static func subir_imagen(ruta_local: String, carpeta: String, nombre := "") -> S
 static func subir_bytes(bytes: PackedByteArray, carpeta: String, nombre := "") -> String:
 	if not hay_nube():
 		return ""
+	ultimo_error = ""
 	if bytes.size() > MAX_BYTES:
+		ultimo_error = "pesa más de 8 MB"
 		push_warning("Nube: la imagen pesa más de 8 MB")
 		return ""
 	var fijo := nombre != ""
@@ -119,10 +143,12 @@ static func subir_bytes(bytes: PackedByteArray, carpeta: String, nombre := "") -
 	var err := h.request_raw("%s/storage/v1/object/%s/%s" % [Sesion.url, BUCKET, ruta], cab, HTTPClient.METHOD_POST, bytes)
 	if err != OK:
 		h.queue_free()
+		ultimo_error = "sin conexión"
 		return ""
 	var res: Array = await h.request_completed
 	h.queue_free()
 	if res[1] < 200 or res[1] >= 300:
+		ultimo_error = "sin conexión" if res[1] == 0 else "el servidor responde %d" % res[1]
 		push_warning("Nube: subida %d: %s" % [res[1], (res[3] as PackedByteArray).get_string_from_utf8().left(200)])
 		return ""
 	# lo que se acaba de subir se deja ya en la caché de disco
@@ -279,7 +305,7 @@ static func _textura_local(ref: String) -> Texture2D:
 		return load(r) as Texture2D
 	if r.begins_with("http"):
 		return null
-	var im := Image.load_from_file(r)
+	var im := leer_imagen(r)
 	if im == null or im.is_empty():
 		return null
 	im.generate_mipmaps()

@@ -15,7 +15,7 @@ const TOOLS := [
 	["objeto", "objeto", "Objeto (O)"],
 	["imagen", "imagen", "Imagen propia (I)"],
 	["luz", "luz", "Luz (L)"],
-	["calle", "movimiento", "Calle (C): traza una calle adoquinada con aceras"],
+	["calle", "movimiento", "Calle o camino (C): clic a clic, doble clic termina"],
 	["interior", "inicio", "Crear interior aquí (N): elige casillas y crea una escena enlazada"],
 ]
 const NOMBRES := {"seleccionar": "Seleccionar", "suelo": "Suelo", "muro": "Muro", "habitacion": "Habitación", "hueco": "Puerta, ventana o arco",
@@ -322,8 +322,8 @@ func _construir_contextos() -> void:
 	var ca := _ctx_nuevo("calle")
 	ca.add_child(_etq("Clic para poner puntos; doble clic o Intro termina. Clic derecho termina, o borra la calle más cercana si no estás trazando.", 14, true))
 	ca.add_child(_fila("Ancho (m)", _spin(2, 14, 0.5, 4.5, func(v: float) -> void: editor.p_calle_ancho = v)))
-	ca.add_child(_check("Aceras elevadas", true, func(v: bool) -> void: editor.p_calle_acera = v))
-	ca.add_child(_seccion("Adoquín"))
+	ca.add_child(_fila("Borde", _opcion([["calle", "Calle (borde marcado)"], ["camino", "Camino (se funde con la hierba)"]], "calle", func(v: Variant) -> void: editor.p_calle_tipo = str(v))))
+	ca.add_child(_seccion("Material"))
 	_lista_calle = _lista_materiales(ca, ["camino"], func(id: String) -> void: editor.p_calle_mat = id)
 
 	# --- luz

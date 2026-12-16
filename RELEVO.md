@@ -2,7 +2,7 @@
 
 Lee en este orden: CLAUDE.md (quién es Armen y cómo trabajar), este archivo (qué falta y cómo hacerlo), PLAN.md (arquitectura y APIs de cada pieza).
 
-## ESTADO (16 dic, 01:00): publicado juego 0.6.9. Lo que sigue manda sobre el resto del archivo
+## ESTADO (16 dic, 04:00): publicado juego 0.6.10. Lo que sigue manda sobre el resto del archivo
 
 Decisiones de Armen que no se discuten ni se cambian:
 - UN solo menú, abajo, de UNA fila, con submenús (`ui/barra_ventanas.gd` = MenuInferior + `ui/fila_menus.gd` = FilaMenus), igual en partida, creador y pintor. Nada de barra arriba ni dos filas.
@@ -14,7 +14,16 @@ Decisiones de Armen que no se discuten ni se cambian:
 
 Hecho: A1 (la tabla de caras del d6 estaba mal; `prueba_caras`, `prueba_dados_auto`), A2, A3, A4, A7, B11 para objetos y modelos de criatura, B12, foto propia (perfil `retrato`), imagen o modelo 3D de una ficha en partida, escena desde una imagen (`ui/escena_imagen.gd`).
 También hecho: A8 (evento "puerta"), B10 (arrastrar del Bestiario, main `_soltar_bestia`), borrar plantillas y dibujos con clic derecho (evento "quitar_marca").
-Falta: A5 (vegetación generada seleccionable, "Limpiar zona", nada sobre caminos, escala), A6 (caminos medievales), A9 (cursor), que el launcher enseñe la foto propia, y las fases C.
+También hecho (0.6.10): A5 y A6.
+- `mundo/zonas_libres.gd`: índice de caminos, ríos, lugares, edificios, muros y suelos; lo usan el bosque generado (`vegetacion.gd`) y lo pintado con pincel (`extras.gd`), que no dibuja nada encima. Se actualiza solo (`Mundo._avisar_zonas`).
+- Un clic en un árbol o roca lo convierte en objeto normal (`Mundo.planta_en`, `planta_a_objeto`): en el creador con Seleccionar, en partida con Mover/Girar/Escalar (Supr lo borra). Lo quitado se guarda en `bosque["limpio"]` = [[x, z, r]].
+- "Limpiar zona" en la ventana Terreno (o clic derecho con el pincel de vegetación): `Mundo.limpiar_zona`.
+- Escala: `vegetacion.gd` mide cada modelo (árboles de 4,5 m o más, rocas de 0,7 a 3 m). Los árboles low-poly ya no se mezclan con los demás; los nevados solo cerca de las cumbres.
+- Caminos: sin aceras; pavimentos modernos fuera de la lista y cambiados al dibujar (`Recursos.CAMINOS_MODERNOS`). No hizo falta rehacer el paquete de recursos.
+- El último cambio del mapa en una racha ya se envía a los jugadores (antes se perdía si iba a menos de 2 s del anterior).
+Pruebas: `prueba_bosque` (`--captura`) y `prueba_bosque_partida` (`-- --demo`).
+Visto y sin arreglar: en mapas generados el terreno asoma a veces por encima de los ríos (manchas verdes en el agua).
+Falta: A9 (cursor), que el launcher enseñe la foto propia, y las fases C.
 La rama `wip-dados` no existe ni hace falta.
 Pruebas: `prueba_066` (`-- --demo --fotos`, 1280x720; borra antes user://ventanas.json) cubre casi todo lo anterior.
 

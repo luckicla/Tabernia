@@ -52,8 +52,12 @@ func _construir() -> void:
 	add_child(fila("Alinear pendiente", slider(0, 1, 0.05, editor.p_veg_alinear, func(v: float) -> void: editor.p_veg_alinear = v)))
 	add_child(check("Giro aleatorio", editor.p_veg_rot, func(v: bool) -> void: editor.p_veg_rot = v))
 	add_child(check("Con colisión", editor.p_veg_col, func(v: bool) -> void: editor.p_veg_col = v))
-	add_child(check("Modo borrar", editor.p_veg_borrar, func(v: bool) -> void: editor.p_veg_borrar = v))
-	add_child(boton("Pincel de vegetación (K)", func() -> void: editor.elegir_herramienta("vegetacion")))
+	add_child(boton("Pintar vegetación (K)", func() -> void:
+		editor.p_veg_borrar = false
+		editor.elegir_herramienta("vegetacion")))
+	add_child(boton("Limpiar zona (quita árboles y rocas)", func() -> void:
+		editor.p_veg_borrar = true
+		editor.elegir_herramienta("vegetacion")))
 	add_child(seccion("Poblados, cuevas y niebla"))
 	add_child(fila("Densidad poblado", spin(0.2, 2, 0.1, editor.p_pob_densidad, func(v: float) -> void: editor.p_pob_densidad = v)))
 	add_child(boton("Aldea rápida (arrastra un rectángulo)", func() -> void: editor.elegir_herramienta("poblado")))

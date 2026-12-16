@@ -78,6 +78,10 @@ var sol: DirectionalLight3D = DirectionalLight3D.new()
 var entorno: Environment = Environment.new()
 
 var _n_suelos: MeshInstance3D = MeshInstance3D.new()
+var extras_editor: Node = null      ## los extras del editor, mientras está abierto
+var _huella: Dictionary = {}        # modelo -> radio de su planta (casillas)
+var _zonas_pend := false
+var _zonas_caminos := false
 var _n_muros: Node3D = Node3D.new()
 var _n_huecos: Node3D = Node3D.new()
 var _n_objetos: Node3D = Node3D.new()
@@ -155,6 +159,8 @@ func actualizar_parte(tipo: String, indice: int = -1) -> void:
 		"caminos": _parte_caminos()
 		"bosque": _parte_bosque()
 		"ambiente": _aplicar_ambiente()
+	if tipo in ["suelos", "muros", "objetos", "caminos"]:
+		_avisar_zonas(tipo == "caminos")
 
 
 ## Fuera del editor (que tiene los suyos): lagos, niebla, dispersión, luces foco y ambientales y el horneado de objetos repetidos.
@@ -188,8 +194,6 @@ func altura_en(x: float, z: float) -> float:
 	var h := 0.0
 	if _terreno != null and _terreno.has_method("altura_en"):
 		h = float(_terreno.call("altura_en", x, z))
-	if _caminos != null and _caminos.has_method("altura_extra"):
-		h += float(_caminos.call("altura_extra", x, z))
 	return h
 
 
@@ -1296,8 +1300,135 @@ func _parte_bosque() -> void:
 	if _terreno == null or typeof(b) != TYPE_DICTIONARY or (b as Dictionary).is_empty():
 		return
 	var cal: int = {"baja": 0, "media": 1, "alta": 2}.get("alta" if calidad_alta else _ajuste_calidad(), 1)
-	var extras := {"caminos": datos.get("caminos", []), "lugares": datos.get("lugares", [])}
-	_bosque = GeneradorMundo.construir_bosque(_n_extra, b, _terreno, cal, extras)
+	_bosque = GeneradorMundo.construir_bosque(_n_extra, b, _terreno, cal, _datos_zonas())
+
+
+## Lo que mira la vegetación para no crecer encima: caminos, lugares, edificios y muebles, muros y suelos pintados.
+func _datos_zonas() -> Dictionary:
+	var ed: Array = []
+	var r := _rec()
+	for o: Variant in datos.get("objetos", []):
+		var id := str((o as Dictionary).get("modelo", ""))
+		if r == null or es_planta(id):
+			continue
+		if not _huella.has(id):
+			var m := crear_modelo(id)
+			var t := (m.get_meta("aabb") as AABB).size
+			_huella[id] = Vector2(t.x, t.z).length() * 0.5
+			m.free()
+		var p: Array = (o as Dictionary).get("pos", [0, 0, 0])
+		ed.append([float(p[0]), float(p[2]), float(_huella[id]) * float((o as Dictionary).get("esc", 1.0)) + 0.5])
+	return {"caminos": datos.get("caminos", []), "lugares": datos.get("lugares", []), "edificios": ed,
+		"muros": datos.get("muros", []), "suelos": datos.get("suelos", {})}
+
+
+func es_planta(id: String) -> bool:
+	var r := _rec()
+	return r != null and r.has_method("datos_modelo") and str((r.call("datos_modelo", id) as Dictionary).get("categoria", "")) == "naturaleza"
+
+
+## Agrupa los cambios (pintar suelo o arrastrar objetos avisa muchas veces por segundo) y rehace solo lo afectado.
+func _avisar_zonas(hay_caminos: bool) -> void:
+	_zonas_caminos = _zonas_caminos or hay_caminos
+	if _zonas_pend or not is_inside_tree() or datos.is_empty():
+		return
+	_zonas_pend = true
+	await get_tree().create_timer(0.35).timeout
+	_zonas_pend = false
+	if _bosque != null and is_instance_valid(_bosque):
+		_bosque.call("actualizar_zonas", _datos_zonas())
+	if _zonas_caminos:
+		_zonas_caminos = false
+		var ex := extras_activos()
+		if ex != null:
+			ex.call("actualizar_zonas")
+
+
+## El nodo de extras que manda: el del editor si está abierto, o el propio.
+func extras_activos() -> Node:
+	if extras_editor != null and is_instance_valid(extras_editor):
+		return extras_editor
+	return _extras if _extras != null and is_instance_valid(_extras) else null
+
+
+## Árbol, arbusto o roca (del bosque generado o pintado con pincel) que hay bajo el rayo; {} si no hay o lo tapa el suelo.
+func planta_en(o: Vector3, n: Vector3) -> Dictionary:
+	var largo := 300.0
+	if _terreno != null:
+		var d := 0.5
+		while d < largo:
+			var p := o + n * d
+			if p.x >= 0.0 and p.z >= 0.0 and p.x <= ancho and p.z <= alto and p.y < altura_en(p.x, p.z) - 0.4:
+				largo = d + 1.0
+				break
+			d += 0.5
+	var r: Dictionary = {}
+	if _bosque != null and is_instance_valid(_bosque):
+		r = _bosque.call("elegir", o, n, largo)
+	var ex := extras_activos()
+	if ex != null:
+		var e: Dictionary = ex.call("elegir", o, n, float(r.get("d", largo)))
+		if not e.is_empty():
+			return e
+	return r
+
+
+## Saca esa planta del bosque y la deja como un objeto normal (se mueve, gira, escala y borra igual). Devuelve su índice.
+func planta_a_objeto(h: Dictionary, uid: String) -> int:
+	if h.has("grupo"):
+		extras_activos().call("sacar", h)
+	else:
+		_limpiar_bosque(float(h["x"]), float(h["z"]), 0.12)
+	if not datos.has("objetos"):
+		datos["objetos"] = []
+	var l: Array = datos["objetos"]
+	l.append({"uid": uid, "modelo": h["modelo"], "pos": [snappedf(h["x"], 0.01), snappedf(h["y"], 0.01), snappedf(h["z"], 0.01)],
+		"rot": snappedf(h["rot"], 0.1), "esc": snappedf(h["esc"], 0.01)})
+	actualizar_parte("objetos", l.size() - 1)
+	return l.size() - 1
+
+
+## Borra un objeto suelto (con la partida en marcha, sin rehacer los demás).
+func quitar_objeto(uid: String) -> bool:
+	var l: Array = datos.get("objetos", [])
+	for i in l.size():
+		if str((l[i] as Dictionary).get("uid", "")) != uid:
+			continue
+		sacar_del_horneado(uid)
+		l.remove_at(i)
+		var n := nodo_de("objetos", uid)
+		if n != null:
+			(_nodos["objetos"] as Dictionary).erase(uid)
+			n.get_parent().remove_child(n)
+			n.queue_free()
+		_avisar_zonas(false)
+		return true
+	return false
+
+
+func _limpiar_bosque(x: float, z: float, r: float) -> void:
+	var b: Variant = datos.get("bosque", {})
+	if typeof(b) != TYPE_DICTIONARY or (b as Dictionary).is_empty():
+		return
+	preload("res://scripts/mundo/vegetacion.gd").anadir_limpio(b, x, z, r)
+	if _bosque != null and is_instance_valid(_bosque):
+		_bosque.bosque = b
+		_bosque.call("actualizar_limpio")
+
+
+## Limpia una zona: fuera los árboles y rocas generados, los pintados y los que ya eran objetos sueltos (los bloqueados no).
+func limpiar_zona(c: Vector2, r: float) -> void:
+	_limpiar_bosque(c.x, c.y, r)
+	var ex := extras_activos()
+	if ex != null:
+		ex.call("borrar_en", c, r)
+	var antes: Array = datos.get("objetos", [])
+	var quedan := antes.filter(func(o: Dictionary) -> bool:
+		var p: Array = o.get("pos", [0, 0, 0])
+		return bool(o.get("bloq", false)) or Vector2(float(p[0]), float(p[2])).distance_to(c) > r or not es_planta(str(o.get("modelo", ""))))
+	if quedan.size() != antes.size():
+		datos["objetos"] = quedan
+		actualizar_parte("objetos")
 
 
 func _ajuste_calidad() -> String:

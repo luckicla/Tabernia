@@ -442,6 +442,68 @@ func _recoger(n: Node, xf: Transform3D, partes: Array) -> void:
 
 
 # ------------------------------------------------------------------ dispersión
+const ZONAS := preload("res://scripts/mundo/zonas_libres.gd")
+var _zonas: RefCounted = ZONAS.new()   # caminos y ríos: lo esparcido encima no se dibuja (los datos no se tocan)
+
+
+func _crear_zonas() -> void:
+	var z := ZONAS.new()
+	z.caminos(datos.get("caminos", []), 0.35)
+	var t: Variant = datos.get("terreno", {})
+	if t is Dictionary:
+		z.rios((t as Dictionary).get("rios", []), 0.2)
+	_zonas = z
+
+
+func actualizar_zonas() -> void:
+	var antes := _zonas
+	_crear_zonas()
+	for k: Vector2i in antes.diferencias(_zonas):
+		_sucios["%d|%d" % [k.x, k.y]] = true
+	set_process(not _sucios.is_empty())
+
+
+## Planta o roca esparcida que toca el rayo, o {}. Mismo formato que Vegetacion.elegir más "grupo" e "i" (para sacar()).
+func elegir(o: Vector3, n: Vector3, largo: float) -> Dictionary:
+	var r := {}
+	var md := largo
+	var fin := o + n * largo
+	for id: String in grupos:
+		if id == ID_MATA:
+			continue
+		var bb: AABB = _info_modelo(id)["aabb"]
+		var a: PackedFloat32Array = grupos[id]["arr"]
+		for i in range(0, a.size(), FLOATS):
+			var pie := Vector3(a[i], _alt(a[i], a[i + 1]), a[i + 1])
+			var alto := bb.size.y * a[i + 3]
+			var radio := maxf(bb.size.x, bb.size.z) * a[i + 3] * (0.3 if bb.size.y > 2.0 else 0.45)
+			# descarte rápido: distancia del centro al rayo
+			var c := pie + Vector3(0, alto * 0.5, 0)
+			var t := (c - o).dot(n)
+			if t < 0.0 or t - alto > md or (o + n * t).distance_to(c) > alto * 0.5 + radio + 0.3:
+				continue
+			var par := Geometry3D.get_closest_points_between_segments(o, fin, pie, pie + Vector3(0, alto * 0.92, 0))
+			if par[0].distance_to(par[1]) > maxf(radio, 0.3) or not _zonas.libre(a[i], a[i + 1]):
+				continue
+			var d := o.distance_to(par[0])
+			if d < md:
+				md = d
+				r = {"d": d, "x": a[i], "z": a[i + 1], "y": pie.y, "modelo": id, "rot": fposmod(a[i + 2], 360.0), "esc": a[i + 3], "grupo": id, "i": i}
+	return r
+
+
+## Quita del grupo lo que devolvió elegir() y lo deja guardado.
+func sacar(h: Dictionary) -> void:
+	var a: PackedFloat32Array = grupos[h["grupo"]]["arr"]
+	var i := int(h["i"])
+	var q := a.slice(0, i)
+	q.append_array(a.slice(i + FLOATS))
+	grupos[h["grupo"]]["arr"] = q
+	_sucios["%d|%d" % [floori(float(h["x"]) / TAM_CHUNK), floori(float(h["z"]) / TAM_CHUNK)]] = true
+	set_process(true)
+	guardar_dispersion()
+
+
 func cargar_dispersion() -> void:
 	grupos.clear()
 	for g: Variant in datos.get("dispersion", []):
@@ -540,6 +602,7 @@ func _process(_dt: float) -> void:
 func reconstruir_dispersion() -> void:
 	_vaciar(_n_disp)
 	_chunks.clear()
+	_crear_zonas()
 	var celdas: Dictionary = {}
 	for id: String in grupos:
 		var a: PackedFloat32Array = grupos[id]["arr"]
@@ -564,7 +627,7 @@ func _rehacer_chunk(cx: int, cz: int) -> void:
 		var a: PackedFloat32Array = grupos[id]["arr"]
 		var idx: Array = []
 		for i in range(0, a.size(), FLOATS):
-			if floori(a[i] / TAM_CHUNK) == cx and floori(a[i + 1] / TAM_CHUNK) == cz:
+			if floori(a[i] / TAM_CHUNK) == cx and floori(a[i + 1] / TAM_CHUNK) == cz and _zonas.libre(a[i], a[i + 1]):
 				idx.append(i)
 		if idx.is_empty():
 			continue

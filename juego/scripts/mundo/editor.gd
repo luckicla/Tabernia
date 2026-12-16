@@ -129,9 +129,8 @@ var p_luz_radio: float = 6.0
 var p_luz_parpadeo: bool = true
 var p_calle_mat: String = ""        ## material de la categoría "camino" ("" = el primero)
 var p_calle_ancho: float = 4.5      ## metros
-var p_calle_acera: bool = true
 var p_interior_plantilla: String = "taberna"
-var p_calle_tipo: String = "calle"  ## "calle" (adoquín con aceras) o "camino" (tierra, sin aceras)
+var p_calle_tipo: String = "calle"  ## "calle" (empedrada) o "camino" (borde fundido con el terreno)
 # terreno
 var p_terr_modo: String = "subir"   ## subir, bajar, alisar, aplanar, ruido, erosion, terraza, acantilado, rampa, pintar
 var p_terr_radio: float = 5.0
@@ -1391,13 +1390,8 @@ func _celda(p: Vector3) -> Vector2i:
 func _terminar_calle() -> void:
 	if _calle_pts.size() >= 2:
 		_antes()
-		var cat: Array = mundo.catalogo_materiales("camino")
-		var mat := p_calle_mat
-		if mat == "" and not cat.is_empty():
-			mat = str((cat[0] as Dictionary).get("id", ""))
-		var es_calle := p_calle_tipo == "calle"
-		(datos["caminos"] as Array).append({"puntos": _calle_pts.duplicate(true), "mat": mat, "ancho": p_calle_ancho * MundoScript.M2U,
-			"calle": es_calle, "acera": p_calle_acera and es_calle})
+		(datos["caminos"] as Array).append({"puntos": _calle_pts.duplicate(true), "mat": p_calle_mat, "ancho": p_calle_ancho * MundoScript.M2U,
+			"calle": p_calle_tipo == "calle"})
 		mundo.actualizar_parte("caminos")
 		_emitir()
 	_calle_pts.clear()
@@ -1410,8 +1404,6 @@ func _quitar_calle_cercana() -> void:
 	var q := Vector2(_hover.x, _hover.z)
 	for k in lista.size():
 		var c: Dictionary = lista[k]
-		if not bool(c.get("calle", false)):
-			continue
 		var pts: Array = c["puntos"]
 		for j in pts.size() - 1:
 			var cp := Geometry2D.get_closest_point_to_segment(q, Vector2(pts[j][0], pts[j][1]), Vector2(pts[j + 1][0], pts[j + 1][1]))
@@ -1447,6 +1439,9 @@ func _quitar_rio_cercano() -> void:
 	rs.remove_at(mejor)
 	t.call("poner_rios", rs)
 	sync_terreno()
+	mundo._avisar_zonas(false)
+	if extras != null:
+		extras.reconstruir_dispersion()
 
 
 ## Lo que hay bajo el ratón: [tipo, índice] de un objeto, imagen, luz, hueco, lago o muro; [] si no hay nada.
@@ -1480,6 +1475,20 @@ func _bajo_raton(mp: Vector2) -> Array:
 	return []
 
 
+## Árbol o roca del bosque bajo el ratón: pasa a ser un objeto normal y queda seleccionado. Se puede deshacer.
+func elegir_planta(mp: Vector2) -> bool:
+	var h: Dictionary = mundo.planta_en(_cam.project_ray_origin(mp), _cam.project_ray_normal(mp))
+	if h.is_empty():
+		return false
+	if extras != null:
+		extras.guardar_dispersion()
+	_antes()
+	var i: int = mundo.planta_a_objeto(h, _uid("o"))
+	_emitir()
+	seleccionar("objetos", i)
+	return true
+
+
 ## Clic derecho sobre algo del mapa: lo elige y pide abrir sus ajustes (la ventana Propiedades).
 signal editar_pedido
 
@@ -1491,6 +1500,9 @@ func _clic_derecho(_mp: Vector2) -> void:
 			if herramienta != "seleccionar":
 				elegir_herramienta("seleccionar")
 			seleccionar(str(q[0]), int(q[1]))
+			editar_pedido.emit()
+			return
+		if herramienta == "seleccionar" and elegir_planta(_mp):
 			editar_pedido.emit()
 			return
 	match herramienta:
@@ -1819,6 +1831,7 @@ func _terminar_caja(sumar: bool) -> void:
 	if r.size.length() < 5.0:
 		if not sumar:
 			_limpiar_sel()
+			elegir_planta(_mouse)
 		return
 	var items: Array = []
 	if sumar:
@@ -2391,10 +2404,12 @@ func _terreno_arrastre_fin() -> void:
 
 ## Dispersión con pincel: n instancias por pulsación, repartidas en el disco, respetando pendiente y agua.
 func _veg_estampar(c: Vector2, borrar_: bool) -> void:
-	if extras == null:
-		return
 	if borrar_:
-		extras.borrar_en(c, p_veg_radio)
+		if sel_tipo != "":
+			_limpiar_sel()
+		mundo.limpiar_zona(c, p_veg_radio)
+		return
+	if extras == null:
 		return
 	var modelos: Array = p_veg_modelos
 	if modelos.is_empty():
@@ -2440,6 +2455,7 @@ func terminar_rio() -> void:
 			lista.append(r)
 			t.call("poner_rios", lista)
 			sync_terreno()
+			mundo._avisar_zonas(false)
 			if extras != null:
 				extras.reconstruir_dispersion()
 	elif _rio_pts.size() >= 2:
@@ -2761,6 +2777,7 @@ func cambiar_tamano(nuevo_ancho: int, nuevo_alto: int) -> void:
 func _post_construir() -> void:
 	if extras == null:
 		extras = ExtrasScript.new()
+		mundo.extras_editor = extras
 		add_child(extras)
 	for k: String in ["lagos", "zonas_niebla", "dispersion"]:
 		if not datos.has(k):
@@ -3455,10 +3472,9 @@ func _t_fachada(m: Dictionary, x0: int, y0: int, x1: int, y1: int, mat: String, 
 	return b
 
 
-## Calle adoquinada que sigue los puntos [[x, z], ...] (en casillas) con aceras elevadas opcionales.
-func _t_calle(m: Dictionary, pts: Array, ancho_m: float = 4.5, acera: bool = true) -> void:
-	(m["caminos"] as Array).append({"puntos": pts, "mat": _mat_id("camino", ["adoqu", "cobble"], "camino_adoquin"),
-		"ancho": ancho_m * MundoScript.M2U, "calle": true, "acera": acera})
+## Calle empedrada que sigue los puntos [[x, z], ...] (en casillas).
+func _t_calle(m: Dictionary, pts: Array, ancho_m: float = 4.5, _acera: bool = false) -> void:
+	(m["caminos"] as Array).append({"puntos": pts, "mat": "", "ancho": ancho_m * MundoScript.M2U, "calle": true})
 
 
 func _crear_plantilla(nombre: String) -> Dictionary:

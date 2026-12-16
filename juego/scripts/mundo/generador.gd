@@ -559,12 +559,7 @@ func _max_y() -> float:
 
 
 func _material_camino() -> String:
-	var rec := _recursos()
-	if rec != null and rec.has_method("materiales"):
-		var lista = rec.call("materiales", "camino")
-		if lista is Array and not lista.is_empty():
-			return str(lista[0].get("id", ""))
-	return ""
+	return CAMINOS.MAT_CAMINO
 
 
 static func _recursos() -> Node:

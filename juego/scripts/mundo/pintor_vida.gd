@@ -6,7 +6,7 @@ const PM := preload("res://scripts/mundo/pintor_mundo.gd")
 const ESC := preload("res://scripts/mundo/pintor_esculpir.gd")
 const POBLADO := preload("res://scripts/ui/creador/poblado.gd")
 
-const MODELOS_ROCA := ["roca_grande_v1", "roca_pequena_v1", "boulder_01", "rock_07", "stone_01", "namaqualand_boulder_02"]
+const MODELOS_ROCA := ["roca_grande_v1", "roca_pequena_v1", "boulder_01", "namaqualand_boulder_02"]
 const MODELOS_HIERBA := ["arbusto_v1", "helechos_v1", "flores_v1", "arbusto_v2", "helechos_v2", "flores_v2"]
 const ID_MATA := "mata_hierba"   ## mata de hierba alta propia de Extras (planos cruzados con la textura de hierba y viento)
 
@@ -115,7 +115,7 @@ static func aldea(m: PM, area: Rect2, sem: int, mundo: Node3D, densidad: float =
 		l["pos"] = [p2[0], snappedf(m.alt_en(float(p2[0]), float(p2[2])) + float(p2[1]), 0.01), p2[2]]
 		m.luces.append(l)
 	for cam: Dictionary in res.get("caminos", []):
-		cam["mat"] = "camino_de_tierra_v1"
+		cam["mat"] = ""   # calle empedrada
 		m.caminos.append(cam)
 	var c: Vector2 = res.get("centro", area.get_center())
 	m.lugares.append({"tipo": "village", "etiqueta": "village", "nombre": "Aldea", "pos": [snappedf(c.x, 0.1), snappedf(c.y, 0.1)]})

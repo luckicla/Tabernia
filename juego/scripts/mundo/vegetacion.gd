@@ -31,7 +31,13 @@ const R_IMP := [90.0, 210.0, 360.0]
 const DENSIDAD_CAL := [0.35, 0.78, 1.0]
 const RADIO_COL_CAL := [14.0, 26.0, 30.0]
 const CELDA_IMP := 128
-const RADIOS_LUGAR := {"city": 6.5, "town": 4.5, "castle": 4.5}
+const ZONAS := preload("res://scripts/mundo/zonas_libres.gd")
+## Tamaño natural (metros, la dimensión mayor): las rocas sueltas quedan entre estos dos y los árboles low-poly, que vienen
+## a 1,5 m, suben a esta altura. Los conjuntos de rocas (varias piezas o más de ROCA_FUERA) no se siembran.
+const ROCA_MIN := 0.7
+const ROCA_MAX := 3.0
+const ROCA_FUERA := 4.6
+const ARBOL_MIN := 4.5
 
 const SHADER_IMPOSTOR := """
 shader_type spatial;
@@ -107,7 +113,13 @@ var _mutex := Mutex.new()
 var _job_id: int = 0
 var _ver_ctr: int = 1
 var _v1: Dictionary = {}              # Vector2i -> PackedFloat32Array (formato v1)
-var _sellos: Dictionary = {}          # Vector2i -> PackedFloat32Array de [ax,az,bx,bz,r,...]
+var _zonas: RefCounted = ZONAS.new()    # caminos, ríos, edificios...: ahí no crece nada
+var _limpio: RefCounted = ZONAS.new()   # lo que ha quitado el master (bosque["limpio"])
+var _fac: Dictionary = {}             # id -> factor para que el modelo tenga un tamaño natural
+var _medida: Dictionary = {}          # id -> tamaño del modelo en metros (Vector3)
+var _comunes: Array = []
+var _nevados: Array = []              # solo cerca de las cumbres
+var _muertos: Array = []              # uno de cada 25
 var _si: int = 1
 var _cuerpo := RID()
 var _forma_arbol := RID()
@@ -151,8 +163,8 @@ func iniciar(bosque_: Dictionary, terreno_: Object, calidad_: int = 1, extras: D
 		return
 	if int(bosque.get("v", 1)) == 1:
 		_indexar_v1()
-	else:
-		_indexar_sellos(extras)
+	_crear_zonas(extras)
+	actualizar_limpio()
 	if terreno.has_signal("zona_cambiada"):
 		terreno.zona_cambiada.connect(_al_cambiar_zona)
 	_valido = true
@@ -251,12 +263,61 @@ func _cargar_modelos() -> bool:
 				var partes: Array = []
 				_recoger_partes(inst, Transform3D.IDENTITY, partes)
 				inst.free()
-				if not partes.is_empty():
+				if not partes.is_empty() and _medir(id, partes, t == 1):
 					_partes[id] = partes
 					filtrados.append(id)
 		ids[t] = filtrados
+	# los árboles low-poly solo se usan si el paquete no trae otros: mezclados quedan como juguetes
+	var lowpoly := {}
+	for e in lista:
+		if str(e.get("estilo", "")) == "lowpoly":
+			lowpoly[str(e.get("id", ""))] = true
+	var buenos: Array = ids[0].filter(func(id: String) -> bool: return not lowpoly.has(id))
+	if buenos.size() >= 3:
+		ids[0] = buenos
 	_ids = ids
+	for id: String in ids[0]:
+		if id.contains("nevad"):
+			_nevados.append(id)
+		elif id.contains("muerto"):
+			_muertos.append(id)
+		else:
+			_comunes.append(id)
+	if _comunes.is_empty():
+		_comunes = ids[0]
 	return not (_ids[0].is_empty() and _ids[1].is_empty())
+
+
+## Apunta la medida y el factor de escala del modelo. Devuelve false si no sirve para sembrarlo suelto.
+func _medir(id: String, partes: Array, roca: bool) -> bool:
+	var bb := AABB()
+	for i in partes.size():
+		var b: AABB = (partes[i]["xf"] as Transform3D) * (partes[i]["malla"] as Mesh).get_aabb()
+		bb = b if i == 0 else bb.merge(b)
+	_medida[id] = bb.size
+	var lado := maxf(bb.size.y, maxf(bb.size.x, bb.size.z))
+	if lado < 0.001:
+		return false
+	if roca:
+		if partes.size() > 2 or lado > ROCA_FUERA:
+			return false
+		_fac[id] = clampf(lado, ROCA_MIN, ROCA_MAX) / lado
+	else:
+		_fac[id] = maxf(ARBOL_MIN / maxf(bb.size.y, 0.01), 1.0)
+	return true
+
+
+## Modelo que le toca a un elemento según su azar (0..1) y la altura del terreno.
+func _id_de(tipo: int, azar: float, y: float) -> String:
+	var lista: Array = _ids[1]
+	if tipo != 1:
+		lista = _comunes
+		if y > _linea * 0.7 and not _nevados.is_empty():
+			lista = _nevados
+		elif azar < 0.04 and not _muertos.is_empty():
+			lista = _muertos
+			azar /= 0.04
+	return str(lista[mini(int(azar * lista.size()), lista.size() - 1)]) if not lista.is_empty() else ""
 
 
 func _indexar_v1() -> void:
@@ -268,38 +329,87 @@ func _indexar_v1() -> void:
 		(_v1[clave] as PackedFloat32Array).append_array(datos.slice(i, i + 6))
 
 
-func _sello(ax: float, az: float, bx: float, bz: float, r: float) -> void:
-	var x0 := floori((minf(ax, bx) - r) / TAM)
-	var x1 := floori((maxf(ax, bx) + r) / TAM)
-	var z0 := floori((minf(az, bz) - r) / TAM)
-	var z1 := floori((maxf(az, bz) + r) / TAM)
-	for cz in range(z0, z1 + 1):
-		for cx in range(x0, x1 + 1):
-			var k := Vector2i(cx, cz)
-			if not _sellos.has(k):
-				_sellos[k] = PackedFloat32Array()
-			(_sellos[k] as PackedFloat32Array).append_array(PackedFloat32Array([ax, az, bx, bz, r]))
-
-
-## Zonas donde no crecen árboles: lugares, caminos y ríos (segmentos con radio) por chunk.
-func _indexar_sellos(extras: Dictionary) -> void:
-	for p in extras.get("lugares", []):
-		var r := float(RADIOS_LUGAR.get(str(p.get("tipo", "")), 2.5))
-		var x := float(p["pos"][0])
-		var z := float(p["pos"][1])
-		_sello(x, z, x, z, r)
-	for c in extras.get("caminos", []):
-		var ps: Array = c.get("puntos", [])
-		var r := float(c.get("ancho", 2.0)) * 0.5 + 1.0
-		for i in ps.size() - 1:
-			_sello(float(ps[i][0]), float(ps[i][1]), float(ps[i + 1][0]), float(ps[i + 1][1]), r)
+## Zonas donde no crece nada: lugares, caminos, ríos, edificios, muros, suelos pintados y lo que haya limpiado el master.
+func _crear_zonas(extras: Dictionary) -> void:
+	var z := ZONAS.new()
+	z.lugares(extras.get("lugares", []))
+	z.caminos(extras.get("caminos", []), 1.0)
+	z.circulos(extras.get("edificios", []))
+	z.muros(extras.get("muros", []), 0.9)
+	z.suelos(extras.get("suelos", {}))
 	if terreno != null:
-		for rio in terreno.rios:
-			var ps: Array = rio.get("puntos", [])
-			var ws: Array = rio.get("anchos", [])
-			for i in ps.size() - 1:
-				var wi := float(ws[i]) if i < ws.size() else 2.0
-				_sello(float(ps[i][0]), float(ps[i][1]), float(ps[i + 1][0]), float(ps[i + 1][1]), wi * 0.5 + 3.0)
+		z.rios(terreno.rios, 3.0)
+	_zonas = z
+
+
+## Han cambiado caminos, edificios, muros o suelos: solo se rehacen los chunks afectados.
+func actualizar_zonas(extras: Dictionary) -> void:
+	if not _valido:
+		return
+	var antes := _zonas
+	_crear_zonas(extras)
+	_ensuciar(antes.diferencias(_zonas))
+
+
+## Vuelve a leer bosque["limpio"] ([[x, z, r], ...]): círculos donde el master ha quitado los árboles y rocas.
+func actualizar_limpio() -> void:
+	var antes := _limpio
+	_limpio = ZONAS.new()
+	_limpio.circulos(bosque.get("limpio", []))
+	if _valido:
+		_ensuciar(antes.diferencias(_limpio))
+
+
+func _ensuciar(claves: Array) -> void:
+	for k: Vector2i in claves:
+		if _chunks.has(k) and not _sucios.has(k):
+			_sucios.append(k)
+	if not claves.is_empty():
+		_t_rev = 99.0
+
+
+## Añade un círculo a la lista "limpio" de un bosque sin dejarla crecer con círculos que ya están dentro de otros.
+static func anadir_limpio(b: Dictionary, x: float, z: float, r: float) -> void:
+	var lista: Array = []
+	for c: Array in b.get("limpio", []):
+		var d := Vector2(float(c[0]) - x, float(c[1]) - z).length()
+		if d + r <= float(c[2]) + 0.01:
+			return
+		if d + float(c[2]) > r + 0.01:
+			lista.append(c)
+	lista.append([snappedf(x, 0.001), snappedf(z, 0.001), snappedf(r, 0.01)])
+	b["limpio"] = lista
+
+
+## Árbol o roca que toca el rayo, o {}: {"d", "x", "z", "y", "modelo", "rot" (grados), "esc"} (listo para un objeto del mapa).
+func elegir(o: Vector3, n: Vector3, largo: float) -> Dictionary:
+	var mejor := {}
+	var md := largo
+	var fin := o + n * largo
+	for k: Vector2i in _chunks:
+		var v: VCh = _chunks[k]
+		if v.items.is_empty() or not v.cerca:
+			continue
+		var caja := AABB(Vector3(k.x * TAM - 3.0, -200.0, k.y * TAM - 3.0), Vector3(TAM + 6.0, 600.0, TAM + 6.0))
+		if not caja.has_point(o) and caja.intersects_segment(o, fin) == null:
+			continue
+		var it := v.items
+		for i in range(0, it.size() - 5, 6):
+			var y: float = terreno.altura_en(it[i], it[i + 1]) - 0.06
+			var id := _id_de(int(it[i + 5]), it[i + 4], y)
+			if id == "":
+				continue
+			var esc: float = it[i + 3] * float(_fac.get(id, 1.0))
+			var t: Vector3 = (_medida.get(id, Vector3.ONE) as Vector3) * esc * ESC_M
+			var pie := Vector3(it[i], y, it[i + 1])
+			var par := Geometry3D.get_closest_points_between_segments(o, fin, pie, pie + Vector3(0, t.y * 0.92, 0))
+			if par[0].distance_to(par[1]) > maxf(maxf(t.x, t.z) * (0.45 if int(it[i + 5]) == 1 else 0.3), 0.3):
+				continue
+			var d := o.distance_to(par[0])
+			if d < md:
+				md = d
+				mejor = {"d": d, "x": it[i], "z": it[i + 1], "y": y, "modelo": id, "rot": fposmod(rad_to_deg(it[i + 2]), 360.0), "esc": esc}
+	return mejor
 
 
 func _hume(x: float, z: float) -> float:
@@ -341,18 +451,6 @@ func _pend_en(x: float, z: float) -> float:
 	var gx: float = terreno.altura_en(x + 1.0, z) - terreno.altura_en(x - 1.0, z)
 	var gz: float = terreno.altura_en(x, z + 1.0) - terreno.altura_en(x, z - 1.0)
 	return sqrt(gx * gx + gz * gz) * 0.5
-
-
-static func _dist_seg(px: float, pz: float, ax: float, az: float, bx: float, bz: float) -> float:
-	var vx := bx - ax
-	var vz := bz - az
-	var l2 := vx * vx + vz * vz
-	var t := 0.0
-	if l2 > 0.0001:
-		t = clampf(((px - ax) * vx + (pz - az) * vz) / l2, 0.0, 1.0)
-	var dx := px - (ax + vx * t)
-	var dz := pz - (az + vz * t)
-	return sqrt(dx * dx + dz * dz)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -590,7 +688,7 @@ func _process_interno(dt: float) -> void:
 		var vc: VCh = _chunks[mejor]
 		_job_id += 1
 		var job := {"id": _job_id, "clave": mejor, "version": vc.version,
-			"cerca": vc.d <= R_ARBOL[calidad] + 16.0, "res": null, "cal": calidad}
+			"cerca": vc.d <= R_ARBOL[calidad] + 16.0, "res": null, "cal": calidad, "zonas": _zonas, "limpio": _limpio}
 		_en_vuelo[mejor] = job
 		job["tarea"] = WorkerThreadPool.add_task(_trabajo.bind(job), false, "vegetacion_chunk")
 	_recoger()
@@ -625,7 +723,7 @@ func cargar_ahora() -> void:
 		var vc: VCh = _chunks.get(k)
 		if vc == null:
 			continue
-		var job := {"id": 0, "clave": k, "version": vc.version, "cerca": vc.d <= R_ARBOL[calidad] + 16.0, "res": null, "cal": calidad}
+		var job := {"id": 0, "clave": k, "version": vc.version, "cerca": vc.d <= R_ARBOL[calidad] + 16.0, "res": null, "cal": calidad, "zonas": _zonas, "limpio": _limpio}
 		_trabajo(job)
 	_recoger(true)
 	if colision_activa:
@@ -784,10 +882,21 @@ func _trabajo(job: Dictionary) -> void:
 		items = _v1.get(k, PackedFloat32Array())
 	else:
 		items = _generar_items(k.x, k.y, int(job["cal"]))
+	items = _quitar_zonas(items, job["zonas"], job["limpio"])
 	job["res"] = _buffers(items, bool(job["cerca"]), k)
 	_mutex.lock()
 	_listos.append(job)
 	_mutex.unlock()
+
+
+static func _quitar_zonas(items: PackedFloat32Array, zonas: RefCounted, limpio: RefCounted) -> PackedFloat32Array:
+	if zonas.vacia() and limpio.vacia():
+		return items
+	var r := PackedFloat32Array()
+	for i in range(0, items.size() - 5, 6):
+		if zonas.libre(items[i], items[i + 1]) and limpio.libre(items[i], items[i + 1]):
+			r.append_array(items.slice(i, i + 6))
+	return r
 
 
 ## Árboles y rocas de un chunk, deterministas (semilla + chunk). [x, z, giro, escala, azar, tipo(0 árbol, 1 roca)]
@@ -797,7 +906,6 @@ func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
 	rng.seed = hash(Vector3i(cx, cz, _semilla))
 	var x0 := cx * TAM
 	var z0 := cz * TAM
-	var sellos: PackedFloat32Array = _sellos.get(Vector2i(cx, cz), PackedFloat32Array())
 	var paso := _paso
 	var fraccion: float = DENSIDAD_CAL[cal]
 	var n := int(ceil(TAM / paso))
@@ -819,13 +927,6 @@ func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
 				continue
 			var ya: float = terreno.altura_en(px, pz)
 			if ya < ALT_MIN_ARBOL or ya > _linea:
-				continue
-			var libre := true
-			for s in range(0, sellos.size(), 5):
-				if _dist_seg(px, pz, sellos[s], sellos[s + 1], sellos[s + 2], sellos[s + 3]) < sellos[s + 4]:
-					libre = false
-					break
-			if not libre:
 				continue
 			var pend := _pend_en(px, pz)
 			if pend > PEND_MAX_ARBOL:
@@ -852,15 +953,8 @@ func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
 		var ya2: float = terreno.altura_en(rx, rz)
 		if ya2 < 1.0:
 			continue
-		var libre2 := true
-		for s in range(0, sellos.size(), 5):
-			if _dist_seg(rx, rz, sellos[s], sellos[s + 1], sellos[s + 2], sellos[s + 3]) < sellos[s + 4]:
-				libre2 = false
-				break
-		if not libre2:
-			continue
 		if _pend_en(rx, rz) > 0.4 or ya2 > _linea * 0.9 or u1 < 0.06:
-			datos.append_array(PackedFloat32Array([rx, rz, u2 * TAU, 0.6 + u3, u1, 1.0]))
+			datos.append_array(PackedFloat32Array([rx, rz, u2 * TAU, 0.7 + 0.6 * u3, u1 / 0.06 if u1 < 0.06 else u1, 1.0]))
 			rocas -= 1
 	return datos
 
@@ -868,18 +962,15 @@ func _generar_items(cx: int, cz: int, cal: int) -> PackedFloat32Array:
 func _buffers(items: PackedFloat32Array, cerca: bool, _k: Vector2i) -> Dictionary:
 	var por_id: Dictionary = {}
 	var imp := PackedFloat32Array()
-	var ids_arbol: Array = _ids[0]
-	var ids_roca: Array = _ids[1]
 	for i in range(0, items.size() - 5, 6):
 		var tipo := int(items[i + 5])
-		var lista: Array = ids_roca if tipo == 1 else ids_arbol
-		if lista.is_empty():
-			continue
-		var id: String = lista[mini(int(items[i + 4] * lista.size()), lista.size() - 1)]
 		var x := items[i]
 		var z := items[i + 1]
-		var esc := items[i + 3]
 		var y: float = terreno.altura_en(x, z) - 0.06
+		var id := _id_de(tipo, items[i + 4], y)
+		if id == "":
+			continue
+		var esc: float = items[i + 3] * float(_fac.get(id, 1.0))
 		if cerca:
 			if not por_id.has(id):
 				por_id[id] = []

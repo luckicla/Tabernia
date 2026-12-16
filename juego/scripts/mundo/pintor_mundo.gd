@@ -53,6 +53,7 @@ var caminos: Array = []
 var objetos: Array = []
 var luces: Array = []
 var lugares: Array = []
+var limpio: Array = []              ## bosque["limpio"]: zonas y árboles sueltos que el master ha quitado a mano
 var bosque_v2: Dictionary = {}      ## bosque generado (humedad) si se partió de una semilla y aún no se convirtió en máscara
 
 var mapa: Image = null
@@ -124,6 +125,7 @@ func nuevo(w: int, h: int, sem: int = 1, nivel_mar: float = 0.0) -> void:
 	luces = []
 	lugares = []
 	bosque_v2 = {}
+	limpio = []
 	_historia.clear()
 	_rehacer.clear()
 	_preparar_ruidos()
@@ -943,6 +945,8 @@ func pintar_arboles(c: Vector2, r: float, densidad: float, dureza: float, borrar
 	var r2 := r * r
 	var inv := 1.0 / r
 	var meta := int(255.0 * clampf(densidad, 0.0, 1.0))
+	if not borrar and not limpio.is_empty():   # plantar encima de una zona limpiada la recupera
+		limpio = limpio.filter(func(q: Array) -> bool: return Vector2(float(q[0]), float(q[1])).distance_to(c) > r or float(q[2]) < 0.2)
 	for z in range(fl.x, fl.y):
 		var dz := float(z) - c.y
 		var dz2 := dz * dz
@@ -1036,7 +1040,7 @@ func a_datos_bosque() -> Dictionary:
 		mx = maxf(mx, alt[k])
 	return {"v": 3, "semilla": semilla, "si": semilla, "ancho": ancho, "alto": alto, "umbral": 0.5, "linea": snappedf(mx * 0.62, 0.01),
 		"paso": 1.7, "densidad": 1.0, "mw": w1, "mascara_z": Marshalls.raw_to_base64(masc.compress(FileAccess.COMPRESSION_ZSTD)),
-		"mascara_n": masc.size()}
+		"mascara_n": masc.size(), "limpio": limpio.duplicate(true)}
 
 
 ## Escribe todo en el diccionario del mundo (datos["mundo"]): terreno, bosque, lagos, dispersión, caminos, objetos, luces y pintor.
@@ -1108,6 +1112,7 @@ func desde_mundo(m: Dictionary) -> bool:
 		var gd := g as Dictionary
 		disp[str(gd.get("modelo", ""))] = EXTRAS2.decodificar(str(gd.get("d", "")))
 	var b: Dictionary = m.get("bosque", {})
+	limpio = (b.get("limpio", []) as Array).duplicate(true)
 	if int(b.get("v", 0)) == 3 and b.has("mascara_z"):
 		var mm := Marshalls.base64_to_raw(str(b["mascara_z"])).decompress(int(b.get("mascara_n", 0)), FileAccess.COMPRESSION_ZSTD)
 		if mm.size() == n:

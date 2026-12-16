@@ -16,6 +16,10 @@ signal ficha_andando(id: String, pos: Vector3)
 signal seleccion_cambiada(ids: Array)
 ## El gizmo ha terminado de mover, girar o escalar algo del mundo (no fichas): {tipo, uid, indice, nodo, antes}.
 signal gizmo_terminado(info: Dictionary)
+## El master ha pulsado un árbol o una roca del bosque con Mover, Girar o Escalar.
+signal planta_elegida(planta: Dictionary)
+## Supr con un objeto del mapa elegido.
+signal gizmo_borrar(uid: String)
 ## Una ficha cambia de tamaño con el gizmo.
 signal ficha_escalada(id: String, tam: float)
 signal mundo_cambiado()   ## el mundo (terreno, suelos, objetos) ha cambiado o ha terminado de cargarse
@@ -777,6 +781,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 				ver_cuadricula = not ver_cuadricula
 				get_viewport().set_input_as_handled()
 				return
+		if k.pressed and not k.echo and k.keycode == KEY_DELETE and es_master and herramienta == "gizmo" and str(_gz_obj.get("tipo", "")) == "objetos":
+			var f2 := get_viewport().gui_get_focus_owner()
+			if not (f2 is LineEdit or f2 is TextEdit or f2 is SpinBox):
+				var uid := str(_gz_obj.get("uid", ""))
+				gizmo_elegir({})
+				gizmo_borrar.emit(uid)
+				get_viewport().set_input_as_handled()
+				return
 		if k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
 			_cancelar()
 			herramienta = "seleccionar"
@@ -1369,6 +1381,11 @@ func _pulsar_gizmo(pos: Vector2, p: Variant) -> void:
 				return
 			if not h.is_empty() and str(h.get("tipo", "")) in ["objetos", "imagenes", "muros", "luces"]:
 				gizmo_elegir({"tipo": str(h["tipo"]), "uid": str(h.get("uid", "")), "indice": int(h.get("indice", -1))})
+				return
+		if mundo != null and mundo.has_method("planta_en"):
+			var pl: Dictionary = mundo.call("planta_en", o, n)
+			if not pl.is_empty():
+				planta_elegida.emit(pl)   # main la convierte en objeto y la deja con el gizmo
 				return
 	seleccionar("")
 	gizmo_elegir({})

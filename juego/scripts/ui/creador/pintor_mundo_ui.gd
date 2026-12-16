@@ -75,6 +75,7 @@ var capa_sel := 0
 var dens_veg := 0.7
 var paso_terraza := 2.0
 var ancho_rio := 3.0
+var ancho_camino: float = 2.0
 var hondo_rio := 0.6
 var prof_lago := 2.0
 var aplanar_fijo := false
@@ -842,7 +843,7 @@ func _panel_vida() -> void:
 	if herr in ["bosque", "rocas", "hierba"]:
 		_lat.add_child(_slider("Densidad", 0.05, 1.0, 0.05, dens_veg, _fmt_pct, func(v: float) -> void: dens_veg = v))
 	if herr == "camino":
-		_lat.add_child(_slider("Anchura del camino", 1.0, 6.0, 0.5, 2.0, _fmt_m, func(_v: float) -> void: pass))
+		_lat.add_child(_slider("Anchura del camino", 1.0, 6.0, 0.5, ancho_camino, _fmt_m, func(v: float) -> void: ancho_camino = v))
 
 
 # ------------------------------------------------------------------ entrada de pincel
@@ -954,7 +955,7 @@ func _terminar(pos: Vector2) -> void:
 				var r := maxf(_inicio.distance_to(pos), radio if _inicio.distance_to(pos) < 3.0 else 0.0)
 				_jobs.append(AGUA.LagoJob.new(modelo, _inicio, maxf(r, 3.0), prof_lago))
 			"camino":
-				VIDA.camino(modelo, _trazo, 2.0)
+				VIDA.camino(modelo, _trazo, ancho_camino)
 			"aldea":
 				var r2 := Rect2(Vector2(minf(_inicio.x, pos.x), minf(_inicio.y, pos.y)), (pos - _inicio).abs())
 				VIDA.aldea(modelo, r2, int(Time.get_ticks_msec()), _v3d.mundo, 0.8)

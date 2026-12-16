@@ -45,6 +45,7 @@ var _editor_capa: CanvasLayer
 var _raiz_ui: Control
 var creador := false
 var _mundo_envio := 0.0
+var _mundo_pend := false
 var tr
 var escena_id := ""
 var datos := {}
@@ -138,6 +139,8 @@ func _ready() -> void:
 	mesa.mundo_cambiado.connect(_ubicar_auto)
 	mesa.casilla_pulsada.connect(_al_pulsar_casilla)
 	mesa.gizmo_terminado.connect(_al_gizmo_terminado)
+	mesa.planta_elegida.connect(_al_elegir_planta)
+	mesa.gizmo_borrar.connect(_al_borrar_objeto)
 	mesa.ficha_escalada.connect(_al_ficha_escalada)
 	mesa.marca_creada.connect(_al_crear_marca)
 	mesa.marca_quitar_pedida.connect(_al_quitar_marca)
@@ -709,7 +712,7 @@ func _cerrar_editor() -> void:
 	if _capa_alta:
 		_capa_alta.visible = true
 	_aplicar_todo()
-	_enviar("mundo", {"mundo": datos["mundo"]})
+	_enviar("mundo", {"mundo": datos.get("mundo", {})})
 
 
 func _al_cambiar_mundo(m: Dictionary) -> void:
@@ -725,6 +728,12 @@ func _al_cambiar_mundo(m: Dictionary) -> void:
 	if ahora - _mundo_envio > 2.0:
 		_mundo_envio = ahora
 		_enviar("mundo", {"mundo": m})
+	elif not _mundo_pend:   # el último cambio de una racha también tiene que llegar
+		_mundo_pend = true
+		await get_tree().create_timer(2.1 - (ahora - _mundo_envio)).timeout
+		_mundo_pend = false
+		_mundo_envio = Time.get_ticks_msec() / 1000.0
+		_enviar("mundo", {"mundo": datos.get("mundo", {})})
 
 
 ## Imagen elegida en el editor: se sube a la nube (o queda como file:// sin sesión) y la referencia pasa al elemento.
@@ -2827,7 +2836,7 @@ func _refrescar_criatura(id: String) -> void:
 ## El master cambia lo que los jugadores ven de un objeto del mapa.
 func _al_cambiar_objeto(_o: Dictionary) -> void:
 	_cambiado()
-	_enviar("mundo", {"mundo": datos["mundo"]})
+	_enviar("mundo", {"mundo": datos.get("mundo", {})})
 
 
 # ------------------------------------------------------------------ capturas (godot ... -- --demo --captura [--jugador])
@@ -3706,6 +3715,23 @@ func _al_gizmo_terminado(info: Dictionary) -> void:
 			_mover_luces_unidas(d)
 		mundo.refrescar_item(tipo, idx)
 	_al_cambiar_mundo(datos["mundo"])
+
+
+## Un árbol o roca del bosque generado pasa a ser un objeto del mapa, ya elegido para moverlo.
+func _al_elegir_planta(h: Dictionary) -> void:
+	if not Sesion.es_master() or typeof(datos.get("mundo")) != TYPE_DICTIONARY:
+		return
+	var uid: String = mundo.nuevo_uid("o")
+	var i: int = mundo.planta_a_objeto(h, uid)
+	mesa.gizmo_elegir({"tipo": "objetos", "uid": uid, "indice": i})
+	_al_cambiar_mundo(datos["mundo"])
+
+
+func _al_borrar_objeto(uid: String) -> void:
+	if not Sesion.es_master() or typeof(datos.get("mundo")) != TYPE_DICTIONARY:
+		return
+	if mundo.quitar_objeto(uid):
+		_al_cambiar_mundo(datos["mundo"])
 
 
 ## Las luces unidas a un objeto (lámparas, velas: "padre" y "off") lo siguen cuando el gizmo lo mueve.

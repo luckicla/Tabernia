@@ -485,6 +485,9 @@ func actualizar_vegetacion(rect: Rect2i, forzar: bool = false) -> void:
 		return
 	var veg: Node = mundo._bosque
 	if veg != null and is_instance_valid(veg) and not forzar:
+		if veg.bosque.get("limpio", []) != modelo.limpio and modelo.bosque_v2.is_empty():
+			veg.bosque["limpio"] = modelo.limpio.duplicate(true)
+			veg.actualizar_limpio()
 		veg.actualizar_mascara(modelo.masc, rect)
 		return
 	datos["bosque"] = modelo.a_datos_bosque()

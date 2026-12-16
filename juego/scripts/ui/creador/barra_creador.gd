@@ -19,7 +19,7 @@ const GRUPOS := [
 	[["suelo", "mapa", "Suelo: pincel, rectángulo, relleno", "F"], ["muro", "muros", "Muro", "M"], ["habitacion", "encuentro", "Habitación", "H"],
 		["hueco", "salir", "Puerta, ventana o arco", "P"]],
 	[["objeto", "objeto", "Objeto", "O"], ["imagen", "imagen", "Imagen propia", "I"], ["luz", "luz", "Luz", "L"]],
-	[["calle", "movimiento", "Calle", "C"], ["interior", "inicio", "Crear interior aquí", "N"]],
+	[["calle", "movimiento", "Calle o camino", "C"], ["interior", "inicio", "Crear interior aquí", "N"]],
 ]
 
 var editor: Node = null

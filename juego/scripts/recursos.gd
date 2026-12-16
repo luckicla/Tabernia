@@ -170,8 +170,19 @@ func datos_material(id: String) -> Dictionary:
 	return _materiales.get(id, {})
 
 
+## Pavimentos de aspecto moderno: no salen en las listas de caminos y, en los mapas que ya los usan, los caminos se dibujan con
+## su equivalente medieval. Como suelo de casilla siguen existiendo para no cambiar mapas hechos.
+const CAMINOS_MODERNOS := {"paving_stones_005": "cobblestone_01", "paving_stones_047": "cobblestone_01", "paving_stones_067": "mossy_cobblestone",
+	"adoquines_v1": "empedrado_irregular_v1", "adoquines_v2": "empedrado_irregular_v2", "camino_adoquin": "cobblestone_01"}
+
+
+func camino_medieval(id: String) -> String:
+	return str(CAMINOS_MODERNOS.get(id, id))
+
+
 func materiales(categoria := "") -> Array[Dictionary]:
-	return _lista(_materiales, categoria)
+	var l := _lista(_materiales, categoria)
+	return l.filter(func(e: Dictionary) -> bool: return not CAMINOS_MODERNOS.has(e["id"])) if categoria == "camino" else l
 
 
 func modelo(id: String) -> PackedScene:

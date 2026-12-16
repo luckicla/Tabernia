@@ -47,7 +47,7 @@ static func generar(area: Rect2, semilla: int, mundo: Node3D, op: Dictionary = {
 		var u := float(i) / n_p
 		var q := c + eje * (u - 0.5) * (largo - 1.0) + perp * sin(u * PI * 1.5 + semilla * 0.37) * corto * 0.06
 		pts_principal.append([snappedf(q.x, 0.25), snappedf(q.y, 0.25)])
-	caminos.append({"puntos": pts_principal, "mat": "", "ancho": ancho_calle, "calle": true, "acera": true})
+	caminos.append({"puntos": pts_principal, "mat": "", "ancho": ancho_calle, "calle": true})
 	var calles: Array = [pts_principal]
 	# calles transversales cada ~12 casillas
 	var n_t := int(largo / 13.0)
@@ -60,7 +60,7 @@ static func generar(area: Rect2, semilla: int, mundo: Node3D, op: Dictionary = {
 		var a := base + perp * -lado
 		var b := base + perp * lado
 		var tr: Array = [[snappedf(a.x, 0.25), snappedf(a.y, 0.25)], [snappedf(base.x, 0.25), snappedf(base.y, 0.25)], [snappedf(b.x, 0.25), snappedf(b.y, 0.25)]]
-		caminos.append({"puntos": tr, "mat": "", "ancho": ancho_calle * 0.8, "calle": true, "acera": true})
+		caminos.append({"puntos": tr, "mat": "", "ancho": ancho_calle * 0.8, "calle": true})
 		calles.append(tr)
 	# plaza en el centro: pozo y barriles
 	objs.append({"modelo": pozo, "pos": [c.x, 0.0, c.y], "rot": rng.randf_range(0, 360), "esc": 1.0})

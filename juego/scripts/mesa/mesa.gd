@@ -6,6 +6,7 @@ signal ficha_pulsada(id: String)
 signal ficha_movida(id: String, c: Vector2i)
 signal ficha_encima(id: String)
 signal marca_creada(d: Dictionary)
+signal marca_quitar_pedida(d: Dictionary)   ## clic derecho sobre una plantilla o un dibujo
 signal ping_creado(c: Vector2)
 signal niebla_cambiada(reveladas: PackedByteArray)
 signal herramienta_cambiada(nombre: String)
@@ -791,6 +792,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_der_ok = false
 				var p: Variant = punto_mundo(b.position)
 				if p != null:
+					if multi.is_empty() and herramienta in ["seleccionar", "dibujar", "circulo", "cono", "linea", "cubo"]:
+						var dib: Dictionary = marcas.en_punto(Vector2((p as Vector3).x, (p as Vector3).z))
+						if not dib.is_empty():
+							marca_quitar_pedida.emit(dib)
+							return
 					casilla_pulsada.emit(_celda(p as Vector3), MOUSE_BUTTON_RIGHT)
 		elif b.button_index == MOUSE_BUTTON_LEFT:
 			if b.pressed:

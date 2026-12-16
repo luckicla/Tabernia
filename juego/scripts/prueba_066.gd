@@ -160,6 +160,51 @@ func _ready() -> void:
 	_ok(str(_main.datos["fichas"]["j1"]["imagen"]) == ref, "nadie puede cambiar la foto de otro")
 	await _main._guardar_foto("")
 	_ok(str(_main.datos["fichas"]["j1"]["imagen"]).begins_with("https"), "se puede volver a la de Discord")
+	print("== arrastrar del bestiario y puertas")
+	for v in Ventana.todas():
+		(v as Ventana).cerrar()
+	await get_tree().create_timer(0.4).timeout
+	_main._abrir_bestiario()
+	await _f(20)
+	var vbe: Ventana = Ventana.buscar("bestiario")
+	vbe.position = Vector2(20, 20)
+	await _f(5)
+	var fila: Control = vbe.contenido._lista.get_child(0)
+	var n0: int = _main.datos["fichas"].size()
+	var de := fila.get_global_rect().position + Vector2(80, 20)
+	var a := Vector2(800, 420)
+	var cel: Vector3 = _main.mesa.punto_mundo(a)
+	_raton_real(de, 0)
+	await _f(2)
+	_raton_real(de, 1)
+	for k in 12:
+		_raton_real(de.lerp(a, float(k + 1) / 12.0), 2)
+		await _f(2)
+	_raton_real(a, 3)
+	await _f(10)
+	_ok(_main.datos["fichas"].size() == n0 + 1, "arrastrar una criatura al mapa la añade (%d -> %d)" % [n0, _main.datos["fichas"].size()])
+	var ult: Dictionary = _main.datos["fichas"][_main.datos["fichas"].keys()[-1]]
+	_ok(absi(int(ult["x"]) - floori(cel.x)) <= 1 and absi(int(ult["y"]) - floori(cel.z)) <= 1, "en la casilla donde se suelta (%s, %s frente a %s)" % [ult["x"], ult["y"], cel])
+	_ok(Ventana.buscar("criatura:" + str(ult["bestiario"])) == null, "y arrastrar no abre su ficha")
+	print("== borrar plantillas de área")
+	_main._al_crear_marca({"tipo": "circulo", "puntos": [[16, 8], [18, 8]], "color": "#ff0000"})
+	_main.mesa.poner_marca(_main.datos["dibujos"][-1])
+	_main._al_crear_marca({"tipo": "cubo", "puntos": [[6, 12], [8, 12]], "color": "#00ff00"})
+	_main.mesa.poner_marca(_main.datos["dibujos"][-1])
+	var nm: int = _main.datos["dibujos"].size()
+	var pc0: Vector2 = _main.mesa.camara.camara.unproject_position(Vector3(16.5, 0, 8.5))
+	for abajo: bool in [true, false]:
+		_boton(_main.mesa, "_unhandled_input", MOUSE_BUTTON_RIGHT, abajo, pc0)
+	_ok(_main.datos["dibujos"].size() == nm - 1 and _main.mesa.marcas.en_punto(Vector2(16.5, 8.5)).is_empty() and not _main.mesa.marcas.en_punto(Vector2(7, 12)).is_empty(), "clic derecho borra esa plantilla y deja las demás (%d -> %d)" % [nm, _main.datos["dibujos"].size()])
+	_main._aplicar_evento("quitar_marca", {"dibujo": {"tipo": "cubo", "puntos": [[6.0, 12.0], [8.0, 12.0]]}})
+	_ok(_main.mesa.marcas.en_punto(Vector2(7, 12)).is_empty(), "y a los demás les llega")
+	_main.datos["mundo"] = {"suelos": {}, "muros": [{"a": [4, 4], "b": [10, 4]}], "huecos": [{"muro": 0, "t": 0.5, "tipo": "puerta", "ancho": 1.0, "alto": 2.0, "abierta": false}], "objetos": [], "luces": [], "imagenes": [], "caminos": []}
+	_main._aplicar_mundo()
+	await _f(10)
+	_main.mundo.alternar_puerta(0)
+	_ok(bool(_main.datos["mundo"]["huecos"][0]["abierta"]), "abrir una puerta queda guardado en la escena")
+	_main.mundo.poner_puerta(0, false)
+	_ok(not bool(_main.mundo.datos["huecos"][0]["abierta"]), "y lo que llega por la red la mueve")
 	print("== ficha de criatura desde el bestiario")
 	for v in Ventana.todas():
 		(v as Ventana).cerrar()
@@ -337,6 +382,28 @@ func _mover_g(v: Ventana, g: Vector2) -> void:
 	var ev := InputEventMouseMotion.new()
 	ev.global_position = g
 	v._al_barra(ev)
+
+
+## Ratón de verdad (pasa por Godot): 0 mover, 1 pulsar, 2 arrastrar, 3 soltar.
+var _ult := Vector2.ZERO
+
+
+func _raton_real(p: Vector2, que: int) -> void:
+	if que == 0 or que == 2:
+		var m := InputEventMouseMotion.new()
+		m.position = p
+		m.global_position = p
+		m.relative = p - _ult
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT if que == 2 else 0
+		Input.parse_input_event(m)
+	else:
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = que == 1
+		b.position = p
+		b.global_position = p
+		Input.parse_input_event(b)
+	_ult = p
 
 
 func _raton(p: Vector2) -> InputEventMouseMotion:

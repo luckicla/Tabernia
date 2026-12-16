@@ -65,6 +65,42 @@ func borrar() -> void:
 	_datos.clear()
 
 
+## Identidad de un dibujo, igual en todos los equipos (por la red los números pueden llegar como enteros o decimales).
+static func clave(d: Dictionary) -> String:
+	var t := str(d.get("tipo", ""))
+	for p: Variant in d.get("puntos", []):
+		if p is Array and (p as Array).size() >= 2:
+			t += "|%.2f,%.2f" % [float(p[0]), float(p[1])]
+	return t
+
+
+func quitar(d: Dictionary) -> bool:
+	var k := clave(d)
+	for i in _datos.size():
+		if clave(_datos[i]) == k:
+			_nodos[i].queue_free()
+			_nodos.remove_at(i)
+			_datos.remove_at(i)
+			return true
+	return false
+
+
+## El dibujo que hay en ese punto (el último que se puso si hay varios); {} si no hay ninguno.
+func en_punto(p: Vector2) -> Dictionary:
+	for i in range(_datos.size() - 1, -1, -1):
+		var d: Dictionary = _datos[i]
+		var ps := _pts(d)
+		var poly := _poligono(str(d.get("tipo", "")), ps)
+		if poly.size() >= 3:
+			if Geometry2D.is_point_in_polygon(p, poly):
+				return d
+		else:
+			for j in ps.size() - 1:
+				if Geometry2D.get_closest_point_to_segment(p, ps[j], ps[j + 1]).distance_to(p) < 0.35:
+					return d
+	return {}
+
+
 func lista() -> Array[Dictionary]:
 	return _datos
 

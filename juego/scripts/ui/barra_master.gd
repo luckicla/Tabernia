@@ -8,8 +8,8 @@ signal accion(nombre: String)
 const HERRAMIENTAS := [
 	["seleccionar", "seleccionar", "Seleccionar: pulsa una ficha para ver su ficha y arrástrala para moverla (el master mueve todas).", KEY_1],
 	["medir", "medir", "Medir: arrastra desde una casilla para ver la distancia en casillas y en pies.", KEY_2],
-	["plantillas", "", "Plantillas de área: círculo, cono, línea o cubo para ver a quién alcanza un conjuro.", KEY_3],
-	["dibujar", "dibujar", "Dibujar: traza a mano alzada sobre el mapa; lo ven todos.", KEY_4],
+	["plantillas", "", "Plantillas de área: círculo, cono, línea o cubo para ver a quién alcanza un conjuro. Clic derecho sobre una: borrarla.", KEY_3],
+	["dibujar", "dibujar", "Dibujar: traza a mano alzada sobre el mapa; lo ven todos. Clic derecho sobre un trazo: borrarlo.", KEY_4],
 	["niebla", "", "Niebla de guerra: revelar o tapar casillas arrastrando por el mapa.", KEY_5],
 	["enemigo", "enemigo", "Enemigo rápido: pulsa una casilla para colocar un enemigo al instante.", KEY_7],
 ]
@@ -18,7 +18,7 @@ const HERRAMIENTAS := [
 const HERRAMIENTAS_JUGADOR := [
 	["seleccionar", "seleccionar", "Seleccionar: pulsa una ficha para verla; arrastra la tuya para moverla.", KEY_1],
 	["medir", "", "Medir: arrastra de un punto a otro para ver la distancia.", KEY_2],
-	["plantillas", "", "Plantillas de área: círculo, cono, línea o cubo para ver a quién alcanza un conjuro.", KEY_3],
+	["plantillas", "", "Plantillas de área: círculo, cono, línea o cubo para ver a quién alcanza un conjuro. Clic derecho sobre una: borrarla.", KEY_3],
 	["ping", "destello_de_impacto", "Señalar: pulsa un punto y todos ven un aviso ahí.", KEY_6],
 ]
 const TRANSFORMAR := [["gz_mover", "Mover", "Mover lo que pulses: objetos, muros, luces o fichas", "movimiento"], ["gz_rotar", "Girar", "Girar lo que pulses", "reaccion"],

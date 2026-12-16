@@ -33,7 +33,7 @@ const VentanaCielo := preload("res://scripts/ui/ventana_cielo.gd")
 const MAPA_LOCAL := "user://mapas/mapa.json"
 const CARPETA_MINIATURAS := "user://miniaturas"
 ## Eventos que dependen de la escena que se está viendo: mientras el master prepara otra escena no se envían ni se aplican en su mesa.
-const EVENTOS_ESCENA := ["mover", "ficha", "quitar", "niebla", "marca", "borrar_marcas", "iniciativa", "mundo", "fondo", "musica", "ambiente", "animar"]
+const EVENTOS_ESCENA := ["puerta", "mover", "ficha", "quitar", "niebla", "marca", "quitar_marca", "borrar_marcas", "iniciativa", "mundo", "fondo", "musica", "ambiente", "animar"]
 const TAM_CRIATURA := {"Diminuto": 1, "Pequeño": 1, "Mediano": 1, "Grande": 2, "Enorme": 3, "Gargantuesco": 4}
 
 const COLORES := ["9cc79a", "e0a95a", "8fb6e0", "c06ad8", "e07a6a", "d8c59c", "6ad8c4", "e9c477"]
@@ -140,9 +140,15 @@ func _ready() -> void:
 	mesa.gizmo_terminado.connect(_al_gizmo_terminado)
 	mesa.ficha_escalada.connect(_al_ficha_escalada)
 	mesa.marca_creada.connect(_al_crear_marca)
+	mesa.marca_quitar_pedida.connect(_al_quitar_marca)
 	mesa.ping_creado.connect(_al_crear_ping)
 	mesa.niebla_cambiada.connect(_al_cambiar_niebla)
 	mundo = Mundo.new()
+	mundo.hueco_alternado.connect(func(i: int, abierta: bool) -> void:
+		if Sesion.es_master() and editor == null:
+			_guardar_puerta(datos, i, abierta)
+			_enviar("puerta", {"i": i, "abierta": abierta})
+			_cambiado())
 	mundo.gestiona_ambiente = false
 	mundo.calidad_alta = str(_ajuste("calidad", Ajustes.calidad)) == "alta"   # Ajustes.calidad se aplica en diferido: se lee del ajuste directo
 	mesa.add_child(mundo)
@@ -1177,6 +1183,9 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_BEGIN or what == NOTIFICATION_DRAG_END:
+		_aviso_arrastre(what)
+		return
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if _sucio:
 			await _guardar()
@@ -1272,6 +1281,26 @@ func _al_crear_marca(d: Dictionary) -> void:
 	datos["dibujos"].append(d)
 	_enviar("marca", {"dibujo": d})
 	_cambiado()
+
+
+## Borra una plantilla o un dibujo para todos. El master, cualquiera; un jugador, los suyos.
+func _al_quitar_marca(d: Dictionary) -> void:
+	var k: String = mesa.marcas.clave(d)
+	for x: Variant in datos.get("dibujos", []):      # el autor va en los datos de la escena, no en la copia que pinta la mesa
+		if typeof(x) == TYPE_DICTIONARY and mesa.marcas.clave(x) == k:
+			d = x
+	if not Sesion.es_master() and str(d.get("autor", "")) != yo:
+		return
+	d = d.duplicate(true)
+	_olvidar_marca(datos, d)
+	mesa.marcas.quitar(d)
+	_enviar("quitar_marca", {"dibujo": d})
+	_cambiado()
+
+
+func _olvidar_marca(de: Dictionary, d: Dictionary) -> void:
+	var k: String = mesa.marcas.clave(d)
+	de["dibujos"] = (de.get("dibujos", []) as Array).filter(func(x: Variant) -> bool: return typeof(x) != TYPE_DICTIONARY or mesa.marcas.clave(x) != k)
 
 
 func _al_crear_ping(c: Vector2) -> void:
@@ -1527,10 +1556,14 @@ func _segundo_plano(evento: String, d: Dictionary) -> void:
 			_datos_activa["niebla"] = d
 		"marca":
 			(_datos_activa["dibujos"] as Array).append(d.get("dibujo", {}))
+		"quitar_marca":
+			if typeof(d.get("dibujo")) == TYPE_DICTIONARY:
+				_olvidar_marca(_datos_activa, d["dibujo"])
 		"borrar_marcas":
 			_datos_activa["dibujos"] = []
 		"iniciativa":
 			_datos_activa["iniciativa"] = d
+		"puerta": _guardar_puerta(_datos_activa, int(d.get("i", -1)), bool(d.get("abierta", false)))
 		"mundo":
 			if typeof(d.get("mundo")) == TYPE_DICTIONARY:
 				_datos_activa["mundo"] = d["mundo"]
@@ -1596,6 +1629,12 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 			mesa.poner_marca(dib)
 			if Sesion.es_master():
 				_cambiado()
+		"quitar_marca":
+			if typeof(d.get("dibujo")) == TYPE_DICTIONARY:
+				_olvidar_marca(datos, d["dibujo"])
+				mesa.marcas.quitar(d["dibujo"])
+				if Sesion.es_master():
+					_cambiado()
 		"borrar_marcas":
 			datos["dibujos"] = []
 			mesa.borrar_marcas()
@@ -1614,6 +1653,10 @@ func _aplicar_evento(evento: String, d: Dictionary) -> void:
 			mesa.mirar(Vector2i(int(d.get("x", 0)), int(d.get("y", 0))))
 		"pausa":
 			_pausa.visible = bool(d.get("activa", false))
+		"puerta":
+			if not Sesion.es_master():
+				mundo.poner_puerta(int(d.get("i", -1)), bool(d.get("abierta", false)))
+				_guardar_puerta(datos, int(d.get("i", -1)), bool(d.get("abierta", false)))
 		"mundo":
 			if typeof(d.get("mundo")) == TYPE_DICTIONARY and not editor:
 				datos["mundo"] = d["mundo"]
@@ -2609,14 +2652,53 @@ func _al_tirar_criatura(formula: String, etiqueta: String) -> void:
 
 
 ## "Añadir a la mesa": una ficha de enemigo con los datos del bestiario, en la casilla central visible o la libre más cercana.
-func _al_anadir_bestiario(bid: String) -> void:
+static func _guardar_puerta(d: Dictionary, i: int, abierta: bool) -> void:
+	var m: Variant = d.get("mundo")
+	if typeof(m) == TYPE_DICTIONARY and i >= 0 and i < ((m as Dictionary).get("huecos", []) as Array).size():
+		m["huecos"][i]["abierta"] = abierta
+
+
+## Arrastrar una criatura del Bestiario y soltarla en la mesa: entra en esa casilla (nunca en el agua, salvo con Alt).
+var _arrastre_bestia := ""
+var _raton_arrastre := Vector2.ZERO
+
+
+func _input(ev: InputEvent) -> void:
+	if _arrastre_bestia != "" and ev is InputEventMouse:
+		_raton_arrastre = (ev as InputEventMouse).position
+
+
+func _aviso_arrastre(que: int) -> void:
+	if que == NOTIFICATION_DRAG_BEGIN:
+		var d: Variant = get_viewport().gui_get_drag_data()
+		_arrastre_bestia = str((d as Dictionary).get("id", "")) if typeof(d) == TYPE_DICTIONARY and str((d as Dictionary).get("tipo", "")) == "criatura_bestiario" else ""
+	elif que == NOTIFICATION_DRAG_END and _arrastre_bestia != "":
+		var bid := _arrastre_bestia
+		_arrastre_bestia = ""
+		var h := get_viewport().gui_get_hovered_control()
+		if h == null or h.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+			_soltar_bestia(bid, _raton_arrastre)
+
+
+func _soltar_bestia(bid: String, pos: Vector2) -> void:
+	var p: Variant = mesa.punto_mundo(pos)
+	if p == null:
+		return
+	var q := p as Vector3
+	if q.x < 0.0 or q.z < 0.0 or q.x >= float(datos["ancho"]) or q.z >= float(datos["alto"]):
+		return        # fuera del mapa no se pone nada
+	var t := float(TAM_CRIATURA.get(str(Bestiario.criatura(bid).get("tamano", "Mediano")), 1))
+	_al_anadir_bestiario(bid, mesa._encajar_en_tierra(mesa._limitar(Vector2i(floori(q.x), floori(q.z)), t), t))
+
+
+func _al_anadir_bestiario(bid: String, donde := Vector2i(-1, -1)) -> void:
 	if not Sesion.es_master():
 		return
 	var c := Bestiario.criatura(bid)
 	if c.is_empty():
 		return
 	var cv: Vector2 = mesa.centro_vista()
-	var cel := _casilla_libre_cerca(Vector2i(int(floor(cv.x)), int(floor(cv.y))))
+	var cel := _casilla_libre_cerca(donde if donde.x >= 0 else Vector2i(int(floor(cv.x)), int(floor(cv.y))))
 	var n := 0
 	for f in datos["fichas"].values():
 		if str(f.get("bestiario", "")) == bid:

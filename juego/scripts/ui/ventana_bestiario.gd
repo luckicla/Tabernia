@@ -140,8 +140,22 @@ func _fila(c: Dictionary) -> Control:
 	p.mouse_entered.connect(func() -> void: p.add_theme_stylebox_override("panel", encima))
 	p.mouse_exited.connect(func() -> void: p.add_theme_stylebox_override("panel", normal))
 	p.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			_abrir_ficha(str(c["id"])))
+		if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and Rect2(Vector2.ZERO, p.size).has_point(ev.position):
+			_abrir_ficha(str(c["id"])))     # al soltar: si se ha arrastrado, no es un clic
+	if es_master:
+		p.tooltip_text = "Clic: abrir su ficha. Arrástrala al mapa para ponerla donde quieras."
+		p.set_drag_forwarding(func(_pos: Vector2) -> Variant:
+			var m3: Dictionary = Recursos.criatura_de_bestiario(str(c["id"]))
+			var mini: Texture2D = Recursos.miniatura(Recursos.modelo_criatura(str(m3.get("modelo", "")), int(m3.get("variante", 1)))) if not m3.is_empty() else null
+			var tr := TextureRect.new()
+			tr.texture = mini if mini != null else Catalogo.icono(VentanaCriatura.icono_tipo(str(c["tipo_clave"])))
+			tr.custom_minimum_size = Vector2(72, 72)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.modulate = Color(1, 1, 1, 0.8)
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			p.set_drag_preview(tr)
+			return {"tipo": "criatura_bestiario", "id": str(c["id"])}, Callable(), Callable())
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	h.mouse_filter = Control.MOUSE_FILTER_PASS

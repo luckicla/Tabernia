@@ -874,6 +874,18 @@ func alternar_puerta(i: int) -> void:
 	hueco_alternado.emit(i, bool(h["abierta"]))
 
 
+## Deja la puerta como dice el master (llega por la red): se mueve igual, pero no vuelve a avisar.
+func poner_puerta(i: int, abierta: bool) -> void:
+	var hs: Array = datos.get("huecos", [])
+	if i < 0 or i >= hs.size() or bool((hs[i] as Dictionary).get("abierta", false)) == abierta:
+		return
+	hs[i]["abierta"] = abierta
+	if bool(spec_hueco(hs[i]).get("secreta", false)):
+		_construir_muros()
+	else:
+		_pose_puerta(i, true)
+
+
 # ------------------------------------------------------------------ modelos y objetos
 func _aabb_de(nodo: Node, xf: Transform3D) -> AABB:
 	var res := AABB()

@@ -2,7 +2,7 @@
 
 Lee en este orden: CLAUDE.md (quién es Armen y cómo trabajar), este archivo (qué falta y cómo hacerlo), PLAN.md (arquitectura y APIs de cada pieza).
 
-## ESTADO (16 dic, 01:00): publicado juego 0.6.8. Lo que sigue manda sobre el resto del archivo
+## ESTADO (16 dic, 01:00): publicado juego 0.6.9. Lo que sigue manda sobre el resto del archivo
 
 Decisiones de Armen que no se discuten ni se cambian:
 - UN solo menú, abajo, de UNA fila, con submenús (`ui/barra_ventanas.gd` = MenuInferior + `ui/fila_menus.gd` = FilaMenus), igual en partida, creador y pintor. Nada de barra arriba ni dos filas.
@@ -13,7 +13,8 @@ Decisiones de Armen que no se discuten ni se cambian:
 - Categorías de objetos en `comun/categorias.gd` (por reglas de nombre) y `ui/navegador.gd` (árbol, buscador sin tildes, variantes juntas).
 
 Hecho: A1 (la tabla de caras del d6 estaba mal; `prueba_caras`, `prueba_dados_auto`), A2, A3, A4, A7, B11 para objetos y modelos de criatura, B12, foto propia (perfil `retrato`), imagen o modelo 3D de una ficha en partida, escena desde una imagen (`ui/escena_imagen.gd`).
-Falta: A5 (vegetación generada seleccionable, "Limpiar zona", nada sobre caminos, escala), A6 (caminos medievales), A8 (puertas sincronizadas), A9 (cursor), B10 (arrastrar del Bestiario), que el launcher enseñe la foto propia, y las fases C.
+También hecho: A8 (evento "puerta"), B10 (arrastrar del Bestiario, main `_soltar_bestia`), borrar plantillas y dibujos con clic derecho (evento "quitar_marca").
+Falta: A5 (vegetación generada seleccionable, "Limpiar zona", nada sobre caminos, escala), A6 (caminos medievales), A9 (cursor), que el launcher enseñe la foto propia, y las fases C.
 La rama `wip-dados` no existe ni hace falta.
 Pruebas: `prueba_066` (`-- --demo --fotos`, 1280x720; borra antes user://ventanas.json) cubre casi todo lo anterior.
 
